@@ -6,6 +6,7 @@ import type { BeanMeta, BrewFeedback, BrewType, DripRecipe, StoreId } from '@/li
 import { STORES } from '@/lib/types';
 import { flavorGradient } from '@/lib/flavor-colors';
 import BrewFeedbackPanel from '@/components/garden/BrewFeedbackPanel';
+import ArchiveCountryTabs, { TAB_ALL, TAB_ETC, useCountryTabs } from '@/components/garden/board/ArchiveCountryTabs';
 import ArchiveIndex from '@/components/garden/board/ArchiveIndex';
 import BoardBeanList from '@/components/garden/board/BoardBeanList';
 import BrewerPicker from '@/components/garden/board/BrewerPicker';
@@ -60,11 +61,6 @@ interface BoardData {
 const BREW_TYPES: BrewType[] = ['hot', 'ice']; // 표시 순서·기본 선택 — HOT 먼저(2026-11-04)
 const btOf = (r: DripRecipe): BrewType => r.brewType ?? 'ice';
 const meshFmt = (n: number) => n.toFixed(1);
-// 아카이브 국가 탭 — 자주 들어오는 산지만 따로, 나머지는 '그 외' (2026-10-30 대표 지시)
-const ARCHIVE_TABS = ['전체', '에티오피아', '콜롬비아', '과테말라', '그 외'] as const;
-type ArchiveTab = (typeof ARCHIVE_TABS)[number];
-const archiveTabOf = (country: string): ArchiveTab =>
-  (ARCHIVE_TABS as readonly string[]).includes(country) && country !== '전체' ? (country as ArchiveTab) : '그 외';
 
 interface BoardBean {
   beanKey: string;
@@ -97,7 +93,7 @@ export default function RecipeBoard() {
   const [pair, setPair] = useState<{ beanKey: string; bt: BrewType; side: 'left' | 'right' } | null>(null);
   // 크게 보기에서 조절 중인 레시피 — 저장 전 값을 왼쪽 카드에 비춘다 (의견 · 레시피 수정 탭)
   const [preview, setPreview] = useState<DripRecipe | null>(null);
-  const [archiveTab, setArchiveTab] = useState<ArchiveTab>('전체');
+  const [archiveTab, setArchiveTab] = useState<string>(TAB_ALL); // 아카이브 국가 탭 — '전체' · 국가명 · '그 외'
   const [store, setStore] = useState<StoreId>('yangjae');
   const [feedback, setFeedback] = useState<BrewFeedback[]>([]);
   // 필터커피 내리는 사람 — 지점별 명단(설정에서 관리). 지점을 바꾸면 그 지점 사람만 나온다
@@ -218,17 +214,40 @@ export default function RecipeBoard() {
       .sort((a, b) => b.orderedAt.localeCompare(a.orderedAt));
   }, [recipes, beanMetas, purchaseBean, latestPurchaseAt]);
 
+  // 아카이브(인덱스)에 싣는 원두 — 품절뿐 아니라 판매 중 · 대기 중 · 레시피 없는 원두까지 전부(2026-11-29 대표 지시).
+  // 국가 가나다순(기타 맨 뒤), 국가 안에서는 최근 수정순 — 레시피 없는 원두는 수정 시각이 없어 맨 뒤. tag 는 이름 옆 상태 글자(품절은 비움)
+  const indexBeans = useMemo(() => {
+    const none = pendingBeans.map((p): BoardBean => ({ beanKey: p.beanKey, bean: p.bean, ice: null, hot: null, fallback: {}, latestUpdate: '' }));
+    return [
+      ...beans.map((g) => ({ ...g, tag: '판매 중' })),
+      ...waitingBeans.map((g) => ({ ...g, tag: '대기 중' })),
+      ...none.map((g) => ({ ...g, tag: '대기 중' })),
+      ...archivedBeans.map((g) => ({ ...g, tag: '' })),
+    ].sort((a, b) => {
+      const ca = countryOf(a.bean);
+      const cb = countryOf(b.bean);
+      if (ca !== cb) return ca === ETC ? 1 : cb === ETC ? -1 : ca.localeCompare(cb, 'ko');
+      return b.latestUpdate.localeCompare(a.latestUpdate);
+    });
+  }, [beans, waitingBeans, pendingBeans, archivedBeans]);
+
+  // 아카이브 국가 탭 — 2종 이상 다룬 국가는 따로, 나머지는 '그 외'. 탭 줄이 넘치면 기준이 스스로 올라간다(useCountryTabs)
+  const indexCountries = useMemo(() => indexBeans.map((g) => countryOf(g.bean)), [indexBeans]);
+  const { tabs: countryTabs, listed: listedCountries, rowRef: countryTabsRef } = useCountryTabs(indexCountries);
+  // 고른 국가가 탭에서 빠졌으면(기준이 올라가 '그 외'로 들어감 · 지점을 바꿈) '전체'로 본다
+  const tabOn = countryTabs.some((t) => t.id === archiveTab) ? archiveTab : TAB_ALL;
+
   // 아카이브 국가별 묶음 — 이미 국가순으로 정렬돼 있어 순서대로 쌓는다
   const archiveSections = useMemo(() => {
-    const out: { country: string; groups: BoardBean[] }[] = [];
-    for (const g of archivedBeans) {
+    const out: { country: string; groups: typeof indexBeans }[] = [];
+    for (const g of indexBeans) {
       const c = countryOf(g.bean);
       const last = out[out.length - 1];
       if (last?.country === c) last.groups.push(g);
       else out.push({ country: c, groups: [g] });
     }
     return out;
-  }, [archivedBeans]);
+  }, [indexBeans]);
 
   // 소진 → 필터 커피 아카이브(보관) / 아카이브에서 되돌리기. 낙관적으로 반영하고 실패하면 되돌린다
   const setArchived = async (beanKey: string, bean: string, archived: boolean) => {
@@ -415,47 +434,32 @@ export default function RecipeBoard() {
       {/* 필터 커피 아카이브 — 인덱스 쪽처럼: 왼쪽 국가, 오른쪽 원두명 ····· 레시피 한 줄(ArchiveIndex). 줄을 누르면 보드 크기 카드로 크게 연다 */}
       {view === 'archive' && (
         <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: isMobile ? '8px 16px 40px' : '8px 20px 40px' }}>
-          {archiveSections.length === 0 && <p className="text-body text-muted-foreground">아카이브한 원두가 없어요.</p>}
+          {archiveSections.length === 0 && <p className="text-body text-muted-foreground">원두가 없어요.</p>}
           {archiveSections.length > 0 && (
             <ArchiveIndex
-              sections={archiveSections.filter(({ country }) => archiveTab === '전체' || archiveTabOf(country) === archiveTab)}
-              total={archivedBeans.length}
+              sections={archiveSections.filter(({ country }) =>
+                tabOn === TAB_ALL ? true : tabOn === TAB_ETC ? !listedCountries.has(country) : country === tabOn
+              )}
+              total={indexBeans.length}
               storeLabel={STORES.find((s) => s.id === store)?.short ?? ''}
               meshText={(r) => storeMesh(r).text}
               onOpen={setOpenArchived}
               filter={
-                /* 국가 탭 — 전체 | 에티오피아 | 콜롬비아 | 과테말라 | 그 외 */
-                <div style={{ display: 'flex', flexWrap: 'wrap', columnGap: 20, rowGap: 6 }}>
-                  {ARCHIVE_TABS.map((t) => {
-                    const n =
-                      t === '전체'
-                        ? archivedBeans.length
-                        : archivedBeans.filter((g) => archiveTabOf(countryOf(g.bean)) === t).length;
-                    const on = archiveTab === t;
-                    return (
-                      <button
-                        key={t}
-                        onClick={() => setArchiveTab(t)}
-                        disabled={n === 0}
-                        className={`text-body ${on ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'} disabled:opacity-30`}
-                        style={{ ...plainBtn, padding: '4px 0', borderBottom: `1px solid ${on ? 'hsl(var(--foreground))' : 'transparent'}`, cursor: n ? 'pointer' : 'default' }}
-                      >
-                        {t} <span className="tabular text-caption text-muted-foreground">{n}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+                /* 국가 탭 — 전체 | 2종 이상 다룬 국가들 | 그 외. 한 줄에 넘치면 기준이 3종 · 4종으로 올라간다(ArchiveCountryTabs) */
+                <ArchiveCountryTabs tabs={countryTabs} value={tabOn} onChange={setArchiveTab} rowRef={countryTabsRef} />
               }
             />
           )}
         </div>
       )}
 
-      {/* 아카이브 원두 크게 보기 — 보드 카드 한 장 크기, 바깥을 누르면 닫힘 */}
+      {/* 아카이브 원두 크게 보기 — 보드 카드 한 장 크기, 바깥을 누르면 닫힘.
+          품절 원두만 되돌리기 · 기록 삭제가 붙는다 — 판매 중 · 대기 중 원두는 보기만(대기 · 품절 · 판매 시작은 라인업의 펼친 줄에서) */}
       {view === 'archive' &&
         (() => {
-          const g = archivedBeans.find((x) => x.beanKey === openArchived);
+          const g = indexBeans.find((x) => x.beanKey === openArchived);
           if (!g) return null;
+          const isArchived = archivedBeans.some((x) => x.beanKey === g.beanKey);
           return (
             <div
               onClick={() => setOpenArchived(null)}
@@ -478,13 +482,15 @@ export default function RecipeBoard() {
                   onPickStaff={pickStaff}
                   feedback={feedback}
                   onFeedback={(rec) => setFeedback((xs) => [...xs, rec])}
-                  archived
+                  archived={isArchived}
+                  noActions={!isArchived}
                   floating
                   onArchive={() => {
+                    if (!isArchived) return;
                     setOpenArchived(null);
                     setArchived(g.beanKey, g.bean, false);
                   }}
-                  onDeleteRecord={() => deleteRecord(g.beanKey, g.bean)}
+                  onDeleteRecord={isArchived ? () => deleteRecord(g.beanKey, g.bean) : undefined}
                 />
               </div>
             </div>
@@ -561,9 +567,9 @@ export default function RecipeBoard() {
       )}
 
       {/* 아카이브 — 오른쪽 아래 고정 버튼(2026-11-25 대표 결정, 위쪽 글자 버튼에서 옮김). 아카이브한 원두가 없으면 숨긴다 */}
-      {view === 'board' && archivedBeans.length > 0 && (
+      {view === 'board' && indexBeans.length > 0 && (
         <button type="button" onClick={() => setView('archive')} className="fc-fab-sub tabular text-body">
-          아카이브 <span className="text-caption text-muted-foreground">{archivedBeans.length}</span>
+          아카이브 <span className="text-caption text-muted-foreground">{indexBeans.length}</span>
         </button>
       )}
 

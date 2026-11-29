@@ -783,6 +783,38 @@ button.fc-need:hover {
 .fc-index-row:active {
   background-color: var(--fc-shade-strong);
 }
+/* 레시피 없는 원두 — 열어 볼 카드가 없어 눌리지 않는다 */
+.fc-index-row:disabled {
+  background-color: transparent;
+  cursor: default;
+}
+/* 국가 탭 줄 — 한 줄 고정. 넘치면 ArchiveCountryTabs 가 국가 기준(2종 → 3종 …)을 올려 줄인다 */
+.fc-index-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  column-gap: 20px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.fc-index-tab {
+  flex: 0 0 auto;
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+.fc-index-tab.on {
+  border-bottom-color: hsl(var(--foreground));
+}
+/* 이름 옆 상태 글자 — 판매 중 · 대기 중 */
+.fc-index-tag {
+  flex: 0 0 auto;
+  margin-left: 8px;
+  white-space: nowrap;
+}
 .fc-index-line {
   align-items: baseline;
   line-height: 1.5;
