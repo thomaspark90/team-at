@@ -36,6 +36,7 @@ import { storePrice, storePriceNote } from '@/lib/garden/store-price';
 import { useStoreOffsets } from '@/lib/garden/store-offsets-client';
 import { useLedgerOrders } from '@/components/garden/LedgerOrders';
 import { useLedgerPricing } from '@/components/garden/LedgerPricing';
+import { useHomeStore } from '@/lib/garden/home-store-client';
 
 // 카드 헤더의 지점별 재고량 칩(판교 100% · 양재천 100%) — 2026-10-31 대표 지시로 '일단' 숨김.
 // 재고 데이터·알림 로직은 그대로라 true 로 바꾸면 바로 복구된다.
@@ -209,6 +210,8 @@ export default function GardenDashboard({
     const saved = localStorage.getItem('garden-board-store');
     if (saved === 'pangyo' || saved === 'yangjae') setStore(saved);
   }, []);
+  // 지점이 하나만 배정된 직원은 내 지점 화면으로 — 기기에 남은 선택보다 앞선다(lib/garden/home-store-client)
+  useHomeStore(setStore);
   const pickStore = (id: string) => {
     setStore(id as StoreId);
     localStorage.setItem('garden-board-store', id);

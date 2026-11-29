@@ -11,6 +11,7 @@ import PriceBandGuide from './PriceBandGuide';
 import BeanReceiveDialog from './BeanReceiveDialog';
 import { confirmedEnFor, receiveTodo } from '@/lib/garden/receive';
 import { toast } from '@/components/Toast';
+import { useHomeStore } from '@/lib/garden/home-store-client';
 
 // 인라인 스타일에서 참조할 midday 토큰 (HSL 변수)
 const C = {
@@ -54,7 +55,10 @@ export default function GardenService({
   const [store, setStore] = useState<StoreId>('yangjae');
   useEffect(() => {
     if (localStorage.getItem('garden-board-store') === 'pangyo') setStore('pangyo');
-  }, []); // 발주한 스탭이름 — 기록에 'OOO님'으로 표시
+  }, []);
+  // 지점이 하나만 배정된 직원은 내 지점 화면으로 — 기기에 남은 선택보다 앞선다(lib/garden/home-store-client)
+  useHomeStore(setStore);
+  // 발주한 스탭이름 — 기록에 'OOO님'으로 표시
   // 드롭다운 명단(스탭이름·로스팅사) — 설정에서 관리, 새 이름 저장 시 자동 추가
   const [options, setOptions] = useState<GardenOptions>({ staffNames: [], roasteries: [] });
   const [price, setPrice] = useState<number>(0);

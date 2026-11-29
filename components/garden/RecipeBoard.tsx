@@ -28,6 +28,7 @@ import { bypassOf, drinkG } from '@/lib/garden/bypass';
 import { starterRecipe } from '@/lib/garden/starter-recipe';
 import { pourName } from '@/lib/garden/pour-name';
 import { roastInfo } from '@/lib/garden/roast';
+import { useHomeStore } from '@/lib/garden/home-store-client';
 
 // 태블릿 레시피 보드 — 화면에 보이는 이름은 「필터커피 라인업」(2026-11-26 대표 지시, 코드 · 주소의 board 는 그대로).
 // 추출 흐름(2026-11-25 대표 결정):
@@ -107,6 +108,8 @@ export default function RecipeBoard() {
     if (saved === 'pangyo' || saved === 'yangjae') setStore(saved);
     localStorage.removeItem(STAFF_KEY);
   }, []);
+  // 지점이 하나만 배정된 직원은 내 지점 화면으로 — 기기에 남은 선택보다 앞선다(lib/garden/home-store-client)
+  useHomeStore(setStore);
   // 이름은 들어올 때마다 새로 고른다 — 기기에 남기지 않고, 보드로 돌아가면 지운다
   const pickStaff = (name: string) => setStaff(name);
   const closeFocus = () => {

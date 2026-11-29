@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { StoreId } from '@/lib/types';
 import { STORES } from '@/lib/types';
 import { matchScanToPending, receiveTodo, type ReceiveTarget } from '@/lib/garden/receive';
+import { useHomeStore } from '@/lib/garden/home-store-client';
 
 // 작업 보드 [원두 수령] — 지점을 고르고, 받은 봉투를 찍으면 그 지점의 수령 대기 발주 중 어느 것인지 찾아
 // 수령 창(BeanReceiveDialog)으로 넘긴다 (2026-11-19 대표 지시).
@@ -30,6 +31,8 @@ export default function BeanReceivePicker({
       /* 저장소 접근 불가 — 기본값 유지 */
     }
   }, []);
+  // 지점이 하나만 배정된 직원은 내 지점 화면으로 — 기기에 남은 선택보다 앞선다(lib/garden/home-store-client)
+  useHomeStore(setStore);
   const [scanning, setScanning] = useState(false);
   const [scanned, setScanned] = useState<ScanResult | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
