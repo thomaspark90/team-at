@@ -1,0 +1,114 @@
+'use client';
+
+import type { DripRecipe } from '@/lib/types';
+import { flavorGradient } from '@/lib/flavor-colors';
+import { bypassOf, drinkG } from '@/lib/garden/bypass';
+import { pourName } from '@/lib/garden/pour-name';
+
+// 추출 화면의 레시피 본문 — 노트 색 띠 · 큰 숫자 4개 · 붓기 표 · 메모 · 추출비/노트/추출 시간.
+// 한 잔 화면(BrewScreen)과 두 잔 나란히 화면(DualBrewScreen)이 같이 쓴다. 세로 간격은 부모(flex column gap)가 정한다.
+// narrow — 폭이 좁은 자리(휴대폰 · 두 잔 나란히의 한 칸): 큰 숫자를 2 × 2로, 노트는 아래 줄로 내린다.
+
+const rowGrid: React.CSSProperties = { display: 'grid', gridTemplateColumns: '1fr auto 88px', gap: 16, alignItems: 'baseline', padding: '13px 0' };
+
+export default function BrewRecipe({
+  r,
+  tasting,
+  meshText,
+  fallback = false,
+  narrow,
+}: {
+  r: DripRecipe;
+  tasting: string;
+  meshText: string | null; // 이 지점 분쇄도 표기
+  fallback?: boolean; // 판교 화면에서 양재천 레시피를 대신 보여주는 중
+  narrow: boolean;
+}) {
+  const ratio = r.doseG && r.waterG ? `1:${(r.waterG / r.doseG).toFixed(1)}` : null;
+  return (
+    <>
+      {/* 노트 색 — 보드 카드와 같은 얇은 띠 */}
+      <div className="bg-muted" style={{ height: 6, borderRadius: 999, flexShrink: 0, backgroundImage: flavorGradient(tasting) ?? undefined }} />
+
+      {fallback && (
+        <p className="text-caption text-muted-foreground" style={{ margin: '-8px 0 0' }}>
+          판교 레시피 없음 · 양재천 레시피 기준(분쇄도는 판교 환산)
+        </p>
+      )}
+
+      {/* 큰 숫자 한 줄(좁으면 2 × 2) — 숫자 위, 라벨은 아래 옅게 */}
+      <div className="tabular" style={{ display: 'grid', gridTemplateColumns: `repeat(${narrow ? 2 : 4}, minmax(0, 1fr))`, columnGap: 16, rowGap: 24 }}>
+        <Stat label="도징량" value={r.doseG != null ? `${r.doseG}g` : null} />
+        <Stat label="추출량" value={r.waterG != null ? `${r.waterG}g` : null} />
+        <Stat label="온도" value={r.tempC != null ? `${r.tempC}°` : null} />
+        <Stat label="분쇄도 EK43" value={meshText} warn={meshText === '재측정 필요'} />
+      </div>
+
+      {r.pours && r.pours.length > 0 && (
+        <div className="tabular text-title" style={{ display: 'flex', flexDirection: 'column', borderBottom: '1px solid var(--fc-line)' }}>
+          {r.pours.map((s, i) => {
+            const cum = r.pours!.slice(0, i + 1).reduce((a, x) => a + x.water, 0);
+            return (
+              <div key={i} style={{ ...rowGrid, borderTop: '1px solid var(--fc-line)' }}>
+                <span className="text-muted-foreground">
+                  {s.at ? `${s.at} ` : ''}
+                  {pourName(s.label, i)}
+                </span>
+                <span>{s.water}g</span>
+                <span className="text-muted-foreground" style={{ textAlign: 'right' }}>
+                  {cum}g
+                </span>
+              </div>
+            );
+          })}
+          {/* 가수 — 추출이 끝난 뒤 서버에 더하는 물. 오른쪽은 음료량(추출량 + 가수) */}
+          {bypassOf(r) > 0 && (
+            <div style={{ ...rowGrid, borderTop: '1px solid var(--fc-line)' }}>
+              <span className="text-muted-foreground">가수 (추출 후)</span>
+              <span>+{bypassOf(r)}g</span>
+              <span className="text-muted-foreground" style={{ textAlign: 'right' }}>
+                {drinkG(r) != null ? `${drinkG(r)}g` : ''}
+              </span>
+            </div>
+          )}
+        </div>
+      )}
+
+      {r.notes && (
+        <p className="text-body text-muted-foreground" style={{ whiteSpace: 'pre-wrap', margin: 0 }}>
+          {r.notes}
+        </p>
+      )}
+
+      {/* 추출비 · 노트 · 추출 시간 */}
+      <div
+        className="tabular text-body"
+        style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: 20, rowGap: 6 }}
+      >
+        <span style={{ whiteSpace: 'nowrap' }}>{ratio && `추출비: ${ratio}`}</span>
+        {tasting && (
+          <span className="text-muted-foreground" style={{ flex: narrow ? '1 0 100%' : 1, order: narrow ? 3 : 0, textAlign: narrow ? 'left' : 'center', wordBreak: 'keep-all' }}>
+            {tasting}
+          </span>
+        )}
+        <span style={{ whiteSpace: 'nowrap' }}>{r.totalTime && `추출 시간: ${r.totalTime}`}</span>
+      </div>
+    </>
+  );
+}
+
+function Stat({ label, value, warn = false }: { label: string; value: string | null; warn?: boolean }) {
+  return (
+    <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+      <div
+        className={warn ? 'text-body text-amber-600 dark:text-amber-500' : 'text-display'}
+        style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: 1.15 }}
+      >
+        {value ?? '—'}
+      </div>
+      <div className="text-caption text-muted-foreground" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        {label}
+      </div>
+    </div>
+  );
+}

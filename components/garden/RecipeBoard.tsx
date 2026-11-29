@@ -9,6 +9,8 @@ import BrewFeedbackPanel from '@/components/garden/BrewFeedbackPanel';
 import BoardBeanList from '@/components/garden/board/BoardBeanList';
 import BrewerPicker from '@/components/garden/board/BrewerPicker';
 import BrewScreen from '@/components/garden/board/BrewScreen';
+import DualBrewScreen, { type BrewCup } from '@/components/garden/board/DualBrewScreen';
+import PairPicker from '@/components/garden/board/PairPicker';
 import RecipeQuickEdit from '@/components/garden/RecipeQuickEdit';
 import SegmentControl from '@/components/nav/SegmentControl';
 import { toast } from '@/components/Toast';
@@ -28,7 +30,7 @@ import { roastInfo } from '@/lib/garden/roast';
 // 태블릿 레시피 보드 — 화면에 보이는 이름은 「필터커피 라인업」(2026-11-26 대표 지시, 코드 · 주소의 board 는 그대로).
 // 추출 흐름(2026-11-25 대표 결정):
 //   ① 보드에는 원두 이름만(BoardBeanList — 판매 중 위, 대기 중 아래 흐리게) → ② 원두를 누르면 그 줄 아래로 이름 버튼이 펼쳐진다(BrewerPicker, 2026-11-26 창 → 줄에서 펼치기)
-//   → ③ 레시피가 화면 전체에(BrewScreen, HOT · ICE 는 여기서) → ④ 추출 평가(레시피 카드 + 평가 카드) → ⑤ 저장하면 이름을 지우고 보드로.
+//   → ③ 레시피가 화면 전체에(BrewScreen, HOT · ICE 는 여기서. [＋ 함께 내리기]로 한 잔을 더 고르면 두 잔 나란히 DualBrewScreen) → ④ 추출 평가(레시피 카드 + 평가 카드) → ⑤ 저장하면 이름을 지우고 보드로.
 // 이름은 기기에 기억하지 않는다(공용 태블릿 — 앞사람 이름으로 평가가 남지 않게). 평가 없이 닫는 버튼은 없다.
 // 타이머 없음(저울 타이머 사용). 전체 편집은 필터커피 탭에서 — 보드는 보기 + 추출 평가 +
 // 추출 화면의 '의견 · 레시피 수정'(− / + 바로 수정, 2026-11-13) + 아직 없는 레시피를 처음 만드는 '레시피 설정'(준비 중 원두, 2026-11-25).
@@ -91,6 +93,9 @@ export default function RecipeBoard() {
   const [picking, setPicking] = useState<string | null>(null);
   // 들어온 원두 — brew: 추출 화면 / eval: 추출 평가 / edit: 의견 · 레시피 수정 / setup: 레시피 없는 원두의 레시피 설정(이름을 먼저 고르고 들어온다)
   const [focus, setFocus] = useState<{ beanKey: string; bt: BrewType; stage: 'brew' | 'eval' | 'edit' | 'setup' } | null>(null);
+  // 함께 내리는 두 번째 잔(2026-11-29 시안 A) — 추출 화면의 [＋ 함께 내리기]로 고른다. 있으면 추출 화면이 두 잔 나란히(DualBrewScreen)로 바뀐다.
+  // side 는 이 잔이 놓인 쪽. 평가 · 수정은 focus 의 잔에만 열리므로, 이 잔의 평가 · 수정을 누르면 focus 와 자리를 맞바꾼다(side 도 뒤집어 좌우는 그대로)
+  const [pair, setPair] = useState<{ beanKey: string; bt: BrewType; side: 'left' | 'right' } | null>(null);
   // 크게 보기에서 조절 중인 레시피 — 저장 전 값을 왼쪽 카드에 비춘다 (의견 · 레시피 수정 탭)
   const [preview, setPreview] = useState<DripRecipe | null>(null);
   const [archiveTab, setArchiveTab] = useState<ArchiveTab>('전체');
@@ -111,6 +116,7 @@ export default function RecipeBoard() {
   const pickStaff = (name: string) => setStaff(name);
   const closeFocus = () => {
     setFocus(null);
+    setPair(null);
     setPreview(null);
     setStaff('');
   };
@@ -614,6 +620,50 @@ export default function RecipeBoard() {
           // 추출 화면 — 저장된 레시피만 보여준다(없는 타입은 고를 수 없음)
           if (live && focus.stage === 'brew') {
             const rr = live[savedBt];
+            const opinionsOf = (b: BoardBean, t: BrewType) => {
+              const x = b[t];
+              return x ? feedback.filter((f) => f.beanKey === b.beanKey && f.brewType === t && f.store === store && f.recipeVersion === x.updatedAt).length : 0;
+            };
+            // 두 잔 나란히 — 함께 내리는 잔이 있고(같은 잔이 아니고) 두 레시피가 모두 살아 있을 때
+            const pairLive = pair && !(pair.beanKey === live.beanKey && pair.bt === savedBt) ? allLiveBeans.find((x) => x.beanKey === pair.beanKey) : undefined;
+            const pairR = pair && pairLive ? pairLive[pair.bt] : null;
+            if (pair && pairLive && pairR && rr) {
+              const cupOf = (b: BoardBean, t: BrewType, x: DripRecipe): BrewCup => ({
+                beanKey: b.beanKey,
+                bean: b.bean,
+                tasting: tastingByBean.get(b.beanKey) ?? '',
+                bt: t,
+                recipe: x,
+                meshText: storeMesh(x).text,
+                fallback: !!b.fallback[t],
+                practice: waitingSet.has(b.beanKey),
+                opinionCount: opinionsOf(b, t),
+              });
+              const main = cupOf(live, savedBt, rr);
+              const other = cupOf(pairLive, pair.bt, pairR);
+              const pairIdx = pair.side === 'right' ? 1 : 0;
+              // 그 잔을 focus 로 — 이미 focus 면 단계만, 함께 내리는 잔이면 자리를 맞바꾼다
+              const open = (i: 0 | 1, stage: 'eval' | 'edit') => {
+                if (i !== pairIdx) return setFocus({ beanKey: main.beanKey, bt: main.bt, stage });
+                setFocus({ beanKey: other.beanKey, bt: other.bt, stage });
+                setPair({ beanKey: main.beanKey, bt: main.bt, side: pair.side === 'right' ? 'left' : 'right' });
+              };
+              return (
+                <DualBrewScreen
+                  cups={pairIdx === 1 ? [main, other] : [other, main]}
+                  staff={staff}
+                  isMobile={isMobile}
+                  onBack={closeFocus}
+                  onClose={(i) => {
+                    // 그 잔만 닫는다 — 남은 잔은 평소 한 잔 화면으로
+                    if (i !== pairIdx) setFocus({ beanKey: other.beanKey, bt: other.bt, stage: 'brew' });
+                    setPair(null);
+                  }}
+                  onEdit={(i) => open(i, 'edit')}
+                  onFinish={(i) => open(i, 'eval')}
+                />
+              );
+            }
             return (
               <BrewScreen
                 bean={live.bean}
@@ -626,10 +676,22 @@ export default function RecipeBoard() {
                 recipes={{ hot: live.hot, ice: live.ice }}
                 fallback={live.fallback}
                 storeMesh={storeMesh}
-                opinionCount={
-                  rr
-                    ? feedback.filter((f) => f.beanKey === live.beanKey && f.brewType === savedBt && f.store === store && f.recipeVersion === rr.updatedAt).length
-                    : 0
+                opinionCount={opinionsOf(live, savedBt)}
+                headerExtra={
+                  <PairPicker
+                    // 같이 내릴 원두 — 판매 중이 위, 대기 중(연습)이 아래. 지금 내리는 잔(같은 원두 · 같은 타입)만 뺀다
+                    options={[...beans, ...waitingBeans]
+                      .map((b) => ({
+                        beanKey: b.beanKey,
+                        bean: b.bean,
+                        tasting: tastingByBean.get(b.beanKey) ?? '',
+                        types: BREW_TYPES.filter((t) => b[t] && !(b.beanKey === live.beanKey && t === savedBt)),
+                        practice: waitingSet.has(b.beanKey),
+                      }))
+                      .filter((o) => o.types.length > 0)}
+                    isMobile={isMobile}
+                    onPick={(beanKey, bt) => setPair({ beanKey, bt, side: 'right' })}
+                  />
                 }
                 suggest={Object.fromEntries(
                   BREW_TYPES.map((t) => {
@@ -759,6 +821,13 @@ export default function RecipeBoard() {
                   onSaved={(rec) => {
                     // 평가를 남기면 이름을 지우고 보드로 — 다음 사람은 원두와 이름을 새로 고른다
                     setFeedback((xs) => [...xs, rec]);
+                    // 함께 내리던 잔이 남아 있으면 그 잔의 추출 화면으로(이름은 그대로) — 그 잔의 평가까지 남기면 보드로
+                    if (pair && fromBrew) {
+                      setPreview(null);
+                      setFocus({ beanKey: pair.beanKey, bt: pair.bt, stage: 'brew' });
+                      setPair(null);
+                      return;
+                    }
                     closeFocus();
                   }}
                   floating={!full}
