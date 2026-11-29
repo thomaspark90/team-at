@@ -6,6 +6,7 @@ import type { BeanMeta, BrewFeedback, BrewType, DripRecipe, StoreId } from '@/li
 import { STORES } from '@/lib/types';
 import { flavorGradient } from '@/lib/flavor-colors';
 import BrewFeedbackPanel from '@/components/garden/BrewFeedbackPanel';
+import ArchiveIndex from '@/components/garden/board/ArchiveIndex';
 import BoardBeanList from '@/components/garden/board/BoardBeanList';
 import BrewerPicker from '@/components/garden/board/BrewerPicker';
 import BrewScreen from '@/components/garden/board/BrewScreen';
@@ -36,9 +37,7 @@ import { roastInfo } from '@/lib/garden/roast';
 // 추출 화면의 '의견 · 레시피 수정'(− / + 바로 수정, 2026-11-13) + 아직 없는 레시피를 처음 만드는 '레시피 설정'(준비 중 원두, 2026-11-25).
 // 레시피 카드(BoardCard, M2 2026-10-30)는 평가·수정 화면 왼쪽과 아카이브 크게 보기에서 쓴다.
 
-const PER_PAGE = 3; // 아카이브 칩 한 줄 개수: 태블릿 가로·PC — 모바일(폭 700px 이하) 1, 태블릿 세로(701~1023px) 2 (2026-11-02)
 const MOBILE_QUERY = '(max-width: 700px)';
-const NARROW_QUERY = '(max-width: 1023px)';
 const COMPACT_QUERY = '(max-width: 1140px)'; // 아이패드 미니 가로(1024·1133px) 이하 — 크게 보기를 화면 전체로 (2026-11-10)
 const STORE_KEY = 'garden-board-store'; // 기기별 지점 기억
 const STAFF_KEY = 'garden-board-staff'; // 옛 키 — 마지막 이름을 기억하던 시절의 값. 이제 기억하지 않으므로 열 때 지운다
@@ -319,28 +318,22 @@ export default function RecipeBoard() {
 
   // 모바일이면 한 페이지에 카드 1장 — 3장을 좁은 폭에 넣으면 글자가 세로로 쪼개진다
   const [isMobile, setIsMobile] = useState(false);
-  const [isNarrow, setIsNarrow] = useState(false); // 아이패드 세로 등 — 3장은 너무 좁아 2장
   const [isCompact, setIsCompact] = useState(false); // 아이패드 미니 등 작은 태블릿 — 크게 보기가 화면을 꽉 채운다
   useEffect(() => {
     const mq = window.matchMedia(MOBILE_QUERY);
-    const nq = window.matchMedia(NARROW_QUERY);
     const cq = window.matchMedia(COMPACT_QUERY);
     const on = () => {
       setIsMobile(mq.matches);
-      setIsNarrow(nq.matches);
       setIsCompact(cq.matches);
     };
     on();
     mq.addEventListener('change', on);
-    nq.addEventListener('change', on);
     cq.addEventListener('change', on);
     return () => {
       mq.removeEventListener('change', on);
-      nq.removeEventListener('change', on);
       cq.removeEventListener('change', on);
     };
   }, []);
-  const perPage = isMobile ? 1 : isNarrow ? 2 : PER_PAGE;
 
   const latestAligns = useMemo(
     () => ({
@@ -419,71 +412,42 @@ export default function RecipeBoard() {
           레시피를 불러오지 못했어요. 새로고침해 주세요.
         </p>
       )}
-      {/* 필터 커피 아카이브 — 국가별 묶음, 원두명 칩만 쫙 펼쳐 두고 누르면 보드 크기 카드로 크게 연다 */}
+      {/* 필터 커피 아카이브 — 인덱스 쪽처럼: 왼쪽 국가, 오른쪽 원두명 ····· 레시피 한 줄(ArchiveIndex). 줄을 누르면 보드 크기 카드로 크게 연다 */}
       {view === 'archive' && (
-        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '8px 20px 40px', display: 'flex', flexDirection: 'column', gap: 40 }}>
+        <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: isMobile ? '8px 16px 40px' : '8px 20px 40px' }}>
           {archiveSections.length === 0 && <p className="text-body text-muted-foreground">아카이브한 원두가 없어요.</p>}
-          {/* 국가 탭 — 전체 | 에티오피아 | 콜롬비아 | 과테말라 | 그 외 */}
           {archiveSections.length > 0 && (
-            <div style={{ display: 'flex', flexWrap: 'wrap', columnGap: 20, rowGap: 6 }}>
-              {ARCHIVE_TABS.map((t) => {
-                const n =
-                  t === '전체'
-                    ? archivedBeans.length
-                    : archivedBeans.filter((g) => archiveTabOf(countryOf(g.bean)) === t).length;
-                const on = archiveTab === t;
-                return (
-                  <button
-                    key={t}
-                    onClick={() => setArchiveTab(t)}
-                    disabled={n === 0}
-                    className={`text-body ${on ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'} disabled:opacity-30`}
-                    style={{ ...plainBtn, padding: '4px 0', borderBottom: `1px solid ${on ? 'hsl(var(--foreground))' : 'transparent'}`, cursor: n ? 'pointer' : 'default' }}
-                  >
-                    {t} <span className="tabular text-caption text-muted-foreground">{n}</span>
-                  </button>
-                );
-              })}
-            </div>
+            <ArchiveIndex
+              sections={archiveSections.filter(({ country }) => archiveTab === '전체' || archiveTabOf(country) === archiveTab)}
+              total={archivedBeans.length}
+              storeLabel={STORES.find((s) => s.id === store)?.short ?? ''}
+              meshText={(r) => storeMesh(r).text}
+              onOpen={setOpenArchived}
+              filter={
+                /* 국가 탭 — 전체 | 에티오피아 | 콜롬비아 | 과테말라 | 그 외 */
+                <div style={{ display: 'flex', flexWrap: 'wrap', columnGap: 20, rowGap: 6 }}>
+                  {ARCHIVE_TABS.map((t) => {
+                    const n =
+                      t === '전체'
+                        ? archivedBeans.length
+                        : archivedBeans.filter((g) => archiveTabOf(countryOf(g.bean)) === t).length;
+                    const on = archiveTab === t;
+                    return (
+                      <button
+                        key={t}
+                        onClick={() => setArchiveTab(t)}
+                        disabled={n === 0}
+                        className={`text-body ${on ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'} disabled:opacity-30`}
+                        style={{ ...plainBtn, padding: '4px 0', borderBottom: `1px solid ${on ? 'hsl(var(--foreground))' : 'transparent'}`, cursor: n ? 'pointer' : 'default' }}
+                      >
+                        {t} <span className="tabular text-caption text-muted-foreground">{n}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              }
+            />
           )}
-          {archiveSections
-            .filter(({ country }) => archiveTab === '전체' || archiveTabOf(country) === archiveTab)
-            .map(({ country, groups }) => (
-            <section key={country} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-                <h2 className="text-title font-medium" style={{ margin: 0 }}>{country}</h2>
-                <span className="tabular text-caption text-muted-foreground">{groups.length}종</span>
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: `repeat(${perPage}, minmax(0, 1fr))`, gap: 12 }}>
-                {groups.map((g) => (
-                  <div
-                    key={g.beanKey}
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => setOpenArchived(g.beanKey)}
-                    onKeyDown={(e) => e.key === 'Enter' && setOpenArchived(g.beanKey)}
-                    className="rounded-md bg-background shadow-soft"
-                    style={{ display: 'flex', alignItems: 'baseline', gap: 12, padding: '20px 24px', cursor: 'pointer', minWidth: 0, outline: 'none' }}
-                  >
-                    <span className="text-title font-medium" style={{ flex: 1, minWidth: 0, wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
-                      {g.bean}
-                    </span>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setArchived(g.beanKey, g.bean, false);
-                      }}
-                      className="text-caption text-muted-foreground hover:text-foreground"
-                      style={{ ...plainBtn, flexShrink: 0 }}
-                      title="필터커피 라인업으로 되돌리기"
-                    >
-                      되돌리기
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </section>
-          ))}
         </div>
       )}
 

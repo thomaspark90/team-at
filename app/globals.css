@@ -2,7 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Freesentation (freesentation.blog, OFL) — 셀프호스팅, 실사용 웨이트 400/500만 */
+/* Freesentation (freesentation.blog, OFL) — 셀프호스팅, 실사용 웨이트 400/500. 300 은 필터 커피 아카이브 인덱스의 레시피 숫자(.fc-index-val)에만(2026-11-29) */
+@font-face {
+  font-family: 'Freesentation';
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/Freesentation-3Light.woff2') format('woff2');
+}
 @font-face {
   font-family: 'Freesentation';
   font-weight: 400;
@@ -714,6 +721,174 @@ button.fc-need:hover {
 /* 대기 중 원두 — 줄 안의 것(색 막대 · 이름 · 로스팅일 · 오른쪽 글자 · 화살표)을 모두 투명도 50%로. 구분선은 그대로 */
 .fc-beanrow-wait > * {
   opacity: 0.5;
+}
+/* 필터 커피 아카이브 — 인덱스 쪽(2026-11-29 대표 지시, 레퍼런스: NASA 그래픽 표준 매뉴얼 목차). components/garden/board/ArchiveIndex.tsx
+   왼쪽 단 = 번호 + 국가, 오른쪽 단 = 원두명 ····· 레시피. 묶음 위에 가는 괘선 하나, 카드·그림자 없음 */
+.fc-index {
+  /* 한 장 전체가 격자 하나 — 국가 | 번호 | 원두명 ····· | HOT·ICE | 레시피. 묶음·줄은 subgrid 로 이 세로줄을 그대로 물려받아
+     HOT·ICE 와 레시피 첫 글자가 묶음이 달라도 한 줄로 선다(가수가 붙어 긴 줄이 있어도 밀리지 않는다) */
+  display: grid;
+  grid-template-columns: 190px 44px minmax(0, 1fr) 38px repeat(6, max-content);
+  max-width: 1080px;
+  margin: 0 auto;
+}
+.fc-index-sec {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: start;
+  padding: 12px 0 30px;
+  border-top: 1px solid hsl(var(--foreground));
+}
+.fc-index-sec > :first-child {
+  grid-column: 1;
+  padding-right: 28px;
+}
+.fc-index-sec > :last-child {
+  grid-column: 2 / -1;
+}
+.fc-index-head {
+  border-top: 0;
+  padding: 8px 0 44px;
+}
+.fc-index-sec > h2 {
+  padding-top: 7px;
+}
+.fc-index-rows,
+.fc-index-row,
+.fc-index-line {
+  display: grid;
+  grid-template-columns: subgrid;
+}
+.fc-index-rows {
+  min-width: 0;
+}
+.fc-index-row,
+.fc-index-line {
+  grid-column: 1 / -1;
+}
+.fc-index-row {
+  padding: 7px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.fc-index-row:hover {
+  background-color: var(--fc-shade);
+}
+.fc-index-row:active {
+  background-color: var(--fc-shade-strong);
+}
+.fc-index-line {
+  align-items: baseline;
+  line-height: 1.5;
+}
+/* 원두명 + 점선 — 격자의 넓은 칸 하나를 같이 쓴다. 둘째 줄(ICE)은 이름 없이 점선만 */
+.fc-index-lead {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+}
+.fc-index-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.fc-index-dots {
+  flex: 1 1 24px;
+  min-width: 24px;
+  margin: 0 12px 0 8px;
+  border-bottom: 1px dotted hsl(var(--muted-foreground) / 0.7);
+}
+.fc-index-lead > .fc-index-dots:first-child {
+  margin-left: 0;
+}
+.fc-index-val {
+  font-weight: 300; /* 원두명(400)보다 한 단계 가볍게 */
+  white-space: nowrap;
+}
+/* 값 칸 — 도징량 | 총 추출량 | 온도 | Mesh | 시간 | 기타. 칸 사이는 왼쪽 여백으로 띄운다(첫 칸은 HOT·ICE 바로 옆) */
+.fc-index-c {
+  padding-left: 30px;
+}
+.fc-index-c-dose {
+  padding-left: 0;
+}
+/* 값 칸 이름 — 맨 위 한 줄. 격자의 값 칸(5~10번째)에 그대로 올라선다 */
+.fc-index-cols {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  padding-bottom: 8px;
+}
+.fc-index-cols > .fc-index-c-dose {
+  grid-column: 5;
+}
+@media (max-width: 700px) {
+  .fc-index,
+  .fc-index-rows {
+    display: block;
+  }
+  .fc-index-sec {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 6px;
+    padding-bottom: 22px;
+  }
+  .fc-index-sec > :first-child,
+  .fc-index-sec > :last-child {
+    grid-column: 1;
+    padding-right: 0;
+  }
+  .fc-index-head {
+    padding-bottom: 32px;
+  }
+  .fc-index-row {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+  .fc-index-cols {
+    display: none;
+  }
+  .fc-index-line {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 12px;
+  }
+  .fc-index-num {
+    flex: 0 0 24px;
+  }
+  .fc-index-lead {
+    flex: 1 1 calc(100% - 36px);
+  }
+  .fc-index-line:not(:first-child) > .fc-index-num,
+  .fc-index-line:not(:first-child) > .fc-index-lead {
+    display: none;
+  }
+  .fc-index-dots {
+    display: none;
+  }
+  .fc-index-type {
+    flex: 0 0 26px;
+    margin-left: 36px;
+  }
+  .fc-index-c {
+    padding-left: 0;
+  }
+  .fc-index-c:empty {
+    display: none;
+  }
+  .fc-index-c-mesh:not(:empty)::before {
+    content: 'Mesh ';
+  }
+  .fc-index-val {
+    white-space: normal;
+  }
 }
 /* 레시피 보드 오른쪽 아래 고정 버튼 「아카이브 N」 — 화면의 주 버튼이 아니라 흰 알약 + 옅은 그림자, 아이콘 없음.
    크게 보기·이름 창(z-50)보다 아래라 그 창이 뜨면 가려진다 */
