@@ -79,7 +79,8 @@ export default function BrewScreen({
         </button>
         <h1
           className="text-title font-medium"
-          style={{ margin: 0, flex: isMobile ? '1 0 100%' : 1, order: isMobile ? 3 : 0, minWidth: 0, lineHeight: 1.3, wordBreak: 'keep-all', overflowWrap: 'anywhere' }}
+          // 휴대폰은 원두명을 둘째 줄로 — [＋ 함께 내리기]가 있으면 그 줄 오른쪽에 버튼 자리를 남긴다
+          style={{ margin: 0, flex: isMobile ? (headerExtra ? '1 0 calc(100% - 140px)' : '1 0 100%') : 1, order: isMobile ? 3 : 0, minWidth: 0, lineHeight: 1.3, wordBreak: 'keep-all', overflowWrap: 'anywhere' }}
         >
           {bean}
         </h1>
@@ -111,7 +112,7 @@ export default function BrewScreen({
             </button>
           ))}
         </div>
-        {headerExtra}
+        {headerExtra && <div style={{ flexShrink: 0, order: isMobile ? 4 : 0 }}>{headerExtra}</div>}
         {practice && (
           <span className="fc-practice text-caption" title="대기 중(판매 전) 원두 — 레시피 세팅 · 연습 추출">
             연습

@@ -70,8 +70,9 @@ export default function DualBrewScreen({
         style={{
           flex: 1,
           minHeight: 0,
-          display: 'grid',
-          gridTemplateColumns: isMobile ? 'minmax(0, 1fr)' : 'minmax(0, 1fr) minmax(0, 1fr)',
+          // 휴대폰은 격자를 쓰지 않는다 — 높이가 정해진 격자에서 칸 높이가 줄어 두 잔이 겹쳤다(2026-11-29). 그냥 위아래로 흘려 스크롤
+          display: isMobile ? 'block' : 'grid',
+          gridTemplateColumns: isMobile ? undefined : 'minmax(0, 1fr) minmax(0, 1fr)',
           gridTemplateRows: isMobile ? undefined : 'minmax(0, 1fr)',
           overflowY: isMobile ? 'auto' : 'hidden',
         }}
@@ -86,7 +87,7 @@ export default function DualBrewScreen({
                 display: 'flex',
                 flexDirection: 'column',
                 minWidth: 0,
-                minHeight: 0,
+                minHeight: isMobile ? undefined : 0,
                 padding: `4px ${pad}px 0`,
                 ...(i === 1 ? (isMobile ? { borderTop: line, marginTop: 12, paddingTop: 16 } : { borderLeft: line }) : {}),
               }}
