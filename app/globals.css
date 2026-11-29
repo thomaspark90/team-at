@@ -861,6 +861,27 @@ button.fc-need:hover {
 .fc-index-cols > .fc-index-c-dose {
   grid-column: 5;
 }
+/* 태블릿 세로(701~1023px) — 국가 단을 옆에 두면 원두명 칸이 90px 남짓으로 찌그러진다(2026-11-29 실화면 확인).
+   국가는 묶음 위로 올리고, 값 칸 사이도 조금 좁혀 원두명에 폭을 준다. 값 칸 세로 정렬과 칸 이름 줄은 그대로 */
+@media (min-width: 701px) and (max-width: 1023px) {
+  .fc-index {
+    grid-template-columns: 0 40px minmax(0, 1fr) 38px repeat(6, max-content);
+  }
+  .fc-index-sec > :first-child {
+    grid-column: 1 / -1;
+    padding-right: 0;
+    padding-bottom: 10px;
+  }
+  .fc-index-head > :first-child {
+    padding-bottom: 6px;
+  }
+  .fc-index-c {
+    padding-left: 22px;
+  }
+  .fc-index-c-dose {
+    padding-left: 0;
+  }
+}
 @media (max-width: 700px) {
   .fc-index,
   .fc-index-rows {
