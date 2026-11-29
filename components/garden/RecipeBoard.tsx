@@ -643,14 +643,14 @@ export default function RecipeBoard() {
                 opinionCount={opinionsOf(live, savedBt)}
                 headerExtra={
                   <PairPicker
-                    // 같이 내릴 원두 — 판매 중이 위, 대기 중(연습)이 아래. 지금 내리는 잔(같은 원두 · 같은 타입)만 뺀다
-                    options={[...beans, ...waitingBeans]
+                    // 같이 내릴 원두 — 판매 중인 원두만(대기 중 원두는 나오지 않는다, 2026-11-29 대표 지시). 지금 내리는 잔(같은 원두 · 같은 타입)은 뺀다
+                    options={beans
                       .map((b) => ({
                         beanKey: b.beanKey,
                         bean: b.bean,
                         tasting: tastingByBean.get(b.beanKey) ?? '',
                         types: BREW_TYPES.filter((t) => b[t] && !(b.beanKey === live.beanKey && t === savedBt)),
-                        practice: waitingSet.has(b.beanKey),
+                        practice: false,
                       }))
                       .filter((o) => o.types.length > 0)}
                     isMobile={isMobile}
