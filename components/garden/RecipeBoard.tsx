@@ -19,7 +19,8 @@ import { toast } from '@/components/Toast';
 import type { GrinderProfiles } from '@/lib/grinder-calibration';
 import { convertDial, pangyoDialText } from '@/lib/grinder-calibration';
 import { latestAlignmentDate, type AlignmentEvent } from '@/lib/grinder-alignments';
-import { ETC, countryOf, isBeanArchived, resolveTasting } from '@/lib/garden/bean-groups';
+import { ETC, applyArchive, countryOf, isBeanArchived, resolveTasting } from '@/lib/garden/bean-groups';
+import { lotLabeler } from '@/lib/garden/lots';
 import { recipesForStore, sameRecipeSlot } from '@/lib/garden/recipe-store';
 import { addWaitingStores, storesNewlyShowingBean } from '@/lib/garden/bean-waiting';
 import { brewOnStyle } from '@/lib/garden/brew-colors';
@@ -194,7 +195,7 @@ export default function RecipeBoard() {
     });
     const archived = (g: BoardBean) => {
       const at = latestPurchaseAt[g.beanKey];
-      return isBeanArchived(metaByBean.get(g.beanKey), at ? { createdAt: at } : undefined);
+      return isBeanArchived(metaByBean.get(g.beanKey), at ? { createdAt: at } : undefined, store);
     };
     return [all.filter((g) => !archived(g)), all.filter(archived)];
   }, [recipes, beanMetas, latestPurchaseAt, store]);
@@ -212,10 +213,10 @@ export default function RecipeBoard() {
     const has = new Set(recipes.map((r) => r.beanKey));
     const metaByBean = new Map(beanMetas.map((b) => [b.beanKey, b]));
     return Object.entries(purchaseBean)
-      .filter(([k]) => !has.has(k) && !isBeanArchived(metaByBean.get(k), latestPurchaseAt[k] ? { createdAt: latestPurchaseAt[k] } : undefined))
+      .filter(([k]) => !has.has(k) && !isBeanArchived(metaByBean.get(k), latestPurchaseAt[k] ? { createdAt: latestPurchaseAt[k] } : undefined, store))
       .map(([beanKey, bean]) => ({ beanKey, bean, orderedAt: latestPurchaseAt[beanKey] ?? '' }))
       .sort((a, b) => b.orderedAt.localeCompare(a.orderedAt));
-  }, [recipes, beanMetas, purchaseBean, latestPurchaseAt]);
+  }, [recipes, beanMetas, purchaseBean, latestPurchaseAt, store]);
 
   // 아카이브(인덱스)에 싣는 원두 — 품절뿐 아니라 판매 중 · 대기 중 · 레시피 없는 원두까지 전부(2026-11-29 대표 지시).
   // 국가 가나다순(기타 맨 뒤), 국가 안에서는 최근 수정순 — 레시피 없는 원두는 수정 시각이 없어 맨 뒤. tag 는 이름 옆 상태 글자(품절은 비움)
@@ -252,19 +253,20 @@ export default function RecipeBoard() {
     return out;
   }, [indexBeans]);
 
-  // 소진 → 필터 커피 아카이브(보관) / 아카이브에서 되돌리기. 낙관적으로 반영하고 실패하면 되돌린다
+  // 품절 → 필터 커피 아카이브(보관) / 아카이브에서 되돌리기 — 이 지점만(2026-11-29: 한 지점의 품절이 다른 지점 라인업을 내리지 않게).
+  // 낙관적으로 반영하고 실패하면 되돌린다
   const setArchived = async (beanKey: string, bean: string, archived: boolean) => {
     const prev = beanMetas;
-    const at = archived ? new Date().toISOString() : null;
+    const now = new Date().toISOString();
     setBeanMetas((ms) =>
       ms.some((m) => m.beanKey === beanKey)
-        ? ms.map((m) => (m.beanKey === beanKey ? { ...m, archivedAt: at } : m))
-        : [...ms, { beanKey, bean, tasting: '', archivedAt: at, updatedAt: at ?? '' }]
+        ? ms.map((m) => (m.beanKey === beanKey ? { ...m, ...applyArchive(m, archived, store, now) } : m))
+        : [...ms, { beanKey, bean, tasting: '', ...applyArchive(undefined, archived, store, now), updatedAt: now }]
     );
     const res = await fetch('/api/garden-beans', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ beanKey, bean, archived }),
+      body: JSON.stringify({ beanKey, bean, archived, store }),
     }).catch(() => null);
     if (!res?.ok) {
       setBeanMetas(prev);
@@ -319,10 +321,16 @@ export default function RecipeBoard() {
     for (const b of beanMetas) m.set(b.beanKey, resolveTasting(b, m.get(b.beanKey)));
     return m;
   }, [beanMetas, purchaseTasting]);
-  // 보드 한 줄 — 오른쪽 글자는 이 지점에서 볼 수 있는 레시피 타입, 로스팅일은 최근 발주 기준(필터커피 화면의 D+ 와 같은 값)
+  // 화면에 보이는 이름 — 같은 원두의 발주분이 두 줄 이상 함께 있을 때만 뒤에 로스팅일(수령 전이면 발주일)을 붙인다.
+  // 저장하는 값(레시피 · 평가 · 메타의 bean)은 접미사 없는 원래 이름 그대로 — 여기는 표시 전용
+  const labelOf = useMemo(() => {
+    const label = lotLabeler([...allLiveBeans.map((g) => g.beanKey), ...pendingBeans.map((p) => p.beanKey)]);
+    return (beanKey: string, bean: string) => label(beanKey, bean, purchaseRoast[beanKey]);
+  }, [allLiveBeans, pendingBeans, purchaseRoast]);
+  // 보드 한 줄 — 오른쪽 글자는 이 지점에서 볼 수 있는 레시피 타입, 로스팅일은 그 발주분 기준(필터커피 화면의 D+ 와 같은 값)
   const rowOf = (g: BoardBean) => ({
     beanKey: g.beanKey,
-    bean: g.bean,
+    bean: labelOf(g.beanKey, g.bean),
     tasting: tastingByBean.get(g.beanKey) ?? '',
     types: BREW_TYPES.filter((t) => g[t]),
     roast: roastInfo(purchaseRoast[g.beanKey]),
@@ -512,7 +520,7 @@ export default function RecipeBoard() {
           selling={beans.map(rowOf)}
           waiting={[
             ...waitingBeans.map(rowOf),
-            ...pendingBeans.map((p) => ({ beanKey: p.beanKey, bean: p.bean, tasting: tastingByBean.get(p.beanKey) ?? '', types: [], roast: roastInfo(purchaseRoast[p.beanKey]) })),
+            ...pendingBeans.map((p) => ({ beanKey: p.beanKey, bean: labelOf(p.beanKey, p.bean), tasting: tastingByBean.get(p.beanKey) ?? '', types: [], roast: roastInfo(purchaseRoast[p.beanKey]) })),
           ]}
           isMobile={isMobile}
           openKey={picking}
@@ -603,7 +611,7 @@ export default function RecipeBoard() {
             if (pair && pairLive && pairR && rr) {
               const cupOf = (b: BoardBean, t: BrewType, x: DripRecipe): BrewCup => ({
                 beanKey: b.beanKey,
-                bean: b.bean,
+                bean: labelOf(b.beanKey, b.bean),
                 tasting: tastingByBean.get(b.beanKey) ?? '',
                 bt: t,
                 types: BREW_TYPES.filter((y) => b[y]),
@@ -641,7 +649,7 @@ export default function RecipeBoard() {
             }
             return (
               <BrewScreen
-                bean={live.bean}
+                bean={labelOf(live.beanKey, live.bean)}
                 tasting={tastingByBean.get(live.beanKey) ?? ''}
                 store={store}
                 staff={staff}
@@ -658,7 +666,7 @@ export default function RecipeBoard() {
                     options={beans
                       .map((b) => ({
                         beanKey: b.beanKey,
-                        bean: b.bean,
+                        bean: labelOf(b.beanKey, b.bean),
                         tasting: tastingByBean.get(b.beanKey) ?? '',
                         types: BREW_TYPES.filter((t) => b[t]),
                         practice: false,
@@ -739,6 +747,7 @@ export default function RecipeBoard() {
               <div onClick={(e) => e.stopPropagation()} style={box}>
                 <BoardCard
                   g={shown}
+                  label={labelOf(g.beanKey, g.bean)}
                   store={store}
                   tasting={tastingByBean.get(g.beanKey) ?? ''}
                   storeMesh={storeMesh}
@@ -847,8 +856,10 @@ function BoardCard({
   onDeleteRecord,
   unsaved,
   noActions = false,
+  label,
 }: {
   g: BoardBean;
+  label?: string; // 화면에 보일 이름 — 같은 원두의 발주분이 함께 있을 때 접미사가 붙은 이름. 없으면 g.bean
   store: StoreId;
   tasting: string;
   storeMesh: (r: DripRecipe) => { text: string | null; value: number | null };
@@ -906,7 +917,7 @@ function BoardCard({
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
           {/* 원두명은 자르지 않고 줄바꿈 — 한글은 어절 단위(keep-all) */}
           <p className="text-title font-medium" style={{ flex: 1, minWidth: 0, margin: 0, lineHeight: 1.35, wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
-            {g.bean}
+            {label ?? g.bean}
           </p>
           {/* 소진 — 못 팔게 되면 필터 커피 아카이브로 (레시피·이력·평가는 유지, 레시피 탭에서 되돌릴 수 있음) */}
           {noActions ? null : archived && confirmArchive ? (

@@ -63,10 +63,17 @@ export default function BeanReceiveDialog({
       if (x.beanNameEn) setBeanEn(x.beanNameEn);
       if (x.roastDate && !roastDate) setRoastDate(x.roastDate);
       const got = [x.beanNameEn && '영문명', x.roastDate && !roastDate && '로스팅 날짜'].filter(Boolean);
+      // 날짜 칸이 비어 있는데 봉투에서도 못 읽었으면 직접 넣으라고 알려 준다 — 비워 두면 라인업의 D+ 가 발주일+1 추정으로 나온다
+      const dateMissing = !roastDate && !x.roastDate;
       setMsg(
         got.length
-          ? { text: `${got.join(' · ')}을(를) 읽었어요. 봉투와 철자를 대조한 뒤 저장해 주세요.` }
-          : { text: '봉투에서 영문 표기를 읽지 못했어요. 라벨이 잘 보이게 다시 찍거나 직접 입력해 주세요.', error: true }
+          ? {
+              text: `${got.join(' · ')}을(를) 읽었어요. 봉투와 철자를 대조한 뒤 저장해 주세요.${
+                dateMissing ? ' 로스팅 날짜는 읽지 못했어요 — 위 칸에 직접 입력해 주세요.' : ''
+              }`,
+              error: dateMissing,
+            }
+          : { text: '봉투에서 영문 표기 · 로스팅 날짜를 읽지 못했어요. 라벨이 잘 보이게 다시 찍거나 직접 입력해 주세요.', error: true }
       );
     } catch (e) {
       setMsg({ text: (e as Error).message, error: true });

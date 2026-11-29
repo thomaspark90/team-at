@@ -7,6 +7,7 @@ import { logActivity } from '@/lib/finance/activity';
 import { notifyBeanStockLow } from '@/lib/notify';
 import { requireGardenTab } from '@/lib/access/guard';
 import { afterResponse } from '@/lib/after-response';
+import { applyArchive } from '@/lib/garden/bean-groups';
 
 const DATA_PATH = 'data/garden-beans.json';
 
@@ -92,11 +93,12 @@ export async function POST(req: Request) {
 
   // 보관 — true 면 지금 시각으로 보관, false 면 해제, 안 보내면 기존 값 유지
   const archiveTouched = typeof body.archived === 'boolean';
-  const archivedAt = archiveTouched
-    ? body.archived
-      ? new Date().toISOString()
-      : null
-    : prev?.archivedAt ?? null;
+  // 품절은 지점별(2026-11-29) — { archived, store } 로 오면 그 지점만. store 없이 오면 두 지점 공통(장부 화면 · 새로 고침 전 옛 화면)
+  const archiveStore: StoreId | undefined = STORE_IDS.includes(body.store) ? body.store : undefined;
+  const { archivedAt, archivedByStore } = archiveTouched
+    ? applyArchive(prev, body.archived, archiveStore, new Date().toISOString())
+    : { archivedAt: prev?.archivedAt ?? null, archivedByStore: prev?.archivedByStore ?? {} };
+  const anyArchived = !!archivedAt || Object.keys(archivedByStore).length > 0;
 
   // 판매 대기 — { waiting: { store, on } } 로 지점 하나씩 켜고 끈다. 안 보내면 기존 값 유지
   const waitingTouched = body.waiting != null && STORE_IDS.includes(body.waiting.store);
@@ -108,7 +110,7 @@ export async function POST(req: Request) {
 
   const allFull = STORE_IDS.every((id) => stockByStore[id] === 100);
   const rest = store.beans.filter((b) => b.beanKey !== body.beanKey);
-  if (tasting || tastingEdited || !allFull || archivedAt || waitingStores.length > 0) {
+  if (tasting || tastingEdited || !allFull || anyArchived || waitingStores.length > 0) {
     const meta: BeanMeta = {
       beanKey: body.beanKey,
       bean: body.bean,
@@ -119,6 +121,7 @@ export async function POST(req: Request) {
       // 구버전 호환 — 재고 0% 지점을 소진으로 함께 기록
       soldoutStores: STORE_IDS.filter((id) => stockByStore[id] === 0),
       archivedAt,
+      ...(Object.keys(archivedByStore).length > 0 ? { archivedByStore } : {}),
       updatedAt: new Date().toISOString(),
       updatedBy: user.email ?? '',
     };
@@ -139,9 +142,9 @@ export async function POST(req: Request) {
           ? `가든서비스 원두 판매 대기 · ${STORES.find((s) => s.id === body.waiting.store)?.short}`
           : `가든서비스 원두 판매 시작 · ${STORES.find((s) => s.id === body.waiting.store)?.short}`
         : archiveTouched
-        ? archivedAt
-          ? '가든서비스 원두 보관'
-          : '가든서비스 원두 보관 해제'
+        ? body.archived
+          ? `가든서비스 원두 보관${archiveStore ? ` · ${STORES.find((s) => s.id === archiveStore)?.short}` : ''}`
+          : `가든서비스 원두 보관 해제${archiveStore ? ` · ${STORES.find((s) => s.id === archiveStore)?.short}` : ''}`
         : stockChanged
         ? '가든서비스 원두 재고량 변경'
         : tasting

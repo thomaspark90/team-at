@@ -7,7 +7,7 @@ import { STORES, STOCK_LEVELS, stockOf } from '@/lib/types';
 import { roastInfo, restStage, restTitle } from '@/lib/garden/roast';
 import { restClass } from './rest-class';
 import BrewerEditLink from './BrewerEditLink';
-import { costPerCup, normalize } from '@/lib/pricing';
+import { costPerCup } from '@/lib/pricing';
 import { currentCost } from '@/lib/garden/brew-cost';
 import { applyPreset, presetById } from '@/lib/drip-presets';
 import { flavorGradient } from '@/lib/flavor-colors';
@@ -17,6 +17,7 @@ import { convertDial, pangyoDialText } from '@/lib/grinder-calibration';
 import { latestAlignmentDate, type AlignmentEvent } from '@/lib/grinder-alignments';
 import { fmtDate } from '@/lib/garden/format';
 import { ETC, countryOf, isBeanArchived, resolveTasting } from '@/lib/garden/bean-groups';
+import { beanKeyOf, previousLotRecipe } from '@/lib/garden/lots';
 import { recipeChanges, recipeEditor, recipesForStore, sameRecipeSlot } from '@/lib/garden/recipe-store';
 import { recentDefaults } from '@/lib/garden/recent-defaults';
 import { POUR_COUNT_OPTS, pourCountOf, withPourCount, withPourDelta, withTotalWater } from '@/lib/garden/pour-count';
@@ -297,7 +298,7 @@ export default function GardenDashboard({
   const latestByBean = useMemo(() => {
     const m = new Map<string, PurchaseRecord>();
     for (const r of purchases) {
-      const k = normalize(r.bean);
+      const k = beanKeyOf(r); // 발주분 단위 — 재발주분은 장부에서도 별도 줄(lib/garden/lots)
       const cur = m.get(k);
       if (!cur || r.createdAt.localeCompare(cur.createdAt) > 0) m.set(k, r);
     }
@@ -335,7 +336,7 @@ export default function GardenDashboard({
     for (const r of purchases) {
       const t = r.tastingNotes?.trim();
       if (!t) continue;
-      const k = normalize(r.bean);
+      const k = beanKeyOf(r);
       if (!at.has(k) || r.createdAt.localeCompare(at.get(k)!) > 0) {
         at.set(k, r.createdAt);
         m.set(k, t);
@@ -429,7 +430,7 @@ export default function GardenDashboard({
     };
     const rows = [
       ...activeGroups.map((g) => rowOf(g.beanKey, g.bean, g)),
-      ...unsetBeans.map((rec) => rowOf(normalize(rec.bean), rec.bean, null)),
+      ...unsetBeans.map((rec) => rowOf(beanKeyOf(rec), rec.bean, null)),
     ];
     const need = (r: LedgerRow) => (!r.ice || !r.hot || r.priceNeeded ? 1 : 0);
     return rows.sort((a, b) => need(b) - need(a) || (b.orderDate ?? '').localeCompare(a.orderDate ?? ''));
@@ -444,8 +445,8 @@ export default function GardenDashboard({
 
   // 미설정 원두 목록에서 제거 — 최신 건만 지우면 이전 발주가 다시 노출되므로 해당 원두 기록 전체 삭제
   const deleteUnsetBean = async (rec: PurchaseRecord) => {
-    const k = normalize(rec.bean);
-    const targets = purchases.filter((r) => normalize(r.bean) === k);
+    const k = beanKeyOf(rec);
+    const targets = purchases.filter((r) => beanKeyOf(r) === k);
     if (!window.confirm(`'${rec.bean}' 발주 기록 ${targets.length}건을 삭제할까요?`)) return;
     setDeletingBean(k);
     try {
@@ -506,7 +507,15 @@ export default function GardenDashboard({
     else if (yangjae) {
       const pg = yangjae.pangyoMesh ?? (yangjae.grindMesh != null ? convertDial(grinderProfiles, 'yangjae', 'pangyo', yangjae.grindMesh) : null);
       base = { ...draftFromRecipe(yangjae), store: 'pangyo', grindMesh: pg != null ? meshFmt(pg) : '' };
-    } else base = defaultDraft(beanKey, bean, brewType, store);
+    } else {
+      // 재발주분 — 이전 발주분의 레시피를 시작값으로(저장 전까지는 '레시피 없음'으로 남는다, 2026-11-29)
+      const prev = previousLotRecipe(recipes, beanKey, brewType, store);
+      if (prev) {
+        const r = prev.recipe;
+        const pg = r.pangyoMesh ?? (r.grindMesh != null ? convertDial(grinderProfiles, 'yangjae', 'pangyo', r.grindMesh) : null);
+        base = { ...draftFromRecipe(r), beanKey, bean, store, ...(prev.fallback ? { grindMesh: pg != null ? meshFmt(pg) : '' } : {}) };
+      } else base = defaultDraft(beanKey, bean, brewType, store);
+    }
     setDraft({ ...base, tasting: tastingByBean.get(beanKey) ?? '' });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -1206,7 +1215,7 @@ export default function GardenDashboard({
             </span>
             <span style={{ flex: 1 }} />
             <button
-              onClick={() => startUnsetSetup(normalize(rec.bean), rec.bean)}
+              onClick={() => startUnsetSetup(beanKeyOf(rec), rec.bean)}
               className="ta-btn"
               style={{ height: 30, paddingLeft: 12, paddingRight: 12, fontSize: 13, flexShrink: 0 }}
             >
@@ -1214,7 +1223,7 @@ export default function GardenDashboard({
             </button>
             <button
               onClick={() => deleteUnsetBean(rec)}
-              disabled={deletingBean === normalize(rec.bean)}
+              disabled={deletingBean === beanKeyOf(rec)}
               title="발주 기록 삭제"
               className="text-muted-foreground hover:text-foreground"
               style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 13, flexShrink: 0, padding: 6, margin: -6 }}
@@ -1509,7 +1518,7 @@ export default function GardenDashboard({
               onSetup={(r, bt) => openEditor(r.beanKey, r.bean, bt)}
               onSetupBoth={(r) => startUnsetSetup(r.beanKey, r.bean)}
               onDeleteUnset={(r) => {
-                const rec = unsetBeans.find((x) => normalize(x.bean) === r.beanKey);
+                const rec = unsetBeans.find((x) => beanKeyOf(x) === r.beanKey);
                 if (rec) deleteUnsetBean(rec);
               }}
               deleting={deletingBean}

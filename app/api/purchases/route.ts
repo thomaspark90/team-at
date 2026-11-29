@@ -1,3 +1,4 @@
+import { lotForNewPurchase } from '@/lib/garden/lots';
 import { NextResponse } from 'next/server';
 import type { PurchaseRecord } from '@/lib/types';
 import { purchaseRecords } from '@/lib/blob-records';
@@ -93,6 +94,12 @@ export async function POST(req: Request) {
     kstDay(r.createdAt) === kstDay(record.createdAt);
   const allRecords = await purchaseRecords.readAll();
   const replaced = allRecords.filter(dup);
+  // 발주분(lot) — 같은 원두를 다른 날 다시 발주하면 따로 센다(라인업 · 장부에 별도 줄, lib/garden/lots.ts).
+  // 같은 날 재저장(대체)이면 대체되는 기록의 발주분을 그대로 이어받는다.
+  {
+    const lot = replaced.length > 0 ? replaced.at(-1)!.lot : lotForNewPurchase(allRecords, record);
+    if (lot) record.lot = lot;
+  }
   // 영문명 — 발주 때 적은 값은 임시다(수령 후 봉투 표기로 확정). 같은 원두에 확정된 영문명이 있으면
   // 그대로 이어받아 확정 상태로 저장한다. 발주자가 다른 표기를 적었으면 그 값을 임시로 두고 수령 때 다시 확정.
   {

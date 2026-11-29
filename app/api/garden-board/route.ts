@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { isOwner } from '@/lib/finance/access';
 import { readGardenTopics } from '@/lib/garden-notify-topics-server';
 import { purchaseRecords, grindMeasurementRecords, gardenTodoRecords, staffmealTodoRecords, alignmentRecords, dripRecipeRecords } from '@/lib/blob-records';
-import { normalize } from '@/lib/pricing';
+import { beanKeyOf } from '@/lib/garden/lots';
 import { STORES } from '@/lib/types';
 import type { BeanMetaStore, DripRecipe } from '@/lib/types';
 import { isBeanArchived } from '@/lib/garden/bean-groups';
@@ -126,7 +126,7 @@ export async function GET(req: Request) {
   }
   const latestByBean = new Map<string, (typeof purchases)[number]>();
   for (const p of purchases) {
-    const k = normalize(p.bean);
+    const k = beanKeyOf(p);
     const cur = latestByBean.get(k);
     if (!cur || p.createdAt.localeCompare(cur.createdAt) > 0) latestByBean.set(k, p);
   }
@@ -199,7 +199,7 @@ export async function GET(req: Request) {
     if (kstDay(p.createdAt) < RECEIVE_FLOW_FROM) continue;
     const todo = receiveTodo(p);
     if (todo.done) continue;
-    const key = normalize(p.bean);
+    const key = beanKeyOf(p);
     if (isBeanArchived(metaByBean.get(key), latestByBean.get(key))) continue;
     const orderer = (p.createdBy ?? '').toLowerCase();
     const d = daysAgo(p.createdAt);

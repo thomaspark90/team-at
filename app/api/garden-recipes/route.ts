@@ -2,7 +2,7 @@ import { APP_URL } from '@/lib/app-url';
 import { NextResponse } from 'next/server';
 import type { DripRecipe, DripRecipeSnapshot } from '@/lib/types';
 import { dripRecipeRecords, purchaseRecords, type StoredDripRecipe } from '@/lib/blob-records';
-import { normalize } from '@/lib/pricing';
+import { beanKeyOf } from '@/lib/garden/lots';
 import { createClient } from '@/lib/supabase/server';
 import { logActivity } from '@/lib/finance/activity';
 import { notifyGardenEvent } from '@/lib/notify';
@@ -55,7 +55,7 @@ export async function GET(req: Request) {
     const metaByBean = new Map((beanStore?.beans ?? []).map((b) => [b.beanKey, b]));
     const latest = new Map<string, string>();
     for (const p of purchases) {
-      const k = normalize(p.bean);
+      const k = beanKeyOf(p);
       if (!latest.has(k) || p.createdAt.localeCompare(latest.get(k)!) > 0) latest.set(k, p.createdAt);
     }
     const count = Array.from(latest.entries()).filter(
@@ -175,7 +175,7 @@ export async function POST(req: Request) {
   // 담당자가 다시 레시피를 저장했으니 되돌리기 요청은 처리된 것으로 간주 — 걸려있던 원두만 클리어
   try {
     const flagged = (await purchaseRecords.readAll()).filter(
-      (p) => normalize(p.bean) === recipe.beanKey && p.recipeReview
+      (p) => beanKeyOf(p) === recipe.beanKey && p.recipeReview
     );
     for (const p of flagged) {
       p.recipeReview = undefined;

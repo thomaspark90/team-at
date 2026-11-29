@@ -2,7 +2,7 @@ import { get } from '@vercel/blob';
 import { NextResponse } from 'next/server';
 import type { BeanMetaStore } from '@/lib/types';
 import { dripRecipeRecords, purchaseRecords } from '@/lib/blob-records';
-import { normalize } from '@/lib/pricing';
+import { beanKeyOf } from '@/lib/garden/lots';
 import { createClient } from '@/lib/supabase/server';
 import { requireGardenTab } from '@/lib/access/guard';
 import { isBeanArchived } from '@/lib/garden/bean-groups';
@@ -50,7 +50,7 @@ export async function GET() {
     const metaByBean = new Map((beanStore?.beans ?? []).map((b) => [b.beanKey, b]));
     const latest = new Map<string, string>();
     for (const p of purchases) {
-      const k = normalize(p.bean);
+      const k = beanKeyOf(p);
       if (!latest.has(k) || p.createdAt.localeCompare(latest.get(k)!) > 0) latest.set(k, p.createdAt);
     }
     unset = Array.from(latest.entries()).filter(

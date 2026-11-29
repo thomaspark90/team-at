@@ -5,7 +5,7 @@ import { STORES } from '@/lib/types';
 import type { GrinderProfiles } from '@/lib/grinder-calibration';
 import { alignmentRecords, brewFeedbackRecords, dripRecipeRecords, purchaseRecords } from '@/lib/blob-records';
 import { dropStaleProfiles } from '@/lib/grinder-alignments';
-import { normalize } from '@/lib/pricing';
+import { baseBeanKey, beanKeyOf } from '@/lib/garden/lots';
 import { createClient } from '@/lib/supabase/server';
 import { requireGardenTab } from '@/lib/access/guard';
 import { serviceClient } from '@/lib/supabase/service';
@@ -54,8 +54,9 @@ export async function GET() {
   const purchaseBean: Record<string, string> = {}; // 원두별 최근 발주 표기명 — 레시피 없는 원두(대기 중) 목록용
   // 원두별 최근 발주의 로스팅일 재료 — 보드가 lib/garden/roast 의 roastInfo 로 「로스팅 MM.DD +NN」을 계산한다(날수는 볼 때마다 다시 센다)
   const purchaseRoast: Record<string, { roastDate?: string; orderDate?: string; createdAt: string }> = {};
+  // 키는 발주분 단위(lib/garden/lots) — 재발주분은 자기 줄 · 자기 로스팅일을 갖고, 판매 중인 이전 발주분의 D+ 를 바꾸지 않는다
   for (const p of purchases) {
-    const k = normalize(p.bean);
+    const k = beanKeyOf(p);
     if (!latestPurchaseAt[k] || p.createdAt.localeCompare(latestPurchaseAt[k]) > 0) {
       latestPurchaseAt[k] = p.createdAt;
       purchaseBean[k] = p.bean;
@@ -68,11 +69,16 @@ export async function GET() {
   for (const p of purchases) {
     const t = p.tastingNotes?.trim();
     if (!t) continue;
-    const k = normalize(p.bean);
+    const k = beanKeyOf(p);
     if (!tastingAt[k] || p.createdAt.localeCompare(tastingAt[k]) > 0) {
       tastingAt[k] = p.createdAt;
       purchaseTasting[k] = t;
     }
+  }
+  // 재발주 때 노트를 비워 뒀으면 같은 원두(첫 발주분)의 노트를 그대로 쓴다
+  for (const k of Object.keys(latestPurchaseAt)) {
+    const base = baseBeanKey(k);
+    if (!purchaseTasting[k] && purchaseTasting[base]) purchaseTasting[k] = purchaseTasting[base];
   }
 
   const staffNamesByStore = Object.fromEntries(STORES.map((s) => [s.id, brewerNames(staffRows, brewerSaved, s.id)]));

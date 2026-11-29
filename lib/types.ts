@@ -40,6 +40,7 @@ export interface PurchaseRecord {
   beanEnConfirmed?: StageReview; // 영문명 확정 — 수령 후 봉투 표기를 보고 확정(또는 재발주 때 이어받음). 없으면 임시 표기 (2026-11-19)
   roastery?: string; // 로스팅사 (구 기록엔 없음)
   orderDate?: string; // 발주 날짜 YYYY-MM-DD (구 기록엔 없음 — createdAt 으로 대체 표시)
+  lot?: string; // 재발주분 표시 — 같은 원두를 다른 날 다시 발주하면 붙는다(발주일, lib/garden/lots.ts). 없으면 첫 발주
   roastDate?: string; // 로스팅 날짜 YYYY-MM-DD — 발주 시점엔 모르고, 택배 수령 후 [수령]으로 기재
   tastingNotes?: string; // 테이스팅 노트 — 원두카드 인쇄용 (구 기록엔 없음)
   staffName?: string; // 발주한 스탭이름 — 'OOO님'으로 표시 (구 기록엔 없음)
@@ -202,7 +203,8 @@ export interface BeanMeta {
   soldoutStores?: StoreId[]; // 구버전 호환 — 포함된 지점은 재고 0%로 해석
   status?: BeanStatus; // 구버전 호환 — soldout이면 전 지점 재고 0%로 해석
   waitingStores?: StoreId[]; // 판매 대기 지점 — 레시피는 있지만 아직 판매 전(그 지점 보드에서 '대기'로 빠짐, 2026-11-01)
-  archivedAt?: string | null; // 보관 시각 — 레시피 탭에서 빠지고 보관함으로. 이후 새 발주가 들어오면 자동 해제로 간주
+  archivedAt?: string | null; // 보관 시각(두 지점 공통) — 레시피 탭에서 빠지고 보관함으로. 이후 새 발주가 들어오면 자동 해제로 간주
+  archivedByStore?: Partial<Record<StoreId, string>>; // 지점별 품절 시각 — 라인업에서 [품절]을 누른 지점만 내려간다(2026-11-29). archivedAt 은 그 이전의 공통 보관
   updatedAt: string;
   updatedBy?: string;
 }
