@@ -8,6 +8,7 @@ import { logActivity } from '@/lib/finance/activity';
 import { notifyGardenEvent } from '@/lib/notify';
 import { readGardenTopics } from '@/lib/garden-notify-topics-server';
 import { requireGardenTab } from '@/lib/access/guard';
+import { afterResponse } from '@/lib/after-response';
 import { STORES, type StoreId } from '@/lib/types';
 import { sameRecipeSlot } from '@/lib/garden/recipe-store';
 import { cleanBypass } from '@/lib/garden/bypass';
@@ -184,46 +185,49 @@ export async function POST(req: Request) {
     console.error('recipeReview 클리어 실패:', e);
   }
 
-  await logActivity(
-    supabase,
-    user,
-    isNew ? '가든서비스 레시피 등록' : '가든서비스 레시피 수정',
-    `${recipe.bean} ${brewType.toUpperCase()} · ${storeShort(store)}` +
-      (recipe.doseG != null && recipe.waterG != null
-        ? ` · ${recipe.doseG}g : ${recipe.waterG}g`
-        : '')
-  );
+  // 활동 기록·담당자 알림은 응답을 기다리게 하지 않는다 — 저장이 끝났으면 바로 응답하고 뒤에서 마저 보낸다 (lib/after-response)
+  afterResponse('레시피 저장 기록·알림', async () => {
+    await logActivity(
+      supabase,
+      user,
+      isNew ? '가든서비스 레시피 등록' : '가든서비스 레시피 수정',
+      `${recipe.bean} ${brewType.toUpperCase()} · ${storeShort(store)}` +
+        (recipe.doseG != null && recipe.waterG != null
+          ? ` · ${recipe.doseG}g : ${recipe.waterG}g`
+          : '')
+    );
 
-  // 토픽 담당자 알림 (신규/수정) — 담당자 미지정 토픽은 발송 없음(옵트인). 실패해도 저장은 유지.
-  try {
-    const topics = await readGardenTopics();
-    const emails = isNew ? topics.recipeNew : topics.recipeEdit;
-    if (emails.length > 0) {
-      const by = (user.email ?? '').split('@')[0];
-      const summary =
-        `${recipe.bean} ${brewType.toUpperCase()} · ${storeShort(store)}` +
-        (recipe.doseG != null && recipe.waterG != null ? ` · ${recipe.doseG}g : ${recipe.waterG}g` : '') +
-        (recipe.grindMesh != null ? ` · 분쇄도 ${recipe.grindMesh}` : '');
-      await notifyGardenEvent(supabase, {
-        emails,
-        subject: `[레시피 ${isNew ? '등록' : '수정'}] ${recipe.bean} ${brewType.toUpperCase()}`,
-        html: `
-        <div style="font-family:sans-serif;font-size:14px;line-height:1.7">
-          <p><strong>${isNew ? '신규 레시피가 등록됐어요' : '레시피가 수정됐어요'}</strong></p>
-          <p>${summary}</p>
-          ${by ? `<p>저장: ${by}</p>` : ''}
-          <p><a href="${APP_URL}/garden/filtercoffee">필터커피 열기 →</a></p>
-        </div>`,
-        push: {
-          title: `레시피 ${isNew ? '등록' : '수정'} · ${recipe.bean}`,
-          body: `${summary}${by ? ` — ${by}` : ''}`,
-          url: '/garden/filtercoffee',
-        },
-      });
+    // 토픽 담당자 알림 (신규/수정) — 담당자 미지정 토픽은 발송 없음(옵트인). 실패해도 저장은 유지.
+    try {
+      const topics = await readGardenTopics();
+      const emails = isNew ? topics.recipeNew : topics.recipeEdit;
+      if (emails.length > 0) {
+        const by = (user.email ?? '').split('@')[0];
+        const summary =
+          `${recipe.bean} ${brewType.toUpperCase()} · ${storeShort(store)}` +
+          (recipe.doseG != null && recipe.waterG != null ? ` · ${recipe.doseG}g : ${recipe.waterG}g` : '') +
+          (recipe.grindMesh != null ? ` · 분쇄도 ${recipe.grindMesh}` : '');
+        await notifyGardenEvent(supabase, {
+          emails,
+          subject: `[레시피 ${isNew ? '등록' : '수정'}] ${recipe.bean} ${brewType.toUpperCase()}`,
+          html: `
+          <div style="font-family:sans-serif;font-size:14px;line-height:1.7">
+            <p><strong>${isNew ? '신규 레시피가 등록됐어요' : '레시피가 수정됐어요'}</strong></p>
+            <p>${summary}</p>
+            ${by ? `<p>저장: ${by}</p>` : ''}
+            <p><a href="${APP_URL}/garden/filtercoffee">필터커피 열기 →</a></p>
+          </div>`,
+          push: {
+            title: `레시피 ${isNew ? '등록' : '수정'} · ${recipe.bean}`,
+            body: `${summary}${by ? ` — ${by}` : ''}`,
+            url: '/garden/filtercoffee',
+          },
+        });
+      }
+    } catch (e) {
+      console.error('레시피 알림 실패:', e);
     }
-  } catch (e) {
-    console.error('레시피 알림 실패:', e);
-  }
+  });
   return NextResponse.json(recipe);
 }
 

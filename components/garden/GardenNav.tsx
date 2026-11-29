@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { GARDEN_NAV, GARDEN_TABS, WORDS_CHANGED_EVENT, tabForPath, type GardenNavEntry } from '@/lib/garden/tabs';
 import { REVIEWS_CHANGED_EVENT } from '@/lib/garden/review-constants';
 import { fetchMyAccess } from '@/lib/access/tab-access-client';
+import { NAV_COUNTS_CHANGED_EVENT, fetchNavCounts } from '@/lib/garden/nav-counts-client';
 import LocalNav from '@/components/nav/LocalNav';
 import NavLink from '@/components/nav/NavLink';
 import NavMenu from '@/components/nav/NavMenu';
@@ -30,6 +31,7 @@ export default function GardenNav() {
   }, []);
 
   useEffect(() => {
+    if (allowed === undefined) return; // 권한 확인 전에는 부르지 않는다 — 확인 뒤 한 번만(예전엔 두 번씩 나갔다)
     if (Array.isArray(allowed) && !allowed.includes('reviews')) return;
     const refresh = () =>
       fetch('/api/garden-reviews/count', { cache: 'no-store' })
@@ -41,23 +43,29 @@ export default function GardenNav() {
     return () => window.removeEventListener(REVIEWS_CHANGED_EVENT, refresh);
   }, [allowed, pathname]);
 
+  // 판매가 미책정·레시피 미설정 — 묶음 API 한 번 + 30초 재사용(lib/garden/nav-counts-client).
+  // 내가 발주·판매가·레시피를 바꾸면 그 화면이 invalidateNavCounts() 로 알려 바로 다시 센다
   useEffect(() => {
-    if (Array.isArray(allowed) && !allowed.includes('saleprice')) return;
-    fetch('/api/purchases?scope=unpriced-count', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : { count: 0 }))
-      .then((j) => setUnpricedCount(j.count ?? 0))
-      .catch(() => {});
+    if (allowed === undefined) return; // 권한 확인 전에는 부르지 않는다
+    const can = (k: string) => allowed === null || allowed.includes(k);
+    if (!can('saleprice') && !can('recipes')) return;
+    let alive = true;
+    const refresh = () =>
+      fetchNavCounts().then((c) => {
+        if (!alive) return;
+        if (can('saleprice')) setUnpricedCount(c.unpriced);
+        if (can('recipes')) setRecipeUnsetCount(c.unset);
+      });
+    refresh();
+    window.addEventListener(NAV_COUNTS_CHANGED_EVENT, refresh);
+    return () => {
+      alive = false;
+      window.removeEventListener(NAV_COUNTS_CHANGED_EVENT, refresh);
+    };
   }, [allowed, pathname]);
 
   useEffect(() => {
-    if (Array.isArray(allowed) && !allowed.includes('recipes')) return;
-    fetch('/api/garden-recipes?scope=unset-count', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : { count: 0 }))
-      .then((j) => setRecipeUnsetCount(j.count ?? 0))
-      .catch(() => {});
-  }, [allowed, pathname]);
-
-  useEffect(() => {
+    if (allowed === undefined) return; // 권한 확인 전에는 부르지 않는다 — 확인 뒤 한 번만(예전엔 두 번씩 나갔다)
     if (Array.isArray(allowed) && !allowed.includes('words')) return;
     const refresh = () =>
       fetch('/api/garden-words?scope=pending-count', { cache: 'no-store' })

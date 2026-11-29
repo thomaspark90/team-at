@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/server';
 import { logActivity } from '@/lib/finance/activity';
 import { notifyBeanStockLow } from '@/lib/notify';
 import { requireGardenTab } from '@/lib/access/guard';
+import { afterResponse } from '@/lib/after-response';
 
 const DATA_PATH = 'data/garden-beans.json';
 
@@ -128,38 +129,41 @@ export async function POST(req: Request) {
   await writeStore(store);
   const stockChanged = stockTouched || Array.isArray(body.soldoutStores);
   const stockLabel = STORES.map((s) => `${s.short} ${stockByStore[s.id]}%`).join(' · ');
-  await logActivity(
-    supabase,
-    user,
-    waitingTouched
-      ? body.waiting.on
-        ? `가든서비스 원두 판매 대기 · ${STORES.find((s) => s.id === body.waiting.store)?.short}`
-        : `가든서비스 원두 판매 시작 · ${STORES.find((s) => s.id === body.waiting.store)?.short}`
-      : archiveTouched
-      ? archivedAt
-        ? '가든서비스 원두 보관'
-        : '가든서비스 원두 보관 해제'
-      : stockChanged
-      ? '가든서비스 원두 재고량 변경'
-      : tasting
-        ? '가든서비스 테이스팅 노트 저장'
-        : '가든서비스 테이스팅 노트 삭제',
-    stockChanged && !archiveTouched && !waitingTouched ? `${body.bean} · ${stockLabel}` : body.bean
-  );
+  // 활동 기록·재고 알림은 응답을 기다리게 하지 않는다 — 저장이 끝났으면 바로 응답 (lib/after-response)
+  afterResponse('원두 메타 기록·알림', async () => {
+    await logActivity(
+      supabase,
+      user,
+      waitingTouched
+        ? body.waiting.on
+          ? `가든서비스 원두 판매 대기 · ${STORES.find((s) => s.id === body.waiting.store)?.short}`
+          : `가든서비스 원두 판매 시작 · ${STORES.find((s) => s.id === body.waiting.store)?.short}`
+        : archiveTouched
+        ? archivedAt
+          ? '가든서비스 원두 보관'
+          : '가든서비스 원두 보관 해제'
+        : stockChanged
+        ? '가든서비스 원두 재고량 변경'
+        : tasting
+          ? '가든서비스 테이스팅 노트 저장'
+          : '가든서비스 테이스팅 노트 삭제',
+      stockChanged && !archiveTouched && !waitingTouched ? `${body.bean} · ${stockLabel}` : body.bean
+    );
 
-  // 재고가 20% 또는 0%로 '내려간' 지점 → 지정 수신자에게 이메일+웹푸시 (실패해도 저장은 유지)
-  const alerts = STORES.filter((s) => {
-    const now = stockByStore[s.id] ?? 100;
-    const before = prevStock[s.id] ?? 100;
-    return (now === 20 || now === 0) && now < before;
-  }).map((s) => ({ storeLabel: s.label, level: stockByStore[s.id]! }));
-  if (alerts.length > 0) {
-    try {
-      await notifyBeanStockLow(supabase, { bean: body.bean, alerts, byEmail: user.email ?? '' });
-    } catch (e) {
-      console.error('원두 재고 알림 실패:', e);
+    // 재고가 20% 또는 0%로 '내려간' 지점 → 지정 수신자에게 이메일+웹푸시 (실패해도 저장은 유지)
+    const alerts = STORES.filter((s) => {
+      const now = stockByStore[s.id] ?? 100;
+      const before = prevStock[s.id] ?? 100;
+      return (now === 20 || now === 0) && now < before;
+    }).map((s) => ({ storeLabel: s.label, level: stockByStore[s.id]! }));
+    if (alerts.length > 0) {
+      try {
+        await notifyBeanStockLow(supabase, { bean: body.bean, alerts, byEmail: user.email ?? '' });
+      } catch (e) {
+        console.error('원두 재고 알림 실패:', e);
+      }
     }
-  }
+  });
 
   return NextResponse.json({ ok: true });
 }

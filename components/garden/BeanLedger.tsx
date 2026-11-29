@@ -5,6 +5,7 @@ import GardenDashboard from '@/components/garden/GardenDashboard';
 import GardenService from '@/components/garden/GardenService';
 import { fetchMyAccess } from '@/lib/access/tab-access-client';
 import { toast } from '@/components/Toast';
+import { invalidateNavCounts } from '@/lib/garden/nav-counts-client';
 
 // 원두 장부 — '필터 원두 발주'·'판매가 설정'·'필터 레시피'를 한 화면으로 합친 것 (2026-11-24 대표 결정).
 // 원두 목록은 레시피 장부(GardenDashboard › RecipeLedger) 하나만 두고,
@@ -62,6 +63,7 @@ export default function BeanLedger({
               onSaved={(bean) => {
                 setOpen(false);
                 setReloadKey((k) => k + 1);
+                invalidateNavCounts(); // 새 발주 — 메뉴 배지(미책정·미설정) 바로 다시 세기
                 toast(`${bean} 발주를 저장했어요. 목록 맨 위에서 확인하세요.`);
               }}
             />

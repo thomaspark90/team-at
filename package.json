@@ -12,6 +12,7 @@
     "@supabase/ssr": "^0.12.0",
     "@supabase/supabase-js": "^2.110.0",
     "@vercel/blob": "^2.4.1",
+    "@vercel/functions": "^3.12.0",
     "html2canvas": "^1.4.1",
     "next": "14.2.15",
     "officecrypto-tool": "^0.0.19",

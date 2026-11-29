@@ -29,6 +29,8 @@ import TastingNoteEditor from '@/components/garden/TastingNoteEditor';
 import RecipeLedger, { type LedgerRow, type LedgerSlot } from '@/components/garden/RecipeLedger';
 import RecipeBoardFab from './RecipeBoardFab';
 import { fetchMyAccess } from '@/lib/access/tab-access-client';
+import { cachedLedger, loadLedger } from '@/lib/garden/ledger-client';
+import { invalidateNavCounts } from '@/lib/garden/nav-counts-client';
 import { baseDoseG } from '@/lib/garden/brew-cost';
 import { storePrice, storePriceNote } from '@/lib/garden/store-price';
 import { useStoreOffsets } from '@/lib/garden/store-offsets-client';
@@ -169,7 +171,8 @@ export default function GardenDashboard({
   reloadKey?: number;
   receiveId?: string | null;
 }) {
-  const [purchases, setPurchases] = useState<PurchaseRecord[]>([]);
+  // 직전에 받아 둔 장부가 있으면(다른 화면에 다녀온 경우) 그걸로 바로 그리고, 새 응답으로 조용히 바꾼다 (lib/garden/ledger-client)
+  const [purchases, setPurchases] = useState<PurchaseRecord[]>(() => cachedLedger()?.purchases ?? []);
   // 필터커피 목록 판매가 인라인 수정 — saleprice 탭 권한(mine=null 은 전체 허용). 실제 검증은 서버 PATCH
   const [canEditPrice, setCanEditPrice] = useState(false);
   // 필터커피 화면의 도구 링크(분쇄도 측정·원두카드) — 메뉴에서 뺀 화면이라 여기서 들어간다(2026-11-24). 권한 있는 것만 보인다
@@ -180,9 +183,9 @@ export default function GardenDashboard({
       setToolTabs(['calibration', 'beancard'].filter((k) => a.mine == null || a.mine.includes(k)));
     });
   }, []);
-  const [recipes, setRecipes] = useState<DripRecipe[]>([]);
-  const [beanMetas, setBeanMetas] = useState<BeanMeta[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [recipes, setRecipes] = useState<DripRecipe[]>(() => cachedLedger()?.recipes ?? []);
+  const [beanMetas, setBeanMetas] = useState<BeanMeta[]>(() => cachedLedger()?.beans ?? []);
+  const [loading, setLoading] = useState(() => !cachedLedger());
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saving, setSaving] = useState(false);
   // 테이스팅 노트 인라인 편집 상태 (원두 단위)
@@ -193,9 +196,9 @@ export default function GardenDashboard({
   // 재고량 칩 → 퍼센트 선택 중인 원두·지점
   const [stockPicker, setStockPicker] = useState<{ beanKey: string; store: StoreId } | null>(null);
   // 지점별 그라인더 측정 프로파일 (분쇄도 지점 간 환산용)
-  const [grinderProfiles, setGrinderProfiles] = useState<GrinderProfiles>({});
+  const [grinderProfiles, setGrinderProfiles] = useState<GrinderProfiles>(() => cachedLedger()?.grinderProfiles ?? {});
   // 얼라인먼트 이력 — 07-16 오프셋 폴백이 아직 유효한지 판정용 (실패해도 화면은 동작)
-  const [alignments, setAlignments] = useState<AlignmentEvent[]>([]);
+  const [alignments, setAlignments] = useState<AlignmentEvent[]>(() => cachedLedger()?.alignments ?? []);
   // 미설정 원두 삭제 진행 중인 beanKey
   const [deletingBean, setDeletingBean] = useState<string | null>(null);
   // 국가 필터 칩 (recipes 모드)
@@ -218,25 +221,18 @@ export default function GardenDashboard({
   const [priceReviewNote, setPriceReviewNote] = useState('');
   const [priceReviewSending, setPriceReviewSending] = useState(false);
 
+  // 묶음 API 한 번(/api/garden-ledger) — 예전엔 발주·레시피·원두·그라인더·얼라인을 따로 5번 불러 가장 느린 응답을 기다렸다
   const refresh = async () => {
     try {
-      const [pRes, rRes, bRes, gRes] = await Promise.all([
-        fetch('/api/purchases', { cache: 'no-store' }),
-        fetch('/api/garden-recipes', { cache: 'no-store' }),
-        fetch('/api/garden-beans', { cache: 'no-store' }),
-        fetch('/api/garden-grinders', { cache: 'no-store' }),
-      ]);
-      if (pRes.ok) setPurchases(await pRes.json());
-      if (rRes.ok) setRecipes(await rRes.json());
-      if (bRes.ok) setBeanMetas(await bRes.json());
-      if (gRes.ok) setGrinderProfiles(await gRes.json());
-      // 조회 실패 시 빈 화면이 "레시피 없음"으로 오해되지 않게 알린다
-      if (![pRes, rRes, bRes, gRes].every((r) => r.ok)) toast('일부 데이터를 불러오지 못했어요. 새로고침해 주세요.', 'error');
-      // 얼라인먼트는 부가 정보 — 권한이 없거나 실패해도 조용히 넘어간다
-      const aRes = await fetch('/api/garden-grinder-alignments', { cache: 'no-store' }).catch(() => null);
-      if (aRes?.ok) setAlignments(await aRes.json());
+      const d = await loadLedger();
+      setPurchases(d.purchases);
+      setRecipes(d.recipes);
+      setBeanMetas(d.beans);
+      setGrinderProfiles(d.grinderProfiles);
+      setAlignments(d.alignments);
     } catch {
-      toast('데이터를 불러오지 못했어요. 네트워크를 확인해 주세요.', 'error');
+      // 조회 실패 시 빈 화면이 "레시피 없음"으로 오해되지 않게 알린다
+      toast('데이터를 불러오지 못했어요. 새로고침해 주세요.', 'error');
     }
     setLoading(false);
   };
@@ -250,8 +246,14 @@ export default function GardenDashboard({
     enabled: section === 'recipes',
     purchases,
     recipes,
-    onChanged: (rec) => setPurchases((prev) => prev.map((r) => (r.id === rec.id ? rec : r))),
-    onDeleted: (id) => setPurchases((prev) => prev.filter((r) => r.id !== id)),
+    onChanged: (rec) => {
+      setPurchases((prev) => prev.map((r) => (r.id === rec.id ? rec : r)));
+      invalidateNavCounts(); // 메뉴 배지(미책정·미설정) 바로 다시 세기
+    },
+    onDeleted: (id) => {
+      setPurchases((prev) => prev.filter((r) => r.id !== id));
+      invalidateNavCounts();
+    },
     receiveId,
   });
 
@@ -260,7 +262,10 @@ export default function GardenDashboard({
     enabled: section === 'recipes',
     purchases,
     recipes,
-    onChanged: (rec) => setPurchases((prev) => prev.map((r) => (r.id === rec.id ? rec : r))),
+    onChanged: (rec) => {
+      setPurchases((prev) => prev.map((r) => (r.id === rec.id ? rec : r)));
+      invalidateNavCounts();
+    },
   });
 
   const requestPriceReview = async (purchaseId: string) => {
@@ -449,6 +454,7 @@ export default function GardenDashboard({
           body: JSON.stringify({ id: r.id }),
         });
       }
+      invalidateNavCounts();
       await refresh();
     } finally {
       setDeletingBean(null);
@@ -534,6 +540,14 @@ export default function GardenDashboard({
       return next;
     });
 
+  // 저장한 테이스팅 노트를 화면 값에 바로 반영 (서버 저장 규칙과 같게 — 직접 편집한 노트로 표시)
+  const applyTasting = (beanKey: string, bean: string, tasting: string) =>
+    setBeanMetas((ms) =>
+      ms.some((m) => m.beanKey === beanKey)
+        ? ms.map((m) => (m.beanKey === beanKey ? { ...m, tasting, tastingEdited: true } : m))
+        : [...ms, { beanKey, bean, tasting, tastingEdited: true, updatedAt: new Date().toISOString() }]
+    );
+
   // 테이스팅 노트 저장 (비우면 삭제)
   const saveTasting = async () => {
     if (!tastingEdit || tastingSaving) return;
@@ -549,9 +563,11 @@ export default function GardenDashboard({
       setTastingSaving(false);
       return;
     }
-    await refresh();
+    // 화면에 먼저 반영하고 닫는다 — 전체 재조회를 기다리지 않는다(뒤에서 조용히 맞춘다)
+    applyTasting(tastingEdit.beanKey, tastingEdit.bean, tastingEdit.value.trim());
     setTastingEdit(null);
     setTastingSaving(false);
+    refresh();
   };
 
   // 지점 재고량 저장 — 한 지점만 병합 업데이트
@@ -651,8 +667,17 @@ export default function GardenDashboard({
         body: JSON.stringify({ beanKey: draft.beanKey, bean: draft.bean, tasting: draft.tasting }),
       }).catch(() => null);
       if (!tRes?.ok) toast('레시피는 저장됐지만 테이스팅 노트 저장에 실패했어요.', 'error');
+      else applyTasting(draft.beanKey, draft.bean, draft.tasting.trim());
     }
-    await refresh();
+    // 저장된 레시피(서버 응답)를 화면에 바로 반영하고 닫는다 — 전체 재조회(수 초)를 기다리지 않고 뒤에서 조용히 맞춘다
+    invalidateNavCounts(); // 레시피 미설정 배지 바로 다시 세기
+    const saved = (await saveRes.json().catch(() => null)) as DripRecipe | null;
+    if (saved?.beanKey) {
+      setRecipes((rs) => [...rs.filter((r) => !sameRecipeSlot(r, saved.beanKey, btOf(saved), draft.store)), saved]);
+      refresh();
+    } else {
+      await refresh();
+    }
     // 미설정 원두에서 시작한 경우 HOT 저장 후 같은 원두의 ICE 편집으로 자동 전환
     if (draft.brewType === 'hot' && chainIceFor === draft.beanKey) {
       setChainIceFor(null);
@@ -679,7 +704,7 @@ export default function GardenDashboard({
     if (!res?.ok) {
       setRecipes(prev);
       toast('레시피 삭제에 실패했어요. 다시 시도해 주세요.', 'error');
-    }
+    } else invalidateNavCounts();
   };
 
   const setD = (key: keyof Draft, v: string) => setDraft((d) => (d ? { ...d, [key]: v } : d));
