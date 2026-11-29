@@ -17,6 +17,7 @@ import { convertDial, pangyoDialText } from '@/lib/grinder-calibration';
 import { latestAlignmentDate, type AlignmentEvent } from '@/lib/grinder-alignments';
 import { ETC, countryOf, isBeanArchived, resolveTasting } from '@/lib/garden/bean-groups';
 import { recipesForStore, sameRecipeSlot } from '@/lib/garden/recipe-store';
+import { addWaitingStores, storesNewlyShowingBean } from '@/lib/garden/bean-waiting';
 import { brewOnStyle } from '@/lib/garden/brew-colors';
 import { changeSuggestionCount } from '@/lib/garden/brew-feedback';
 import { bypassOf, drinkG } from '@/lib/garden/bypass';
@@ -731,13 +732,16 @@ export default function RecipeBoard() {
                     const other: BrewType = focus.bt === 'hot' ? 'ice' : 'hot';
                     if (isNew && unsaved[other]) setFocus({ beanKey: g.beanKey, bt: other, stage: focus.stage });
                     const merge = (xs: DripRecipe[]) => [...xs.filter((x) => !sameRecipeSlot(x, saved.beanKey, btOf(saved), store)), saved];
+                    // 레시피가 없던 원두는 만들어도 '대기 중'에 남는다 — 서버가 저장한 판매 대기를 화면에도 같이 반영([판매 시작]을 눌러야 올라간다)
+                    const hold = (ms: BeanMeta[]) => addWaitingStores(ms, saved.beanKey, saved.bean, storesNewlyShowingBean(recipes, saved));
                     setRecipes(merge);
+                    setBeanMetas(hold);
                     // 기기 캐시도 같이 고친다 — 다음에 보드를 열 때 옛 레시피가 잠깐 보이지 않게
                     try {
                       const raw = localStorage.getItem(CACHE_KEY);
                       if (raw) {
                         const d = JSON.parse(raw) as BoardData;
-                        localStorage.setItem(CACHE_KEY, JSON.stringify({ ...d, recipes: merge(d.recipes ?? []) }));
+                        localStorage.setItem(CACHE_KEY, JSON.stringify({ ...d, recipes: merge(d.recipes ?? []), beans: hold(d.beans ?? []) }));
                       }
                     } catch {
                       // 캐시는 선택 사항

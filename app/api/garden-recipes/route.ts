@@ -12,6 +12,8 @@ import { STORES, type StoreId } from '@/lib/types';
 import { sameRecipeSlot } from '@/lib/garden/recipe-store';
 import { cleanBypass } from '@/lib/garden/bypass';
 import { isBeanArchived } from '@/lib/garden/bean-groups';
+import { storesNewlyShowingBean } from '@/lib/garden/bean-waiting';
+import { holdBeanWaiting } from '@/lib/garden/bean-waiting-server';
 import { get } from '@vercel/blob';
 import type { BeanMetaStore } from '@/lib/types';
 
@@ -160,6 +162,14 @@ export async function POST(req: Request) {
     }
   }
   await dripRecipeRecords.writeOne(recipe as StoredDripRecipe);
+
+  // 레시피가 없던 원두(대기 중)는 레시피를 만들어도 판매 대기로 남는다 — [판매 시작]을 눌러야 라인업에 올라간다(2026-11-29).
+  // 실패해도 레시피 저장은 유지(그 경우 예전처럼 판매 중으로 보이고, 보드에서 [대기]로 내릴 수 있다).
+  try {
+    await holdBeanWaiting(recipe.beanKey, recipe.bean, storesNewlyShowingBean(all, recipe), user.email ?? '');
+  } catch (e) {
+    console.error('판매 대기 유지 실패:', e);
+  }
 
   // 담당자가 다시 레시피를 저장했으니 되돌리기 요청은 처리된 것으로 간주 — 걸려있던 원두만 클리어
   try {
