@@ -588,8 +588,8 @@ export default function RecipeBoard() {
               const x = b[t];
               return x ? feedback.filter((f) => f.beanKey === b.beanKey && f.brewType === t && f.store === store && f.recipeVersion === x.updatedAt).length : 0;
             };
-            // 두 잔 나란히 — 함께 내리는 잔이 있고(같은 잔이 아니고) 두 레시피가 모두 살아 있을 때
-            const pairLive = pair && !(pair.beanKey === live.beanKey && pair.bt === savedBt) ? allLiveBeans.find((x) => x.beanKey === pair.beanKey) : undefined;
+            // 두 잔 나란히 — 함께 내리는 잔이 있고 두 레시피가 모두 살아 있을 때. 같은 원두 · 같은 타입 두 잔도 된다
+            const pairLive = pair ? allLiveBeans.find((x) => x.beanKey === pair.beanKey) : undefined;
             const pairR = pair && pairLive ? pairLive[pair.bt] : null;
             if (pair && pairLive && pairR && rr) {
               const cupOf = (b: BoardBean, t: BrewType, x: DripRecipe): BrewCup => ({
@@ -597,6 +597,7 @@ export default function RecipeBoard() {
                 bean: b.bean,
                 tasting: tastingByBean.get(b.beanKey) ?? '',
                 bt: t,
+                types: BREW_TYPES.filter((y) => b[y]),
                 recipe: x,
                 meshText: storeMesh(x).text,
                 fallback: !!b.fallback[t],
@@ -618,6 +619,7 @@ export default function RecipeBoard() {
                   staff={staff}
                   isMobile={isMobile}
                   onBack={closeFocus}
+                  onBtChange={(i, bt) => (i !== pairIdx ? setFocus({ beanKey: main.beanKey, bt, stage: 'brew' }) : setPair({ ...pair, bt }))}
                   onClose={(i) => {
                     // 그 잔만 닫는다 — 남은 잔은 평소 한 잔 화면으로
                     if (i !== pairIdx) setFocus({ beanKey: other.beanKey, bt: other.bt, stage: 'brew' });
@@ -643,13 +645,13 @@ export default function RecipeBoard() {
                 opinionCount={opinionsOf(live, savedBt)}
                 headerExtra={
                   <PairPicker
-                    // 같이 내릴 원두 — 판매 중인 원두만(대기 중 원두는 나오지 않는다, 2026-11-29 대표 지시). 지금 내리는 잔(같은 원두 · 같은 타입)은 뺀다
+                    // 같이 내릴 원두 — 판매 중인 원두만(대기 중 원두는 나오지 않는다, 2026-11-29 대표 지시). 지금 내리는 원두 · 타입도 그대로 나온다(같은 커피 두 잔)
                     options={beans
                       .map((b) => ({
                         beanKey: b.beanKey,
                         bean: b.bean,
                         tasting: tastingByBean.get(b.beanKey) ?? '',
-                        types: BREW_TYPES.filter((t) => b[t] && !(b.beanKey === live.beanKey && t === savedBt)),
+                        types: BREW_TYPES.filter((t) => b[t]),
                         practice: false,
                       }))
                       .filter((o) => o.types.length > 0)}

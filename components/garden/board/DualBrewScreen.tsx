@@ -2,13 +2,14 @@
 
 import type { BrewType, DripRecipe } from '@/lib/types';
 import { honorific } from '@/lib/staff/names';
-import { BREW_TINT } from '@/lib/garden/brew-colors';
+import { BREW_TINT, brewOnStyle } from '@/lib/garden/brew-colors';
 import BrewRecipe from './BrewRecipe';
 
 // 두 잔 함께 내리기 — 화면을 좌우 반으로 나눠 두 레시피를 나란히(2026-11-29 대표 결정 시안 A).
 // 추출 화면(BrewScreen)의 [＋ 함께 내리기]로 들어온다. 왼쪽 드리퍼 = 왼쪽 레시피.
 // 잔마다 [추출 끝 · 평가]가 따로 있고, 한 잔의 평가를 남기면 남은 한 잔이 평소 한 잔 화면으로 돌아간다.
-// × 는 그 잔만 닫는다(평가 없이). HOT · ICE 는 들어올 때 고른 그대로 — 바꾸려면 닫고 다시 고른다.
+// × 는 그 잔만 닫는다(평가 없이). HOT · ICE 는 잔마다 이름 옆에서 바꾼다(레시피가 한 타입뿐이면 글자 알약만).
+// 두 잔이 같은 원두 · 같은 타입이어도 된다(같은 커피 두 잔) — 평가는 잔마다 따로 남는다.
 // 휴대폰은 폭이 모자라 두 잔을 위아래로 쌓고 화면 전체를 스크롤한다.
 
 export interface BrewCup {
@@ -16,6 +17,7 @@ export interface BrewCup {
   bean: string;
   tasting: string;
   bt: BrewType;
+  types: BrewType[]; // 이 원두에 레시피가 있는 타입 — 둘 다 있으면 HOT · ICE 전환이 보인다
   recipe: DripRecipe;
   meshText: string | null;
   fallback: boolean; // 판교 화면에서 양재천 레시피를 대신 보여주는 중
@@ -23,6 +25,7 @@ export interface BrewCup {
   opinionCount: number; // 이 레시피 버전에 쌓인 의견 수
 }
 
+const BREW_TYPES: BrewType[] = ['hot', 'ice'];
 const plainBtn: React.CSSProperties = { background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit' };
 
 export default function DualBrewScreen({
@@ -30,6 +33,7 @@ export default function DualBrewScreen({
   staff,
   isMobile,
   onBack,
+  onBtChange,
   onClose,
   onEdit,
   onFinish,
@@ -38,6 +42,7 @@ export default function DualBrewScreen({
   staff: string;
   isMobile: boolean;
   onBack: () => void; // 두 잔 모두 닫고 라인업으로
+  onBtChange: (i: 0 | 1, bt: BrewType) => void; // 그 잔의 HOT · ICE 전환
   onClose: (i: 0 | 1) => void; // 그 잔만 닫기
   onEdit: (i: 0 | 1) => void; // 그 잔의 의견 · 레시피 수정
   onFinish: (i: 0 | 1) => void; // 그 잔의 추출 끝 · 평가 남기기
@@ -76,7 +81,7 @@ export default function DualBrewScreen({
           const line = '1px solid var(--fc-line)';
           return (
             <section
-              key={`${c.beanKey}:${c.bt}`}
+              key={i}
               style={{
                 display: 'flex',
                 flexDirection: 'column',
@@ -95,12 +100,28 @@ export default function DualBrewScreen({
                     연습
                   </span>
                 )}
-                <span
-                  className="text-caption font-medium"
-                  style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', height: 26, padding: '0 11px', borderRadius: 999, background: BREW_TINT[c.bt].bg, color: BREW_TINT[c.bt].fg }}
-                >
-                  {c.bt.toUpperCase()}
-                </span>
+                {c.types.length > 1 ? (
+                  <div className="ta-seg" style={{ flexShrink: 0 }}>
+                    {BREW_TYPES.map((t) => (
+                      <button
+                        key={t}
+                        onClick={() => onBtChange(i, t)}
+                        disabled={!c.types.includes(t)}
+                        className={`ta-seg-item ${t === c.bt ? 'ta-seg-on' : ''} disabled:cursor-default disabled:opacity-30`}
+                        style={{ minWidth: 56, ...(t === c.bt ? brewOnStyle(t) : {}) }}
+                      >
+                        {t.toUpperCase()}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <span
+                    className="text-caption font-medium"
+                    style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', height: 26, padding: '0 11px', borderRadius: 999, background: BREW_TINT[c.bt].bg, color: BREW_TINT[c.bt].fg }}
+                  >
+                    {c.bt.toUpperCase()}
+                  </span>
+                )}
                 <button
                   onClick={() => onClose(i)}
                   className="text-title text-muted-foreground hover:text-foreground"
