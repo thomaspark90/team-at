@@ -25,6 +25,7 @@ type RowRef = (el: HTMLDivElement | null) => void;
 export function useCountryTabs(countries: string[]): { tabs: CountryTab[]; listed: Set<string>; rowRef: RowRef } {
   const [el, rowRef] = useState<HTMLDivElement | null>(null);
   const [minCount, setMinCount] = useState(MIN_COUNT);
+  const [measure, setMeasure] = useState(0); // 폭이 바뀔 때마다 올려 넘침을 다시 재게 한다(기준이 이미 2종이면 되돌리기만으로는 다시 그려지지 않는다)
 
   const counts = useMemo(() => {
     const m = new Map<string, number>();
@@ -54,6 +55,7 @@ export function useCountryTabs(countries: string[]): { tabs: CountryTab[]; liste
       if (el.clientWidth === last) return;
       last = el.clientWidth;
       setMinCount(MIN_COUNT);
+      setMeasure((n) => n + 1);
     });
     ro.observe(el);
     return () => ro.disconnect();
@@ -63,7 +65,7 @@ export function useCountryTabs(countries: string[]): { tabs: CountryTab[]; liste
   useLayoutEffect(() => {
     if (!el || listed.size === 0) return;
     if (el.scrollWidth > el.clientWidth + 1) setMinCount((n) => n + 1);
-  }, [el, tabs, listed]);
+  }, [el, tabs, listed, measure]);
 
   return { tabs, listed, rowRef };
 }
