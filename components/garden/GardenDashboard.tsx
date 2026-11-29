@@ -28,6 +28,7 @@ import StepField, { Stepper, stepValue } from '@/components/garden/StepField';
 import SegmentControl from '@/components/nav/SegmentControl';
 import TastingNoteEditor from '@/components/garden/TastingNoteEditor';
 import RecipeLedger, { type LedgerRow, type LedgerSlot } from '@/components/garden/RecipeLedger';
+import ArchiveCountryTabs, { TAB_ALL, TAB_ETC, useCountryTabs } from '@/components/garden/board/ArchiveCountryTabs';
 import RecipeBoardFab from './RecipeBoardFab';
 import { fetchMyAccess } from '@/lib/access/tab-access-client';
 import { cachedLedger, loadLedger } from '@/lib/garden/ledger-client';
@@ -43,7 +44,6 @@ import { useHomeStore } from '@/lib/garden/home-store-client';
 // 재고 데이터·알림 로직은 그대로라 true 로 바꾸면 바로 복구된다.
 const SHOW_STOCK_CHIPS = false;
 // 레시피 목록 필터 칩의 '설정 필요' — 국가명과 겹치지 않는 값
-const NEED_FILTER = '__need__';
 
 const won = (n: number) => `${Math.round(n).toLocaleString('ko-KR')}원`;
 
@@ -203,8 +203,8 @@ export default function GardenDashboard({
   const [alignments, setAlignments] = useState<AlignmentEvent[]>(() => cachedLedger()?.alignments ?? []);
   // 미설정 원두 삭제 진행 중인 beanKey
   const [deletingBean, setDeletingBean] = useState<string | null>(null);
-  // 국가 필터 칩 (recipes 모드)
-  const [selectedCountry, setSelectedCountry] = useState('전체');
+  // 국가 탭 (recipes 모드) — '전체' · 국가명 · '그 외'
+  const [selectedCountry, setSelectedCountry] = useState<string>(TAB_ALL);
   // 레시피 지점 — 태블릿 레시피 보드와 같은 기기 저장값을 공유(한 기기 = 한 매장)
   const [store, setStore] = useState<StoreId>('yangjae');
   useEffect(() => {
@@ -426,6 +426,7 @@ export default function GardenDashboard({
         ice: slotOf(g?.ice ?? null, latest),
         hot: slotOf(g?.hot ?? null, latest),
         hasRecipe: !!g,
+        waiting: !!metaByBean.get(beanKey)?.waitingStores?.includes(store),
       };
     };
     const rows = [
@@ -435,13 +436,11 @@ export default function GardenDashboard({
     const need = (r: LedgerRow) => (!r.ice || !r.hot || r.priceNeeded ? 1 : 0);
     return rows.sort((a, b) => need(b) - need(a) || (b.orderDate ?? '').localeCompare(a.orderDate ?? ''));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- isFallback 는 fallbackIds 만 참조
-  }, [activeGroups, unsetBeans, latestByBean, fallbackIds, store, storeOffsets]);
-  const ledgerCountries = useMemo(() => {
-    const m = new Map<string, number>();
-    for (const r of ledgerRows) m.set(r.country, (m.get(r.country) ?? 0) + 1);
-    return Array.from(m.entries()).sort(([a], [b]) => (a === ETC ? 1 : b === ETC ? -1 : a.localeCompare(b, 'ko')));
-  }, [ledgerRows]);
-  const ledgerNeedCount = ledgerRows.filter((r) => !r.ice || !r.hot || r.priceNeeded).length;
+  }, [activeGroups, unsetBeans, latestByBean, fallbackIds, store, storeOffsets, metaByBean]);
+  // 국가 탭 — 아카이브와 같은 규칙(2종 이상 다룬 국가만 따로, 나머지는 「그 외」, 한 줄에 안 들어가면 기준을 올린다)
+  const ledgerCountryList = useMemo(() => ledgerRows.map((r) => r.country), [ledgerRows]);
+  const { tabs: ledgerTabs, listed: ledgerListed, rowRef: ledgerTabsRef } = useCountryTabs(ledgerCountryList);
+  const ledgerTab = ledgerTabs.some((t) => t.id === selectedCountry) ? selectedCountry : TAB_ALL;
 
   // 미설정 원두 목록에서 제거 — 최신 건만 지우면 이전 발주가 다시 노출되므로 해당 원두 기록 전체 삭제
   const deleteUnsetBean = async (rec: PurchaseRecord) => {
@@ -1489,32 +1488,11 @@ export default function GardenDashboard({
 
           {!loading && ledgerRows.length > 0 && (
             <RecipeLedger
-              rows={ledgerRows.filter((r) =>
-                selectedCountry === '전체' ? true : selectedCountry === NEED_FILTER ? !r.ice || !r.hot || r.priceNeeded : r.country === selectedCountry
-              )}
-              // 필터 칩 — 전체 · 설정 필요 · 국가. 국가 묶음 대신 한 목록에서 걸러 본다(2026-11-03 시안 C3)
-              filters={<>
-{[
-                { id: '전체', label: '전체', n: ledgerRows.length },
-                ...(ledgerNeedCount > 0 ? [{ id: NEED_FILTER, label: '설정 필요', n: ledgerNeedCount }] : []),
-                ...(ledgerCountries.length > 1 ? ledgerCountries.map(([c, n]) => ({ id: c, label: c, n })) : []),
-              ].map(({ id, label, n }, i, arr) => {
-                const on = selectedCountry === id;
-                const warn = id === NEED_FILTER;
-                return (
-                  <button
-                    key={id}
-                    onClick={() => setSelectedCountry(id)}
-                    aria-pressed={on}
-                    className={`fc-txt ${on ? 'on' : ''} ${warn ? 'fc-need' : ''}`}
-                    style={warn ? { fontWeight: on ? 500 : 400, color: on ? undefined : 'hsl(var(--muted-foreground))' } : undefined}
-                  >
-                    {label}
-                    <span style={{ marginLeft: 4, opacity: 0.7 }}>{n}</span>
-                  </button>
-                );
-              })}
-              </>}
+              rows={ledgerRows.filter((r) => (ledgerTab === TAB_ALL ? true : ledgerTab === TAB_ETC ? !ledgerListed.has(r.country) : r.country === ledgerTab))}
+              total={ledgerRows.length}
+              storeLabel={STORES.find((x) => x.id === store)?.short ?? ''}
+              // 국가 탭 — 묶음은 단계(설정 필요 → 판매 대기 → 판매 중)로 하고, 국가는 탭으로 거른다(2026-11-29 시안 B)
+              filters={<ArchiveCountryTabs tabs={ledgerTabs} value={ledgerTab} onChange={setSelectedCountry} rowRef={ledgerTabsRef} />}
               onSetup={(r, bt) => openEditor(r.beanKey, r.bean, bt)}
               onSetupBoth={(r) => startUnsetSetup(r.beanKey, r.bean)}
               onDeleteUnset={(r) => {

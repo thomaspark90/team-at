@@ -549,95 +549,6 @@ button.fc-need:hover {
   box-shadow: none;
 }
 
-/* 원두 장부(RecipeLedger) — 넓은 화면은 표, 그보다 좁으면 원두 하나가 흰 카드 하나(가로 스크롤 없이) */
-.ledger-table {
-  min-width: 900px;
-}
-.ledger-table tr.lr + tr.lr > td {
-  background-image: linear-gradient(to bottom, var(--fc-line) 1px, transparent 1px);
-  background-repeat: no-repeat;
-}
-/* 펼침 칸 = 음영 서랍 — 원두 줄(카드) 바로 아래에 붙어 나온다. 흰 카드가 아니라 옅은 음영 바탕 + 위쪽 안쪽 그림자라
-   다음 원두 칸과 헷갈리지 않는다 (2026-11-27, 예전엔 원두 칸과 같은 흰 카드였다) */
-.fc-open {
-  margin: 0 0 16px;
-  padding: 22px 24px 26px;
-  border-radius: 0 0 14px 14px;
-  background-color: var(--fc-drawer);
-  box-shadow: inset 0 7px 9px -7px var(--fc-drawer-inset), 0 0 0 1px var(--fc-line);
-}
-@media (max-width: 1179px) {
-  .ledger-table {
-    min-width: 0;
-    display: block;
-  }
-  .ledger-table thead {
-    display: none;
-  }
-  .ledger-table tbody {
-    display: block;
-  }
-  .ledger-table tr.lr {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 10px 24px;
-    align-items: center;
-    padding: 18px 18px 16px;
-    margin-bottom: 14px;
-    border-radius: 14px;
-    background-color: hsl(var(--background));
-    box-shadow: var(--fc-lift);
-  }
-  /* 펼친 원두 카드 — 아래 서랍과 한 덩어리로 붙인다(아래 모서리 직각 · 간격 없음 · 그림자가 서랍 위로) */
-  .ledger-table tr.lr.lr-open {
-    position: relative;
-    z-index: 1;
-    margin-bottom: 0;
-    border-radius: 14px 14px 0 0;
-  }
-  .ledger-table tr.lo {
-    display: block;
-  }
-  .ledger-table tr.lr + tr.lr > td {
-    background-image: none;
-  }
-  .ledger-table td {
-    display: block;
-    padding: 0 !important;
-    min-width: 0 !important;
-    white-space: normal !important;
-    text-align: left !important;
-  }
-  .ledger-table td.lc-span {
-    grid-column: 1 / -1;
-  }
-  .ledger-table td[data-label] {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .ledger-table td[data-label]::before {
-    content: attr(data-label);
-    flex-shrink: 0;
-    width: 56px;
-    font-size: 12px;
-    color: hsl(var(--muted-foreground));
-  }
-  .fc-open {
-    margin: 0 0 14px;
-    padding: 18px;
-  }
-}
-@media (max-width: 639px) {
-  .ledger-table td.lc-bean,
-  .ledger-table td.lc-date {
-    grid-column: 1 / -1;
-  }
-  .ledger-block {
-    grid-template-columns: minmax(0, 1fr) !important;
-    gap: 8px !important;
-  }
-}
 /* 가든 — 이전 판매 리스트 한 줄(반응형) */
 .gs-row {
   display: flex;
@@ -941,6 +852,101 @@ button.fc-need:hover {
   }
   .fc-index-val {
     white-space: normal;
+  }
+}
+/* 원두 장부(RecipeLedger) — 필터 커피 아카이브와 같은 인덱스 쪽(2026-11-29 대표 결정 시안 B). 격자 뼈대 · 괘선 · 점선 · 값 글자는 아래 .fc-index-* 를 같이 쓰고,
+   여기는 이 화면의 칸 구성(단계 | 번호 | 원두명 ····· | 로스팅 | HOT | ICE | 판매가 | 재료비율)과 줄 · 펼침만 정한다.
+   .fc-index 보다 뒤에 와야 칸 구성이 이긴다 — 이 묶음은 .fc-index-* 규칙들 아래(파일 뒤쪽)에 있다 */
+.fc-index.fc-ledger {
+  grid-template-columns: 210px 44px minmax(0, 1fr) repeat(5, max-content);
+}
+.fc-ledger .fc-index-cols > :first-child {
+  grid-column: 4;
+}
+.fc-ledger-r {
+  text-align: right;
+}
+/* 국가 탭 + 정렬 한 줄 — 좁으면 정렬이 다음 줄로 */
+.fc-ledger-tools {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 26px;
+  min-width: 0;
+}
+.fc-ledger-tools > .fc-index-tabs {
+  flex: 1 1 240px;
+}
+.fc-ledger-row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  padding: 9px 0;
+  line-height: 1.5;
+  transition: background-color 0.15s;
+}
+.fc-ledger-row.can-open {
+  cursor: pointer;
+}
+.fc-ledger-row.can-open:hover {
+  background-color: var(--fc-shade);
+}
+.fc-ledger-row.open,
+.fc-ledger-row.open:hover {
+  background-color: transparent;
+}
+.fc-ledger-row.open .fc-index-name {
+  font-weight: 500;
+}
+/* 펼침 — 번호 칸을 비우고 원두명 아래에서 시작. 서랍 음영 · 그림자 없이 블록 위 가는 괘선(.fc-shade-t)만 */
+.fc-ledger-open {
+  grid-column: 2 / -1;
+  min-width: 0;
+  padding: 4px 0 24px;
+}
+@media (min-width: 701px) and (max-width: 1023px) {
+  .fc-index.fc-ledger {
+    grid-template-columns: 0 38px minmax(0, 1fr) repeat(5, max-content);
+  }
+}
+@media (max-width: 700px) {
+  .fc-ledger-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 14px;
+  }
+  .fc-ledger-row > .fc-index-num {
+    flex: 0 0 26px;
+  }
+  .fc-ledger-row > .fc-index-lead {
+    flex: 1 1 calc(100% - 40px);
+  }
+  /* 값은 번호 칸만큼 들여 원두명 아래에 맞춘다 — 줄이 넘어가도 같은 자리에서 시작 */
+  .fc-ledger-row > .fc-index-c {
+    font-size: 14px;
+  }
+  .fc-ledger-row > .fc-index-lead + .fc-index-c {
+    margin-left: 40px;
+  }
+  .fc-ledger-row > .fc-index-c[data-label]::before {
+    content: attr(data-label) ' ';
+    font-size: 12px;
+    font-weight: 400;
+    color: hsl(var(--muted-foreground));
+  }
+  .fc-ledger-r {
+    text-align: left;
+  }
+  .fc-ledger-open {
+    padding-left: 0;
+  }
+}
+@media (max-width: 639px) {
+  .ledger-block {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 8px !important;
   }
 }
 /* 레시피 보드 오른쪽 아래 고정 버튼 「아카이브 N」 — 화면의 주 버튼이 아니라 흰 알약 + 옅은 그림자, 아이콘 없음.
