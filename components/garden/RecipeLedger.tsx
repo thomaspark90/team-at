@@ -3,7 +3,6 @@
 import { Fragment, useMemo, useState, type ReactNode } from 'react';
 import type { BrewType } from '@/lib/types';
 import { restStage, restTitle, type RoastInfo } from '@/lib/garden/roast';
-import { restTextClass } from './rest-class';
 import LedgerPriceCell from '@/components/garden/LedgerPriceCell';
 import type { PurchaseRecord } from '@/lib/types';
 
@@ -17,7 +16,11 @@ import type { PurchaseRecord } from '@/lib/types';
 // 카드·그림자·음영 서랍 없이 묶음 위 검은 괘선 하나, 원두명 뒤 점선, 칸 이름은 맨 위 한 번, 숫자는 가는 웨이트.
 // 묶는 기준은 국가가 아니라 지금 단계: 1 설정 필요 → 2 판매 대기 → 3 판매 중. 할 일이 늘 맨 위 묶음이라
 // 「설정 필요」 필터와 「설정 필요 먼저」 정렬은 없앴다. 국가는 원두명 옆 작은 글자, 로스터리 · 발주일은 줄의 title 과 펼침에서 본다.
-// 모양은 globals.css 의 .fc-index-*(아카이브와 공유) + .fc-ledger-*(이 화면의 칸 구성 · 펼침).
+// 글자는 크기 2개(12 · 16.5) · 굵기 2개(400 · 500)만 쓴다(2026-11-29 대표 결정 — 가는 300 · 굵은 600 은 이 화면에서 쓰지 않는다).
+// 같은 날 정돈(대표 결정 — 레이아웃 시안 3 「두 줄」): 번호 · 점선 · Index 안내 문단 · 묶음 설명 · 상태 글자색을 덜고,
+// 원두마다 두 줄(원두명 / 국가 · 로스터리 · 로스팅 · D+N)로. HOT · ICE 추출비 칸은 뺐다(대표 지시) — 숫자 칸은 판매가 · 재료비율 둘뿐.
+// 레시피가 빈 쪽은 둘째 줄 아래 「● ○○ 레시피 설정 필요」로 남는다. 추출비 · 레시피 값은 펼침의 레시피 카드에서 본다.
+// 모양은 globals.css 의 .fc-ledger-*.
 
 export type LedgerSlot = {
   ratio: string | null; // '1:8.6'
@@ -61,11 +64,8 @@ const md = (s: string | null) => (s ? s.slice(5, 10).replace('-', '.') : '');
 const needs = (r: LedgerRow) => !r.ice || !r.hot || r.priceNeeded;
 
 // 묶음 — 지금 단계. 순서가 곧 화면 순서
-const STAGES = [
-  { label: '설정 필요', desc: '판매가나 레시피가 비어 있는 원두. 채우면 아래로 내려갑니다.' },
-  { label: '판매 대기', desc: '설정은 끝났고 디게싱 중이거나 아직 판매를 시작하지 않은 원두.' },
-  { label: '판매 중', desc: '필터커피 라인업에 올라가 있는 원두.' },
-] as const;
+// 설정 필요 = 판매가나 레시피가 빈 원두 · 판매 대기 = 설정은 끝났고 아직 판매 전(디게싱 중 포함) · 판매 중 = 필터커피 라인업에 올라간 원두
+const STAGES = ['설정 필요', '판매 대기', '판매 중'] as const;
 const stageOf = (r: LedgerRow) => (needs(r) ? 0 : r.waiting ? 1 : 2);
 // 막대·정렬 기준 — ICE·HOT 평균 도징 재료비
 const baseProfit = (r: LedgerRow) => (r.base && r.price != null ? r.price - r.base.cost : null);
@@ -84,8 +84,6 @@ function Block({ label, children }: { label: string; children: ReactNode }) {
 
 export default function RecipeLedger({
   rows,
-  total,
-  storeLabel,
   filters,
   onSetup,
   onSetupBoth,
@@ -98,8 +96,6 @@ export default function RecipeLedger({
   onPriceSaved,
 }: {
   rows: LedgerRow[]; // 국가 탭으로 거른 뒤
-  total: number; // 원두 전체 수(거르기 전)
-  storeLabel: string; // 보고 있는 지점
   filters?: ReactNode; // 국가 탭(전체 · 국가… · 그 외) — 정렬과 한 줄에 놓는다
   onSetup: (row: LedgerRow, bt: BrewType) => void;
   onSetupBoth: (row: LedgerRow) => void; // 레시피가 하나도 없는 원두 — HOT 저장 후 ICE 로 이어짐
@@ -150,20 +146,9 @@ export default function RecipeLedger({
       className="fc-need text-body"
       title={both ? 'HOT 저장 후 ICE 설정으로 이어져요' : `${bt.toUpperCase()} 레시피 설정`}
     >
-      레시피 설정 필요
+      {both ? '' : `${bt.toUpperCase()} `}레시피 설정 필요
     </button>
   );
-
-  const slotCell = (row: LedgerRow, bt: BrewType) => {
-    const s = row[bt];
-    if (!s) return needRecipe(row, bt, false);
-    return (
-      <span>
-        {s.ratio ?? '—'}
-        {s.fallback && <span className="text-caption text-muted-foreground" style={{ marginLeft: 6 }}>양재천</span>}
-      </span>
-    );
-  };
 
   // 재료비율 — 잔당 재료비(ICE·HOT 평균 도징) ÷ 판매가(VAT 포함). 금액은 title 과 펼침에서 본다
   const ratioCell = (row: LedgerRow) => {
@@ -227,23 +212,22 @@ export default function RecipeLedger({
     </button>
   );
 
-  // 로스팅 칸 — 날짜(작게) + D+N. 디게싱 중 · 지남만 글자색(알약 없음), 발주일은 title 로
-  const roastCell = (row: LedgerRow) => {
-    if (!row.roast) return <span className="text-caption text-muted-foreground">로스팅일 없음</span>;
-    const stage = restStage(row.roast.days);
+  // 둘째 줄 — 국가 · 로스터리 · 로스팅 · D+N. 글자색 없이 작은 글자로만, 발주일은 title 로
+  const subLine = (row: LedgerRow) => {
+    const parts = [row.country, row.roastery].filter(Boolean) as string[];
+    if (row.roast) {
+      const stage = restStage(row.roast.days);
+      parts.push(`로스팅 ${row.roast.estimated ? '~' : ''}${md(row.roast.date)}`);
+      parts.push(`D+${row.roast.days}${stage === 'resting' ? ' 디게싱 중' : stage === 'peak' ? '' : ' 시간 지남'}`);
+    } else parts.push('로스팅일 없음');
     return (
-      <span title={`${row.orderDate ? `발주 ${md(row.orderDate)} · ` : ''}${restTitle(row.roast)}`}>
-        <span className="text-caption text-muted-foreground" style={{ marginRight: 8 }}>
-          {row.roast.estimated ? '~' : ''}
-          {md(row.roast.date)}
-        </span>
-        <span className={stage === 'peak' ? '' : restTextClass[stage]}>D+{row.roast.days}</span>
-        {stage === 'resting' && <span className={`text-caption ${restTextClass[stage]}`} style={{ marginLeft: 6 }}>디게싱 중</span>}
+      <span className="fc-ledger-sub text-caption text-muted-foreground" title={row.roast ? `${row.orderDate ? `발주 ${md(row.orderDate)} · ` : ''}${restTitle(row.roast)}` : undefined}>
+        {parts.join(' · ')}
       </span>
     );
   };
 
-  const line = (row: LedgerRow, no: string) => {
+  const line = (row: LedgerRow) => {
     const isOpen = open.has(row.beanKey);
     const none = !row.ice && !row.hot;
     // 발주 기록 슬롯이 있으면 레시피가 아직 없는 원두(새 발주)도 펼쳐서 수령·발주를 한다
@@ -263,30 +247,25 @@ export default function RecipeLedger({
           className={`fc-ledger-row ${canOpen ? 'can-open' : ''} ${isOpen ? 'open' : ''}`}
           title={canOpen ? (isOpen ? '접기' : row.hasRecipe ? '펼치기 — 판매가 · 발주 기록 · 레시피(수정 · 이력 · 보관)' : '펼치기 — 판매가 · 발주 기록(수령 · 발주 · 원두카드)') : undefined}
         >
-          <span className="fc-index-num tabular text-caption text-muted-foreground">{no}</span>
-          <span className="fc-index-lead" title={row.roastery ? `${row.country} · ${row.roastery}` : row.country}>
-            <span className="fc-index-name text-body">{row.bean}</span>
-            <span className="fc-index-tag text-caption text-muted-foreground">{row.country}</span>
-            <span className="fc-index-dots" aria-hidden="true" />
+          <span className="fc-ledger-bean">
+            <span className="fc-ledger-name text-body">{row.bean}</span>
+            {subLine(row)}
+            {/* 레시피가 빈 쪽 — 누르면 바로 설정(둘 다 없으면 HOT → ICE 순서) */}
+            {(none || !row.hot || !row.ice) && (
+              <span className="fc-ledger-todo">
+                {none ? needRecipe(row, 'hot', true) : !row.hot ? needRecipe(row, 'hot', false) : needRecipe(row, 'ice', false)}
+              </span>
+            )}
           </span>
-          <span className="fc-index-c fc-index-val tabular text-body" data-label="로스팅">{roastCell(row)}</span>
-          {none ? (
-            <span className="fc-index-c tabular text-body" style={{ gridColumn: 'span 2' }}>{needRecipe(row, 'hot', true)}</span>
-          ) : (
-            <>
-              <span className={`fc-index-c tabular text-body ${row.hot ? 'fc-index-val' : ''}`} data-label="HOT">{slotCell(row, 'hot')}</span>
-              <span className={`fc-index-c tabular text-body ${row.ice ? 'fc-index-val' : ''}`} data-label="ICE">{slotCell(row, 'ice')}</span>
-            </>
-          )}
           {row.priceNeeded ? (
-            <span className="fc-index-c fc-ledger-r tabular text-body" style={{ gridColumn: 'span 2' }}>
+            <span className="fc-ledger-r tabular text-body" style={{ gridColumn: 'span 2' }}>
               <span className="fc-need text-body">판매가 책정 필요</span>
               {none && delBtn(row)}
             </span>
           ) : (
             <>
               {/* 판교 판매가는 양재천 책정가에서 나오는 값 — 수정은 양재천 화면에서만 */}
-              <span className="fc-index-c fc-index-val fc-ledger-r tabular text-body" data-label="판매가" title={row.priceNote ? '판매가 수정은 양재천 화면에서' : undefined}>
+              <span className="fc-ledger-r tabular text-body" data-label="판매가" title={row.priceNote ? '판매가 수정은 양재천 화면에서' : undefined}>
                 <LedgerPriceCell
                   purchaseId={row.purchaseId}
                   price={row.price}
@@ -294,7 +273,7 @@ export default function RecipeLedger({
                   onSaved={(rec) => onPriceSaved?.(rec)}
                 />
               </span>
-              <span className="fc-index-c fc-index-val fc-ledger-r tabular text-body" data-label="재료비율">
+              <span className="fc-ledger-r tabular text-body" data-label="재료비율">
                 {ratioCell(row)}
                 {none && delBtn(row)}
               </span>
@@ -335,71 +314,54 @@ export default function RecipeLedger({
   };
 
   return (
-    <div className="fc-index fc-ledger">
-      <div className="fc-index-sec fc-index-head">
-        <div className="text-body font-semibold">Index</div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}>
-          <p className="text-body" style={{ margin: 0, maxWidth: 460, lineHeight: 1.45, wordBreak: 'keep-all' }}>
-            원두 <span className="tabular">{total}</span>종을 지금 단계로 묶었습니다 — 설정 필요 → 판매 대기 → 판매 중, {storeLabel} 기준.
-            줄을 누르면 판매가 · 발주 기록 · 레시피가 그 자리에서 펼쳐집니다.
-          </p>
-          <div className="fc-ledger-tools text-body">
-            {filters}
-            <div style={{ display: 'flex', gap: '0 16px', flexWrap: 'wrap' }}>
-              {SORTS.map((s) => {
-                // 로스팅은 누를 때마다 오래된순 ↔ 최신순 전환 (2026-11-03)
-                const isRoast = s.id === 'roast';
-                const on = isRoast ? sort === 'roast' || sort === 'roastNew' : sort === s.id;
-                const label = isRoast && sort === 'roastNew' ? '로스팅 최신순' : s.label;
-                return (
-                  <button
-                    key={s.id}
-                    onClick={() => setSort(isRoast ? (sort === 'roast' ? 'roastNew' : 'roast') : s.id)}
-                    title={isRoast ? '누를 때마다 오래된순 ↔ 최신순' : '묶음 안에서 정렬'}
-                    className={`fc-txt ${on ? 'on' : ''}`}
-                    style={{ padding: '4px 0' }}
-                  >
-                    {label}
-                    {isRoast && on && <span style={{ marginLeft: 4, opacity: 0.7 }}>⇅</span>}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+    <div className="fc-ledger">
+      {/* 한 줄 도구 — 국가 탭 | 정렬 */}
+      <div className="fc-ledger-tools text-body">
+        {filters}
+        <div style={{ display: 'flex', gap: '0 16px', flexWrap: 'wrap' }}>
+          {SORTS.map((s) => {
+            // 로스팅은 누를 때마다 오래된순 ↔ 최신순 전환 (2026-11-03)
+            const isRoast = s.id === 'roast';
+            const on = isRoast ? sort === 'roast' || sort === 'roastNew' : sort === s.id;
+            const label = isRoast && sort === 'roastNew' ? '로스팅 최신순' : s.label;
+            return (
+              <button
+                key={s.id}
+                onClick={() => setSort(isRoast ? (sort === 'roast' ? 'roastNew' : 'roast') : s.id)}
+                title={isRoast ? '누를 때마다 오래된순 ↔ 최신순' : '묶음 안에서 정렬'}
+                className={`fc-txt ${on ? 'on' : ''}`}
+                style={{ padding: '4px 0' }}
+              >
+                {label}
+                {isRoast && on && <span style={{ marginLeft: 4, opacity: 0.7 }}>⇅</span>}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* 값 칸 이름 — 맨 위에 한 번만 */}
-      <div className="fc-index-cols text-caption text-muted-foreground" aria-hidden="true">
-        <span className="fc-index-c">로스팅</span>
-        <span className="fc-index-c">HOT</span>
-        <span className="fc-index-c">ICE</span>
-        <span className="fc-index-c fc-ledger-r">판매가(원)</span>
-        <span className="fc-index-c fc-ledger-r" title="잔당 재료비(HOT·ICE 평균 도징) ÷ 판매가(VAT 포함)">재료비율</span>
-      </div>
+      <div className="fc-ledger-grid">
+        {/* 값 칸 이름 — 맨 위에 한 번만 */}
+        <div className="fc-ledger-cols text-caption text-muted-foreground" aria-hidden="true">
+          <span className="fc-ledger-r">판매가(원)</span>
+          <span className="fc-ledger-r" title="잔당 재료비(HOT·ICE 평균 도징) ÷ 판매가(VAT 포함)">재료비율</span>
+        </div>
 
-      {STAGES.map((st, i) => {
-        const list = sorted.filter((r) => stageOf(r) === i);
-        return (
-          <section key={st.label} className="fc-index-sec">
-            <div>
-              <h2 className="text-body font-semibold" style={{ margin: 0, paddingTop: 7, display: 'flex', gap: 10, alignItems: 'baseline' }}>
-                <span className="tabular">{i + 1}</span>
-                <span className={i === 0 && list.length > 0 ? 'fc-need' : undefined} style={{ fontWeight: 'inherit' }}>{st.label}</span>
+        {STAGES.map((label, i) => {
+          const list = sorted.filter((r) => stageOf(r) === i);
+          return (
+            <section key={label} className="fc-ledger-sec">
+              <h2 className="text-body font-medium">
+                <span className={i === 0 && list.length > 0 ? 'fc-need' : undefined}>{label}</span>
                 <span className="tabular text-caption font-normal text-muted-foreground">{list.length}</span>
               </h2>
-              <p className="text-caption text-muted-foreground" style={{ margin: '6px 0 0', lineHeight: 1.45, wordBreak: 'keep-all' }}>{st.desc}</p>
-            </div>
-            <div className="fc-index-rows">
-              {list.length > 0 ? (
-                list.map((row, j) => line(row, `${i + 1}.${j + 1}`))
-              ) : (
-                <span className="text-caption text-muted-foreground" style={{ gridColumn: '1 / -1', padding: '9px 0' }}>해당하는 원두가 없습니다</span>
-              )}
-            </div>
-          </section>
-        );
-      })}
+              <div className="fc-ledger-rows">
+                {list.length > 0 ? list.map(line) : <span className="fc-ledger-none text-caption text-muted-foreground">해당하는 원두가 없습니다</span>}
+              </div>
+            </section>
+          );
+        })}
+      </div>
     </div>
   );
 }

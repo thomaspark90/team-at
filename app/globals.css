@@ -854,17 +854,13 @@ button.fc-need:hover {
     white-space: normal;
   }
 }
-/* 원두 장부(RecipeLedger) — 필터 커피 아카이브와 같은 인덱스 쪽(2026-11-29 대표 결정 시안 B). 격자 뼈대 · 괘선 · 점선 · 값 글자는 아래 .fc-index-* 를 같이 쓰고,
-   여기는 이 화면의 칸 구성(단계 | 번호 | 원두명 ····· | 로스팅 | HOT | ICE | 판매가 | 재료비율)과 줄 · 펼침만 정한다.
-   .fc-index 보다 뒤에 와야 칸 구성이 이긴다 — 이 묶음은 .fc-index-* 규칙들 아래(파일 뒤쪽)에 있다 */
-.fc-index.fc-ledger {
-  grid-template-columns: 210px 44px minmax(0, 1fr) repeat(5, max-content);
-}
-.fc-ledger .fc-index-cols > :first-child {
-  grid-column: 4;
-}
-.fc-ledger-r {
-  text-align: right;
+/* 원두 장부(RecipeLedger) — 단계 묶음(설정 필요 → 판매 대기 → 판매 중) 인덱스, 원두마다 두 줄(2026-11-29 대표 결정: 시안 B → 레이아웃 정돈 시안 3).
+   왼쪽 단 = 묶음 이름, 오른쪽 = 원두 두 줄(이름 / 국가 · 로스터리 · 로스팅) + 판매가 · 재료비율. 묶음 위 검은 괘선 하나, 줄 사이는 옅은 선.
+   번호 · 점선 · 글자색 없음. 글자는 12 · 16.5 두 크기, 굵기 400 · 500 만 */
+.fc-ledger {
+  width: 100%; /* 부모가 세로 flex 라 margin auto 만 두면 내용 폭으로 줄어든다 */
+  max-width: 1080px;
+  margin: 0 auto;
 }
 /* 국가 탭 + 정렬 한 줄 — 좁으면 정렬이 다음 줄로 */
 .fc-ledger-tools {
@@ -878,14 +874,62 @@ button.fc-need:hover {
 .fc-ledger-tools > .fc-index-tabs {
   flex: 1 1 240px;
 }
+.fc-ledger-grid {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) repeat(2, max-content);
+  column-gap: 36px;
+  margin-top: 30px;
+}
+.fc-ledger-cols,
+.fc-ledger-sec,
+.fc-ledger-rows,
 .fc-ledger-row {
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: subgrid;
+}
+.fc-ledger-cols {
+  padding-bottom: 8px;
+}
+.fc-ledger-cols > :first-child {
+  grid-column: 3;
+}
+.fc-ledger-r {
+  text-align: right;
+  white-space: nowrap;
+}
+.fc-ledger-sec {
+  align-items: start;
+  padding: 8px 0 22px;
+  border-top: 1px solid hsl(var(--foreground));
+}
+.fc-ledger-sec > h2 {
+  grid-column: 1;
+  display: flex;
   align-items: baseline;
-  padding: 9px 0;
-  line-height: 1.5;
+  gap: 8px;
+  margin: 0;
+  padding-top: 12px;
+}
+.fc-ledger-sec > h2 > .fc-need {
+  font-weight: inherit;
+}
+.fc-ledger-rows {
+  grid-column: 2 / -1;
+  min-width: 0;
+}
+.fc-ledger-none {
+  grid-column: 1 / -1;
+  padding: 12px 0;
+}
+.fc-ledger-row {
+  align-items: start;
+  padding: 12px 0;
+  border-top: 1px solid var(--fc-line);
   transition: background-color 0.15s;
+}
+.fc-ledger-row:first-child {
+  border-top: 0;
 }
 .fc-ledger-row.can-open {
   cursor: pointer;
@@ -897,53 +941,52 @@ button.fc-need:hover {
 .fc-ledger-row.open:hover {
   background-color: transparent;
 }
-.fc-ledger-row.open .fc-index-name {
+.fc-ledger-bean {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.fc-ledger-name {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.fc-ledger-row.open .fc-ledger-name {
   font-weight: 500;
 }
-/* 펼침 — 번호 칸을 비우고 원두명 아래에서 시작. 서랍 음영 · 그림자 없이 블록 위 가는 괘선(.fc-shade-t)만 */
+.fc-ledger-sub {
+  margin-top: 2px;
+  word-break: keep-all;
+}
+.fc-ledger-todo {
+  margin-top: 6px;
+}
+/* 펼침 — 서랍 음영 · 그림자 없이 블록 위 가는 괘선(.fc-shade-t)만 */
 .fc-ledger-open {
-  grid-column: 2 / -1;
+  grid-column: 1 / -1;
   min-width: 0;
-  padding: 4px 0 24px;
+  padding: 0 0 20px;
 }
-@media (min-width: 701px) and (max-width: 1023px) {
-  .fc-index.fc-ledger {
-    grid-template-columns: 0 38px minmax(0, 1fr) repeat(5, max-content);
+/* 태블릿 세로 이하 — 묶음 이름을 묶음 위 한 줄로 */
+@media (max-width: 1023px) {
+  .fc-ledger-grid {
+    grid-template-columns: 0 minmax(0, 1fr) repeat(2, max-content);
+    column-gap: 28px;
   }
-}
-@media (max-width: 700px) {
-  .fc-ledger-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px 14px;
+  .fc-ledger-sec > h2 {
+    grid-column: 1 / -1;
+    padding: 4px 0 6px;
   }
-  .fc-ledger-row > .fc-index-num {
-    flex: 0 0 26px;
+  .fc-ledger-rows {
+    grid-column: 1 / -1;
   }
-  .fc-ledger-row > .fc-index-lead {
-    flex: 1 1 calc(100% - 40px);
-  }
-  /* 값은 번호 칸만큼 들여 원두명 아래에 맞춘다 — 줄이 넘어가도 같은 자리에서 시작 */
-  .fc-ledger-row > .fc-index-c {
-    font-size: 14px;
-  }
-  .fc-ledger-row > .fc-index-lead + .fc-index-c {
-    margin-left: 40px;
-  }
-  .fc-ledger-row > .fc-index-c[data-label]::before {
-    content: attr(data-label) ' ';
-    font-size: 12px;
-    font-weight: 400;
-    color: hsl(var(--muted-foreground));
-  }
-  .fc-ledger-r {
-    text-align: left;
-  }
-  .fc-ledger-open {
-    padding-left: 0;
+  .fc-ledger-row > .fc-ledger-bean {
+    grid-column: 1 / 3;
   }
 }
 @media (max-width: 639px) {
+  .fc-ledger-grid {
+    column-gap: 18px;
+  }
   .ledger-block {
     grid-template-columns: minmax(0, 1fr) !important;
     gap: 8px !important;

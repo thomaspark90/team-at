@@ -1489,8 +1489,6 @@ export default function GardenDashboard({
           {!loading && ledgerRows.length > 0 && (
             <RecipeLedger
               rows={ledgerRows.filter((r) => (ledgerTab === TAB_ALL ? true : ledgerTab === TAB_ETC ? !ledgerListed.has(r.country) : r.country === ledgerTab))}
-              total={ledgerRows.length}
-              storeLabel={STORES.find((x) => x.id === store)?.short ?? ''}
               // 국가 탭 — 묶음은 단계(설정 필요 → 판매 대기 → 판매 중)로 하고, 국가는 탭으로 거른다(2026-11-29 시안 B)
               filters={<ArchiveCountryTabs tabs={ledgerTabs} value={ledgerTab} onChange={setSelectedCountry} rowRef={ledgerTabsRef} />}
               onSetup={(r, bt) => openEditor(r.beanKey, r.bean, bt)}
