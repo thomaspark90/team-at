@@ -52,11 +52,12 @@ export type LedgerRow = {
   waiting: boolean; // 보고 있는 지점에서 판매 대기(필터커피 라인업의 '대기 중') — 묶음 2 · 3 을 가른다
 };
 
-type SortKey = 'recent' | 'profit' | 'roast' | 'roastNew';
-const SORTS: { id: SortKey; label: string }[] = [
-  { id: 'recent', label: '최근 발주순' },
-  { id: 'profit', label: '이익 높은순' },
-  { id: 'roast', label: '로스팅 오래된순' },
+type SortKey = 'recent' | 'profit' | 'roast';
+// 같은 버튼을 한 번 더 누르면 반대 순서(flip) — 글자도 따라 바뀐다
+const SORTS: { id: SortKey; label: string; flipLabel: string }[] = [
+  { id: 'recent', label: '최근 발주순', flipLabel: '오래된 발주순' },
+  { id: 'profit', label: '이익 높은순', flipLabel: '이익 낮은순' },
+  { id: 'roast', label: '로스팅 오래된순', flipLabel: '로스팅 최신순' },
 ];
 
 const num = (n: number) => Math.round(n).toLocaleString('ko-KR');
@@ -64,9 +65,9 @@ const md = (s: string | null) => (s ? s.slice(5, 10).replace('-', '.') : '');
 const needs = (r: LedgerRow) => !r.ice || !r.hot || r.priceNeeded;
 
 // 묶음 — 지금 단계. 순서가 곧 화면 순서
-// 설정 필요 = 판매가나 레시피가 빈 원두 · 판매 대기 = 설정은 끝났고 아직 판매 전(디게싱 중 포함) · 판매 중 = 필터커피 라인업에 올라간 원두
-const STAGES = ['설정 필요', '판매 대기', '판매 중'] as const;
-const stageOf = (r: LedgerRow) => (needs(r) ? 0 : r.waiting ? 1 : 2);
+// 설정 필요 = 판매가나 레시피가 빈 원두 · 판매 중 = 필터커피 라인업에 올라간 원두 · 판매 대기 = 설정은 끝났고 아직 판매 전(디게싱 중 포함)
+const STAGES = ['설정 필요', '판매 중', '판매 대기'] as const;
+const stageOf = (r: LedgerRow) => (needs(r) ? 0 : r.waiting ? 2 : 1);
 // 막대·정렬 기준 — ICE·HOT 평균 도징 재료비
 const baseProfit = (r: LedgerRow) => (r.base && r.price != null ? r.price - r.base.cost : null);
 const profitOf = (r: LedgerRow, s: LedgerSlot | null) => (s && r.price != null && s.cost != null ? r.price - s.cost : null);
@@ -108,6 +109,14 @@ export default function RecipeLedger({
   onPriceSaved?: (rec: PurchaseRecord) => void;
 }) {
   const [sort, setSort] = useState<SortKey>('recent');
+  const [flip, setFlip] = useState(false); // 같은 정렬을 한 번 더 누른 상태 — 반대 순서
+  const pickSort = (id: SortKey) => {
+    if (id === sort) setFlip((f) => !f);
+    else {
+      setSort(id);
+      setFlip(false);
+    }
+  };
   const [open, setOpen] = useState<Set<string>>(new Set());
   const toggle = (k: string) =>
     setOpen((s) => {
@@ -118,22 +127,17 @@ export default function RecipeLedger({
     });
 
   // 'recent' 는 부모가 넘긴 순서(최신 발주) 그대로 — 묶음으로 나눠도 순서가 유지된다
+  // 값이 없는 원두(이익 미정 · 로스팅일 없음)는 방향과 상관없이 맨 뒤
   const sorted = useMemo(() => {
-    if (sort === 'recent') return rows;
-    const list = [...rows];
-    if (sort === 'profit') list.sort((a, b) => (baseProfit(b) ?? -Infinity) - (baseProfit(a) ?? -Infinity));
-    else {
-      // 로스팅일 없는 원두는 방향과 상관없이 맨 뒤
-      const dir = sort === 'roast' ? 1 : -1; // roast = 오래된순, roastNew = 최신순
-      const age = (r: LedgerRow) => r.roast?.days;
-      list.sort((a, b) => {
-        const x = age(a), y = age(b);
-        if (x == null || y == null) return (x == null ? 1 : 0) - (y == null ? 1 : 0);
-        return dir * (y - x);
-      });
-    }
-    return list;
-  }, [rows, sort]);
+    if (sort === 'recent') return flip ? [...rows].reverse() : rows;
+    const val = sort === 'profit' ? baseProfit : (r: LedgerRow) => r.roast?.days ?? null;
+    const dir = flip ? 1 : -1; // 기본 = 큰 값 먼저(이익 높은순 · 로스팅 오래된순)
+    return [...rows].sort((a, b) => {
+      const x = val(a), y = val(b);
+      if (x == null || y == null) return (x == null ? 1 : 0) - (y == null ? 1 : 0);
+      return dir * (x - y);
+    });
+  }, [rows, sort, flip]);
 
   // 레시피가 없는 칸 — 「● 레시피 설정 필요」를 누르면 바로 설정(HOT·ICE 둘 다 없으면 HOT → ICE 순서)
   const needRecipe = (row: LedgerRow, bt: BrewType, both: boolean) => (
@@ -320,20 +324,16 @@ export default function RecipeLedger({
         {filters}
         <div style={{ display: 'flex', gap: '0 16px', flexWrap: 'wrap' }}>
           {SORTS.map((s) => {
-            // 로스팅은 누를 때마다 오래된순 ↔ 최신순 전환 (2026-11-03)
-            const isRoast = s.id === 'roast';
-            const on = isRoast ? sort === 'roast' || sort === 'roastNew' : sort === s.id;
-            const label = isRoast && sort === 'roastNew' ? '로스팅 최신순' : s.label;
+            const on = sort === s.id;
             return (
               <button
                 key={s.id}
-                onClick={() => setSort(isRoast ? (sort === 'roast' ? 'roastNew' : 'roast') : s.id)}
-                title={isRoast ? '누를 때마다 오래된순 ↔ 최신순' : '묶음 안에서 정렬'}
+                onClick={() => pickSort(s.id)}
+                title={on ? '한 번 더 누르면 반대 순서' : '묶음 안에서 정렬'}
                 className={`fc-txt ${on ? 'on' : ''}`}
                 style={{ padding: '4px 0' }}
               >
-                {label}
-                {isRoast && on && <span style={{ marginLeft: 4, opacity: 0.7 }}>⇅</span>}
+                {on && flip ? s.flipLabel : s.label}
               </button>
             );
           })}
