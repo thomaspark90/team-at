@@ -5,9 +5,9 @@ import { flavorGradient } from '@/lib/flavor-colors';
 import { bypassOf, drinkG } from '@/lib/garden/bypass';
 import { pourName } from '@/lib/garden/pour-name';
 
-// 추출 화면의 레시피 본문 — 노트 색 띠 · 큰 숫자 4개 · 붓기 표 · 메모 · 추출비/노트/추출 시간.
+// 추출 화면의 레시피 본문 — 노트 색 띠 · 큰 숫자 4개 · 붓기 표 · 메모 · 추출비/추출 시간 · 노트(남은 공간 정중앙).
 // 한 잔 화면(BrewScreen)과 두 잔 나란히 화면(DualBrewScreen)이 같이 쓴다. 세로 간격은 부모(flex column gap)가 정한다.
-// narrow — 폭이 좁은 자리(휴대폰 · 두 잔 나란히의 한 칸): 큰 숫자를 2 × 2로, 노트는 아래 줄로 내린다.
+// narrow — 폭이 좁은 자리(휴대폰 · 두 잔 나란히의 한 칸): 큰 숫자를 2 × 2로.
 
 const rowGrid: React.CSSProperties = { display: 'grid', gridTemplateColumns: '1fr auto 88px', gap: 16, alignItems: 'baseline', padding: '13px 0' };
 
@@ -80,19 +80,23 @@ export default function BrewRecipe({
         </p>
       )}
 
-      {/* 추출비 · 노트 · 추출 시간 */}
+      {/* 추출비 · 추출 시간 */}
       <div
         className="tabular text-body"
         style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: 20, rowGap: 6 }}
       >
         <span style={{ whiteSpace: 'nowrap' }}>{ratio && `추출비: ${ratio}`}</span>
-        {tasting && (
-          <span className="text-muted-foreground" style={{ flex: narrow ? '1 0 100%' : 1, order: narrow ? 3 : 0, textAlign: narrow ? 'left' : 'center', wordBreak: 'keep-all' }}>
-            {tasting}
-          </span>
-        )}
         <span style={{ whiteSpace: 'nowrap' }}>{r.totalTime && `추출 시간: ${r.totalTime}`}</span>
       </div>
+
+      {/* 노트 — 아래 남은 빈 공간의 정중앙(가로·세로). 화면 높이가 바뀌어도 자동으로 가운데 (2026-12-02 대표 지시) */}
+      {tasting && (
+        <div style={{ flex: '1 0 auto', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '8px 0' }}>
+          <span className="text-body text-muted-foreground" style={{ textAlign: 'center', wordBreak: 'keep-all' }}>
+            {tasting}
+          </span>
+        </div>
+      )}
     </>
   );
 }

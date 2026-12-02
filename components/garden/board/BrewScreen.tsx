@@ -127,8 +127,9 @@ export default function BrewScreen({
         </span>
       </header>
 
-      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: `0 ${pad}px 24px` }}>
-        <div style={{ maxWidth: 920, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: isMobile ? 24 : 28 }}>
+      {/* 안쪽 칸이 남은 높이를 채워야 노트가 빈 공간 정중앙에 온다(BrewRecipe) */}
+      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: `0 ${pad}px 24px`, display: 'flex', flexDirection: 'column' }}>
+        <div style={{ flex: '1 0 auto', width: '100%', maxWidth: 920, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: isMobile ? 24 : 28 }}>
           <BrewRecipe r={r} tasting={tasting} meshText={mesh.text} fallback={!!fallback[bt]} narrow={isMobile} />
         </div>
       </div>

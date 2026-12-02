@@ -8,8 +8,8 @@ import { restTextClass } from '../rest-class';
 
 // 레시피 보드 첫 화면 — 원두 이름만 한 줄에 하나씩(2026-11-25 대표 결정 시안 B → 대기 중 시안 C).
 // 판매 중이 위, 그 아래 「대기 중 N」 제목과 함께 대기 원두(판매 대기 + 레시피 없는 원두)를 투명도 50%로.
-// 한 줄 = 노트 색 막대 · 원두명(아래에 영문명 작게 · 노트 전체) · 로스팅일 +NN · 레시피가 있는 타입(없으면 '레시피 없음') · ›
-// 영문명·노트는 발주 때 입력한 값(노트는 레시피에서 고쳤으면 그 값) — 2026-12-02 대표 지시로 다시 노출
+// 한 줄 = 노트 색 막대 · 원두명(아래에 영문명 작게) · 로스팅일 +NN · 레시피가 있는 타입(없으면 '레시피 없음') · ›
+// 영문명은 발주 때 입력한 값 — 2026-12-02. 노트 글자는 여기선 빼고 색 막대로만(추출 화면에서 보인다)
 // 레시피 숫자는 여기서 보이지 않는다. 줄을 누르면 그 줄 아래로 이름이 펼쳐지고(BrewerPicker — 2026-11-26 대표 결정, 창 대신 줄에서 펼치기),
 // 이름을 누르면 추출 화면(BrewScreen). 한 번에 한 줄만 펼쳐진다 — 같은 줄을 다시 누르면 접힌다.
 // 줄 모양은 globals.css 의 .fc-beanrow / .fc-beanrow-wait / .fc-beanrow-open / .fc-beanpanel.
@@ -53,19 +53,15 @@ function Row({ r, waiting, open, isMobile, onPick }: { r: BoardBeanRow; waiting:
           gap: isMobile ? 3 : 18,
         }}
       >
-        {/* 원두명은 자르지 않고 줄바꿈 — 한글은 어절 단위. 아래에 영문명(작게) · 노트 전체 */}
+        {/* 원두명은 자르지 않고 줄바꿈 — 한글은 어절 단위. 아래에 영문명(작게) */}
         <span style={{ flex: isMobile ? 'none' : 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
           <span className="text-title font-medium" style={{ lineHeight: 1.3, wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
             {r.bean}
           </span>
+          {/* 영문명 — 캡션(12px)보다 조금 작게: 대표 지시(2026-12-02), 폰트 램프 예외 */}
           {r.beanEn && (
-            <span className="text-caption text-muted-foreground" style={{ lineHeight: 1.35, overflowWrap: 'anywhere' }}>
+            <span className="text-muted-foreground" style={{ fontSize: 11, lineHeight: 1.35, letterSpacing: '0.01em', overflowWrap: 'anywhere' }}>
               {r.beanEn}
-            </span>
-          )}
-          {r.tasting && (
-            <span className="text-caption" style={{ lineHeight: 1.45, marginTop: 2, wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
-              {r.tasting}
             </span>
           )}
         </span>
