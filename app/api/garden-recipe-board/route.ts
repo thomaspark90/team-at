@@ -75,10 +75,23 @@ export async function GET() {
       purchaseTasting[k] = t;
     }
   }
-  // 재발주 때 노트를 비워 뒀으면 같은 원두(첫 발주분)의 노트를 그대로 쓴다
+  // 발주 때 입력한 영문 원두명 — 원두별 가장 최근 입력분. 라인업 줄에 원두명 아래 작게 (2026-12-02)
+  const purchaseBeanEn: Record<string, string> = {};
+  const beanEnAt: Record<string, string> = {};
+  for (const p of purchases) {
+    const en = p.beanEn?.trim();
+    if (!en) continue;
+    const k = beanKeyOf(p);
+    if (!beanEnAt[k] || p.createdAt.localeCompare(beanEnAt[k]) > 0) {
+      beanEnAt[k] = p.createdAt;
+      purchaseBeanEn[k] = en;
+    }
+  }
+  // 재발주 때 노트·영문명을 비워 뒀으면 같은 원두(첫 발주분)의 값을 그대로 쓴다
   for (const k of Object.keys(latestPurchaseAt)) {
     const base = baseBeanKey(k);
     if (!purchaseTasting[k] && purchaseTasting[base]) purchaseTasting[k] = purchaseTasting[base];
+    if (!purchaseBeanEn[k] && purchaseBeanEn[base]) purchaseBeanEn[k] = purchaseBeanEn[base];
   }
 
   const staffNamesByStore = Object.fromEntries(STORES.map((s) => [s.id, brewerNames(staffRows, brewerSaved, s.id)]));
@@ -90,6 +103,7 @@ export async function GET() {
     purchaseBean,
     purchaseRoast,
     purchaseTasting,
+    purchaseBeanEn,
     grinderProfiles: dropStaleProfiles(grinders?.profiles ?? {}, alignments),
     alignments,
     feedback: feedback.map((f) => ({ ...f, staffName: staffLabel(f.staffName, staffRows) })),

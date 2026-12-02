@@ -53,6 +53,7 @@ interface BoardData {
   latestPurchaseAt: Record<string, string>;
   purchaseTasting?: Record<string, string>; // 발주 때 입력한 노트(원두별 최신)
   purchaseBean?: Record<string, string>; // 원두별 최근 발주 표기명
+  purchaseBeanEn?: Record<string, string>; // 원두별 발주 때 입력한 영문명(최신)
   purchaseRoast?: Record<string, { roastDate?: string; orderDate?: string; createdAt: string }>; // 원두별 최근 발주의 로스팅일 재료
   grinderProfiles: GrinderProfiles;
   alignments: AlignmentEvent[];
@@ -79,6 +80,7 @@ export default function RecipeBoard() {
   const [latestPurchaseAt, setLatestPurchaseAt] = useState<Record<string, string>>({}); // 원두별 마지막 발주 시각
   const [purchaseTasting, setPurchaseTasting] = useState<Record<string, string>>({});
   const [purchaseBean, setPurchaseBean] = useState<Record<string, string>>({});
+  const [purchaseBeanEn, setPurchaseBeanEn] = useState<Record<string, string>>({});
   const [purchaseRoast, setPurchaseRoast] = useState<NonNullable<BoardData['purchaseRoast']>>({});
   const [grinderProfiles, setGrinderProfiles] = useState<GrinderProfiles>({});
   const [alignments, setAlignments] = useState<AlignmentEvent[]>([]);
@@ -133,6 +135,7 @@ export default function RecipeBoard() {
       setLatestPurchaseAt(d.latestPurchaseAt ?? {});
       setPurchaseTasting(d.purchaseTasting ?? {});
       setPurchaseBean(d.purchaseBean ?? {});
+      setPurchaseBeanEn(d.purchaseBeanEn ?? {});
       setPurchaseRoast(d.purchaseRoast ?? {});
       setGrinderProfiles(d.grinderProfiles ?? {});
       setAlignments(d.alignments ?? []);
@@ -331,6 +334,7 @@ export default function RecipeBoard() {
   const rowOf = (g: BoardBean) => ({
     beanKey: g.beanKey,
     bean: labelOf(g.beanKey, g.bean),
+    beanEn: purchaseBeanEn[g.beanKey] ?? '',
     tasting: tastingByBean.get(g.beanKey) ?? '',
     types: BREW_TYPES.filter((t) => g[t]),
     roast: roastInfo(purchaseRoast[g.beanKey]),
@@ -520,7 +524,7 @@ export default function RecipeBoard() {
           selling={beans.map(rowOf)}
           waiting={[
             ...waitingBeans.map(rowOf),
-            ...pendingBeans.map((p) => ({ beanKey: p.beanKey, bean: labelOf(p.beanKey, p.bean), tasting: tastingByBean.get(p.beanKey) ?? '', types: [], roast: roastInfo(purchaseRoast[p.beanKey]) })),
+            ...pendingBeans.map((p) => ({ beanKey: p.beanKey, bean: labelOf(p.beanKey, p.bean), beanEn: purchaseBeanEn[p.beanKey] ?? '', tasting: tastingByBean.get(p.beanKey) ?? '', types: [], roast: roastInfo(purchaseRoast[p.beanKey]) })),
           ]}
           isMobile={isMobile}
           openKey={picking}
