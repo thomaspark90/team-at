@@ -1,19 +1,20 @@
 import { NextResponse } from 'next/server';
-import { badRequest, dbError, forbid, requireChecklistActor } from '@/lib/checklist/access';
+import { isShiftType } from '@/lib/checklist/types';
+import { badRequest, canManageStore, dbError, forbid, requireChecklistActor } from '@/lib/checklist/access';
 import { renumber } from '@/lib/checklist/ordering';
 import { loadItems } from '@/lib/checklist/queries';
 import { isStore } from '@/lib/schedule/access';
 
 export const runtime = 'nodejs';
 
-// POST { store, shiftType, order: [{ id, section }] } — 한 조의 항목 순서·구역을 한 번에 저장(항목 관리 권한).
+// POST { store, shiftType, order: [{ id, section }] } — 한 조의 항목 순서·구역을 한 번에 저장(그 지점 관리 담당 또는 운영진).
 // 목록 전체를 받아, 다른 사람이 동시에 항목을 더하거나 지웠으면 어긋남을 알리고 덮어쓰지 않는다.
 export async function POST(req: Request) {
   const a = await requireChecklistActor();
   if (a instanceof NextResponse) return a;
-  if (!a.canManageItems) return forbid();
   const b = await req.json().catch(() => null);
-  if (!b || !isStore(b.store) || (b.shiftType !== 'open' && b.shiftType !== 'close') || !Array.isArray(b.order)) return badRequest('요청이 올바르지 않습니다.');
+  if (!b || !isStore(b.store) || !isShiftType(b.shiftType) || !Array.isArray(b.order)) return badRequest('요청이 올바르지 않습니다.');
+  if (!canManageStore(a, b.store)) return forbid('이 지점의 체크리스트 관리 담당이 아닙니다.');
   const order: { id: number; section: string }[] = b.order.map((o: { id: unknown; section: unknown }) => ({
     id: Number(o?.id),
     section: typeof o?.section === 'string' ? o.section.trim().slice(0, 120) : '',

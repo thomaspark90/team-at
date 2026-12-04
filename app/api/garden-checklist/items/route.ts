@@ -1,14 +1,23 @@
 import { NextResponse } from 'next/server';
-import { badRequest, dbError, forbid, requireChecklistActor } from '@/lib/checklist/access';
+import { isShiftType } from '@/lib/checklist/types';
+import { badRequest, canManageStore, dbError, forbid, requireChecklistActor, type ChecklistActor } from '@/lib/checklist/access';
 import { loadItems, toItem } from '@/lib/checklist/queries';
 import { isStore } from '@/lib/schedule/access';
 
 export const runtime = 'nodejs';
 
-// 항목 관리 — 운영진 또는 항목 관리 권한. 문구·주기·사진 필수·켜고 끄기·삭제. 순서는 reorder.
+// 항목 관리 — 운영진(전 지점) 또는 그 지점 관리 담당. 문구·주기·사진 필수·보관(active=false)·삭제. 순서는 reorder.
 // 삭제는 지난 기록이 참조하므로 행을 남기고 목록에서만 뺀다. PATCH { id, deleted: false } 로 되돌린다.
 
 type Body = Record<string, unknown>;
+
+/** 항목 id → 그 지점을 관리할 수 있으면 null, 아니면 오류 응답 */
+async function guardItem(a: ChecklistActor, id: number) {
+  const { data, error } = await a.svc.from('checklist_items').select('store').eq('id', id).maybeSingle();
+  if (error) return dbError(error);
+  if (!data) return badRequest('항목을 찾지 못했습니다.');
+  return canManageStore(a, data.store) ? null : forbid('이 지점의 체크리스트 관리 담당이 아닙니다.');
+}
 
 /** 입력값 → DB 컬럼. 준 필드만 바꾼다. 오류면 문구(string). */
 function toColumns(b: Body): Record<string, unknown> | string {
@@ -49,11 +58,12 @@ function toColumns(b: Body): Record<string, unknown> | string {
 export async function GET(req: Request) {
   const a = await requireChecklistActor();
   if (a instanceof NextResponse) return a;
-  if (!a.canManageItems) return forbid();
-  const store = new URL(req.url).searchParams.get('store');
-  if (!isStore(store)) return badRequest('지점을 선택하세요.');
+  // 지점을 안 주거나 맡지 않은 지점이면 맡은 첫 지점을 보여준다. 화면은 manageStores 로 지점 버튼을 그린다.
+  const asked = new URL(req.url).searchParams.get('store');
+  const store = isStore(asked) && canManageStore(a, asked) ? asked : a.manageStores[0];
+  if (!store) return forbid('체크리스트 관리 담당으로 지정된 지점이 없습니다.');
   try {
-    return NextResponse.json({ items: await loadItems(a.svc, store) });
+    return NextResponse.json({ store, manageStores: a.manageStores, items: await loadItems(a.svc, store) });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }
@@ -62,9 +72,9 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const a = await requireChecklistActor();
   if (a instanceof NextResponse) return a;
-  if (!a.canManageItems) return forbid();
   const b = (await req.json().catch(() => null)) as Body | null;
-  if (!b || !isStore(b.store) || (b.shiftType !== 'open' && b.shiftType !== 'close')) return badRequest('요청이 올바르지 않습니다.');
+  if (!b || !isStore(b.store) || !isShiftType(b.shiftType)) return badRequest('요청이 올바르지 않습니다.');
+  if (!canManageStore(a, b.store)) return forbid('이 지점의 체크리스트 관리 담당이 아닙니다.');
   const cols = toColumns({ frequency: 'daily', ...b });
   if (typeof cols === 'string') return badRequest(cols);
   if (!cols.label || !cols.section) return badRequest('구역과 항목 이름을 적어주세요.');
@@ -80,10 +90,11 @@ export async function POST(req: Request) {
 export async function PATCH(req: Request) {
   const a = await requireChecklistActor();
   if (a instanceof NextResponse) return a;
-  if (!a.canManageItems) return forbid();
   const b = (await req.json().catch(() => null)) as Body | null;
   const id = Number(b?.id);
   if (!b || !Number.isInteger(id)) return badRequest('항목이 올바르지 않습니다.');
+  const denied = await guardItem(a, id);
+  if (denied) return denied;
   const cols = toColumns(b);
   if (typeof cols === 'string') return badRequest(cols);
   const { data, error } = await a.svc
@@ -99,10 +110,11 @@ export async function PATCH(req: Request) {
 export async function DELETE(req: Request) {
   const a = await requireChecklistActor();
   if (a instanceof NextResponse) return a;
-  if (!a.canManageItems) return forbid();
   const b = (await req.json().catch(() => null)) as Body | null;
   const id = Number(b?.id);
   if (!Number.isInteger(id)) return badRequest('항목이 올바르지 않습니다.');
+  const denied = await guardItem(a, id);
+  if (denied) return denied;
   const now = new Date().toISOString();
   const { error } = await a.svc.from('checklist_items').update({ deleted_at: now, deleted_by_name: a.name, updated_at: now }).eq('id', id);
   if (error) return dbError(error);

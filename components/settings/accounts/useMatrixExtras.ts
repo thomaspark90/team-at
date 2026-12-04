@@ -7,10 +7,15 @@ import { EMPTY_TOPICS, type GardenTopicId, type GardenTopicMap } from '@/lib/gar
 //   운영진        → /api/access-editors (finance.schedule_editors)
 //   항목별 담당자  → /api/garden-notify-topics (Blob)
 //   송금·재고 수신 → /api/notify/recipients (finance.notify_recipients)
+//   체크리스트 관리 → /api/checklist-managers (finance.checklist_managers, 지점별)
 // 전부 이메일 기준이라 로그인 계정이 있는 사람만 켤 수 있다.
 
 type Recipient = { email: string; transfer: boolean; stock: boolean };
-export type ExtraSource = { type: 'editor' } | { type: 'topic'; id: GardenTopicId } | { type: 'finance'; id: 'transfer' | 'stock' };
+export type ExtraSource =
+  | { type: 'editor' }
+  | { type: 'topic'; id: GardenTopicId }
+  | { type: 'finance'; id: 'transfer' | 'stock' }
+  | { type: 'checklistManager'; store: string };
 
 const json = async (url: string, init?: RequestInit) => {
   const res = await fetch(url, { cache: 'no-store', ...init });
@@ -25,13 +30,15 @@ export function useMatrixExtras(onError: (msg: string) => void) {
   const [topics, setTopics] = useState<GardenTopicMap>(EMPTY_TOPICS);
   const [recipients, setRecipients] = useState<Recipient[]>([]);
   const [editors, setEditors] = useState<string[]>([]);
+  const [managers, setManagers] = useState<{ email: string; store: string }[]>([]);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    Promise.allSettled([json('/api/garden-notify-topics'), json('/api/notify/recipients'), json('/api/access-editors')]).then(([t, r, e]) => {
+    Promise.allSettled([json('/api/garden-notify-topics'), json('/api/notify/recipients'), json('/api/access-editors'), json('/api/checklist-managers')]).then(([t, r, e, m]) => {
       if (t.status === 'fulfilled') setTopics({ ...EMPTY_TOPICS, ...t.value });
       if (r.status === 'fulfilled') setRecipients(r.value.recipients ?? []);
       if (e.status === 'fulfilled') setEditors(e.value.editors ?? []);
+      if (m.status === 'fulfilled') setManagers(m.value.managers ?? []);
       setLoaded(true);
     });
   }, []);
@@ -40,10 +47,11 @@ export function useMatrixExtras(onError: (msg: string) => void) {
     (email: string, s: ExtraSource): boolean => {
       const e = email.toLowerCase();
       if (s.type === 'editor') return editors.includes(e);
+      if (s.type === 'checklistManager') return managers.some((m) => m.email.toLowerCase() === e && m.store === s.store);
       if (s.type === 'topic') return (topics[s.id] ?? []).some((x) => x.toLowerCase() === e);
       return recipients.some((r) => r.email.toLowerCase() === e && r[s.id]);
     },
-    [editors, topics, recipients],
+    [editors, managers, topics, recipients],
   );
 
   const toggle = useCallback(
@@ -53,6 +61,8 @@ export function useMatrixExtras(onError: (msg: string) => void) {
       try {
         if (s.type === 'editor') {
           setEditors((await send('/api/access-editors', 'POST', { email: e, on: next })).editors ?? []);
+        } else if (s.type === 'checklistManager') {
+          setManagers((await send('/api/checklist-managers', 'POST', { email: e, store: s.store, on: next })).managers ?? []);
         } else if (s.type === 'topic') {
           // 저장 직전에 최신 목록을 다시 읽는다 — 가든 설정에서 다른 사람이 바꾼 담당자를 덮어쓰지 않게
           const fresh: GardenTopicMap = { ...EMPTY_TOPICS, ...(await json('/api/garden-notify-topics')) };

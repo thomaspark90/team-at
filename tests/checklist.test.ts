@@ -20,22 +20,22 @@ describe('근무표로 배정', () => {
     shift({ id: 2, staffId: 2, start: 600, end: 960 }), // 10–16
     shift({ id: 3, staffId: 3, start: 600, end: 1140 }), // 10–19 마감
   ];
-  it('가장 일찍 시작 = 오픈, 가장 늦게 끝남 = 마감', () => {
-    expect(assignmentsFor(day, 'pangyo', '2026-11-10', pub)).toEqual({ open: [1], close: [3] });
+  it('가장 일찍 시작 = 오픈, 가장 늦게 끝남 = 마감, 나머지 = 미들', () => {
+    expect(assignmentsFor(day, 'pangyo', '2026-11-10', pub)).toEqual({ open: [1], middle: [2], close: [3] });
   });
   it('같은 시각에 시작한 사람은 모두 오픈', () => {
     const r = assignmentsFor([...day, shift({ id: 4, staffId: 4, start: 420, end: 840 })], 'pangyo', '2026-11-10', pub);
     expect(r.open).toEqual([1, 4]);
   });
   it('혼자 근무하면 두 장 다', () => {
-    expect(assignmentsFor([shift({})], 'pangyo', '2026-11-10', pub)).toEqual({ open: [1], close: [1] });
+    expect(assignmentsFor([shift({})], 'pangyo', '2026-11-10', pub)).toEqual({ open: [1], middle: [], close: [1] });
   });
   it('실제 근무가 계획을 이긴다 — 쉬기로 바뀐 오픈 인원에겐 안 준다', () => {
     const off = shift({ id: 9, staffId: 1, kind: 'actual', isOff: true, start: undefined, end: undefined });
     expect(assignmentsFor([...day, off], 'pangyo', '2026-11-10', pub).open).toEqual([2, 3]);
   });
   it('배포 전 계획이면 배정하지 않는다', () => {
-    expect(assignmentsFor(day, 'pangyo', '2026-11-10', () => false)).toEqual({ open: [], close: [] });
+    expect(assignmentsFor(day, 'pangyo', '2026-11-10', () => false)).toEqual({ open: [], middle: [], close: [] });
   });
   it('다른 지점·다른 날은 섞지 않는다', () => {
     const r = assignmentsFor([...day, shift({ id: 5, staffId: 5, store: 'yangjae', start: 300 }), shift({ id: 6, staffId: 6, date: '2026-11-11', start: 300 })], 'pangyo', '2026-11-10', pub);
@@ -43,7 +43,7 @@ describe('근무표로 배정', () => {
   });
   it('분할 근무는 한 번만 센다', () => {
     const r = assignmentsFor([shift({ id: 1, start: 420, end: 600 }), shift({ id: 2, start: 840, end: 960 })], 'pangyo', '2026-11-10', pub);
-    expect(r).toEqual({ open: [1], close: [1] });
+    expect(r).toEqual({ open: [1], middle: [], close: [1] });
   });
 });
 

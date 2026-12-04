@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { isShiftType } from '@/lib/checklist/types';
 import { del } from '@vercel/blob';
 import { badRequest, dbError, requireChecklistActor } from '@/lib/checklist/access';
 import { openRun, toCheck } from '@/lib/checklist/queries';
@@ -12,7 +13,7 @@ export async function POST(req: Request) {
   const a = await requireChecklistActor();
   if (a instanceof NextResponse) return a;
   const b = await req.json().catch(() => null);
-  if (!b || !isStore(b.store) || (b.shiftType !== 'open' && b.shiftType !== 'close')) return badRequest('요청이 올바르지 않습니다.');
+  if (!b || !isStore(b.store) || !isShiftType(b.shiftType)) return badRequest('요청이 올바르지 않습니다.');
   const itemId = Number(b.itemId);
   if (!Number.isInteger(itemId)) return badRequest('항목이 올바르지 않습니다.');
 

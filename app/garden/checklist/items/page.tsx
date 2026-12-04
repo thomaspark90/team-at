@@ -5,7 +5,7 @@ import PageShell from '@/components/PageShell';
 import GardenNav from '@/components/garden/GardenNav';
 import ChecklistItemManager from '@/components/garden/checklist/ChecklistItemManager';
 
-// 체크리스트 항목 관리 — 추가·삭제·순서·사진 필수. 운영진과 '체크리스트 항목 관리' 권한이 있는 계정(API 가 강제).
+// 체크리스트 항목 관리 — 오픈·미들·마감 항목 추가·삭제·순서·사진 필수·보관. 운영진(전 지점)과 지점별 '체크리스트 관리' 담당(API 가 강제).
 export default function GardenChecklistItemsPage() {
   return (
     <PageShell

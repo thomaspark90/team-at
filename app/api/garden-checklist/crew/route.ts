@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { isShiftType } from '@/lib/checklist/types';
 import { badRequest, dbError, forbid, requireChecklistActor } from '@/lib/checklist/access';
 import { canTakeOver, overrideFromMembers } from '@/lib/checklist/assignment';
 import { loadCrews, saveOverride } from '@/lib/checklist/crew';
@@ -37,7 +38,7 @@ export async function POST(req: Request) {
   const a = await requireChecklistActor();
   if (a instanceof NextResponse) return a;
   const b = await req.json().catch(() => null);
-  if (!b || !isStore(b.store) || !isYmd(b.date) || (b.shiftType !== 'open' && b.shiftType !== 'close')) return badRequest('요청이 올바르지 않습니다.');
+  if (!b || !isStore(b.store) || !isYmd(b.date) || !isShiftType(b.shiftType)) return badRequest('요청이 올바르지 않습니다.');
   const { store, date, shiftType } = b;
   if (!CREW_ASSIGNMENT) return badRequest('담당 지정 기능이 꺼져 있습니다.');
   const today = kstToday();

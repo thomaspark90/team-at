@@ -28,9 +28,8 @@ export const GARDEN_TAB_GROUPS: GardenTab[][] = [
     // 매니저 교육 — 스탭 위시리스트·매니저 출근 일정·교육 기록. 간편 계정 발급 시 기본 허용 탭(2026-09-07)
     // 근무 스케줄 — 운영진 작성·배포, 직원은 배포된 계획 열람(2026-11-06)
     { key: 'schedule', href: '/garden/schedule', label: '스케줄', desc: '주간 근무 계획 · 실제 근무 · 연차' },
-    // 하위 경로라 체크리스트보다 먼저 둔다(tabForPath 는 앞에서부터 찾는다). 끄면 항목을 못 바꾼다.
-    { key: 'checklist_items', href: '/garden/checklist/items', label: '체크리스트 항목 관리', desc: '항목 추가 · 삭제 · 순서 · 사진 필수 (체크리스트 탭과 함께 켜기)' },
-    { key: 'checklist', href: '/garden/checklist', label: '체크리스트', desc: '오픈 · 마감 담당 체크' },
+    // 항목 관리(/garden/checklist/items)는 2026-12-04 화면 권한(checklist_items)에서 지점별 '체크리스트 관리' 기능 권한으로 바뀌었다.
+    { key: 'checklist', href: '/garden/checklist', label: '체크리스트', desc: '오픈 · 미들 · 마감 체크' },
     // 브런치 네임택(2026-11-20) — 하위 경로라 관리 탭을 먼저 둔다(tabForPath 는 앞에서부터 찾는다).
     { key: 'nametags_manage', href: '/garden/nametags/manage', label: '네임택 인쇄·메뉴 관리', desc: '요청분 일러스트 인쇄 파일 받기 · 메뉴 추가·수정 (그래픽 담당)' },
     { key: 'nametags', href: '/garden/nametags', label: '브런치 네임택', desc: '필요한 메뉴만 골라 프린트 요청' },

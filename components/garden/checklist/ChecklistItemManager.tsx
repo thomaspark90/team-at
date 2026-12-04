@@ -4,12 +4,14 @@ import { useCallback, useEffect, useState } from 'react';
 import SegmentControl from '@/components/nav/SegmentControl';
 import { groupBySection } from '@/lib/checklist/logic';
 import { insertAtSectionEnd, moveItem, moveSection, renameSection, renumber, type DropTarget } from '@/lib/checklist/ordering';
-import { SHIFT_LABEL, type ChecklistItem, type ShiftType } from '@/lib/checklist/types';
+import { SHIFT_LABEL, SHIFT_TYPES, type ChecklistItem, type ShiftType } from '@/lib/checklist/types';
 import { STORES, type StoreId } from '@/lib/types';
 import ItemForm, { WEEKDAYS } from './ItemForm';
 import { useRowDrag } from './useRowDrag';
 
-// 항목 관리 — 추가·삭제·끌어서 순서 바꾸기·구역 이동·사진 필수·켜고 끄기. 저장은 바꿀 때마다 바로.
+// 항목 관리 — 추가·삭제·끌어서 순서 바꾸기·구역 이동·사진 필수·보관/꺼내기. 저장은 바꿀 때마다 바로.
+// 지점 버튼은 내가 관리하는 지점만(운영진은 전 지점, 관리 담당은 지정된 지점 — 2026-12-04).
+// 보관(active=false)한 항목은 체크리스트에 나오지 않고 아래 '보관함'에 모인다. 순서 저장은 [사용 중 … , 보관 …] 순으로 통째로 보낸다.
 
 const freqText = (i: ChecklistItem) =>
   i.frequency === 'daily' ? '매일' : i.frequency === 'weekly' ? `매주 ${WEEKDAYS[i.weekday ?? 0]}` : `매월 첫 ${WEEKDAYS[i.weekday ?? 0]}`;
@@ -26,12 +28,17 @@ export default function ChecklistItemManager() {
   const [adding, setAdding] = useState<{ section: string } | null>(null);
   const [renaming, setRenaming] = useState<number | null>(null);
   const [deleted, setDeleted] = useState<ChecklistItem | null>(null);
+  const [manageStores, setManageStores] = useState<StoreId[]>([]);
+  const [showArchive, setShowArchive] = useState(false);
 
   const load = useCallback(async () => {
     const r = await fetch(`${API}?store=${store}`, { cache: 'no-store' }).catch(() => null);
     const j = await r?.json().catch(() => null);
     if (!r?.ok || !j || j.error) return setError(j?.error ?? '불러오지 못했습니다.');
     setError(null);
+    setManageStores(j.manageStores ?? []);
+    // 맡지 않은 지점을 물었으면 서버가 맡은 지점으로 바꿔 준다
+    if (j.store !== store) return setStore(j.store);
     setItems(j.items);
   }, [store]);
 
@@ -42,7 +49,9 @@ export default function ChecklistItemManager() {
   }, [load]);
 
   const others = (items ?? []).filter((i) => i.shiftType !== shiftType);
-  const shown = (items ?? []).filter((i) => i.shiftType === shiftType).sort((a, b) => a.sortOrder - b.sortOrder || a.id - b.id);
+  const all = (items ?? []).filter((i) => i.shiftType === shiftType).sort((a, b) => a.sortOrder - b.sortOrder || a.id - b.id);
+  const shown = all.filter((i) => i.active); // 사용 중 — 화면의 구역·순서 조작 대상
+  const archived = all.filter((i) => !i.active);
   const groups = groupBySection(shown);
 
   const patch = async (id: number, body: Record<string, unknown>) => {
@@ -60,8 +69,9 @@ export default function ChecklistItemManager() {
     return true;
   };
 
-  /** 순서 저장 — 화면을 먼저 바꾸고, 실패하면 서버 값으로 되돌린다. */
-  const saveOrder = async (next: ChecklistItem[]) => {
+  /** 순서 저장 — 사용 중 목록(next) 뒤에 보관 항목을 붙여 통째로. 화면을 먼저 바꾸고, 실패하면 서버 값으로 되돌린다. */
+  const saveOrder = async (live: ChecklistItem[], rest: ChecklistItem[] = archived) => {
+    const next = [...live, ...rest];
     setItems([...others, ...renumber(next)]);
     const r = await fetch(`${API}/reorder`, json('POST', { store, shiftType, order: next.map((i) => ({ id: i.id, section: i.section })) })).catch(() => null);
     const j = await r?.json().catch(() => null);
@@ -99,15 +109,34 @@ export default function ChecklistItemManager() {
     if (deleted && (await patch(deleted.id, { deleted: false }))) setDeleted(null);
   };
 
+  /** 보관 — 체크리스트에서 빠지고 보관함으로. 지난 기록은 그대로. */
+  const archive = async (item: ChecklistItem) => {
+    if (await patch(item.id, { active: false })) setShowArchive(true);
+  };
+
+  /** 꺼내기 — 원래 구역의 끝으로 돌려놓는다(구역이 없어졌으면 맨 끝에 그 구역으로). */
+  const restore = async (item: ChecklistItem) => {
+    if (!(await patch(item.id, { active: true }))) return;
+    await saveOrder(
+      insertAtSectionEnd(shown, { ...item, active: true }),
+      archived.filter((i) => i.id !== item.id),
+    );
+  };
+
   const { dragId, over, handleProps } = useRowDrag((id: number, drop: DropTarget) => void saveOrder(moveItem(shown, id, drop)));
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap gap-3">
-        <SegmentControl ariaLabel="지점" items={STORES.map((s) => ({ id: s.id, label: s.short }))} value={store} onSelect={(id) => setStore(id as StoreId)} />
+        <SegmentControl
+          ariaLabel="지점"
+          items={STORES.filter((s) => manageStores.includes(s.id)).map((s) => ({ id: s.id, label: s.short }))}
+          value={store}
+          onSelect={(id) => setStore(id as StoreId)}
+        />
         <SegmentControl
           ariaLabel="조"
-          items={(['open', 'close'] as const).map((id) => ({ id, label: SHIFT_LABEL[id] }))}
+          items={SHIFT_TYPES.map((id) => ({ id, label: SHIFT_LABEL[id] }))}
           value={shiftType}
           onSelect={(id) => {
             setShiftType(id as ShiftType);
@@ -135,6 +164,11 @@ export default function ChecklistItemManager() {
         </section>
       )}
       {items === null && !error && <p className="text-body text-muted-foreground">불러오는 중</p>}
+      {items !== null && shown.length === 0 && adding === null && (
+        <p className="text-body text-muted-foreground">
+          {SHIFT_LABEL[shiftType]} 항목이 없습니다. [+ 새 구역]으로 만들면 그날부터 체크리스트에 {SHIFT_LABEL[shiftType]} 장이 생깁니다.
+        </p>
+      )}
       {groups.map((g, groupIndex) => (
         <section key={`${groupIndex}-${g.section}`} className="ta-panel">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -193,11 +227,10 @@ export default function ChecklistItemManager() {
                       >
                         ≡
                       </button>
-                      <div className={`min-w-[10rem] flex-1 ${item.active ? '' : 'text-muted-foreground'}`}>
+                      <div className="min-w-[10rem] flex-1">
                         <p className="text-body">
                           {item.label}
                           {item.origin === 'proposal' && <span className="ml-2 text-caption text-amber-600">제안</span>}
-                          {!item.active && <span className="ml-2 text-caption">꺼짐</span>}
                         </p>
                         <p className="text-caption text-muted-foreground">
                           {freqText(item)}
@@ -208,10 +241,6 @@ export default function ChecklistItemManager() {
                         <input type="checkbox" checked={item.photoRequired} onChange={(e) => patch(item.id, { photoRequired: e.target.checked })} />
                         사진 필수
                       </label>
-                      <label className="flex min-h-9 items-center gap-2 text-body">
-                        <input type="checkbox" checked={item.active} onChange={(e) => patch(item.id, { active: e.target.checked })} />
-                        사용
-                      </label>
                       <div className="flex flex-wrap gap-1">
                         <button type="button" className="ta-btn px-3" aria-label={`${item.label} 위로`} disabled={index === 0} onClick={() => saveOrder(moveItem(shown, item.id, { targetId: shown[index - 1].id, place: 'before' }))}>
                           ↑
@@ -221,6 +250,9 @@ export default function ChecklistItemManager() {
                         </button>
                         <button type="button" className="ta-btn" onClick={() => setEditing(item.id)}>
                           수정
+                        </button>
+                        <button type="button" className="ta-btn" onClick={() => archive(item)} title="체크리스트에서 빼고 보관함에 둡니다">
+                          보관
                         </button>
                         <button type="button" className="ta-btn" onClick={() => remove(item)}>
                           삭제
@@ -239,6 +271,36 @@ export default function ChecklistItemManager() {
           )}
         </section>
       ))}
+      {archived.length > 0 && (
+        <section className="ta-panel">
+          <button type="button" className="flex min-h-9 w-full items-center justify-between text-body" aria-expanded={showArchive} onClick={() => setShowArchive((v) => !v)}>
+            <span className="font-medium">보관함 {archived.length}</span>
+            <span className="text-muted-foreground">{showArchive ? '접기' : '펼치기'}</span>
+          </button>
+          {showArchive && (
+            <ul className="mt-2 divide-y divide-border">
+              {archived.map((item) => (
+                <li key={item.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2">
+                  <div className="min-w-[10rem] flex-1 text-muted-foreground">
+                    <p className="text-body">{item.label}</p>
+                    <p className="text-caption">
+                      {item.section} · {freqText(item)}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    <button type="button" className="ta-btn" onClick={() => restore(item)}>
+                      꺼내기
+                    </button>
+                    <button type="button" className="ta-btn" onClick={() => remove(item)}>
+                      삭제
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
     </div>
   );
 }

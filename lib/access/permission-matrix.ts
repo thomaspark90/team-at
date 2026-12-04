@@ -17,6 +17,7 @@ export type MatrixSource =
   | { type: 'comments' } // 교육 코멘트 전체 열람(profiles.can_view_comments)
   | { type: 'topic'; id: GardenTopicId } // 항목별 담당자(알림) · 원두 수령 담당(권한)
   | { type: 'finance'; id: 'transfer' | 'stock' } // 송금·재고 수신자
+  | { type: 'checklistManager'; store: string } // 지점별 체크리스트 관리 담당(finance.checklist_managers)
   | { type: 'brewer'; store: string }; // 필터커피 내리는 사람(지점별) — 직원 명부의 표에서만 쓴다(계정이 아니라 명부의 사람에 붙는 값)
 
 export type MatrixColumn = { id: string; label: string; desc: string; source: MatrixSource };
@@ -104,6 +105,12 @@ export function buildMatrix(): MatrixGroup[] {
               desc: '스케줄 작성·배포·연차 기록, 체크리스트 전체 열람·조 수정·항목 관리·대리 체크, 가입 신청 알림 수신',
               source: { type: 'editor' },
             },
+            ...STORES.map((s) => ({
+              id: `checklistManager:${s.id}`,
+              label: `체크리스트 관리 · ${s.short}`,
+              desc: `${s.label} 오픈·미들·마감 항목 만들기 · 수정 · 보관 (체크리스트 화면 출입과 함께 켜기, 운영진은 지정 없이 전 지점)`,
+              source: { type: 'checklistManager' as const, store: s.id },
+            })),
             { ...topicCol(receive), label: '원두 수령 담당' },
             { id: 'comments', label: '교육 코멘트 열람', desc: '모든 교육 코멘트 보기(간편 계정만 지정 가능)', source: { type: 'comments' } },
           ],

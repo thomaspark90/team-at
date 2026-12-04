@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { isShiftType } from '@/lib/checklist/types';
 import { badRequest, dbError, forbid, requireChecklistActor } from '@/lib/checklist/access';
 import { isStore } from '@/lib/schedule/access';
 import { kstToday } from '@/lib/teaching/kst';
@@ -11,7 +12,7 @@ export async function POST(req: Request) {
   if (a instanceof NextResponse) return a;
   if (!a.editor) return forbid();
   const b = await req.json().catch(() => null);
-  if (!b || !isStore(b.store) || (b.shiftType !== 'open' && b.shiftType !== 'close')) return badRequest('요청이 올바르지 않습니다.');
+  if (!b || !isStore(b.store) || !isShiftType(b.shiftType)) return badRequest('요청이 올바르지 않습니다.');
   if (b.date !== kstToday()) return badRequest('당일 제출만 다시 열 수 있습니다.');
 
   const { data: run, error } = await a.svc

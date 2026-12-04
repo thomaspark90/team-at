@@ -2,11 +2,12 @@ import type { StoreId } from '@/lib/types';
 
 // 오픈·마감 체크리스트 공용 타입 — 화면·API 가 함께 쓴다.
 
-export type ShiftType = 'open' | 'close';
+export type ShiftType = 'open' | 'middle' | 'close';
 export type Frequency = 'daily' | 'weekly' | 'monthly';
 
-export const SHIFT_LABEL: Record<ShiftType, string> = { open: '오픈', close: '마감' };
-export const SHIFT_TYPES: ShiftType[] = ['open', 'close'];
+export const SHIFT_LABEL: Record<ShiftType, string> = { open: '오픈', middle: '미들', close: '마감' };
+export const SHIFT_TYPES: ShiftType[] = ['open', 'middle', 'close'];
+export const isShiftType = (v: unknown): v is ShiftType => typeof v === 'string' && (SHIFT_TYPES as string[]).includes(v);
 
 export interface ChecklistItem {
   id: number;
@@ -64,6 +65,7 @@ export interface ChecklistDay {
   today: string;
   editor: boolean;
   canManageItems: boolean;
+  manageStores: StoreId[]; // 항목을 관리할 수 있는 지점 — 운영진은 전 지점, 관리 담당은 지정된 지점
   assignment: boolean; // 담당 지정 사용 여부(CREW_ASSIGNMENT) — 꺼져 있으면 조·책임자 없이 지점 직원 누구나
   canAct: boolean; // 오늘 자리에서 체크할 수 있는 날인가
   linked: boolean; // 내 계정이 근무자 명부에 연결돼 있는가

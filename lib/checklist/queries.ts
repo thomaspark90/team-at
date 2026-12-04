@@ -48,7 +48,7 @@ export const loadItems = async (svc: SupabaseClient, store?: StoreId): Promise<C
   return (data ?? []).map(toItem);
 };
 
-/** 화면 하루치 — 직원은 오늘 자기 조만(담당 지정이 꺼져 있으면 자기 지점 전체), 운영진은 그날 운영 지점 전체. */
+/** 화면 하루치 — 직원은 오늘 자기 조만(담당 지정이 꺼져 있으면 자기 지점 전체), 운영진은 그날 운영 지점 전체. 장 순서는 오픈 → 미들 → 마감. */
 export async function loadDay(svc: SupabaseClient, date: string, actor: ChecklistActor): Promise<ChecklistDay> {
   const today = kstToday();
   const { editor, staffId } = actor;
@@ -91,6 +91,9 @@ export async function loadDay(svc: SupabaseClient, date: string, actor: Checklis
       const start = STORE_START[store];
       if (!run && date < today && (!start || date < start)) continue;
       const snapshot = run?.submitted_at ? (run.items_snapshot as ChecklistItem[] | null) : null;
+      const cardItems = snapshot ?? itemsDue(items.filter((i) => i.store === store && i.shiftType === shiftType), date);
+      // 그날 할 항목이 없고 기록도 없으면 장을 만들지 않는다(미들은 항목을 만든 지점에만 생긴다)
+      if (!run && cardItems.length === 0) continue;
       cards.push({
         store,
         date,
@@ -104,7 +107,7 @@ export async function loadDay(svc: SupabaseClient, date: string, actor: Checklis
         reopens: run ? (reopensRes.data ?? []).filter((x: any) => x.run_id === run.id).map((x: any) => ({ name: x.reopened_by_name, at: x.reopened_at })) : [],
         submittedAt: run?.submitted_at ?? null,
         submittedByName: run?.submitted_by_name ?? null,
-        items: snapshot ?? itemsDue(items.filter((i) => i.store === store && i.shiftType === shiftType), date),
+        items: cardItems,
         checks: run ? (checksRes.data ?? []).filter((c: any) => c.run_id === run.id).map(toCheck) : [],
       });
     }
@@ -115,6 +118,7 @@ export async function loadDay(svc: SupabaseClient, date: string, actor: Checklis
     today,
     editor,
     canManageItems: actor.canManageItems,
+    manageStores: actor.manageStores,
     assignment: CREW_ASSIGNMENT,
     canAct: date === today,
     linked: staffId != null,
@@ -153,7 +157,7 @@ export async function loadCrewPlan(svc: SupabaseClient, store: StoreId, date: st
       .filter((p) => onDuty.has(p.id) || (p.active && p.stores.includes(store)))
       .sort((a, b) => a.name.localeCompare(b.name, 'ko'))
       .map((p) => ({ id: p.id, name: p.name, linked: p.linked })),
-    crews: { open: plan('open'), close: plan('close') },
+    crews: { open: plan('open'), middle: plan('middle'), close: plan('close') },
   };
 }
 

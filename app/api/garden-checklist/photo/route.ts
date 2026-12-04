@@ -4,7 +4,7 @@ import { badRequest, dbError, forbid, requireChecklistActor } from '@/lib/checkl
 import { isOnCrew } from '@/lib/checklist/crew';
 import { openRun, toCheck } from '@/lib/checklist/queries';
 import { isStore } from '@/lib/schedule/access';
-import type { ShiftType } from '@/lib/checklist/types';
+import { isShiftType, type ShiftType } from '@/lib/checklist/types';
 
 export const runtime = 'nodejs';
 
@@ -24,7 +24,7 @@ export async function POST(req: Request) {
   const itemId = Number(form?.get('itemId'));
   if (!(file instanceof File) || file.type !== 'image/jpeg' || file.size === 0) return badRequest('사진을 받지 못했습니다.');
   if (file.size > MAX_BYTES) return badRequest('사진 용량이 너무 큽니다.');
-  if (!isStore(store) || typeof date !== 'string' || (shiftType !== 'open' && shiftType !== 'close') || !Number.isInteger(itemId)) {
+  if (!isStore(store) || typeof date !== 'string' || !isShiftType(shiftType) || !Number.isInteger(itemId)) {
     return badRequest('요청이 올바르지 않습니다.');
   }
 

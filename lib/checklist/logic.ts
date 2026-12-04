@@ -36,7 +36,7 @@ export const isClosedDay = (store: StoreId, ymd: string): boolean => CLOSED_WEEK
 
 /**
  * 자동 제안 — 실제 근무 기준(달라진 것만 기록, 작성 중인 주의 계획은 제외).
- * 가장 일찍 시작하는 사람들 = 오픈, 가장 늦게 끝나는 사람들 = 마감. 한 명이면 두 장 다 그 사람.
+ * 가장 일찍 시작하는 사람들 = 오픈, 가장 늦게 끝나는 사람들 = 마감, 나머지 = 미들. 한 명이면 오픈·마감 두 장 다 그 사람.
  */
 export function assignmentsFor(
   shifts: Shift[],
@@ -48,14 +48,15 @@ export function assignmentsFor(
     shifts.filter((s) => s.store === store && s.date === date),
     isPublished,
   ).filter((s) => !s.isOff && s.start != null && s.end != null);
-  if (today.length === 0) return { open: [], close: [] };
+  if (today.length === 0) return { open: [], middle: [], close: [] };
   const first = Math.min(...today.map((s) => s.start!));
   const last = Math.max(...today.map((s) => s.end!));
   const unique = (ids: number[]) => Array.from(new Set(ids));
-  return {
-    open: unique(today.filter((s) => s.start === first).map((s) => s.staffId)),
-    close: unique(today.filter((s) => s.end === last).map((s) => s.staffId)),
-  };
+  const open = unique(today.filter((s) => s.start === first).map((s) => s.staffId));
+  const close = unique(today.filter((s) => s.end === last).map((s) => s.staffId));
+  // 미들 = 오픈도 마감도 아닌 그날 근무자(2026-12-04 미들 장 추가)
+  const middle = unique(today.map((s) => s.staffId)).filter((id) => !open.includes(id) && !close.includes(id));
+  return { open, middle, close };
 }
 
 /** 이 날짜에 할 항목 — 켜진 것 중 매일 / 그 요일 / 매월 첫 그 요일. 표시 순서대로. */

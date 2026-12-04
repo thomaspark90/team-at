@@ -24,7 +24,6 @@ describe('권한 표 열 — 빠지는 권한이 없어야 한다', () => {
   it('내비에 없는 하위 화면은 상위 화면 옆에 붙는다', () => {
     const garden = groups.find((g) => g.id === 'garden')!;
     const sub = (key: string) => garden.subs.find((s) => s.columns.some((c) => c.source.type === 'tabs' && c.source.key === key))!;
-    expect(sub('checklist_items')).toBe(sub('checklist'));
     expect(sub('nametags_manage')).toBe(sub('nametags'));
     expect(sub('words').label).toBe('기타');
   });
