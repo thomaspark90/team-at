@@ -5,7 +5,7 @@ import { DIVISIONS, type Division } from '@/lib/garden/sales-report';
 export const SALES_REPORT_PATH = '/garden/sales-report';
 
 export type SalesStore = 'yangjae' | 'pangyo' | 'all';
-export type TrendGran = Extract<Granularity, 'week' | 'month'>;
+export type TrendGran = Granularity;
 
 export type SalesQuery = {
   store: SalesStore;
@@ -18,7 +18,7 @@ export type SalesQuery = {
 export const parseStore = (s: string | undefined): SalesStore => (s === 'pangyo' || s === 'all' ? s : 'yangjae');
 export const parseDivision = (s: string | undefined): Division | undefined =>
   DIVISIONS.includes(s as Division) ? (s as Division) : undefined;
-export const parseGran = (s: string | undefined): TrendGran | undefined => (s === 'week' || s === 'month' ? s : undefined);
+export const parseGran = (s: string | undefined): TrendGran | undefined => (s === 'day' || s === 'week' || s === 'month' ? s : undefined);
 
 /** 지금 상태에서 일부만 바꾼 링크. 기본값(양재천·전체)은 쿼리에서 뺀다. */
 export function salesHref(q: SalesQuery, patch: Partial<SalesQuery> = {}): string {

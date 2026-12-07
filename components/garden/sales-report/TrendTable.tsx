@@ -11,7 +11,7 @@ export default function TrendTable({ trend, q }: { trend: Trend; q: SalesQuery }
   return (
     <div className="flex flex-col gap-3">
       <p className="m-0 text-caption text-muted-foreground">
-        단위: 개 · {gran === 'week' ? '주는 월요일 시작' : '월'} · 첫·끝 칸은 고른 기간에 걸친 일부일 수 있어요 · 칸에 마우스를 올리면 매출(원, VAT 별도)
+        단위: 개 · {gran === 'week' ? '주는 월요일 시작' : gran === 'month' ? '월' : '일'} · 첫·끝 칸은 고른 기간에 걸친 일부일 수 있어요 · 칸에 마우스를 올리면 매출(원, VAT 별도)
       </p>
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-body">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildDayHourLines, buildGramTrend, isWeekend, type HourRow } from '@/lib/garden/sales-hours';
+import { buildGramTrend, buildHourItems, isWeekend, type HourRow } from '@/lib/garden/sales-hours';
 import { buildTrend, classifyRows } from '@/lib/garden/sales-report';
 
 const row = (sale_date: string, hour: number, supply: number, extra: Partial<HourRow> = {}): HourRow => ({
@@ -22,28 +22,34 @@ describe('isWeekend', () => {
   });
 });
 
-describe('buildDayHourLines', () => {
+describe('buildHourItems', () => {
   const range = { from: '2026-11-30', to: '2026-12-06' };
-  it('판매 있는 날 수로 나눈 하루 평균, 양 끝의 작은 시각은 자른다', () => {
-    const rows = [
-      row('2026-12-01', 10, 40_000),
-      row('2026-12-02', 10, 20_000),
-      row('2026-12-02', 22, 5_000), // 하루 평균 1만 원 미만 → 잘림
-      row('2026-12-05', 11, 90_000),
-      row('2026-12-06', 11, 30_000),
-      row('2026-12-08', 11, 999_999), // 기간 밖
-    ];
-    const d = buildDayHourLines(rows, range)!;
+  const rows = [
+    row('2026-12-01', 10, 40_000),
+    row('2026-12-02', 10, 20_000, { product: '카페라떼', qty: 5 }),
+    row('2026-12-02', 22, 5_000), // 하루 평균 1만 원 미만 → 잘림
+    row('2026-12-05', 11, 90_000, { category: '브런치', product: '브런치바' }),
+    row('2026-12-06', 11, 30_000),
+    row('2026-12-08', 11, 999_999), // 기간 밖
+  ];
+  it('전체 · 대분류 · 상품군 · 상품, 분모는 가게 영업일 수', () => {
+    const d = buildHourItems(rows, range)!;
     expect(d.hours).toEqual([10, 11]);
-    expect(d.weekdayDays).toBe(2);
-    expect(d.weekendDays).toBe(2);
-    expect(d.weekday).toEqual([30_000, 0]);
-    expect(d.weekend).toEqual([0, 60_000]);
+    expect([d.weekdayDays, d.weekendDays]).toEqual([2, 2]);
+    expect(d.items.map((x) => x.key)).toEqual(['all', 'div:음료', 'div:브런치', '음료|커피', '음료|커피|카페라떼', '음료|커피|아메리카노', '브런치|브런치바', '브런치|브런치바|브런치바']);
+    const all = d.items[0];
+    expect(all.weekday.supply).toEqual([30_000, 0]);
+    expect(all.weekend.supply).toEqual([0, 60_000]);
+    const latte = d.items.find((x) => x.label === '카페라떼')!;
+    expect(latte.weekday.qty).toEqual([2.5, 0]); // 5잔 ÷ 평일 2일
+    expect(d.initial).toEqual(['all']);
   });
-  it('대분류로 거른다 · 진동벨 제외 · 없으면 null', () => {
-    const rows = [row('2026-12-01', 10, 40_000), row('2026-12-01', 10, 0, { category: '#', product: '12' })];
-    expect(buildDayHourLines(rows, range, '브런치')).toBeNull();
-    expect(buildDayHourLines(rows, range, '음료')!.weekday).toEqual([40_000]);
+  it('대분류를 고르면 그 대분류 전체가 맨 앞 · 영업일은 가게 기준 · 없으면 null', () => {
+    const d = buildHourItems(rows, range, '브런치')!;
+    expect(d.items[0]).toMatchObject({ key: 'div:브런치', label: '브런치 전체' });
+    expect(d.weekendDays).toBe(2);
+    expect(d.items[0].weekend.supply).toEqual([45_000]);
+    expect(buildHourItems(rows, range, '베이커리')).toBeNull();
   });
 });
 

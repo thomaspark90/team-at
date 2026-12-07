@@ -11,7 +11,7 @@ import TrendTable from '@/components/garden/sales-report/TrendTable';
 import ChartSection from '@/components/garden/sales-report/ChartSection';
 import DailyChart from '@/components/garden/sales-report/charts/DailyChart';
 import ShareSlope from '@/components/garden/sales-report/charts/ShareSlope';
-import DayHourLines from '@/components/garden/sales-report/charts/DayHourLines';
+import HourLines from '@/components/garden/sales-report/charts/HourLines';
 import GramLine from '@/components/garden/sales-report/charts/GramLine';
 import CompareLines from '@/components/garden/sales-report/charts/CompareLines';
 import RankBars from '@/components/garden/sales-report/charts/RankBars';
@@ -19,7 +19,7 @@ import { buildChartData } from '@/components/garden/sales-report/chart-data';
 import Link from 'next/link';
 import { md } from '@/components/garden/sales-report/format';
 import { fetchItemRows } from '@/lib/garden/menu-sales';
-import { buildDayHourLines, buildGramTrend, fetchHourRows } from '@/lib/garden/sales-hours';
+import { buildGramTrend, buildHourItems, fetchHourRows } from '@/lib/garden/sales-hours';
 import { GRAM_PRODUCTS } from '@/lib/finance/gramProducts';
 import {
   buildDaily,
@@ -89,7 +89,7 @@ export default async function GardenSalesReportPage({
   const daily = buildDaily(rows, range, div);
   // 추이 그래프는 전체에서도 상품 체크 칩이 필요해 상품 줄까지 든 추이로(표는 trend 그대로)
   const charts = buildChartData(now, prev, div ? trend : buildTrend(rows, range, gran, undefined, { products: true }), q);
-  const dayHours = buildDayHourLines(hourRows, range, div);
+  const hourItems = buildHourItems(hourRows, range, div);
   // 브런치바 접시당 평균 g — 브런치를 골랐을 때만(시안 4-A). 0접시 칸은 뺀다.
   const gramRule = GRAM_PRODUCTS.find((r) => r.product === '브런치바');
   const gramPoints =
@@ -119,18 +119,21 @@ export default async function GardenSalesReportPage({
               <SalesKpis now={now} prev={prev} prevRange={prevRange} />
               <DailyChart data={daily} />
             </ChartSection>
-            {dayHours && (
-              <ChartSection title="언제 팔리나 — 평일 vs 주말">
-                <DayHourLines data={dayHours} note={store === 'all' ? '시간대 기록은 양재천만' : undefined} />
+            {hourItems && (
+              <ChartSection title="언제 팔리나 — 시간대별">
+                <HourLines key={`${q.div ?? 'all'}|${q.store}|${q.from}|${q.to}`} data={hourItems} note={store === 'all' ? '시간대 기록은 양재천만' : undefined} />
               </ChartSection>
             )}
             <ChartSection title={div ? `${div} › 상품군별 비중` : '대분류별 비중'} table={<GroupTable report={now} q={q} />}>
               <ShareSlope lines={charts.share} periods={[`직전 ${md(prevRange.from)}~${md(prevRange.to)}`, `이번 ${md(range.from)}~${md(range.to)}`]} />
             </ChartSection>
             <ChartSection
-              title={gran === 'month' ? '월별 추이' : '주별 추이'}
+              title={gran === 'month' ? '월별 추이' : gran === 'week' ? '주별 추이' : '일별 추이'}
               right={
                 <div className="flex items-center gap-4 text-body">
+                  <Link href={salesHref(q, { gran: 'day' })} className={`fc-txt ${gran === 'day' ? 'on' : ''}`}>
+                    일별
+                  </Link>
                   <Link href={salesHref(q, { gran: 'week' })} className={`fc-txt ${gran === 'week' ? 'on' : ''}`}>
                     주별
                   </Link>
@@ -145,6 +148,9 @@ export default async function GardenSalesReportPage({
                 key={`${q.div ?? 'all'}|${q.store}|${q.gran}`}
                 title={charts.trendTitle}
                 labels={charts.labels}
+                tipTitles={charts.tipTitles}
+                note={charts.note}
+                gaps={charts.gaps}
                 partial={charts.partial}
                 items={charts.compare}
                 initial={charts.compareInitial}

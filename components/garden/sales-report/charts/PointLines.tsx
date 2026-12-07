@@ -19,6 +19,8 @@ export type LineSeries = {
   /** 툴팁에 쓸 값 문자열(점마다) — 없으면 점 라벨 형식 */
   tips?: string[];
   href?: string;
+  /** 선 전체를 점선으로(같은 항목의 두 번째 묶음 — 예: 주말) */
+  dash?: boolean;
 };
 export type ValueKind = 'count' | 'won' | 'pct';
 
@@ -60,6 +62,7 @@ export default function PointLines({
   tipTitles,
   partial,
   floor = 0,
+  gaps,
   ariaLabel,
 }: {
   xLabels: string[];
@@ -76,6 +79,8 @@ export default function PointLines({
   partial?: boolean[];
   /** 세로 시작값(기본 0) — 좁은 범위에서 움직이는 값(예: 접시당 그램)만 올린다. 화면에 시작값을 적어 둘 것 */
   floor?: number;
+  /** 건너뛸 칸(휴무일 등) — 점·숫자 없이 앞뒤 칸을 바로 잇는다(0으로 떨어져 톱니처럼 보이던 것, 2026-12-07) */
+  gaps?: boolean[];
   ariaLabel: string;
 }) {
   const [ref, W] = useWidth();
@@ -113,7 +118,7 @@ export default function PointLines({
   // 점 라벨 — 시리즈마다 우선순위대로 솎기
   const picked = series.map((s) => {
     const pr = labelPriority(s.values, { all: labelMode === 'all', extra: extraKeys }).filter(
-      (i) => !(endLabels && i === n - 1) && !(startLabels && i === 0) && !(labelMode === 'key' && !s.values[i]),
+      (i) => !(endLabels && i === n - 1) && !(startLabels && i === 0) && !(labelMode === 'key' && !s.values[i]) && !gaps?.[i],
     );
     const widths = s.values.map((v) => textWidth(fmt(v), FS));
     return pickLabels(xs, widths, pr, 6, s.values.map((v) => yOf(v)), 14);
@@ -178,17 +183,21 @@ export default function PointLines({
           {/* 선 */}
           {series.map((s) => {
             // 일부 기간 칸과 이어지는 구간만 점선. 나머지는 한 줄 실선.
+            // 건너뛸 칸(gaps)은 빼고 앞뒤 칸을 바로 잇는다.
             const solid: string[][] = [[]];
             const dashed: string[] = [];
+            let prev = -1;
             s.values.forEach((v, i) => {
+              if (gaps?.[i]) return;
               const pt = `${xs[i]},${yOf(v)}`;
-              if (i > 0 && (partial?.[i] || partial?.[i - 1])) {
-                dashed.push(`M${xs[i - 1]},${yOf(s.values[i - 1])}L${pt}`);
+              if (prev >= 0 && (partial?.[i] || partial?.[prev])) {
+                dashed.push(`M${xs[prev]},${yOf(s.values[prev])}L${pt}`);
                 solid.push([pt]);
               } else solid[solid.length - 1].push(pt);
+              prev = i;
             });
             return (
-              <g key={`l${s.key}`} fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round">
+              <g key={`l${s.key}`} fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={s.dash ? '5 4' : undefined}>
                 {solid.filter((p) => p.length > 1).map((p, j) => (
                   <polyline key={j} points={p.join(' ')} />
                 ))}
@@ -201,7 +210,7 @@ export default function PointLines({
           {series.map((s, k) =>
             s.values.map((v, i) => {
               const show = step >= 9 || picked[k].has(i) || i === 0 || i === n - 1 || hover === i;
-              if (!show) return null;
+              if (!show || gaps?.[i]) return null;
               return <circle key={`d${s.key}${i}`} cx={xs[i]} cy={yOf(v)} r={hover === i ? 4.5 : 3.5} fill={BG} stroke={s.color} strokeWidth={1.75} />;
             }),
           )}
