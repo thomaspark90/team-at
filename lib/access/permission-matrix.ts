@@ -36,10 +36,12 @@ const tabCol = (t: GardenTab): MatrixColumn => ({ id: `tabs:${t.key}`, label: t.
 /** 가든 탭을 내비 메뉴 순서로 — 내비에 없는 탭은 상위 화면(경로 기준) 뒤에 붙이고, 나머지는 '기타'. */
 function gardenSubs(): MatrixSub[] {
   const byKey = new Map(GARDEN_TABS.map((t) => [t.key, t]));
+  const ownerOnly = new Set(GARDEN_NAV.filter((e) => e.ownerOnly).flatMap((e) => e.keys));
+  const nav = GARDEN_NAV.filter((e) => !e.ownerOnly); // 대표 전용 화면은 남에게 켤 수 없어 표에서 뺀다
   const inNav = new Set(GARDEN_NAV.flatMap((e) => [...e.keys, ...(e.hidden ?? [])]));
-  const rest = GARDEN_TABS.filter((t) => !inNav.has(t.key));
+  const rest = GARDEN_TABS.filter((t) => !inNav.has(t.key) && !ownerOnly.has(t.key));
   const placed = new Set<string>();
-  const subs = GARDEN_NAV.map((e) => {
+  const subs = nav.map((e) => {
     const main = [...e.keys, ...(e.hidden ?? [])].map((k) => byKey.get(k)).filter((t): t is GardenTab => !!t);
     const children = rest.filter((r) => main.some((m) => m.href !== '/garden' && r.href.startsWith(m.href + '/')));
     children.forEach((c) => placed.add(c.key));
@@ -165,5 +167,5 @@ export const OFF_MATRIX_PERMISSIONS: { label: string; rule: string }[] = [
   { label: '이 설정 화면 · 송금/재고 수신자 관리', rule: '재무 관리자(admin) 전용.' },
   { label: '카톡 [발주] 버튼', rule: '대표 + 서버 환경변수(KAKAO_ORDER_ALLOWED)에 등록된 계정 — 화면에서 바꿀 수 없습니다.' },
   { label: '판매가 바로 수정', rule: "'판매가 설정' 화면 출입이 켜져 있으면 레시피 표에서도 판매가를 고칠 수 있습니다." },
-  { label: '커피 추출 이론 시안(theory-lab) · 내부 문서(/docs)', rule: '대표 전용.' },
+  { label: '커피 추출 이론 시안(theory-lab) · 내부 문서(/docs) · 세일즈', rule: '대표 전용.' },
 ];

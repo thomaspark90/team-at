@@ -20,6 +20,7 @@ export default function GardenNav() {
   const router = useRouter();
   // undefined = 로딩 중, null = 전체 허용
   const [allowed, setAllowed] = useState<string[] | null | undefined>(undefined);
+  const [owner, setOwner] = useState(false); // 대표 전용 메뉴(세일즈) 표시
   const [reviewCount, setReviewCount] = useState(0);
   const [unpricedCount, setUnpricedCount] = useState(0);
   const [pendingWords, setPendingWords] = useState(0);
@@ -27,7 +28,10 @@ export default function GardenNav() {
 
   useEffect(() => {
     // TabNav와 같은 응답을 쓰므로 공유 캐시로 중복 fetch를 없앤다
-    fetchMyAccess().then((a) => setAllowed(a.mine));
+    fetchMyAccess().then((a) => {
+      setAllowed(a.mine);
+      setOwner(a.isOwner);
+    });
   }, []);
 
   useEffect(() => {
@@ -129,7 +133,7 @@ export default function GardenNav() {
   // 설정도 같은 줄 끝에 — 오른쪽 슬롯은 모바일에서 숨겨져 설정에 못 들어가게 된다
   return (
     <LocalNav>
-      {GARDEN_NAV.map((e) =>
+      {GARDEN_NAV.filter((e) => !e.ownerOnly || owner).map((e) =>
         e.keys.length === 1 ? (
           <NavLink key={e.label} {...entryLink(e)} />
         ) : (

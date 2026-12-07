@@ -23,6 +23,8 @@ export const GARDEN_TAB_GROUPS: GardenTab[][] = [
     { key: 'reorder', href: '/garden/reorder', label: '발주', desc: '자주 사는 재료 품목표 · 지난 구매가 · 판매처 승인 (대표·매니저, 원두 발주와 별개)' },
     { key: 'sales', href: '/garden/sales', label: '상품 추이', desc: '지점별 POS 매출 요약 (재무 멤버)' },
     { key: 'weather', href: '/garden/weather', label: '날씨 분석', desc: '기온·강수 밴드별 판매 효과 리포트' },
+    // 세일즈(2026-12-07) — 대표 전용. 권한 표에 안 나오고(ownerOnly) 페이지가 대표만 남긴다.
+    { key: 'sales_report', href: '/garden/sales-report', label: '세일즈', desc: '대표 전용 — 대분류·상품군·상품별 판매량·매출, 기간 지정, 주별·월별 추이' },
   ],
   [
     // 매니저 교육 — 스탭 위시리스트·매니저 출근 일정·교육 기록. 간편 계정 발급 시 기본 허용 탭(2026-09-07)
@@ -49,7 +51,8 @@ export const SIMPLE_ACCOUNT_TABS = ['dashboard', 'teaching', 'theory', 'beanguid
 // 내비 한 줄 구성(2026-09-09 대표 결정: 탭 14개 → 작업 보드 + 묶음 3 + 교육 + 설정).
 // 묶음은 화면 표시 전용 — 권한 키·경로는 위 GARDEN_TAB_GROUPS 그대로. 항목은 key 로 참조한다.
 // hidden — 메뉴에는 안 보이지만 이 묶음에 속하는 탭. 설정의 권한 표·항목별 담당자 묶음이 같은 자리에 놓도록(2026-11-24 발주 → 장부 통합).
-export type GardenNavEntry = { label: string; keys: string[]; hidden?: string[] };
+// ownerOnly — 대표에게만 보이는 메뉴. 권한 표(설정)에도 안 나온다(켜도 페이지가 대표만 남기므로).
+export type GardenNavEntry = { label: string; keys: string[]; hidden?: string[]; ownerOnly?: boolean };
 export const GARDEN_NAV: GardenNavEntry[] = [
   { label: '홈', keys: ['dashboard'] }, // 2026-11-20 대표 결정: '작업 보드' → '홈'(화면 제목은 가든서비스 로고 + 홈)
   // 2026-11-24 대표 결정: 발주 + 레시피 = 원두 장부 한 화면. 매일 쓰는 화면이라 묶음 없이 바로 연다. 발주(pricing)는 장부 안 버튼이라 메뉴에서 뺐다.
@@ -62,6 +65,7 @@ export const GARDEN_NAV: GardenNavEntry[] = [
   { label: '네임택', keys: ['nametags'] }, // 인쇄·메뉴 관리는 네임택 화면에서 들어간다(체크리스트 항목 관리와 같은 방식)
   { label: '교육', keys: ['teaching'], hidden: ['theory', 'beanguide', 'recommended'] }, // 읽는 자료는 화면 위 탭(EducationTabs)으로 오간다
   { label: '설정', keys: ['settings'] },
+  { label: '세일즈', keys: ['sales_report'], ownerOnly: true }, // 2026-12-07 대표 지시: 맨 오른쪽
 ];
 export const GARDEN_TAB_KEYS = GARDEN_TABS.map((t) => t.key);
 

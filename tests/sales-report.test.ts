@@ -1,0 +1,130 @@
+import { describe, expect, it } from 'vitest';
+import {
+  baseProduct,
+  buildPeriodReport,
+  buildTrend,
+  bucketsInRange,
+  classify,
+  classifyRows,
+  parseRange,
+  previousRange,
+  quickRanges,
+} from '@/lib/garden/sales-report';
+import type { ItemRow } from '@/lib/garden/menu-sales';
+
+const row = (sale_date: string, category: string, product: string, qty: number, supply: number): ItemRow => ({
+  sale_date,
+  ym: sale_date.slice(0, 7),
+  category,
+  product,
+  option: '',
+  qty,
+  supply,
+});
+
+describe('classify', () => {
+  it('maps POS categories to division and group', () => {
+    expect(classify('COFFEE', '아메리카노')).toEqual({ division: '음료', group: '커피' });
+    expect(classify('TEA', '말차 라떼')).toEqual({ division: '음료', group: '차' });
+    expect(classify('FRUIT / BEVERAGE', '가든주스')).toEqual({ division: '음료', group: '과일음료' });
+    expect(classify('FRUIT/BEVERAGE', '가든주스')).toEqual({ division: '음료', group: '과일음료' }); // 판교 표기
+    expect(classify('브런치', '브런치바')).toEqual({ division: '브런치', group: '브런치바' });
+    expect(classify('기타', '케이터링')).toEqual({ division: '기타', group: '기타' });
+  });
+  it('excludes buzzer number rows', () => {
+    expect(classify('#', '7')).toBeNull();
+    expect(classify('진동벨', '3')).toBeNull();
+  });
+  it('groups bakery by name keyword, first match wins', () => {
+    expect(classify('BAKERY', '버터크림스콘')?.group).toBe('스콘');
+    expect(classify('BAKERY', '얼그레이 휘낭시에')?.group).toBe('휘낭시에');
+    expect(classify('BAKERY', '트러플 잠봉 바게트')?.group).toBe('샌드위치');
+    expect(classify('BAKERY', '시즈널 조각 케이크')?.group).toBe('케이크·디저트');
+    expect(classify('BAKERY', '우유식빵')?.group).toBe('식사빵');
+    expect(classify('BAKERY', '크랜베리버터')?.group).toBe('버터·곁들임');
+    expect(classify('BAKERY', '케이터링')?.group).toBe('기타 베이커리');
+  });
+});
+
+describe('baseProduct', () => {
+  it('strips take out suffix in any spacing', () => {
+    expect(baseProduct('아메리카노 (take out)')).toEqual({ name: '아메리카노', takeout: true });
+    expect(baseProduct('착즙 오렌지주스(take out)')).toEqual({ name: '착즙 오렌지주스', takeout: true });
+    expect(baseProduct('아메리카노')).toEqual({ name: '아메리카노', takeout: false });
+  });
+});
+
+describe('ranges', () => {
+  it('quick ranges anchor on last data day and clamp to first', () => {
+    const q = Object.fromEntries(quickRanges('2026-05-07', '2026-12-04').map((r) => [r.key, r.range]));
+    expect(q['7d']).toEqual({ from: '2026-11-28', to: '2026-12-04' });
+    expect(q.month).toEqual({ from: '2026-12-01', to: '2026-12-04' });
+    expect(q.prev).toEqual({ from: '2026-11-01', to: '2026-11-30' });
+    expect(q.all).toEqual({ from: '2026-05-07', to: '2026-12-04' });
+    expect(quickRanges('2026-12-01', '2026-12-04').find((r) => r.key === '30d')!.range.from).toBe('2026-12-01');
+  });
+  it('previous range has the same length', () => {
+    expect(previousRange({ from: '2026-11-01', to: '2026-11-30' })).toEqual({ from: '2026-10-02', to: '2026-10-31' });
+  });
+  it('parseRange falls back and swaps', () => {
+    const fb = { from: '2026-01-01', to: '2026-01-31' };
+    expect(parseRange(undefined, 'x', fb)).toEqual(fb);
+    expect(parseRange('2026-03-10', '2026-03-01', fb)).toEqual({ from: '2026-03-01', to: '2026-03-10' });
+  });
+  it('bucketsInRange fills weeks from Monday', () => {
+    expect(bucketsInRange({ from: '2026-11-25', to: '2026-12-08' }, 'week')).toEqual(['2026-11-23', '2026-11-30', '2026-12-07']);
+    expect(bucketsInRange({ from: '2026-10-15', to: '2026-12-04' }, 'month')).toEqual(['2026-10', '2026-11', '2026-12']);
+  });
+});
+
+const rows = classifyRows([
+  row('2026-11-02', 'COFFEE', '아메리카노', 10, 40000),
+  row('2026-11-02', 'COFFEE', '아메리카노 (take out)', 5, 20000),
+  row('2026-11-03', 'TEA', '말차 라떼', 2, 11000),
+  row('2026-11-03', '브런치', '브런치바', 4, 50000),
+  row('2026-11-03', 'BAKERY', '휘낭시에', 3, 9000),
+  row('2026-11-03', '#', '7', 9, 0),
+  row('2026-12-01', 'COFFEE', '아메리카노', 1, 4000), // 기간 밖
+]);
+const nov = { from: '2026-11-01', to: '2026-11-30' };
+
+describe('buildPeriodReport', () => {
+  it('sums the period, merges take out, drops buzzers', () => {
+    const r = buildPeriodReport(rows, nov);
+    expect(r.total).toEqual({ qty: 24, supply: 130000, takeoutQty: 5 });
+    expect(r.days).toBe(2);
+    expect(r.divisions.map((d) => d.division)).toEqual(['음료', '브런치', '베이커리']);
+    const ame = r.products.find((p) => p.name === '아메리카노')!;
+    expect(ame).toMatchObject({ qty: 15, supply: 60000, takeoutQty: 5, group: '커피' });
+  });
+  it('filters by division and orders groups by revenue', () => {
+    const r = buildPeriodReport(rows, nov, '음료');
+    expect(r.total.qty).toBe(17);
+    expect(r.groups.map((g) => [g.group, g.supply, g.products])).toEqual([
+      ['커피', 60000, 1],
+      ['차', 11000, 1],
+    ]);
+  });
+});
+
+describe('buildTrend', () => {
+  it('division view lists group subtotal then its products', () => {
+    const t = buildTrend(rows, { from: '2026-11-01', to: '2026-12-04' }, 'month', '음료');
+    expect(t.buckets).toEqual(['2026-11', '2026-12']);
+    expect(t.rows.map((r) => [r.label, r.isGroup, r.qty])).toEqual([
+      ['커피', true, [15, 1]],
+      ['아메리카노', false, [15, 1]],
+      ['차', true, [2, 0]],
+      ['말차 라떼', false, [2, 0]],
+    ]);
+  });
+  it('overall view has group rows only, in division order', () => {
+    const t = buildTrend(rows, nov, 'month');
+    expect(t.rows.map((r) => [r.sub, r.label])).toEqual([
+      ['음료', '커피'],
+      ['음료', '차'],
+      ['브런치', '브런치바'],
+      ['베이커리', '휘낭시에'],
+    ]);
+  });
+});

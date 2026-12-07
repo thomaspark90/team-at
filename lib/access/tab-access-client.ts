@@ -8,6 +8,7 @@ export type MyAccess = {
   mineStudio: string[] | null; // 스탭밀 하위 탭
   sections: string[] | null;
   isAdmin: boolean;
+  isOwner: boolean; // 대표 — 내비의 대표 전용 메뉴(ownerOnly) 표시용
 };
 
 const TTL_MS = 30_000;
@@ -19,16 +20,17 @@ export function fetchMyAccess(): Promise<MyAccess> {
   const promise = fetch('/api/garden-tab-access?scope=mine', { cache: 'no-store' })
     .then((r) => (r.ok ? r.json() : {}))
     .then(
-      (j: { mine?: string[] | null; mineStudio?: string[] | null; sections?: string[] | null; isAdmin?: boolean }) => ({
+      (j: { mine?: string[] | null; mineStudio?: string[] | null; sections?: string[] | null; isAdmin?: boolean; isOwner?: boolean }) => ({
         mine: j?.mine ?? null,
         mineStudio: j?.mineStudio ?? null,
         sections: j?.sections ?? null,
         isAdmin: j?.isAdmin ?? false,
+        isOwner: j?.isOwner ?? false,
       }),
     )
     .catch(() => {
       cached = null; // 실패 응답은 캐시하지 않는다 — 다음 호출이 다시 시도
-      return { mine: null, mineStudio: null, sections: null, isAdmin: false }; // 조회 실패 시 막지 않는다 (내부 도구)
+      return { mine: null, mineStudio: null, sections: null, isAdmin: false, isOwner: false }; // 조회 실패 시 막지 않는다 (내부 도구)
     });
   cached = { at: Date.now(), promise };
   return promise;
