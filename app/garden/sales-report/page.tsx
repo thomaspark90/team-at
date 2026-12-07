@@ -11,13 +11,16 @@ import TrendTable from '@/components/garden/sales-report/TrendTable';
 import ChartSection from '@/components/garden/sales-report/ChartSection';
 import DailyChart from '@/components/garden/sales-report/charts/DailyChart';
 import ShareSlope from '@/components/garden/sales-report/charts/ShareSlope';
-import TrendLines from '@/components/garden/sales-report/charts/TrendLines';
+import DayHourLines from '@/components/garden/sales-report/charts/DayHourLines';
+import GramLine from '@/components/garden/sales-report/charts/GramLine';
 import CompareLines from '@/components/garden/sales-report/charts/CompareLines';
 import RankBars from '@/components/garden/sales-report/charts/RankBars';
 import { buildChartData } from '@/components/garden/sales-report/chart-data';
 import Link from 'next/link';
 import { md } from '@/components/garden/sales-report/format';
 import { fetchItemRows } from '@/lib/garden/menu-sales';
+import { buildDayHourLines, buildGramTrend, fetchHourRows } from '@/lib/garden/sales-hours';
+import { GRAM_PRODUCTS } from '@/lib/finance/gramProducts';
 import {
   buildDaily,
   buildPeriodReport,
@@ -72,16 +75,29 @@ export default async function GardenSalesReportPage({
   const q: SalesQuery = { store, from: range.from, to: range.to, div, gran };
 
   const prevRange = previousRange(range);
-  const rows = classifyRows(
-    await fetchItemRows(supabase, { brand: 'garden', since: prevRange.from, until: range.to, store: store === 'all' ? undefined : store }).catch(() => []),
-  );
+  // 시간대 행은 양재천(토스)만 있다 — 판교만 볼 땐 조회하지 않는다
+  const [itemRows, hourRows] = await Promise.all([
+    fetchItemRows(supabase, { brand: 'garden', since: prevRange.from, until: range.to, store: store === 'all' ? undefined : store }).catch(() => []),
+    store === 'pangyo' ? Promise.resolve([]) : fetchHourRows(supabase, { since: range.from, until: range.to, store: 'yangjae' }).catch(() => []),
+  ]);
+  const rows = classifyRows(itemRows);
   const now = buildPeriodReport(rows, range, div);
   const prev = buildPeriodReport(rows, prevRange, div);
   const trend = buildTrend(rows, range, gran, div);
   // 대분류 탭은 받아온 범위(직전 + 이번 기간)에 기록이 있는 것만
   const divisionsWithData = buildPeriodReport(rows, { from: prevRange.from, to: range.to }).divisions.map((d) => d.division);
   const daily = buildDaily(rows, range, div);
-  const charts = buildChartData(now, prev, trend, q);
+  // 추이 그래프는 전체에서도 상품 체크 칩이 필요해 상품 줄까지 든 추이로(표는 trend 그대로)
+  const charts = buildChartData(now, prev, div ? trend : buildTrend(rows, range, gran, undefined, { products: true }), q);
+  const dayHours = buildDayHourLines(hourRows, range, div);
+  // 브런치바 접시당 평균 g — 브런치를 골랐을 때만(시안 4-A). 0접시 칸은 뺀다.
+  const gramRule = GRAM_PRODUCTS.find((r) => r.product === '브런치바');
+  const gramPoints =
+    div === '브런치' && gramRule
+      ? (buildGramTrend(hourRows, trend.buckets, range, gran) ?? [])
+          .map((p, i) => ({ label: charts.labels[i], grams: p.grams ?? 0, plates: p.plates, partial: charts.partial[i] }))
+          .filter((p) => p.plates > 0)
+      : [];
 
   return (
     <PageShell nav={<GardenNav />} width="wide">
@@ -103,6 +119,11 @@ export default async function GardenSalesReportPage({
               <SalesKpis now={now} prev={prev} prevRange={prevRange} />
               <DailyChart data={daily} />
             </ChartSection>
+            {dayHours && (
+              <ChartSection title="언제 팔리나 — 평일 vs 주말">
+                <DayHourLines data={dayHours} note={store === 'all' ? '시간대 기록은 양재천만' : undefined} />
+              </ChartSection>
+            )}
             <ChartSection title={div ? `${div} › 상품군별 비중` : '대분류별 비중'} table={<GroupTable report={now} q={q} />}>
               <ShareSlope lines={charts.share} periods={[`직전 ${md(prevRange.from)}~${md(prevRange.to)}`, `이번 ${md(range.from)}~${md(range.to)}`]} />
             </ChartSection>
@@ -120,9 +141,20 @@ export default async function GardenSalesReportPage({
               }
               table={<TrendTable trend={trend} q={q} />}
             >
-              <TrendLines labels={charts.labels} partial={charts.partial} series={charts.stack} title={charts.stackTitle} />
-              <CompareLines key={`${q.div ?? 'all'}|${q.store}`} labels={charts.labels} partial={charts.partial} items={charts.compare} initial={charts.compareInitial} />
+              <CompareLines
+                key={`${q.div ?? 'all'}|${q.store}|${q.gran}`}
+                title={charts.trendTitle}
+                labels={charts.labels}
+                partial={charts.partial}
+                items={charts.compare}
+                initial={charts.compareInitial}
+              />
             </ChartSection>
+            {gramPoints.length > 0 && gramRule && (
+              <ChartSection title="브런치바 무게">
+                <GramLine points={gramPoints} partial={gramPoints.map((p) => p.partial)} priceLabel={gramRule.priceLabel} />
+              </ChartSection>
+            )}
             <ChartSection title="상품별" table={<ProductTable report={now} showDivision={!div} />}>
               <RankBars items={charts.rank} legend={charts.rankLegend} />
             </ChartSection>

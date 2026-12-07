@@ -190,8 +190,10 @@ export function bucketsInRange(range: Range, gran: Granularity): string[] {
 /**
  * 상품군 소계 줄 + 그 아래 상품 줄. 상품군은 매출 순, 상품은 판매량 순.
  * division 이 없으면(전체) 상품 줄 없이 대분류·상품군 줄만 — 상품 수가 많아 표가 길어지지 않게.
+ * opts.products: 전체에서도 상품 줄을 넣는다(추이 그래프의 상품 체크 칩용, 2026-12-07 — 표는 그대로 상품 없이).
  */
-export function buildTrend(rows: Classified[], range: Range, gran: Granularity, division?: Division): Trend {
+export function buildTrend(rows: Classified[], range: Range, gran: Granularity, division?: Division, opts: { products?: boolean } = {}): Trend {
+  const withProducts = !!division || !!opts.products;
   const buckets = bucketsInRange(range, gran);
   const idx = new Map(buckets.map((b, i) => [b, i]));
   const n = buckets.length;
@@ -219,7 +221,7 @@ export function buildTrend(rows: Classified[], range: Range, gran: Granularity, 
     g.totalSupply += supply;
     groupRows.set(gk, g);
 
-    if (!division) continue;
+    if (!withProducts) continue;
     const pk = `${gk}|${c.name}`;
     const p = productRows.get(pk) ?? { key: pk, label: c.name, qty: Array(n).fill(0), supply: Array(n).fill(0), totalQty: 0, totalSupply: 0, isGroup: false };
     productGroup.set(pk, gk);
@@ -237,7 +239,7 @@ export function buildTrend(rows: Classified[], range: Range, gran: Granularity, 
   const out: TrendRow[] = [];
   for (const g of groups) {
     out.push(g);
-    if (!division) continue;
+    if (!withProducts) continue;
     const ps = Array.from(productRows.values()).filter((p) => productGroup.get(p.key) === g.key).sort((a, b) => b.totalQty - a.totalQty);
     out.push(...ps);
   }

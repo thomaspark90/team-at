@@ -59,6 +59,7 @@ export default function PointLines({
   height = 260,
   tipTitles,
   partial,
+  floor = 0,
   ariaLabel,
 }: {
   xLabels: string[];
@@ -73,6 +74,8 @@ export default function PointLines({
   tipTitles?: string[];
   /** 일부 기간만 담긴 칸(첫·끝 주/월) — 그 칸으로 이어지는 선은 점선 */
   partial?: boolean[];
+  /** 세로 시작값(기본 0) — 좁은 범위에서 움직이는 값(예: 접시당 그램)만 올린다. 화면에 시작값을 적어 둘 것 */
+  floor?: number;
   ariaLabel: string;
 }) {
   const [ref, W] = useWidth();
@@ -97,8 +100,8 @@ export default function PointLines({
   const step = n > 1 ? plotW / (n - 1) : plotW;
 
   // ---------- 세로 ----------
-  const maxV = Math.max(1, ...series.flatMap((s) => s.values));
-  const yOf = (v: number) => yBot - (Math.max(0, v) / maxV) * (yBot - yTop);
+  const maxV = Math.max(floor + 1, ...series.flatMap((s) => s.values));
+  const yOf = (v: number) => yBot - (Math.max(0, v - floor) / (maxV - floor)) * (yBot - yTop);
 
   // 시점 이름 — 자리 나는 것만
   const xlW = xLabels.map((l) => textWidth(l, FS) + 6);
