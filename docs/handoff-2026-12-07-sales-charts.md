@@ -96,3 +96,10 @@
 
 ## 4. 진행 기록
 - 2026-12-07 맥북: 해석안 작성, 구현 전 인수인계. 같은 날 1시간 개선 루프 지시(§5) 추가.
+- 2026-12-07 맥미니: §3 확인 질문 답 — 하루별은 주요 점만 / 비중은 슬로프 / 순위는 막대 유지 / 선은 항목마다 색(B).
+  배포: d74e25e(선형 리디자인 — 공용 `charts/PointLines.tsx` + 순수 배치 `charts/line-layout.ts`, `ShareSlope`·`TrendLines` 신설,
+  `ShareBars`·`TrendStack` 삭제, 일부 기간 칸 점선, 폰 순위 막대·비교 칩 접기) · b1ad59e(고른+직전 기간만 조회, `fetchItemRows` until·store 인자)
+  · 14ab3df(최고점 숫자 누락 수정, 직전 기간 없으면 비중 점만). 숫자 정합: 양재천 5~12월 pos_items = pos_sales = pos_item_hours 공급가액 원 단위 일치.
+  결정 대기 시안(비공개 아티팩트 https://claude.ai/artifact/2yYBhVquTUaV83hi41Cbgs): ① 요일×시간대(A 히트맵/B 평일·주말 선)
+  ② 메뉴 2×2(A 점 그림/B 네 칸 목록) ③ 추이·비교 같은 그림 두 번(A 합치기/B 상위 3개로 시작) ④ 브런치바 접시당 g(A 카드/B 안 넣음).
+  참고: 맥미니엔 Vercel CLI 로그인이 없어 배포 감시는 `gh api repos/<repo>/commits/<sha>/status`(Vercel 상태)로 했다.
