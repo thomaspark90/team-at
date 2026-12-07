@@ -1,11 +1,7 @@
 'use client';
 
-// 세일즈 탭 그래프 공용 — 지표 토글·축 표기·범례·툴팁. 색 슬롯은 chart-colors.ts.
+// 세일즈 탭 그래프 공용 — 지표 토글·값 표기·범례·툴팁. 색 슬롯은 chart-colors.ts, 선 그래프는 PointLines.tsx.
 export { SLOTS, OTHER, MAX_SERIES } from './chart-colors';
-export const GRID = 'var(--chart-grid-stroke)';
-export const AXIS = 'var(--chart-axis-text)';
-export const SURFACE = 'var(--chart-surface)';
-export const axisTick = { fontSize: 12, fill: AXIS };
 
 export type Metric = 'qty' | 'supply';
 export const METRIC_LABEL: Record<Metric, string> = { qty: '판매량', supply: '매출' };
@@ -13,9 +9,6 @@ export const METRIC_LABEL: Record<Metric, string> = { qty: '판매량', supply: 
 const n0 = (n: number) => Math.round(n).toLocaleString('ko-KR');
 /** 값 표기 — 판매량은 개, 매출은 원(공급가액·VAT 별도). */
 export const fmt = (m: Metric, v: number) => (m === 'qty' ? `${n0(v)}개` : `${n0(v)}원`);
-/** 축 눈금 — 매출은 만 원 단위로 줄여 쓴다(축 제목에 단위 표기). */
-export const tickFmt = (m: Metric) => (v: number) => (m === 'qty' ? n0(v) : n0(v / 10_000));
-export const axisUnit = (m: Metric) => (m === 'qty' ? '개' : '만 원 (VAT 별도)');
 
 export function MetricToggle({ value, onChange }: { value: Metric; onChange: (m: Metric) => void }) {
   return (

@@ -27,7 +27,14 @@ const sumArr = (a: number[], b: number[]) => a.map((v, i) => v + (b[i] ?? 0));
 export function buildChartData(report: PeriodReport, prev: PeriodReport, trend: Trend, q: SalesQuery): ChartData {
   // 월별이 해를 넘기면 '12월'이 두 번 나오므로 'YY.M' 으로
   const multiYear = trend.gran === 'month' && new Set(trend.buckets.map((b) => b.slice(0, 4))).size > 1;
-  const labels = trend.buckets.map((b) => (multiYear ? `${b.slice(2, 4)}.${Number(b.slice(5, 7))}` : bucketLabel(b, trend.gran)));
+  // 주는 '11.2주'로 짧게(폰에서 시점 이름이 덜 솎이게) — 표(TrendTable)는 기존 bucketLabel 그대로
+  const labels = trend.buckets.map((b) =>
+    multiYear
+      ? `${b.slice(2, 4)}.${Number(b.slice(5, 7))}`
+      : trend.gran === 'week'
+        ? `${Number(b.slice(5, 7))}.${Number(b.slice(8, 10))}주`
+        : bucketLabel(b, trend.gran),
+  );
   const partial = partialBuckets(trend.buckets, { from: q.from, to: q.to }, q.gran);
   const groupRows = trend.rows.filter((r) => r.isGroup);
   const unit = trend.gran === 'month' ? '월별' : '주별';
