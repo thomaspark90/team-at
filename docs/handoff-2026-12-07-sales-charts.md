@@ -103,3 +103,14 @@
   결정 대기 시안(비공개 아티팩트 https://claude.ai/artifact/2yYBhVquTUaV83hi41Cbgs): ① 요일×시간대(A 히트맵/B 평일·주말 선)
   ② 메뉴 2×2(A 점 그림/B 네 칸 목록) ③ 추이·비교 같은 그림 두 번(A 합치기/B 상위 3개로 시작) ④ 브런치바 접시당 g(A 카드/B 안 넣음).
   참고: 맥미니엔 Vercel CLI 로그인이 없어 배포 감시는 `gh api repos/<repo>/commits/<sha>/status`(Vercel 상태)로 했다.
+- 2026-12-07 맥미니(시안 결정 반영): 대표 결정 ① B 평일·주말 선 ② 넣지 않음 ③ A 합치기 ④ A 브런치 카드 + 추가 지시
+  "상품별로 토글 체크해서 볼 수 있게". 배포 c1ad3af(Vercel 성공).
+  - 추이·비교 합침: `TrendLines` 삭제, `charts/CompareLines.tsx`가 추이 그래프 하나 + 체크 칩(대분류·상품군·상품, 최대 6개).
+    상품 칩은 상품군 옆 숫자(예: "커피 9 ▾")를 눌러 펼친다 — 768px 이상은 처음부터 펼침, 폰은 접힘(체크된 상품은 늘 보임).
+    전체 보기에서도 상품 칩이 필요해 `buildTrend(..., { products: true })` 옵션 추가(표 TrendTable은 그대로 상품 없이).
+  - 언제 팔리나: `lib/garden/sales-hours.ts` `buildDayHourLines` + `charts/DayHourLines.tsx`. 평일·주말 시간대별 하루 평균 매출
+    (공급가액, 분모 = 판매 있었던 날 수라 월요일 휴무가 평균을 안 깎음, 양 끝 하루 1만 원 미만 시각은 잘라냄). 양재천 시간대 행만.
+  - 브런치바 무게: 세일즈 › 브런치에서만 `charts/GramLine.tsx`. 그램 = 정가(list_price) ÷ `gramProducts.ts` 단가 [추정], 추이와 같은 주/월 칸.
+    세로는 최솟값×0.9 근처부터(`PointLines` `floor` prop 추가, 화면에 "세로는 Ng부터" 표기).
+  - 확인: tsc · vitest 362개 통과(`tests/sales-hours.test.ts` 신설). 390px 화면은 스크래치 하네스(실데이터)로 확인 —
+    운영 화면은 대표 로그인이 필요해 헤드리스로 못 열었다.
