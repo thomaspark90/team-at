@@ -29,16 +29,20 @@ const PAGE = 20000;
 /** dashboard_pos_items 를 끝까지 페이지네이션 조회 (뷰라 id 없음 → 유니크 키 순 정렬). */
 export async function fetchItemRows(
   supabase: SupabaseClient,
-  opts: { brand: string; since: string },
+  opts: { brand: string; since: string; until?: string; store?: string },
 ): Promise<ItemRow[]> {
   const rows: ItemRow[] = [];
   for (let from = 0; ; from += PAGE) {
-    const { data, error } = await supabase
+    let q = supabase
       .schema('finance')
       .from('dashboard_pos_items')
       .select('sale_date, ym, category, product, option, qty, supply, gross, store')
       .eq('brand', opts.brand)
-      .gte('sale_date', opts.since)
+      .gte('sale_date', opts.since);
+    // 세일즈 탭(2026-12-07): 고른 기간 + 직전 기간만 받아 전 기간 2.7만 행 조회를 줄인다
+    if (opts.until) q = q.lte('sale_date', opts.until);
+    if (opts.store) q = q.eq('store', opts.store);
+    const { data, error } = await q
       .order('sale_date', { ascending: true })
       .order('category')
       .order('product')

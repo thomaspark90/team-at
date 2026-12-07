@@ -46,10 +46,17 @@ export default async function GardenSalesReportPage({
   if (!isOwner(user.email)) redirect('/garden');
 
   const store = parseStore(searchParams.store);
-  const all = await fetchItemRows(supabase, { brand: 'garden', since: '2020-01-01' }).catch(() => []);
-  const rows = classifyRows(store === 'all' ? all : all.filter((r) => r.store === store));
+  // 데이터 첫·마지막 날만 먼저(빠른 기간 버튼 기준) → 고른 기간 + 직전 기간 행만 받는다(2026-12-07 속도 개선,
+  // 예전엔 전 기간 약 2.7만 행을 매번 조회).
+  const edge = async (ascending: boolean) => {
+    let q = supabase.schema('finance').from('dashboard_pos_items').select('sale_date').eq('brand', 'garden').not('category', 'in', '("#","진동벨")');
+    if (store !== 'all') q = q.eq('store', store);
+    const { data } = await q.order('sale_date', { ascending }).limit(1);
+    return (data?.[0] as { sale_date: string } | undefined)?.sale_date;
+  };
+  const [first, last] = await Promise.all([edge(true), edge(false)]);
 
-  if (rows.length === 0) {
+  if (!first || !last) {
     return (
       <PageShell nav={<GardenNav />} width="wide">
         <p className="m-0 text-body text-muted-foreground">이 지점의 상품별 POS 기록이 아직 없어요. 회계 › 자료 입력에서 매출리포트를 올리면 나타납니다.</p>
@@ -57,12 +64,6 @@ export default async function GardenSalesReportPage({
     );
   }
 
-  let first = rows[0].row.sale_date;
-  let last = first;
-  for (const c of rows) {
-    if (c.row.sale_date < first) first = c.row.sale_date;
-    if (c.row.sale_date > last) last = c.row.sale_date;
-  }
   const quick = quickRanges(first, last);
   const range = parseRange(searchParams.from, searchParams.to, quick.find((r) => r.key === '30d')!.range);
   const div = parseDivision(searchParams.div);
@@ -71,10 +72,14 @@ export default async function GardenSalesReportPage({
   const q: SalesQuery = { store, from: range.from, to: range.to, div, gran };
 
   const prevRange = previousRange(range);
+  const rows = classifyRows(
+    await fetchItemRows(supabase, { brand: 'garden', since: prevRange.from, until: range.to, store: store === 'all' ? undefined : store }).catch(() => []),
+  );
   const now = buildPeriodReport(rows, range, div);
   const prev = buildPeriodReport(rows, prevRange, div);
   const trend = buildTrend(rows, range, gran, div);
-  const divisionsWithData = buildPeriodReport(rows, { from: first, to: last }).divisions.map((d) => d.division);
+  // 대분류 탭은 받아온 범위(직전 + 이번 기간)에 기록이 있는 것만
+  const divisionsWithData = buildPeriodReport(rows, { from: prevRange.from, to: range.to }).divisions.map((d) => d.division);
   const daily = buildDaily(rows, range, div);
   const charts = buildChartData(now, prev, trend, q);
 
