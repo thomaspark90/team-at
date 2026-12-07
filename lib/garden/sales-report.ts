@@ -246,3 +246,38 @@ export function buildTrend(rows: Classified[], range: Range, gran: Granularity, 
 
 /** 증감률(%) — 직전 기간이 0이면 null. */
 export const changePct = (now: number, prev: number): number | null => (prev === 0 ? null : ((now - prev) / prev) * 100);
+
+// ---------- 그래프용(2026-12-07 대표 지시: 모든 숫자를 그래프로) ----------
+
+/** 색이 순위가 아니라 항목을 따라가도록 쓰는 고정 순서 — 기간이 바뀌어도 같은 상품군은 같은 색. */
+const GROUP_ORDER: Record<Division, string[]> = {
+  음료: ['커피', '과일음료', '차'],
+  브런치: ['브런치바', '스프/시리얼/요거트'],
+  베이커리: [...BAKERY_GROUPS.map((g) => g.group), '기타 베이커리'],
+  기타: [],
+};
+
+/** 상품군 키('대분류|상품군')를 고정 순서로 정렬 — 목록에 없는 것은 이름순으로 뒤에. */
+export function stableGroupKeys(keys: string[]): string[] {
+  const rank = (k: string) => {
+    const [d, g] = k.split('|') as [Division, string];
+    const i = GROUP_ORDER[d]?.indexOf(g) ?? -1;
+    return DIVISIONS.indexOf(d) * 100 + (i < 0 ? 99 : i);
+  };
+  return [...keys].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b, 'ko'));
+}
+
+export type DailyPoint = { date: string; qty: number; supply: number };
+
+/** 기간 안의 날짜별 합계 — 판매 없는 날(휴무)도 0으로 채운다. */
+export function buildDaily(rows: Classified[], range: Range, division?: Division): DailyPoint[] {
+  const map = new Map<string, DailyPoint>();
+  for (let d = range.from; d <= range.to; d = addDays(d, 1)) map.set(d, { date: d, qty: 0, supply: 0 });
+  for (const c of rows) {
+    const p = map.get(c.row.sale_date);
+    if (!p || (division && c.division !== division)) continue;
+    p.qty += Number(c.row.qty) || 0;
+    p.supply += Number(c.row.supply) || 0;
+  }
+  return Array.from(map.values());
+}

@@ -8,9 +8,18 @@ import SalesKpis from '@/components/garden/sales-report/SalesKpis';
 import GroupTable from '@/components/garden/sales-report/GroupTable';
 import ProductTable from '@/components/garden/sales-report/ProductTable';
 import TrendTable from '@/components/garden/sales-report/TrendTable';
+import ChartSection from '@/components/garden/sales-report/ChartSection';
+import DailyChart from '@/components/garden/sales-report/charts/DailyChart';
+import ShareBars from '@/components/garden/sales-report/charts/ShareBars';
+import TrendStack from '@/components/garden/sales-report/charts/TrendStack';
+import CompareLines from '@/components/garden/sales-report/charts/CompareLines';
+import RankBars from '@/components/garden/sales-report/charts/RankBars';
+import { buildChartData } from '@/components/garden/sales-report/chart-data';
+import Link from 'next/link';
 import { md } from '@/components/garden/sales-report/format';
 import { fetchItemRows } from '@/lib/garden/menu-sales';
 import {
+  buildDaily,
   buildPeriodReport,
   buildTrend,
   classifyRows,
@@ -19,7 +28,7 @@ import {
   previousRange,
   quickRanges,
 } from '@/lib/garden/sales-report';
-import { parseDivision, parseGran, parseStore, type SalesQuery } from '@/lib/garden/sales-report-url';
+import { parseDivision, parseGran, parseStore, salesHref, type SalesQuery } from '@/lib/garden/sales-report-url';
 
 // 세일즈 — 대표 전용(2026-12-07). POS 품목 행(토스 양재천 · 페이히어 판교)을 대분류 › 상품군 › 상품으로 묶어
 // 고른 기간의 판매량·매출과 주별·월별 추이를 본다. 기존 '분석 › 상품 추이'(/garden/sales)는 그대로 둔다.
@@ -66,6 +75,8 @@ export default async function GardenSalesReportPage({
   const prev = buildPeriodReport(rows, prevRange, div);
   const trend = buildTrend(rows, range, gran, div);
   const divisionsWithData = buildPeriodReport(rows, { from: first, to: last }).divisions.map((d) => d.division);
+  const daily = buildDaily(rows, range, div);
+  const charts = buildChartData(now, trend, q);
 
   return (
     <PageShell nav={<GardenNav />} width="wide">
@@ -83,18 +94,33 @@ export default async function GardenSalesReportPage({
           </section>
         ) : (
           <>
-            <div className="py-[54px]">
+            <ChartSection title="요약">
               <SalesKpis now={now} prev={prev} prevRange={prevRange} />
-            </div>
-            <div className="py-[54px]">
-              <GroupTable report={now} q={q} />
-            </div>
-            <div className="py-[54px]">
-              <TrendTable trend={trend} q={q} />
-            </div>
-            <div className="py-[54px]">
-              <ProductTable report={now} showDivision={!div} />
-            </div>
+              <DailyChart data={daily} />
+            </ChartSection>
+            <ChartSection title={div ? `${div} › 상품군별 비중` : '대분류별 비중'} table={<GroupTable report={now} q={q} />}>
+              <ShareBars lines={charts.share} />
+            </ChartSection>
+            <ChartSection
+              title={gran === 'month' ? '월별 추이' : '주별 추이'}
+              right={
+                <div className="flex items-center gap-4 text-body">
+                  <Link href={salesHref(q, { gran: 'week' })} className={`fc-txt ${gran === 'week' ? 'on' : ''}`}>
+                    주별
+                  </Link>
+                  <Link href={salesHref(q, { gran: 'month' })} className={`fc-txt ${gran === 'month' ? 'on' : ''}`}>
+                    월별
+                  </Link>
+                </div>
+              }
+              table={<TrendTable trend={trend} q={q} />}
+            >
+              <TrendStack labels={charts.labels} series={charts.stack} title={charts.stackTitle} />
+              <CompareLines key={`${q.div ?? 'all'}|${q.store}`} labels={charts.labels} items={charts.compare} initial={charts.compareInitial} />
+            </ChartSection>
+            <ChartSection title="상품별" table={<ProductTable report={now} showDivision={!div} />}>
+              <RankBars items={charts.rank} legend={charts.rankLegend} />
+            </ChartSection>
           </>
         )}
       </div>

@@ -1,7 +1,6 @@
-import Link from 'next/link';
 import { bucketLabel } from '@/lib/garden/menu-sales';
 import type { Trend } from '@/lib/garden/sales-report';
-import { salesHref, type SalesQuery } from '@/lib/garden/sales-report-url';
+import type { SalesQuery } from '@/lib/garden/sales-report-url';
 import { cnt, won } from './format';
 
 // 기간 단위(주·월)별 판매량 표 — 상품군 소계(굵게) 아래 상품. 칸에 마우스를 올리면 매출이 보인다.
@@ -10,18 +9,7 @@ export default function TrendTable({ trend, q }: { trend: Trend; q: SalesQuery }
   if (trend.rows.length === 0) return null;
   const { buckets, gran } = trend;
   return (
-    <section className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 className="m-0 text-title">{gran === 'month' ? '월별' : '주별'} 판매량</h2>
-        <div className="flex items-center gap-4 text-body">
-          <Link href={salesHref(q, { gran: 'week' })} className={`fc-txt ${gran === 'week' ? 'on' : ''}`}>
-            주별
-          </Link>
-          <Link href={salesHref(q, { gran: 'month' })} className={`fc-txt ${gran === 'month' ? 'on' : ''}`}>
-            월별
-          </Link>
-        </div>
-      </div>
+    <div className="flex flex-col gap-3">
       <p className="m-0 text-caption text-muted-foreground">
         단위: 개 · {gran === 'week' ? '주는 월요일 시작' : '월'} · 첫·끝 칸은 고른 기간에 걸친 일부일 수 있어요 · 칸에 마우스를 올리면 매출(원, VAT 별도)
       </p>
@@ -56,6 +44,6 @@ export default function TrendTable({ trend, q }: { trend: Trend; q: SalesQuery }
           </tbody>
         </table>
       </div>
-    </section>
+    </div>
   );
 }

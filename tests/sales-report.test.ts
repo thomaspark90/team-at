@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   baseProduct,
   buildPeriodReport,
+  buildDaily,
+  stableGroupKeys,
   buildTrend,
   bucketsInRange,
   classify,
@@ -125,6 +127,20 @@ describe('buildTrend', () => {
       ['음료', '차'],
       ['브런치', '브런치바'],
       ['베이커리', '휘낭시에'],
+    ]);
+  });
+});
+
+describe('chart helpers', () => {
+  it('stableGroupKeys keeps a fixed order regardless of revenue', () => {
+    expect(stableGroupKeys(['음료|차', '베이커리|스콘', '음료|커피', '브런치|브런치바'])).toEqual(['음료|커피', '음료|차', '브런치|브런치바', '베이커리|스콘']);
+  });
+  it('buildDaily fills closed days with zero', () => {
+    const d = buildDaily(rows, { from: '2026-11-01', to: '2026-11-03' });
+    expect(d.map((p) => [p.date, p.qty])).toEqual([
+      ['2026-11-01', 0],
+      ['2026-11-02', 15],
+      ['2026-11-03', 9],
     ]);
   });
 });

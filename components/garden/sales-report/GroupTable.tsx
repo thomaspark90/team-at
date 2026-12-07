@@ -21,8 +21,7 @@ export default function GroupTable({ report, q }: { report: PeriodReport; q: Sal
   if (lines.length === 0) return null;
 
   return (
-    <section className="flex flex-col gap-4">
-      <h2 className="m-0 text-title">{q.div ? `${q.div} › 상품군별` : '대분류별'}</h2>
+    <div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] border-collapse text-body">
           <thead>
@@ -70,6 +69,6 @@ export default function GroupTable({ report, q }: { report: PeriodReport; q: Sal
           </tbody>
         </table>
       </div>
-    </section>
+    </div>
   );
 }

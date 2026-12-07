@@ -6,8 +6,7 @@ export default function ProductTable({ report, showDivision }: { report: PeriodR
   const { products, total } = report;
   if (products.length === 0) return null;
   return (
-    <section className="flex flex-col gap-4">
-      <h2 className="m-0 text-title">상품별 판매량</h2>
+    <div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] border-collapse text-body">
           <thead>
@@ -36,6 +35,6 @@ export default function ProductTable({ report, showDivision }: { report: PeriodR
           </tbody>
         </table>
       </div>
-    </section>
+    </div>
   );
 }
