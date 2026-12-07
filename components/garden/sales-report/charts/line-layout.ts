@@ -15,14 +15,16 @@ export function textWidth(s: string, fontSize = 11): number {
 }
 
 /**
- * 라벨 고르기 — priority 순서대로 넣되, 이미 고른 라벨과 가로로 겹치면 건너뛴다.
- * xs: 각 점의 x(px), widths: 각 라벨 폭(px). 반환: 고른 인덱스 집합.
+ * 라벨 고르기 — priority 순서대로 넣되, 이미 고른 라벨과 겹치면 건너뛴다.
+ * xs: 각 점의 x(px), widths: 각 라벨 폭(px). ys(선택): 라벨 y(px) — 주면 높이가 lineH 이상 다르면 겹치지 않은 것으로 본다.
  */
-export function pickLabels(xs: number[], widths: number[], priority: number[], gap = 4): Set<number> {
+export function pickLabels(xs: number[], widths: number[], priority: number[], gap = 4, ys?: number[], lineH = 12): Set<number> {
   const kept: number[] = [];
   for (const i of priority) {
     if (i < 0 || i >= xs.length) continue;
-    const ok = kept.every((j) => Math.abs(xs[i] - xs[j]) >= (widths[i] + widths[j]) / 2 + gap);
+    const ok = kept.every(
+      (j) => Math.abs(xs[i] - xs[j]) >= (widths[i] + widths[j]) / 2 + gap || (ys != null && Math.abs(ys[i] - ys[j]) >= lineH),
+    );
     if (ok) kept.push(i);
   }
   return new Set(kept);

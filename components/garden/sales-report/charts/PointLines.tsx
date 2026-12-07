@@ -113,7 +113,7 @@ export default function PointLines({
       (i) => !(endLabels && i === n - 1) && !(startLabels && i === 0) && !(labelMode === 'key' && !s.values[i]),
     );
     const widths = s.values.map((v) => textWidth(fmt(v), FS));
-    return pickLabels(xs, widths, pr, 6);
+    return pickLabels(xs, widths, pr, 6, s.values.map((v) => yOf(v)), 14);
   });
   // 같은 x 에 놓인 라벨끼리 세로 밀어내기
   const labelY: Record<string, number> = {};

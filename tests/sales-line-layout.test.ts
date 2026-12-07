@@ -18,6 +18,14 @@ describe('세일즈 선 그래프 배치', () => {
     expect(s.has(2)).toBe(false); // 2 는 0과 24px 이상(20 ≥ 24? 아니오)
   });
 
+  it('높이가 충분히 다르면 가로로 가까워도 둘 다 남긴다', () => {
+    const xs = [0, 10];
+    const w = [20, 20];
+    expect(pickLabels(xs, w, [0, 1], 4).size).toBe(1);
+    expect(pickLabels(xs, w, [0, 1], 4, [100, 40], 12).size).toBe(2);
+    expect(pickLabels(xs, w, [0, 1], 4, [100, 95], 12).size).toBe(1);
+  });
+
   it('세로 밀어내기: 최소 간격 유지, 범위 안, 입력 순서 보존', () => {
     const r = dodge([50, 52, 10], 12, 0, 100);
     expect(r[2]).toBe(10);

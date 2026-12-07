@@ -19,18 +19,34 @@ function Panel({ title, unit, lines, now, prev, periods }: {
   const tNow = lines.reduce((s, l) => s + now(l), 0);
   const tPrev = lines.reduce((s, l) => s + prev(l), 0);
   const share = (v: number, t: number) => (t > 0 ? (v / t) * 100 : 0);
-  const series = lines.map((l) => ({
-    key: l.key,
-    label: l.label,
-    color: l.color,
-    href: l.href,
-    values: [share(prev(l), tPrev), share(now(l), tNow)],
-    tips: [`${share(prev(l), tPrev).toFixed(1)}% · ${n0(prev(l))}${unit}`, `${share(now(l), tNow).toFixed(1)}% · ${n0(now(l))}${unit}`],
-  }));
+  // 직전 기간에 기록이 없으면(예: '전체' 기간) 0%에서 출발하는 가짜 기울기가 생기므로 이번 기간 점만
+  const hasPrev = tPrev > 0;
+  const series = lines.map((l) => {
+    const p = { v: share(prev(l), tPrev), tip: `${share(prev(l), tPrev).toFixed(1)}% · ${n0(prev(l))}${unit}` };
+    const c = { v: share(now(l), tNow), tip: `${share(now(l), tNow).toFixed(1)}% · ${n0(now(l))}${unit}` };
+    return {
+      key: l.key,
+      label: l.label,
+      color: l.color,
+      href: l.href,
+      values: hasPrev ? [p.v, c.v] : [c.v],
+      tips: hasPrev ? [p.tip, c.tip] : [c.tip],
+    };
+  });
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-2">
       <h3 className="m-0 text-body font-medium">{title} 비중</h3>
-      <PointLines xLabels={periods} series={series} kind="pct" startLabels endLabels band height={230} ariaLabel={`${title} 비중 직전 기간 대비`} />
+      <PointLines
+        xLabels={hasPrev ? periods : [periods[1]]}
+        series={series}
+        kind="pct"
+        startLabels={hasPrev}
+        endLabels
+        band={hasPrev}
+        height={230}
+        ariaLabel={`${title} 비중 직전 기간 대비`}
+      />
+      {!hasPrev && <p className="m-0 text-caption text-muted-foreground">직전 같은 길이 기간에 기록이 없어 이번 기간만 보여요.</p>}
     </div>
   );
 }
