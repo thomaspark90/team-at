@@ -44,7 +44,7 @@ export default function DailyChart({ data }: { data: DailyPoint[] }) {
             label: metric === 'qty' ? '판매량' : '매출',
             color: SLOTS[0],
             values,
-            tips: data.map((p) => `${fmt('qty', p.qty)} · ${fmt('supply', p.supply)}`),
+            tips: data.map((p) => (p.qty === 0 && p.supply === 0 ? '기록 없음(휴무)' : `${fmt('qty', p.qty)} · ${fmt('supply', p.supply)}`)),
           },
         ]}
         kind={metric === 'qty' ? 'count' : 'won'}

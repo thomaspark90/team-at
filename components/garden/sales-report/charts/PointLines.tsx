@@ -255,8 +255,9 @@ export default function PointLines({
             width={Math.min(W, plotW + step)}
             height={yBot - 22 + 6}
             fill="transparent"
-            onPointerMove={(e) => setHover(nearest(e.nativeEvent.offsetX))}
-            onPointerDown={(e) => setHover(nearest(e.nativeEvent.offsetX))}
+            // offsetX 는 SVG 자식 요소에서 브라우저마다(특히 iOS 사파리) 기준이 달라 화면 좌표로 계산
+            onPointerMove={(e) => setHover(nearest(e.clientX - (e.currentTarget.ownerSVGElement?.getBoundingClientRect().left ?? 0)))}
+            onPointerDown={(e) => setHover(nearest(e.clientX - (e.currentTarget.ownerSVGElement?.getBoundingClientRect().left ?? 0)))}
             onPointerLeave={(e) => e.pointerType === 'mouse' && setHover(null)}
           />
         </svg>
