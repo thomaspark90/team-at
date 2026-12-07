@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { AXIS, GRID, LegendItem, MetricToggle, SURFACE, TipBox, axisTick, axisUnit, fmt, tickFmt, type Metric } from './chart-kit';
+import { GRID, LegendItem, MetricToggle, SURFACE, TipBox, axisTick, axisUnit, fmt, tickFmt, type Metric } from './chart-kit';
 
 // 추이 — 주별·월별 누적 막대(상품군별 색). 색은 항목 고정 순서로 미리 정해져 들어온다(순위 아님).
 export type Series = { key: string; label: string; color: string; qty: number[]; supply: number[] };
@@ -25,9 +25,10 @@ export default function TrendStack({ labels, series, title }: { labels: string[]
           <LegendItem key={s.key} color={s.color} label={s.label} />
         ))}
       </div>
+      <p className="m-0 text-caption text-muted-foreground">단위: {axisUnit(metric)} · 첫·끝 칸은 고른 기간에 걸친 일부일 수 있어요</p>
       <div style={{ width: '100%', height: 280 }}>
         <ResponsiveContainer>
-          <BarChart data={data} margin={{ top: 16, right: 8, bottom: 0, left: 4 }} barCategoryGap="24%">
+          <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 4 }} barCategoryGap="24%">
             <CartesianGrid vertical={false} stroke={GRID} />
             <XAxis dataKey="label" tick={axisTick} tickLine={false} axisLine={{ stroke: GRID }} minTickGap={8} />
             <YAxis
@@ -36,7 +37,6 @@ export default function TrendStack({ labels, series, title }: { labels: string[]
               tickLine={false}
               axisLine={false}
               width={56}
-              label={{ value: axisUnit(metric), position: 'insideTopLeft', dy: -14, fill: AXIS, fontSize: 11 }}
             />
             <Tooltip
               cursor={{ fill: 'hsl(var(--muted) / 0.5)' }}

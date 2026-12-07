@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { DailyPoint } from '@/lib/garden/sales-report';
-import { AXIS, GRID, MetricToggle, SLOTS, TipBox, axisTick, axisUnit, fmt, tickFmt, type Metric } from './chart-kit';
+import { GRID, MetricToggle, SLOTS, TipBox, axisTick, axisUnit, fmt, tickFmt, type Metric } from './chart-kit';
 
 // 요약 — 고른 기간의 하루하루 판매량/매출 막대. 0인 날(휴무)은 막대 없음.
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
@@ -18,6 +18,7 @@ export default function DailyChart({ data }: { data: DailyPoint[] }) {
         <h3 className="m-0 text-body font-medium">하루별 {metric === 'qty' ? '판매량' : '매출'}</h3>
         <MetricToggle value={metric} onChange={setMetric} />
       </div>
+      <p className="m-0 text-caption text-muted-foreground">단위: {axisUnit(metric)}</p>
       <div style={{ width: '100%', height: 240 }}>
         <ResponsiveContainer>
           <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 4 }} barCategoryGap={data.length > 40 ? 1 : '20%'}>
@@ -29,7 +30,6 @@ export default function DailyChart({ data }: { data: DailyPoint[] }) {
               tickLine={false}
               axisLine={false}
               width={56}
-              label={{ value: axisUnit(metric), angle: 0, position: 'insideTopLeft', dy: -8, fill: AXIS, fontSize: 11 }}
             />
             <Tooltip
               cursor={{ fill: 'hsl(var(--muted) / 0.5)' }}

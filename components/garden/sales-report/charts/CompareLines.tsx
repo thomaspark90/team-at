@@ -90,9 +90,11 @@ export default function CompareLines({ labels, items, initial }: { labels: strin
       {shown.length === 0 ? (
         <p className="m-0 py-10 text-center text-body text-muted-foreground">위에서 비교할 항목을 골라 주세요.</p>
       ) : (
+        <>
+        <p className="m-0 text-caption text-muted-foreground">단위: {axisUnit(metric)} · 첫·끝 칸은 고른 기간에 걸친 일부일 수 있어요</p>
         <div style={{ width: '100%', height: 300 }}>
           <ResponsiveContainer>
-            <LineChart data={data} margin={{ top: 16, right: 16, bottom: 0, left: 4 }}>
+            <LineChart data={data} margin={{ top: 8, right: 16, bottom: 0, left: 4 }}>
               <CartesianGrid vertical={false} stroke={GRID} />
               <XAxis dataKey="label" tick={axisTick} tickLine={false} axisLine={{ stroke: GRID }} minTickGap={8} />
               <YAxis
@@ -101,7 +103,6 @@ export default function CompareLines({ labels, items, initial }: { labels: strin
                 tickLine={false}
                 axisLine={false}
                 width={56}
-                label={{ value: axisUnit(metric), position: 'insideTopLeft', dy: -14, fill: AXIS, fontSize: 11 }}
               />
               <Tooltip
                 cursor={{ stroke: AXIS, strokeDasharray: '3 3' }}
@@ -131,6 +132,7 @@ export default function CompareLines({ labels, items, initial }: { labels: strin
             </LineChart>
           </ResponsiveContainer>
         </div>
+        </>
       )}
     </div>
   );
