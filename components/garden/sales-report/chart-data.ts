@@ -1,16 +1,18 @@
 // 세일즈 그래프에 넘길 직렬화 가능한 데이터 — 서버에서 만들어 클라이언트 차트로 넘긴다(함수 prop 금지).
 // 색은 항목 고정 순서(stableGroupKeys·DIVISIONS)로 정해 순위가 바뀌어도 같은 항목은 같은 색.
 import { bucketLabel } from '@/lib/garden/menu-sales';
-import { DIVISIONS, stableGroupKeys, type Division, type PeriodReport, type Trend } from '@/lib/garden/sales-report';
+import { DIVISIONS, partialBuckets, stableGroupKeys, type Division, type PeriodReport, type Trend } from '@/lib/garden/sales-report';
 import { salesHref, type SalesQuery } from '@/lib/garden/sales-report-url';
 import { colorMap } from './charts/chart-colors';
-import type { Series } from './charts/TrendStack';
+import type { Series } from './charts/TrendLines';
 import type { CompareItem } from './charts/CompareLines';
 import type { RankItem } from './charts/RankBars';
-import type { ShareLine } from './charts/ShareBars';
+import type { ShareLine } from './charts/ShareSlope';
 
 export type ChartData = {
   labels: string[];
+  /** 고른 기간에 일부만 걸친 칸(첫·끝) — 선을 점선으로 */
+  partial: boolean[];
   stack: Series[];
   stackTitle: string;
   compare: CompareItem[];
@@ -22,14 +24,18 @@ export type ChartData = {
 
 const sumArr = (a: number[], b: number[]) => a.map((v, i) => v + (b[i] ?? 0));
 
-export function buildChartData(report: PeriodReport, trend: Trend, q: SalesQuery): ChartData {
-  const labels = trend.buckets.map((b) => bucketLabel(b, trend.gran));
+export function buildChartData(report: PeriodReport, prev: PeriodReport, trend: Trend, q: SalesQuery): ChartData {
+  // 월별이 해를 넘기면 '12월'이 두 번 나오므로 'YY.M' 으로
+  const multiYear = trend.gran === 'month' && new Set(trend.buckets.map((b) => b.slice(0, 4))).size > 1;
+  const labels = trend.buckets.map((b) => (multiYear ? `${b.slice(2, 4)}.${Number(b.slice(5, 7))}` : bucketLabel(b, trend.gran)));
+  const partial = partialBuckets(trend.buckets, { from: q.from, to: q.to }, q.gran);
   const groupRows = trend.rows.filter((r) => r.isGroup);
   const unit = trend.gran === 'month' ? '월별' : '주별';
 
   if (!q.div) {
     // 전체 — 쌓기·비중·순위 색은 대분류, 비교 항목은 대분류 + 상품군
     const divs = DIVISIONS.filter((d) => report.divisions.some((x) => x.division === d));
+    const prevDiv = (d: string) => prev.divisions.find((x) => x.division === d);
     const color = colorMap(divs);
     const n = labels.length;
     const divSeries: Series[] = divs.map((d) => {
@@ -48,8 +54,9 @@ export function buildChartData(report: PeriodReport, trend: Trend, q: SalesQuery
     });
     return {
       labels,
+      partial,
       stack: divSeries,
-      stackTitle: `${unit} 대분류 쌓기`,
+      stackTitle: `${unit} 대분류`,
       compare: [
         ...divSeries.map((s) => ({ key: s.key, label: s.label, isGroup: true, qty: s.qty, supply: s.supply, total: { qty: 0, supply: 0 } })),
         ...groupItems,
@@ -62,6 +69,8 @@ export function buildChartData(report: PeriodReport, trend: Trend, q: SalesQuery
         color: color[d.division],
         qty: d.qty,
         supply: d.supply,
+        prevQty: prevDiv(d.division)?.qty ?? 0,
+        prevSupply: prevDiv(d.division)?.supply ?? 0,
       })),
       rank: report.products.map((p) => ({
         key: `${p.division}|${p.group}|${p.name}`,
@@ -96,13 +105,15 @@ export function buildChartData(report: PeriodReport, trend: Trend, q: SalesQuery
   const groupKey = (g: string) => `${q.div}|${g}`;
   return {
     labels,
+    partial,
     stack,
-    stackTitle: `${unit} 상품군 쌓기`,
+    stackTitle: `${unit} 상품군`,
     compare,
     compareInitial: keys.slice(0, 6),
     share: keys.map((k) => {
       const g = report.groups.find((x) => groupKey(x.group) === k);
-      return { key: k, label: byKey.get(k)!.label, color: color[k], qty: g?.qty ?? 0, supply: g?.supply ?? 0 };
+      const pg = prev.groups.find((x) => groupKey(x.group) === k);
+      return { key: k, label: byKey.get(k)!.label, color: color[k], qty: g?.qty ?? 0, supply: g?.supply ?? 0, prevQty: pg?.qty ?? 0, prevSupply: pg?.supply ?? 0 };
     }),
     rank: report.products.map((p) => ({
       key: `${p.division}|${p.group}|${p.name}`,

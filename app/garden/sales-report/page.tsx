@@ -10,8 +10,8 @@ import ProductTable from '@/components/garden/sales-report/ProductTable';
 import TrendTable from '@/components/garden/sales-report/TrendTable';
 import ChartSection from '@/components/garden/sales-report/ChartSection';
 import DailyChart from '@/components/garden/sales-report/charts/DailyChart';
-import ShareBars from '@/components/garden/sales-report/charts/ShareBars';
-import TrendStack from '@/components/garden/sales-report/charts/TrendStack';
+import ShareSlope from '@/components/garden/sales-report/charts/ShareSlope';
+import TrendLines from '@/components/garden/sales-report/charts/TrendLines';
 import CompareLines from '@/components/garden/sales-report/charts/CompareLines';
 import RankBars from '@/components/garden/sales-report/charts/RankBars';
 import { buildChartData } from '@/components/garden/sales-report/chart-data';
@@ -76,7 +76,7 @@ export default async function GardenSalesReportPage({
   const trend = buildTrend(rows, range, gran, div);
   const divisionsWithData = buildPeriodReport(rows, { from: first, to: last }).divisions.map((d) => d.division);
   const daily = buildDaily(rows, range, div);
-  const charts = buildChartData(now, trend, q);
+  const charts = buildChartData(now, prev, trend, q);
 
   return (
     <PageShell nav={<GardenNav />} width="wide">
@@ -99,7 +99,7 @@ export default async function GardenSalesReportPage({
               <DailyChart data={daily} />
             </ChartSection>
             <ChartSection title={div ? `${div} › 상품군별 비중` : '대분류별 비중'} table={<GroupTable report={now} q={q} />}>
-              <ShareBars lines={charts.share} />
+              <ShareSlope lines={charts.share} periods={[`직전 ${md(prevRange.from)}~${md(prevRange.to)}`, `이번 ${md(range.from)}~${md(range.to)}`]} />
             </ChartSection>
             <ChartSection
               title={gran === 'month' ? '월별 추이' : '주별 추이'}
@@ -115,8 +115,8 @@ export default async function GardenSalesReportPage({
               }
               table={<TrendTable trend={trend} q={q} />}
             >
-              <TrendStack labels={charts.labels} series={charts.stack} title={charts.stackTitle} />
-              <CompareLines key={`${q.div ?? 'all'}|${q.store}`} labels={charts.labels} items={charts.compare} initial={charts.compareInitial} />
+              <TrendLines labels={charts.labels} partial={charts.partial} series={charts.stack} title={charts.stackTitle} />
+              <CompareLines key={`${q.div ?? 'all'}|${q.store}`} labels={charts.labels} partial={charts.partial} items={charts.compare} initial={charts.compareInitial} />
             </ChartSection>
             <ChartSection title="상품별" table={<ProductTable report={now} showDivision={!div} />}>
               <RankBars items={charts.rank} legend={charts.rankLegend} />

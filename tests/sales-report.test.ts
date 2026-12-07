@@ -144,3 +144,16 @@ describe('chart helpers', () => {
     ]);
   });
 });
+
+import { partialBuckets } from '@/lib/garden/sales-report';
+describe('partialBuckets — 일부 기간 칸', () => {
+  it('주: 첫 주가 월요일 전에 시작하거나 끝 주가 일요일 전에 끝나면 일부', () => {
+    // 2026-11-02(월) · 11-09 · 11-30(월). 기간 11-05~12-04
+    expect(partialBuckets(['2026-11-02', '2026-11-09', '2026-11-30'], { from: '2026-11-05', to: '2026-12-04' }, 'week')).toEqual([true, false, true]);
+    expect(partialBuckets(['2026-11-02'], { from: '2026-11-02', to: '2026-11-08' }, 'week')).toEqual([false]);
+  });
+  it('월: 말일 계산(2월·12월 포함)', () => {
+    expect(partialBuckets(['2026-02', '2026-12'], { from: '2026-02-01', to: '2026-12-31' }, 'month')).toEqual([false, false]);
+    expect(partialBuckets(['2026-02', '2026-12'], { from: '2026-02-02', to: '2026-12-30' }, 'month')).toEqual([true, true]);
+  });
+});

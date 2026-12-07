@@ -281,3 +281,15 @@ export function buildDaily(rows: Classified[], range: Range, division?: Division
   }
   return Array.from(map.values());
 }
+
+/**
+ * 고른 기간에 일부만 걸친 추이 칸(첫·끝 주/월) 표시 — 그래프에서 그 칸으로 가는 선을 점선으로 그려
+ * '며칠치뿐이라 낮은 것'을 '급락'으로 오해하지 않게 한다(2026-12-07).
+ */
+export function partialBuckets(buckets: string[], range: Range, gran: 'week' | 'month'): boolean[] {
+  return buckets.map((b) => {
+    const start = gran === 'week' ? b : `${b}-01`;
+    const end = gran === 'week' ? addDays(b, 6) : addDays(addDays(`${b}-28`, 4).slice(0, 8) + '01', -1);
+    return start < range.from || end > range.to;
+  });
+}
