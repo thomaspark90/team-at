@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { Fragment, useEffect, useState } from 'react';
 import type { StoreBeanUsage } from '@/lib/garden/bean-usage';
 
@@ -9,12 +10,10 @@ import type { StoreBeanUsage } from '@/lib/garden/bean-usage';
 
 const STORE_LABEL: Record<string, string> = { pangyo: '판교', yangjae: '양재천' };
 const BEAN_SHORT: Record<string, string> = { '스테이(메인)': '스테이', '라이트(시즈널)': '라이트', 디카페인: '디카페인' };
-const md = (ymd: string) => ymd.slice(5).replace('-', '.');
 
-// alignEnd: 오른쪽 정렬 — 가든 홈 머리줄(2026-11-20 대표 지시). 원두마다 한 줄, 산출 기준은 제목을 눌러야 보인다.
+// alignEnd: 오른쪽 정렬 — 가든 홈 머리줄(2026-11-20 대표 지시). 원두마다 한 줄, 제목은 원두 사용량 화면 링크.
 export default function BeanUsageStrip({ alignEnd = false }: { alignEnd?: boolean }) {
   const [stores, setStores] = useState<StoreBeanUsage[] | null>(null);
-  const [openStore, setOpenStore] = useState<string | null>(null); // 산출 기준을 펼친 지점
 
   useEffect(() => {
     fetch('/api/garden-bean-usage', { cache: 'no-store' })
@@ -31,19 +30,12 @@ export default function BeanUsageStrip({ alignEnd = false }: { alignEnd?: boolea
   return (
     <div className="mt-7 space-y-3">
       {stores.map((s) => {
-        const open = openStore === s.store;
         return (
           <div key={s.store} className={`flex flex-col gap-1 text-body ${alignEnd ? 'items-end text-right' : 'items-start'}`}>
-            {/* 제목을 누르면 산출 기준 한 줄이 열린다 — 평소엔 숨김(2026-11-20 대표 지시) */}
-            <button
-              type="button"
-              aria-expanded={open}
-              onClick={() => setOpenStore(open ? null : s.store)}
-              className="text-muted-foreground hover:text-foreground"
-              style={{ background: 'none', border: 0, padding: 0, font: 'inherit', cursor: 'pointer' }}
-            >
-              원두 사용량 · {STORE_LABEL[s.store] ?? s.store} <span className="text-caption">{open ? '기준 접기' : '기준 ›'}</span>
-            </button>
+            {/* 제목을 누르면 원두 사용량 화면(/garden/bean-usage)으로 — 산출 기준·일별 그래프는 거기서(2026-12-08 대표 결정) */}
+            <Link href="/garden/bean-usage" className="text-muted-foreground no-underline hover:text-foreground">
+              원두 사용량 · {STORE_LABEL[s.store] ?? s.store} <span className="text-caption">자세히 ›</span>
+            </Link>
             {/* 원두마다 한 줄 — 이름·주중·주말 세 칸을 맞춰 세로로 읽히게 */}
             <div className="tabular grid grid-cols-[auto_auto_auto] gap-x-4 gap-y-1 whitespace-nowrap">
               {s.beans.map((b) => (
@@ -58,11 +50,6 @@ export default function BeanUsageStrip({ alignEnd = false }: { alignEnd?: boolea
                 </Fragment>
               ))}
             </div>
-            {open && (
-              <span className="text-caption text-muted-foreground/70">
-                하루 기준 · {md(s.from)}~{md(s.to)} 4주 POS 잔수 · 1샷 {s.doseG}g · 로스 {Math.round(s.lossRate * 100)}% · 주말=토·일·공휴일
-              </span>
-            )}
           </div>
         );
       })}

@@ -37,7 +37,16 @@ export interface StoreBeanUsage {
   beans: BeanUsage[];
 }
 
-const BEAN_ORDER: Bean[] = ['스테이(메인)', '라이트(시즈널)', '디카페인'];
+/** 한 POS 행의 원두·샷수 — 에스프레소 메뉴가 아니면 null. 일별 화면(bean-usage-daily)과 같은 규칙을 쓴다. */
+export function shotsOfRow(r: ItemRow): { bean: Bean; shots: number } | null {
+  if (r.category !== 'COFFEE' || r.product.startsWith('브루잉')) return null;
+  const bean = beanOf(r.option);
+  if (bean === '기타') return null;
+  const qty = Number(r.qty) || 0;
+  return { bean, shots: qty * (r.option.includes('샷추가') ? 2 : 1) };
+}
+
+export const BEAN_ORDER: Bean[] = ['스테이(메인)', '라이트(시즈널)', '디카페인'];
 
 const addDays = (ymd: string, n: number): string =>
   new Date(new Date(ymd + 'T00:00:00Z').getTime() + n * 86_400_000).toISOString().slice(0, 10);
@@ -89,11 +98,9 @@ export function computeBeanUsage(
     for (const r of rows) {
       if ((r.store ?? '') !== store || r.sale_date < from || r.sale_date > to) continue;
       openDays.add(r.sale_date);
-      if (r.category !== 'COFFEE' || r.product.startsWith('브루잉')) continue;
-      const bean = beanOf(r.option);
-      if (bean === '기타') continue;
-      const qty = Number(r.qty) || 0;
-      const n = qty * (r.option.includes('샷추가') ? 2 : 1);
+      const hit = shotsOfRow(r);
+      if (!hit) continue;
+      const { bean, shots: n } = hit;
       const day = shots.get(r.sale_date) ?? new Map<Bean, number>();
       day.set(bean, (day.get(bean) ?? 0) + n);
       shots.set(r.sale_date, day);
