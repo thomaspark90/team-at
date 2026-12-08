@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import PageShell from '@/components/PageShell';
 import GardenNav from '@/components/garden/GardenNav';
 import GardenOps from '@/components/garden/GardenOps';
@@ -14,8 +13,7 @@ import WorkBoard from '@/components/garden/WorkBoard';
 //  · 2026-11-24 디자인 개선: 넓은 화면은 두 단 — 왼쪽 내 차례·팀 전체(접힌 한 줄), 오른쪽 참고 칸(그라인더 관리·캘리브레이션).
 //    패널 상자 없이 흰 바탕·옅은 음영으로만 나눈다. '레시피 미설정 원두' 카드는 「내 차례」·필터커피 「설정 필요」와 겹쳐 홈에서 뺐다.
 export default function GardenPage() {
-  // 휴대폰에서는 날씨·원두 사용량을 접어 두고 로고 오른쪽의 동그란 i 버튼으로 연다(2026-11-20 대표 지시). 넓은 화면은 항상 보인다.
-  const [infoOpen, setInfoOpen] = useState(false);
+  // 날씨·원두 사용량은 휴대폰·태블릿에서도 항상 보인다(2026-12-08 대표 지시 — 11-20의 i 버튼 접기 폐지).
   return (
     <PageShell nav={<GardenNav />}>
       {/* 머리줄(2026-11-20 대표 지시): 왼쪽엔 가든서비스 로고만, 날씨·원두 사용량은 오른쪽 정렬.
@@ -26,20 +24,7 @@ export default function GardenPage() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/garden-service-logo.svg" alt="가든 서비스 홈" className="block h-12 w-auto" />
         </h1>
-        <button
-          type="button"
-          aria-expanded={infoOpen}
-          aria-controls="garden-home-info"
-          aria-label={infoOpen ? '날씨·원두 사용량 접기' : '날씨·원두 사용량 보기'}
-          onClick={() => setInfoOpen((v) => !v)}
-          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-body shadow-soft-sm sm:hidden ${
-            infoOpen ? 'bg-foreground text-background' : 'bg-background text-foreground'
-          }`}
-          style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic' }}
-        >
-          i
-        </button>
-        <div id="garden-home-info" className={`min-w-0 flex-1 basis-full sm:block sm:basis-[320px] ${infoOpen ? '' : 'hidden'}`}>
+        <div id="garden-home-info" className="min-w-0 flex-1 basis-full sm:basis-[320px]">
           <WeatherStrip compact alignEnd />
           <BeanUsageStrip alignEnd />
         </div>
