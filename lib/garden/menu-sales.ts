@@ -29,13 +29,14 @@ const PAGE = 20000;
 /** dashboard_pos_items 를 끝까지 페이지네이션 조회 (뷰라 id 없음 → 유니크 키 순 정렬). */
 export async function fetchItemRows(
   supabase: SupabaseClient,
-  opts: { brand: string; since: string; until?: string; store?: string },
+  // table: 'pos_items' 는 service role 전용 — 뷰(dashboard_pos_items)는 my_role() 로 걸러 service role 엔 비어 나온다(2026-12-08 원두 사용량).
+  opts: { brand: string; since: string; until?: string; store?: string; table?: 'dashboard_pos_items' | 'pos_items' },
 ): Promise<ItemRow[]> {
   const rows: ItemRow[] = [];
   for (let from = 0; ; from += PAGE) {
     let q = supabase
       .schema('finance')
-      .from('dashboard_pos_items')
+      .from(opts.table ?? 'dashboard_pos_items')
       .select('sale_date, ym, category, product, option, qty, supply, gross, store')
       .eq('brand', opts.brand)
       .gte('sale_date', opts.since);
