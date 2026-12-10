@@ -12,6 +12,8 @@ import StorePriceLines from './StorePriceLines';
 import PricePicks from './PricePicks';
 import PriceBandGuide from './PriceBandGuide';
 import StorePriceTable from './StorePriceTable';
+import InternalPricing from './InternalPricing';
+import { isInternal } from '@/lib/garden/gift';
 
 // 원두 장부(필터커피) 줄 펼침의 '판매가' 블록 — 2026-11-24 판매가 설정 화면을 장부로 옮겨 왔다.
 // 원두의 최신 발주 기록 기준으로 양재천·판교 판매가와 재료비율을 보여주고(누구나),
@@ -92,6 +94,28 @@ export function useLedgerPricing({
     }
   };
 
+  // 내부 소진용 전환 · 원두(봉투) 판매가 저장 — 서버 PATCH /api/purchases (판매가 권한)
+  const patchInternal = async (rec: PurchaseRecord, body: { internal?: boolean; bagPrice?: number | null }, done: string) => {
+    if (busyId) return;
+    setBusyId(rec.id);
+    try {
+      const res = await fetch('/api/purchases', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: rec.id, ...body }),
+      });
+      const j = await res.json();
+      if (!res.ok) throw new Error(j.error ?? '저장에 실패했어요.');
+      onChanged(j);
+      setOpenId(null);
+      toast(done);
+    } catch (e) {
+      toast(e instanceof Error ? e.message : '저장에 실패했어요.', 'error');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   // 판매가 공유 링크 → 모바일은 공유시트, 그 외 클립보드 복사 (카톡방 공지용)
   const share = async (rec: PurchaseRecord) => {
     if (sharingId) return;
@@ -124,6 +148,21 @@ export function useLedgerPricing({
     const rec = latestByBean.get(beanKey);
     if (!rec) return null;
     const editable = canEdit && !opts?.readOnly;
+    // 내부 소진용(선물 포함) — 판매가 책정 대신 원두 판매가 · 매입가 비율 (components/garden/InternalPricing)
+    if (isInternal(rec)) {
+      return (
+        <div className={`min-w-0 ${opts?.readOnly ? 'text-caption' : 'text-body'}`}>
+          <InternalPricing
+            rec={rec}
+            doseG={currentDoseG(recipes, beanKey)}
+            editable={editable}
+            busy={busyId === rec.id}
+            onBagPrice={(v) => patchInternal(rec, { bagPrice: v }, v == null ? '원두 판매가를 지웠어요.' : `원두 판매가 ${won(v)}으로 저장했어요.`)}
+            onToSale={() => patchInternal(rec, { internal: false }, '판매용으로 되돌렸어요 — 판매가를 책정해 주세요.')}
+          />
+        </div>
+      );
+    }
     const priced = rec.chosenPrice != null && rec.chosenPrice > 0;
     const pricerOpen = editable && (!priced || openId === rec.id);
     const guideOpen = editable && guideFor === beanKey;
@@ -151,6 +190,14 @@ export function useLedgerPricing({
                   {openId === rec.id ? '접기' : '변경'}
                 </button>
               )}
+              <button
+                onClick={() => patchInternal(rec, { internal: true }, '내부 소진용으로 바꿨어요 — 판매가 책정에서 빠져요.')}
+                disabled={busyId === rec.id}
+                className="fc-txt"
+                title="판매하지 않는 원두 — 판매가 책정 대신 원두 판매가로 재료비를 봐요"
+              >
+                내부 소진용으로
+              </button>
               <button onClick={() => setStoreTableFor(storeTableOpen ? null : beanKey)} className={`fc-txt ${storeTableOpen ? 'on' : ''}`}>
                 판교 가격 산식표 {storeTableOpen ? '▴' : '▾'}
               </button>

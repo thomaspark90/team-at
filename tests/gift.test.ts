@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanBoardMemo, needsPrice } from '@/lib/garden/gift';
+import { cleanBoardMemo, internalCost, needsPrice } from '@/lib/garden/gift';
 import { receiveTodo } from '@/lib/garden/receive';
 
 describe('선물 원두 · 라인업 코멘트', () => {
@@ -22,5 +22,19 @@ describe('선물 원두 · 라인업 코멘트', () => {
     const gift = receiveTodo({ roastDate: '2026-12-10', beanEnConfirmed: at, gift: true });
     expect(gift.cardRequest).toBe(false);
     expect(gift.done).toBe(true);
+  });
+});
+
+describe('내부 소진용', () => {
+  it('선물이나 내부 소진용이면 판매가 책정 대기에서 빠진다', () => {
+    expect(needsPrice({ chosenPrice: null, internal: true })).toBe(false);
+  });
+  it('매입가 비율 — VAT 별도 매입가는 ×1.1 환산 후 원두 판매가로 나눈다', () => {
+    const settings = { capacityG: 200, yieldRate: 1, doseG: 20, vatIncluded: false } as never;
+    const c = internalCost({ purchasePrice: 20000, settings }, 44000, 20);
+    expect(c.buyGross).toBeCloseTo(22000); // 20,000 × 1.1
+    expect(c.ratio).toBeCloseTo(0.5); // 22,000 ÷ 44,000
+    expect(c.cupBuy).toBeCloseTo(2200); // 22,000 ÷ 200g × 20g
+    expect(c.cupBag).toBeCloseTo(4400); // 44,000 ÷ 200g × 20g
   });
 });

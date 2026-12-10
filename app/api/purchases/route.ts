@@ -1,6 +1,6 @@
 import { lotForNewPurchase } from '@/lib/garden/lots';
 import { NextResponse } from 'next/server';
-import { cleanBoardMemo, needsPrice } from '@/lib/garden/gift';
+import { cleanBoardMemo, isInternal, needsPrice } from '@/lib/garden/gift';
 import type { PurchaseRecord } from '@/lib/types';
 import { purchaseRecords } from '@/lib/blob-records';
 import { createClient } from '@/lib/supabase/server';
@@ -146,7 +146,7 @@ export async function POST(req: Request) {
   // 발주 → 판매가 책정 담당자 호출(권한 분리된 2단계 플로 연결). 책정 대기 건이 새로
   // 생겼을 때만 — 같은 날 재저장(대체)이나 책정가를 상속한 건은 제외해 중복 알림을 막는다.
   // 담당자 미지정이면 topicEmails 가 원두 알림 수신자로 폴백. 실패해도 발주 저장은 막지 않는다.
-  if (record.chosenPrice == null && !record.gift && replaced.length === 0) { // 선물 원두는 책정하지 않는다
+  if (record.chosenPrice == null && !isInternal(record) && replaced.length === 0) { // 내부 소진용(선물 포함)은 책정하지 않는다
     try {
       const won = (n: number) => `${Math.round(n).toLocaleString('ko-KR')}원`;
       const by = record.staffName ? `${record.staffName}님` : (user.email ?? '').split('@')[0];
@@ -192,6 +192,32 @@ export async function PATCH(req: Request) {
   const body = await req.json();
   const record = (await purchaseRecords.readAll()).find((r) => r.id === body.id);
   if (!record) return NextResponse.json({ error: '발주 기록을 찾을 수 없습니다.' }, { status: 404 });
+
+  // 내부 소진용 전환 · 원두(봉투) 판매가 — { id, internal?: boolean, bagPrice?: number | null } (2026-12-10, lib/garden/gift.ts)
+  // 판매용으로 되돌리면 선물 표시도 같이 푼다(선물은 내부 소진용의 한 종류). 책정해 둔 판매가는 건드리지 않는다
+  if (typeof body.internal === 'boolean' || 'bagPrice' in body) {
+    if (typeof body.internal === 'boolean') {
+      record.internal = body.internal ? true : undefined;
+      if (!body.internal) record.gift = undefined;
+    }
+    if ('bagPrice' in body) {
+      const v = body.bagPrice == null || body.bagPrice === '' ? null : Number(body.bagPrice);
+      if (v != null && (!Number.isFinite(v) || v <= 0 || v > 10_000_000)) {
+        return NextResponse.json({ error: '원두 판매가가 올바르지 않습니다.' }, { status: 400 });
+      }
+      record.bagPrice = v == null ? undefined : Math.round(v);
+    }
+    await purchaseRecords.writeOne(record);
+    await logActivity(
+      supabase,
+      user,
+      '가든서비스 내부 소진용',
+      [record.bean, typeof body.internal === 'boolean' && (body.internal ? '내부 소진용' : '판매용'), 'bagPrice' in body && `원두 판매가 ${record.bagPrice ?? '지움'}`]
+        .filter(Boolean)
+        .join(' · ')
+    );
+    return NextResponse.json(record);
+  }
 
   // 미책정 목록에서 숨기기/다시 보이기 — 판매가는 건드리지 않는다 (기록 삭제 아님)
   if (typeof body.dismissed === 'boolean') {

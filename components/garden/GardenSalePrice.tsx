@@ -173,7 +173,7 @@ export default function GardenSalePrice() {
   const dismissed = useMemo(
     () =>
       purchases
-        .filter((r) => r.chosenPrice == null && r.priceDismissed && !r.gift && dismissDaysLeft(r) > 0)
+        .filter((r) => r.chosenPrice == null && r.priceDismissed && !r.gift && !r.internal && dismissDaysLeft(r) > 0)
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
     [purchases]
   );

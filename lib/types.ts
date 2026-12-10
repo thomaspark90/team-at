@@ -44,7 +44,9 @@ export interface PurchaseRecord {
   roastDate?: string; // 로스팅 날짜 YYYY-MM-DD — 발주 시점엔 모르고, 택배 수령 후 [수령]으로 기재
   tastingNotes?: string; // 테이스팅 노트 — 원두카드 인쇄용 (구 기록엔 없음)
   boardMemo?: string; // 라인업 코멘트 — 레시피 보드에서 원두명과 로스팅일 사이에 보인다(예: 선물). lib/garden/gift.ts (2026-12-10)
-  gift?: boolean; // 선물 원두 — 판매 상품 아님. 판매가 책정 대기·원두카드 요청에서 빠진다 (2026-12-10)
+  gift?: boolean; // 선물 원두 — 내부 소진용의 한 종류(gift 면 internal 이 없어도 내부 소진용으로 본다) (2026-12-10)
+  internal?: boolean; // 내부 소진용 — 판매하지 않는 원두. 판매가 책정 대기·원두카드 요청에서 빠진다. lib/garden/gift.ts (2026-12-10)
+  bagPrice?: number | null; // 내부 소진용 원두의 원두(봉투) 시장 판매가 — VAT 포함, 이 발주의 용량(settings.capacityG) 기준. 재료비 파악용
   staffName?: string; // 발주한 스탭이름 — 'OOO님'으로 표시 (구 기록엔 없음)
   store?: StoreId; // 받을 지점 — 발주 카톡 문구용 (2026-11-03 도입, 구 기록엔 없음)
   purchasePrice: number; // 구매가 (구매 용량 기준)

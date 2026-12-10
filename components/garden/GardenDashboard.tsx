@@ -23,7 +23,7 @@ import { recentDefaults } from '@/lib/garden/recent-defaults';
 import { POUR_COUNT_OPTS, pourCountOf, withPourCount, withPourDelta, withTotalWater } from '@/lib/garden/pour-count';
 import { brewOnStyle } from '@/lib/garden/brew-colors';
 import { bypassOf, bypassText } from '@/lib/garden/bypass';
-import { needsPrice } from '@/lib/garden/gift';
+import { isInternal, needsPrice } from '@/lib/garden/gift';
 import { QUICK_FIELDS, fmtTime, parseTime, type QuickField } from '@/lib/garden/recipe-quick-edit';
 import StepField, { Stepper, stepValue } from '@/components/garden/StepField';
 import SegmentControl from '@/components/nav/SegmentControl';
@@ -412,8 +412,8 @@ export default function GardenDashboard({
         orderDate: latest ? latest.orderDate ?? latest.createdAt : null,
         roast: roastInfo(latest),
         // 판매가는 선택 지점 기준 — 양재천 책정가에 산식표의 지점 차액을 더한 값 (lib/garden/store-price)
-        price: storePrice(latest?.chosenPrice, store, storeOffsets),
-        priceNote: storePriceNote(latest?.chosenPrice, store, storeOffsets),
+        price: isInternal(latest) ? null : storePrice(latest?.chosenPrice, store, storeOffsets), // 내부 소진용은 판매가 없음
+        priceNote: isInternal(latest) ? null : storePriceNote(latest?.chosenPrice, store, storeOffsets),
         purchaseId: latest?.id ?? null,
         // 미책정 — 예전 판매가 설정 화면에서 X로 숨겨 둔 기록은 표시하지 않는다
         priceNeeded: !!latest && needsPrice(latest), // 선물 원두 제외
@@ -787,7 +787,7 @@ export default function GardenDashboard({
   // sideBySide — 레시피 목록 펼침 전용: 가로 두 칸(좁으면 세로로 접힘). 아카이브는 세로 카드 유지
   const renderBeanCard = (g: BeanGroup, sideBySide = false) => {
     const latest = latestByBean.get(g.beanKey);
-    const sellPrice = storePrice(latest?.chosenPrice, store, storeOffsets); // 선택 지점 판매가(판교 = 양재천 − 산식표 차액)
+    const sellPrice = isInternal(latest) ? null : storePrice(latest?.chosenPrice, store, storeOffsets); // 선택 지점 판매가(판교 = 양재천 − 산식표 차액)
     const roast = roastInfo(latest);
     return (
       // 2026-11-24 디자인 개선: 미색 면 없이 흰 바탕. 장부 펼침(sideBySide)은 틀 없이 HOT·ICE 칸만 그림자로 띄우고,
