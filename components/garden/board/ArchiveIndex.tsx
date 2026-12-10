@@ -19,6 +19,7 @@ export interface ArchiveIndexBean {
   ice: DripRecipe | null;
   hot: DripRecipe | null;
   tag?: string; // 이름 옆 상태 글자 — '판매 중' · '대기 중'. 품절은 비운다
+  memo?: string; // 라인업 코멘트(예: 선물) — 이름 옆에 같이 (2026-12-10, lib/garden/gift.ts)
 }
 
 // 보드와 같이 HOT 먼저
@@ -113,6 +114,7 @@ export default function ArchiveIndex({
                         <span className="fc-index-lead">
                           {k === 0 && <span className="fc-index-name text-body">{g.bean}</span>}
                           {k === 0 && g.tag && <span className="fc-index-tag text-caption text-muted-foreground">{g.tag}</span>}
+                          {k === 0 && g.memo && <span className="fc-index-tag text-caption font-medium text-foreground">{g.memo}</span>}
                           <span className="fc-index-dots" aria-hidden="true" />
                         </span>
                         <span className="fc-index-type text-caption text-muted-foreground">{t ? t.toUpperCase() : ''}</span>

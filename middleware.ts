@@ -27,6 +27,7 @@ const PUBLIC_API = [
   '/api/finance/coupang/alert',
   '/api/cron/ingest-health', // Vercel 크론 — CRON_SECRET Bearer 로 자체 인증
   '/api/cron/weather-briefing', // Vercel 크론 — CRON_SECRET Bearer 로 자체 인증
+  '/api/cron/garden-snapshot', // Vercel 크론 — CRON_SECRET Bearer 로 자체 인증 (필터커피 주간 백업)
   '/api/cron/review-classify', // Vercel 크론 — CRON_SECRET Bearer 로 자체 인증
   '/api/cron/teaching-reminder', // Vercel 크론 — CRON_SECRET Bearer 로 자체 인증
   '/api/cron/kakao-order-reminder', // Vercel 크론 — CRON_SECRET Bearer 로 자체 인증

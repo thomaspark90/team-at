@@ -1463,6 +1463,9 @@ export default function GardenDashboard({
                 추출 평가
               </Link>
               <BrewerEditLink />
+              <Link href="/garden/filtercoffee/backups" className="fc-go" title="주간 백업에서 지운 원두 기록 되살리기">
+                백업 · 복구
+              </Link>
               {toolTabs.includes('calibration') && (
                 <Link href="/garden/calibration" className="fc-go">
                   분쇄도 측정

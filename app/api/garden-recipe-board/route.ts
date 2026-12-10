@@ -1,5 +1,6 @@
 import { get } from '@vercel/blob';
 import { NextResponse } from 'next/server';
+import { GIFT_MEMO } from '@/lib/garden/gift';
 import type { BeanMetaStore } from '@/lib/types';
 import { STORES } from '@/lib/types';
 import type { GrinderProfiles } from '@/lib/grinder-calibration';
@@ -63,7 +64,9 @@ export async function GET() {
       latestPurchaseAt[k] = p.createdAt;
       purchaseBean[k] = p.bean;
       purchaseRoast[k] = { roastDate: p.roastDate, orderDate: p.orderDate, createdAt: p.createdAt };
-      if (p.boardMemo) purchaseMemo[k] = p.boardMemo;
+      // 코멘트를 지웠어도 선물 원두면 '선물'은 남긴다 — 라인업·아카이브에서 판매 상품이 아님을 알 수 있게
+      const memo = p.boardMemo || (p.gift ? GIFT_MEMO : '');
+      if (memo) purchaseMemo[k] = memo;
       else delete purchaseMemo[k];
     }
   }

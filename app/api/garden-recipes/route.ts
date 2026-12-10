@@ -16,6 +16,7 @@ import { isBeanArchived } from '@/lib/garden/bean-groups';
 import { storesNewlyShowingBean } from '@/lib/garden/bean-waiting';
 import { holdBeanWaiting } from '@/lib/garden/bean-waiting-server';
 import { get } from '@vercel/blob';
+import { snapshotBeforeDelete } from '@/lib/garden/snapshots';
 import type { BeanMetaStore } from '@/lib/types';
 
 async function readBeanStore(): Promise<BeanMetaStore | null> {
@@ -247,6 +248,8 @@ export async function DELETE(req: Request) {
   if (all === true) {
     if (!beanKey) return NextResponse.json({ error: '원두 정보가 없습니다.' }, { status: 400 });
     const targets = (await dripRecipeRecords.readAll()).filter((r) => r.beanKey === beanKey);
+    // 지우기 직전 사본 — 필터커피 타임머신에서 되살린다(lib/garden/snapshots.ts). 사본이 안 남으면 지우지 않는다
+    if (targets.length > 0) await snapshotBeforeDelete(targets, targets[0].bean);
     for (const r of targets) await dripRecipeRecords.deleteOne(r.id);
     await logActivity(supabase, user, '가든서비스 아카이브 기록 삭제', `${targets[0]?.bean ?? beanKey} · 레시피 ${targets.length}개`);
     return NextResponse.json({ ok: true, removed: targets.length });

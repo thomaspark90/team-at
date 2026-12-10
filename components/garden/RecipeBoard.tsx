@@ -224,6 +224,15 @@ export default function RecipeBoard() {
       .sort((a, b) => b.orderedAt.localeCompare(a.orderedAt));
   }, [recipes, beanMetas, purchaseBean, latestPurchaseAt, store]);
 
+  // 레시피 없이 품절(보관)된 원두 — 맛만 보고 레시피를 안 만든 선물 원두 등. 아카이브에만 싣는다(2026-12-10 대표 지시)
+  const archivedNoRecipe = useMemo(() => {
+    const has = new Set(recipes.map((r) => r.beanKey));
+    const metaByBean = new Map(beanMetas.map((b) => [b.beanKey, b]));
+    return Object.entries(purchaseBean)
+      .filter(([k]) => !has.has(k) && isBeanArchived(metaByBean.get(k), latestPurchaseAt[k] ? { createdAt: latestPurchaseAt[k] } : undefined, store))
+      .map(([beanKey, bean]): BoardBean => ({ beanKey, bean, ice: null, hot: null, fallback: {}, latestUpdate: '' }));
+  }, [recipes, beanMetas, purchaseBean, latestPurchaseAt, store]);
+
   // 아카이브(인덱스)에 싣는 원두 — 품절뿐 아니라 판매 중 · 대기 중 · 레시피 없는 원두까지 전부(2026-11-29 대표 지시).
   // 국가 가나다순(기타 맨 뒤), 국가 안에서는 최근 수정순 — 레시피 없는 원두는 수정 시각이 없어 맨 뒤. tag 는 이름 옆 상태 글자(품절은 비움)
   const indexBeans = useMemo(() => {
@@ -233,13 +242,14 @@ export default function RecipeBoard() {
       ...waitingBeans.map((g) => ({ ...g, tag: '대기 중' })),
       ...none.map((g) => ({ ...g, tag: '대기 중' })),
       ...archivedBeans.map((g) => ({ ...g, tag: '' })),
-    ].sort((a, b) => {
+      ...archivedNoRecipe.map((g) => ({ ...g, tag: '' })),
+    ].map((g) => ({ ...g, memo: purchaseMemo[g.beanKey] ?? '' })).sort((a, b) => {
       const ca = countryOf(a.bean);
       const cb = countryOf(b.bean);
       if (ca !== cb) return ca === ETC ? 1 : cb === ETC ? -1 : ca.localeCompare(cb, 'ko');
       return b.latestUpdate.localeCompare(a.latestUpdate);
     });
-  }, [beans, waitingBeans, pendingBeans, archivedBeans]);
+  }, [beans, waitingBeans, pendingBeans, archivedBeans, archivedNoRecipe, purchaseMemo]);
 
   // 아카이브 국가 탭 — 2종 이상 다룬 국가는 따로, 나머지는 '그 외'. 탭 줄이 넘치면 기준이 스스로 올라간다(useCountryTabs)
   const indexCountries = useMemo(() => indexBeans.map((g) => countryOf(g.bean)), [indexBeans]);
