@@ -8,6 +8,7 @@ import { fmtDate } from '@/lib/garden/format';
 import { useKakaoOrder } from './KakaoOrder';
 import { bandRange, defaultActiveCells, guideRowForCost, ratioRangeLabel, type ActiveCells } from '@/lib/garden/price-bands';
 import PriceBandGuide from './PriceBandGuide';
+import GiftMemoFields from './GiftMemoFields';
 import BeanReceiveDialog from './BeanReceiveDialog';
 import { confirmedEnFor, receiveTodo } from '@/lib/garden/receive';
 import { toast } from '@/components/Toast';
@@ -45,6 +46,9 @@ export default function GardenService({
   // 영문 원두명 — 발주 때는 선택 입력(임시). 수령 후 봉투 표기를 보고 확정한다 (2026-11-19)
   const [beanEn, setBeanEn] = useState('');
   const [tastingNotes, setTastingNotes] = useState(''); // 테이스팅 노트 — 원두카드 인쇄용
+  // 라인업 코멘트(레시피 보드 원두명 옆, 예: 선물) · 선물 원두(판매가·원두카드 흐름 제외) — lib/garden/gift.ts (2026-12-10)
+  const [boardMemo, setBoardMemo] = useState('');
+  const [gift, setGift] = useState(false);
   const [roastery, setRoastery] = useState('');
   // 발주 날짜 — 기본 오늘(KST). 로스팅 날짜는 발주 시점엔 모르므로 수령 후 [수령] 버튼으로 기재
   const [orderDate, setOrderDate] = useState(() => new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10));
@@ -136,6 +140,8 @@ export default function GardenService({
         bean: bean.trim(),
         beanEn: beanEn.trim() || undefined,
         tastingNotes: tastingNotes.trim() || undefined,
+        boardMemo: boardMemo.trim() || undefined,
+        gift: gift || undefined,
         roastery: roastery.trim() || undefined,
         orderDate: orderDate || undefined,
         store,
@@ -333,6 +339,7 @@ export default function GardenService({
               placeholder="테이스팅 노트 (예: 말린 무화과, 오렌지, 아카시아, 꿀) — 원두카드용"
               className="ta-input w-full"
             />
+            <GiftMemoFields memo={boardMemo} gift={gift} onMemo={setBoardMemo} onGift={setGift} />
             {embedded && <p className="ta-label" style={{ margin: '12px 0 -8px' }}>발주</p>}
             <div style={pair}>
             <PickOrType

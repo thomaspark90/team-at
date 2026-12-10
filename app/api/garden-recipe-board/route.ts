@@ -54,6 +54,8 @@ export async function GET() {
   const purchaseBean: Record<string, string> = {}; // 원두별 최근 발주 표기명 — 레시피 없는 원두(대기 중) 목록용
   // 원두별 최근 발주의 로스팅일 재료 — 보드가 lib/garden/roast 의 roastInfo 로 「로스팅 MM.DD +NN」을 계산한다(날수는 볼 때마다 다시 센다)
   const purchaseRoast: Record<string, { roastDate?: string; orderDate?: string; createdAt: string }> = {};
+  // 라인업 코멘트(예: 선물) — 발주분의 최근 기록 값. 재발주분은 이어받지 않는다(그 발주에 적은 것만, lib/garden/gift.ts)
+  const purchaseMemo: Record<string, string> = {};
   // 키는 발주분 단위(lib/garden/lots) — 재발주분은 자기 줄 · 자기 로스팅일을 갖고, 판매 중인 이전 발주분의 D+ 를 바꾸지 않는다
   for (const p of purchases) {
     const k = beanKeyOf(p);
@@ -61,6 +63,8 @@ export async function GET() {
       latestPurchaseAt[k] = p.createdAt;
       purchaseBean[k] = p.bean;
       purchaseRoast[k] = { roastDate: p.roastDate, orderDate: p.orderDate, createdAt: p.createdAt };
+      if (p.boardMemo) purchaseMemo[k] = p.boardMemo;
+      else delete purchaseMemo[k];
     }
   }
   // 발주 때 입력한 테이스팅 노트 — 원두별 가장 최근 입력분(레시피 노트가 없을 때 화면이 대신 쓴다)
@@ -104,6 +108,7 @@ export async function GET() {
     purchaseRoast,
     purchaseTasting,
     purchaseBeanEn,
+    purchaseMemo,
     grinderProfiles: dropStaleProfiles(grinders?.profiles ?? {}, alignments),
     alignments,
     feedback: feedback.map((f) => ({ ...f, staffName: staffLabel(f.staffName, staffRows) })),

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { DripRecipe, PurchaseRecord } from '@/lib/types';
 import { normalize } from '@/lib/pricing';
 import { fmtDate } from '@/lib/garden/format';
+import { needsPrice } from '@/lib/garden/gift';
 import PriceBandGuide from './PriceBandGuide';
 import StorePriceLines from './StorePriceLines';
 import { useKakaoOrder } from './KakaoOrder';
@@ -164,7 +165,7 @@ export default function GardenSalePrice() {
   const unpriced = useMemo(
     () =>
       purchases
-        .filter((r) => r.chosenPrice == null && !r.priceDismissed)
+        .filter(needsPrice) // 선물 원두 제외
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
     [purchases]
   );
@@ -172,7 +173,7 @@ export default function GardenSalePrice() {
   const dismissed = useMemo(
     () =>
       purchases
-        .filter((r) => r.chosenPrice == null && r.priceDismissed && dismissDaysLeft(r) > 0)
+        .filter((r) => r.chosenPrice == null && r.priceDismissed && !r.gift && dismissDaysLeft(r) > 0)
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
     [purchases]
   );

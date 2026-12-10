@@ -1,5 +1,6 @@
 import { get } from '@vercel/blob';
 import { NextResponse } from 'next/server';
+import { needsPrice } from '@/lib/garden/gift';
 import type { BeanMetaStore } from '@/lib/types';
 import { dripRecipeRecords, purchaseRecords } from '@/lib/blob-records';
 import { beanKeyOf } from '@/lib/garden/lots';
@@ -41,7 +42,7 @@ export async function GET() {
     recipesDenied ? Promise.resolve(null) : readBeanStore(),
   ]);
 
-  const unpriced = purchasesDenied ? null : purchases.filter((r) => r.chosenPrice == null && !r.priceDismissed).length;
+  const unpriced = purchasesDenied ? null : purchases.filter(needsPrice).length;
 
   let unset: number | null = null;
   if (!recipesDenied) {

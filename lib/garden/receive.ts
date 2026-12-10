@@ -26,7 +26,7 @@ export function confirmedEnFor(records: Rec[], bean: string): string | null {
 /** 수령 창에 필요한 발주 기록 조각 — 발주 화면은 기록 전체를, 작업 보드는 이 조각만 넘긴다 */
 export type ReceiveTarget = Pick<
   PurchaseRecord,
-  'id' | 'bean' | 'roastery' | 'store' | 'roastDate' | 'beanEn' | 'beanEnConfirmed' | 'cardRequested' | 'cardDone'
+  'id' | 'bean' | 'roastery' | 'store' | 'roastDate' | 'beanEn' | 'beanEnConfirmed' | 'cardRequested' | 'cardDone' | 'boardMemo' | 'gift'
 >;
 
 /** 수령 담당자(설정 › 항목별 담당자 › 원두 수령 담당)가 지정돼 있으면 그 사람들만.
@@ -39,7 +39,7 @@ export function receiveAssigned(assignees: string[] | undefined, email: string |
 
 /** 수령 단계에서 아직 남은 일 — 로스팅 날짜 → 영문명 확정 → 원두카드 요청 순.
  *  원두카드 요청은 영문명이 확정된 뒤에만 생긴다(확정 전 표기로 카드가 만들어지지 않게). */
-export function receiveTodo(p: Pick<PurchaseRecord, 'roastDate' | 'beanEnConfirmed' | 'cardRequested' | 'cardDone'>): {
+export function receiveTodo(p: Pick<PurchaseRecord, 'roastDate' | 'beanEnConfirmed' | 'cardRequested' | 'cardDone' | 'gift'>): {
   roastDate: boolean;
   beanEn: boolean;
   cardRequest: boolean;
@@ -47,7 +47,8 @@ export function receiveTodo(p: Pick<PurchaseRecord, 'roastDate' | 'beanEnConfirm
 } {
   const roastDate = !p.roastDate;
   const beanEn = !p.beanEnConfirmed;
-  const cardRequest = !beanEn && !p.cardRequested && !p.cardDone;
+  // 선물 원두는 판매하지 않으니 원두카드를 요청하지 않는다(2026-12-10)
+  const cardRequest = !beanEn && !p.cardRequested && !p.cardDone && !p.gift;
   return { roastDate, beanEn, cardRequest, done: !roastDate && !beanEn && !cardRequest };
 }
 

@@ -43,6 +43,8 @@ export interface PurchaseRecord {
   lot?: string; // 재발주분 표시 — 같은 원두를 다른 날 다시 발주하면 붙는다(발주일, lib/garden/lots.ts). 없으면 첫 발주
   roastDate?: string; // 로스팅 날짜 YYYY-MM-DD — 발주 시점엔 모르고, 택배 수령 후 [수령]으로 기재
   tastingNotes?: string; // 테이스팅 노트 — 원두카드 인쇄용 (구 기록엔 없음)
+  boardMemo?: string; // 라인업 코멘트 — 레시피 보드에서 원두명과 로스팅일 사이에 보인다(예: 선물). lib/garden/gift.ts (2026-12-10)
+  gift?: boolean; // 선물 원두 — 판매 상품 아님. 판매가 책정 대기·원두카드 요청에서 빠진다 (2026-12-10)
   staffName?: string; // 발주한 스탭이름 — 'OOO님'으로 표시 (구 기록엔 없음)
   store?: StoreId; // 받을 지점 — 발주 카톡 문구용 (2026-11-03 도입, 구 기록엔 없음)
   purchasePrice: number; // 구매가 (구매 용량 기준)

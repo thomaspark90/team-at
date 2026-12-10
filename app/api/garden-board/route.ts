@@ -148,8 +148,9 @@ export async function GET(req: Request) {
     const archived = isBeanArchived(metaByBean.get(key), p);
     const brews = brewsByBean.get(key);
     const recipeDone = archived || (!!brews?.has('ice') && !!brews?.has('hot'));
-    const priceDone = archived || p.chosenPrice != null || !!p.priceDismissed;
-    const cardDone = archived || legacyDone || !!p.cardDone;
+    // 선물 원두는 판매가·원두카드 단계가 없다(2026-12-10)
+    const priceDone = archived || p.chosenPrice != null || !!p.priceDismissed || !!p.gift;
+    const cardDone = archived || legacyDone || !!p.cardDone || !!p.gift;
     const current = !recipeDone ? 1 : !priceDone ? 2 : !cardDone ? 3 : 4;
     const allDone = current === 4 || legacyDone;
     const info = allDone ? null : (stageInfo[current] ?? null);
@@ -225,6 +226,8 @@ export async function GET(req: Request) {
         store: p.store,
         cardRequested: p.cardRequested,
         cardDone: p.cardDone,
+        boardMemo: p.boardMemo,
+        gift: p.gift,
         roastDate: p.roastDate,
         beanEn: p.beanEn,
         beanEnConfirmed: p.beanEnConfirmed,

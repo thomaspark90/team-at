@@ -18,6 +18,7 @@ export interface BoardBeanRow {
   beanKey: string;
   bean: string;
   beanEn: string; // 발주 때 입력한 영문명 — 없으면 빈 값
+  memo?: string; // 라인업 코멘트(예: 선물) — 원두명과 로스팅일 사이에 보인다 (2026-12-10, lib/garden/gift.ts)
   tasting: string;
   types: BrewType[]; // 이 지점에서 볼 수 있는 레시피 타입 — HOT 먼저. 비어 있으면 '레시피 없음'
   roast: RoastInfo | null; // 최근 발주의 로스팅일(안 적었으면 발주일+1 추정). 발주 기록이 없으면 null
@@ -65,6 +66,12 @@ function Row({ r, waiting, open, isMobile, onPick }: { r: BoardBeanRow; waiting:
             </span>
           )}
         </span>
+        {/* 라인업 코멘트 — 대표가 발주·수령 때 적은 한마디(예: 선물). 원두명과 로스팅일 사이 */}
+        {r.memo && (
+          <span className="text-caption font-medium text-foreground" style={{ flexShrink: 1, minWidth: 0, maxWidth: isMobile ? '100%' : 220, overflowWrap: 'anywhere' }}>
+            {r.memo}
+          </span>
+        )}
         {r.roast && (
           <span className="tabular text-caption text-muted-foreground" style={{ whiteSpace: 'nowrap' }} title={restTitle(r.roast)}>
             로스팅 {md(r.roast.date)}

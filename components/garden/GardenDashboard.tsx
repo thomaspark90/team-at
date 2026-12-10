@@ -23,6 +23,7 @@ import { recentDefaults } from '@/lib/garden/recent-defaults';
 import { POUR_COUNT_OPTS, pourCountOf, withPourCount, withPourDelta, withTotalWater } from '@/lib/garden/pour-count';
 import { brewOnStyle } from '@/lib/garden/brew-colors';
 import { bypassOf, bypassText } from '@/lib/garden/bypass';
+import { needsPrice } from '@/lib/garden/gift';
 import { QUICK_FIELDS, fmtTime, parseTime, type QuickField } from '@/lib/garden/recipe-quick-edit';
 import StepField, { Stepper, stepValue } from '@/components/garden/StepField';
 import SegmentControl from '@/components/nav/SegmentControl';
@@ -415,7 +416,7 @@ export default function GardenDashboard({
         priceNote: storePriceNote(latest?.chosenPrice, store, storeOffsets),
         purchaseId: latest?.id ?? null,
         // 미책정 — 예전 판매가 설정 화면에서 X로 숨겨 둔 기록은 표시하지 않는다
-        priceNeeded: !!latest && latest.chosenPrice == null && !latest.priceDismissed,
+        priceNeeded: !!latest && needsPrice(latest), // 선물 원두 제외
         base: latest
           ? (() => {
               const doseG = baseDoseG(g?.ice?.doseG, g?.hot?.doseG);
@@ -1237,7 +1238,7 @@ export default function GardenDashboard({
 
   // 판매가 미책정 카드 — 발주는 됐는데 판매가가 아직 없는 기록. 책정은 원두 장부 줄 펼침의 '판매가'에서
   // (saleprice 권한) 하므로 여기서는 건수·원두명만 보여주고 링크로 유도한다.
-  const unpriced = purchases.filter((r) => r.chosenPrice == null && !r.priceDismissed); // X로 숨긴 건 제외
+  const unpriced = purchases.filter(needsPrice); // X로 숨긴 건 · 선물 원두 제외
   const unpricedCard = unpriced.length > 0 && (
     <div className="ta-panel min-w-0">
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>

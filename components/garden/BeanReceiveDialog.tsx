@@ -4,12 +4,14 @@ import { useState } from 'react';
 import type { PurchaseRecord } from '@/lib/types';
 import { receiveTodo, type ReceiveTarget } from '@/lib/garden/receive';
 import { toast } from '@/components/Toast';
+import GiftMemoFields from './GiftMemoFields';
 
 // 원두 수령 창 — 택배를 받은 뒤 봉투를 보고 ① 로스팅 날짜 ② 영문 원두명을 확정하고,
 // ③ 확정된 한글·영문 원두명으로 원두카드를 요청한다 (2026-11-19).
 // 발주 때 적은 영문명은 임시라서, 여기서 봉투 표기를 촬영하거나 직접 타이핑해 확정한다.
 // 촬영 결과는 입력칸에만 채운다 — 사람이 봉투와 대조하고 [저장]을 눌러야 확정된다.
 // 원두카드 메일은 ③의 [원두카드 요청하기]를 누를 때만 나간다.
+// 라인업 코멘트·선물 원두도 여기서 고친다 — 이미 등록한 원두용(2026-12-10, lib/garden/gift.ts).
 // 발주 리스트의 [수령]과 작업 보드([원두 수령]·수령 카드)가 이 창을 연다. 누를 수 있는 사람은 설정 › '원두 수령 담당'.
 
 const todayKst = () => new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
@@ -30,7 +32,8 @@ export default function BeanReceiveDialog({
   // 저장하면 최신 기록으로 갈아 끼워 다음 단계(원두카드 요청)로 넘어간다
   const [rec, setRec] = useState<ReceiveTarget>(record);
   const todo = receiveTodo(rec);
-  const [stage, setStage] = useState<'form' | 'request'>(!todo.roastDate && !todo.beanEn ? 'request' : 'form');
+  // 선물 원두는 원두카드를 요청하지 않으니 바로 입력 화면으로
+  const [stage, setStage] = useState<'form' | 'request'>(!todo.roastDate && !todo.beanEn && !rec.gift ? 'request' : 'form');
 
   const confirmed = !!rec.beanEnConfirmed;
   // 확정 전의 임시 표기는 입력칸에 미리 넣지 않는다 — 날짜만 넣으려다 틀린 표기까지 확정되는 걸 막는다.
@@ -38,6 +41,8 @@ export default function BeanReceiveDialog({
   const tentative = !confirmed ? (rec.beanEn ?? '').trim() : '';
   const [roastDate, setRoastDate] = useState(rec.roastDate ?? initial?.roastDate ?? '');
   const [beanEn, setBeanEn] = useState(initial?.beanEn ?? (confirmed ? (rec.beanEn ?? '') : ''));
+  const [memo, setMemo] = useState(rec.boardMemo ?? '');
+  const [gift, setGift] = useState(!!rec.gift);
   const [scanning, setScanning] = useState(false);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<{ text: string; error?: boolean } | null>(
@@ -48,7 +53,9 @@ export default function BeanReceiveDialog({
   // 바뀐 것만 보낸다 — 이미 확정된 영문명을 그대로 두면 다시 확정하지 않는다
   const sendDate = roastDate && roastDate !== (rec.roastDate ?? '') ? roastDate : '';
   const sendEn = enTrim && (!confirmed || enTrim !== (rec.beanEn ?? '').trim()) ? enTrim : '';
-  const canSave = !saving && !scanning && (!!sendDate || !!sendEn);
+  const memoChanged = memo.trim() !== (rec.boardMemo ?? '');
+  const giftChanged = gift !== !!rec.gift;
+  const canSave = !saving && !scanning && (!!sendDate || !!sendEn || memoChanged || giftChanged);
 
   const scan = async (file: File) => {
     setScanning(true);
@@ -90,7 +97,13 @@ export default function BeanReceiveDialog({
       const res = await fetch('/api/purchases/receive', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: rec.id, roastDate: sendDate || undefined, beanEn: sendEn || undefined }),
+        body: JSON.stringify({
+          id: rec.id,
+          roastDate: sendDate || undefined,
+          beanEn: sendEn || undefined,
+          boardMemo: memoChanged ? memo.trim() : undefined,
+          gift: giftChanged ? gift : undefined,
+        }),
       });
       const j = await res.json().catch(() => null);
       if (!res.ok) throw new Error(j?.error ?? '수령 기재에 실패했습니다.');
@@ -222,6 +235,11 @@ export default function BeanReceiveDialog({
               <span className="text-caption text-muted-foreground">
                 저장하면 이 표기가 확정되고, 다음 화면에서 원두카드를 요청해요. 지금 모르면 비워 두고 날짜만 저장해도 돼요.
               </span>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <span className="text-caption text-muted-foreground">라인업 코멘트 · 선물 원두</span>
+              <GiftMemoFields memo={memo} gift={gift} onMemo={setMemo} onGift={setGift} />
             </div>
 
             {msg && (

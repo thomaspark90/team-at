@@ -1,5 +1,6 @@
 import { lotForNewPurchase } from '@/lib/garden/lots';
 import { NextResponse } from 'next/server';
+import { cleanBoardMemo, needsPrice } from '@/lib/garden/gift';
 import type { PurchaseRecord } from '@/lib/types';
 import { purchaseRecords } from '@/lib/blob-records';
 import { createClient } from '@/lib/supabase/server';
@@ -29,7 +30,7 @@ export async function GET(req: Request) {
 
   // 나비 배지용 경량 응답 — 판매가 미책정 건수만 (매 페이지 로드에 전체 레코드를 내리지 않게)
   if (new URL(req.url).searchParams.get('scope') === 'unpriced-count') {
-    const count = (await purchaseRecords.readAll()).filter((r) => r.chosenPrice == null && !r.priceDismissed).length;
+    const count = (await purchaseRecords.readAll()).filter(needsPrice).length;
     return NextResponse.json({ count });
   }
 
@@ -75,6 +76,8 @@ export async function POST(req: Request) {
     staffName: body.staffName ? String(body.staffName).trim() : undefined,
     store: body.store === 'pangyo' || body.store === 'yangjae' ? body.store : undefined,
     tastingNotes: body.tastingNotes ? String(body.tastingNotes).trim() : undefined,
+    boardMemo: cleanBoardMemo(body.boardMemo),
+    gift: body.gift === true ? true : undefined,
     purchasePrice,
     settings,
     costPerCup: pricing.costPerCup,
@@ -143,7 +146,7 @@ export async function POST(req: Request) {
   // 발주 → 판매가 책정 담당자 호출(권한 분리된 2단계 플로 연결). 책정 대기 건이 새로
   // 생겼을 때만 — 같은 날 재저장(대체)이나 책정가를 상속한 건은 제외해 중복 알림을 막는다.
   // 담당자 미지정이면 topicEmails 가 원두 알림 수신자로 폴백. 실패해도 발주 저장은 막지 않는다.
-  if (record.chosenPrice == null && replaced.length === 0) {
+  if (record.chosenPrice == null && !record.gift && replaced.length === 0) { // 선물 원두는 책정하지 않는다
     try {
       const won = (n: number) => `${Math.round(n).toLocaleString('ko-KR')}원`;
       const by = record.staffName ? `${record.staffName}님` : (user.email ?? '').split('@')[0];
