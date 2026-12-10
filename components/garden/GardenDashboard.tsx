@@ -54,9 +54,9 @@ const housePresetId = (bt: BrewType) => (bt === 'ice' ? 'house-ice' : 'house-hot
 
 // ---- 드랍다운 선택지 (도징·온도·시간·총 추출량·가수는 − / + 스테퍼 — 범위는 QUICK_FIELDS) ----
 const POUR_OPTS = Array.from({ length: 17 }, (_, i) => 20 + i * 5); // 푸어링당 20~100g (5g, 2026-10-31 확장)
-// 분쇄도 (EK43 양재천 기준) — 0.1 단위 스테퍼(« » 0.5), 4.0~12.0
-const MESH_MIN = 4;
-const MESH_MAX = 12;
+// 분쇄도 (EK43 양재천 기준) — 0.1 단위 스테퍼(« » 0.5), 범위는 태블릿 레시피 보드와 같은 QUICK_FIELDS.mesh(2.0~15.0)
+const MESH_MIN = QUICK_FIELDS.mesh.min;
+const MESH_MAX = QUICK_FIELDS.mesh.max;
 const meshFmt = (n: number) => n.toFixed(1);
 
 // 프리셋/구 기록 값이 범위 밖이면 그 값도 선택지에 포함해 표기 유지
@@ -1331,7 +1331,7 @@ export default function GardenDashboard({
           {/* 푸어링 단계 — 총 추출량은 − / + 5g, 차수별 물량은 5g 단위 드랍다운 */}
           <div style={{ marginTop: 28, display: 'flex', flexDirection: 'column', gap: 16 }}>
             <span className="text-caption text-muted-foreground">푸어링 (단계별 물 투입량)</span>
-            {/* 총 추출량 먼저 → 푸어링 횟수(뜸 뒤 2번/3번). 둘 중 무엇을 바꿔도 뜸을 뺀 나머지를 5g 단위로 다시 나눈다 */}
+            {/* 총 추출량 먼저 → 푸어링 횟수(뜸 뒤 1~5번). 둘 중 무엇을 바꿔도 뜸을 뺀 나머지를 5g 단위로 다시 나눈다 */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
               <span className="text-body text-foreground" style={{ width: 76, flexShrink: 0 }}>총 추출량</span>
               <Stepper {...stepProps('waterG', draftWater || null, setTotalWater)} label="총 추출량" />

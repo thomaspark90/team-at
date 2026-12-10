@@ -89,13 +89,13 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: '원두 정보가 없습니다.' }, { status: 400 });
   }
 
-  // 분쇄도(양재천 EK43 다이얼) 서버 검증 — pangyo-mesh 라우트와 동일 정책(4.0~13.0, 0.1 단위).
+  // 분쇄도(EK43 다이얼) 서버 검증 — 레시피 조절 범위(QUICK_FIELDS.mesh, 2.0~15.0, 0.1 단위)와 같다(2026-12-10 확장).
   // 구 기록 텍스트 파싱 오염('EK43'의 43 등) 같은 범위 밖 값이 영속되는 것을 막는다.
   let grindMesh: number | null = null;
   if (body.grindMesh != null && body.grindMesh !== '') {
     const m = Number(body.grindMesh);
-    if (!Number.isFinite(m) || m < 4 || m > 13) {
-      return NextResponse.json({ error: '분쇄도(mesh)는 4.0~13.0 범위의 숫자여야 합니다.' }, { status: 400 });
+    if (!Number.isFinite(m) || m < 2 || m > 15) {
+      return NextResponse.json({ error: '분쇄도(mesh)는 2.0~15.0 범위의 숫자여야 합니다.' }, { status: 400 });
     }
     grindMesh = Math.round(m * 10) / 10;
   }
