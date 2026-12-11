@@ -373,7 +373,7 @@ export default function ChecklistCardView({
         ) : (
           <>
             <button type="button" className="ta-btn-primary mt-8 h-12 w-full rounded-2xl" onClick={() => setConfirming(true)} disabled={card.items.length === 0}>
-              마무리하기 · {done} / {card.items.length}
+              체크리스트 완료 · {done} / {card.items.length}
             </button>
           </>
         ))}
