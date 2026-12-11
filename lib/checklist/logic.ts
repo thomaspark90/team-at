@@ -23,24 +23,26 @@ export const isDeviceFor = (a: { deviceStores: StoreId[] }, store: unknown): boo
 
 /**
  * 체크 마감 시각(KST 'HH:MM') — 그날 이 시각이 지나면 담당·관리 담당·운영진 누구도 체크·제출할 수 없다(2026-12-11 대표 결정).
- * 판교 19:00 = 마감 근무자 퇴근 시각. 없는 지점은 자정까지.
+ * 지점 · 요일별로 그 지점 관리 담당이 정한다(finance.checklist_deadlines). 없는 요일은 자정까지.
  */
-export const CHECK_DEADLINE: Partial<Record<StoreId, string>> = { pangyo: '19:00' };
+export type Deadlines = Record<StoreId, (string | null)[]>; // 요일(0=일)별 'HH:MM' 또는 null
+export const NO_DEADLINES = (): Deadlines => ({ pangyo: Array(7).fill(null), yangjae: Array(7).fill(null) });
+/** 그날의 마감 시각 — 없으면 null(자정까지) */
+export const deadlineOf = (deadlines: Deadlines, store: StoreId, date: string): string | null => deadlines[store]?.[weekdayOf(date)] ?? null;
 
 /** KST 'HH:MM' */
 export const kstHm = (now = new Date()): string =>
   now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false });
 
 /** 오늘(today)의 체크 마감이 지났는가 — date 는 KST 날짜, hm 은 지금 KST 시각. 지난 날짜는 언제나 지났다. */
-export function isPastDeadline(store: StoreId, date: string, today: string, hm: string): boolean {
+export function isPastDeadline(limit: string | null, date: string, today: string, hm: string): boolean {
   if (date < today) return true;
   if (date > today) return false;
-  const limit = CHECK_DEADLINE[store];
   return !!limit && hm >= limit;
 }
 
 /** 이날 이전은 운영 전이라 미제출로 치지 않는다. 시범이 미뤄지면 함께 옮긴다. */
-export const STORE_START: Partial<Record<StoreId, string>> = { pangyo: '2026-11-10' };
+export const STORE_START: Partial<Record<StoreId, string>> = { pangyo: '2026-12-11' };
 
 /** 지난날인데 제출되지 않았는가 — 운영 시작 전 날짜는 제외. */
 export function isMissed(store: StoreId, date: string, today: string, submittedAt: string | null): boolean {

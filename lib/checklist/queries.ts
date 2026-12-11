@@ -4,7 +4,7 @@ import { STORES, type StoreId } from '@/lib/types';
 import { canTakeOver } from './assignment';
 import type { ChecklistActor } from './access';
 import { isOnCrew, loadCrews } from './crew';
-import { CHECK_DEADLINE, CREW_ASSIGNMENT, isClosedDay, isDeviceFor, isPastDeadline, kstHm, isEnabledStore, isMissed, itemsDue, STORE_START } from './logic';
+import { CREW_ASSIGNMENT, deadlineOf, NO_DEADLINES, type Deadlines, isClosedDay, isDeviceFor, isPastDeadline, kstHm, isEnabledStore, isMissed, itemsDue, STORE_START } from './logic';
 import { SHIFT_TYPES, type ChecklistCard, type ChecklistCategory, type ChecklistCheck, type ChecklistDay, type ChecklistItem, type CrewPlan, type ShiftType } from './types';
 
 // 조회·쓰기 공용 — 조 구성은 lib/checklist/crew 가 근무표·수정값에서 매번 계산한다(스케줄을 고치면 바로 반영).
@@ -49,6 +49,15 @@ export const toCheck = (r: any): ChecklistCheck => ({
   doneAt: r.done_at,
 });
 
+/** 지점 · 요일별 체크 마감 시각 */
+export const loadDeadlines = async (svc: SupabaseClient): Promise<Deadlines> => {
+  const { data, error } = await svc.from('checklist_deadlines').select('store, weekday, close_time');
+  if (error) throw new Error(error.message);
+  const out = NO_DEADLINES();
+  for (const r of data ?? []) if (out[r.store as StoreId]) out[r.store as StoreId][r.weekday] = r.close_time;
+  return out;
+};
+
 export const loadItems = async (svc: SupabaseClient, store?: StoreId): Promise<ChecklistItem[]> => {
   let q = svc.from('checklist_items').select(ITEM_COLS).is('deleted_at', null).order('sort_order').order('id');
   if (store) q = q.eq('store', store);
@@ -62,10 +71,11 @@ export async function loadDay(svc: SupabaseClient, date: string, actor: Checklis
   const today = kstToday();
   const hm = kstHm();
   const { editor, staffId } = actor;
-  const [crews, items, categories, runsRes] = await Promise.all([
+  const [crews, items, categories, deadlines, runsRes] = await Promise.all([
     loadCrews(svc, date),
     loadItems(svc),
     loadCategories(svc),
+    loadDeadlines(svc),
     svc.from('checklist_runs').select('id, store, shift_type, submitted_at, submitted_by_name, items_snapshot').eq('work_date', date),
   ]);
   if (runsRes.error) throw new Error(runsRes.error.message);
@@ -115,8 +125,8 @@ export async function loadDay(svc: SupabaseClient, date: string, actor: Checklis
         onCrew,
         isLead: staffId != null && crew.leadId === staffId,
         missed: isMissed(store, date, today, run?.submitted_at ?? null),
-        closed: date === today && isPastDeadline(store, date, today, hm),
-        deadline: CHECK_DEADLINE[store] ?? null,
+        closed: date === today && isPastDeadline(deadlineOf(deadlines, store, date), date, today, hm),
+        deadline: deadlineOf(deadlines, store, date),
         takeovers: crew.takeovers.map((t) => ({ name: t.name, at: t.at })),
         reopens: run ? (reopensRes.data ?? []).filter((x: any) => x.run_id === run.id).map((x: any) => ({ name: x.reopened_by_name, at: x.reopened_at })) : [],
         submittedAt: run?.submitted_at ?? null,
@@ -196,9 +206,8 @@ export async function openRun(
 ): Promise<{ runId: number } | { error: string; status: number }> {
   if (input.date !== kstToday()) return { error: '오늘 체크리스트만 기록할 수 있습니다.', status: 400 };
   // 마감 시각이 지나면 운영진을 포함해 누구도 기록할 수 없다
-  if (isPastDeadline(input.store, input.date, input.date, kstHm())) {
-    return { error: `오늘 체크는 ${CHECK_DEADLINE[input.store]}에 마감됐습니다.`, status: 400 };
-  }
+  const limit = deadlineOf(await loadDeadlines(svc), input.store, input.date);
+  if (isPastDeadline(limit, input.date, input.date, kstHm())) return { error: `오늘 체크는 ${limit}에 마감됐습니다.`, status: 400 };
   const device = isDeviceFor(actor, input.store);
   if ((!isEnabledStore(input.store) && !actor.editor && !device) || isClosedDay(input.store, input.date)) return { error: '오늘 이 지점은 체크리스트가 없습니다.', status: 400 };
   if (!actor.editor && !device) {

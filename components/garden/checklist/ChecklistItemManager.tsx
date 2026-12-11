@@ -7,6 +7,7 @@ import { insertAtSectionEnd, moveItem, moveSection, renameSection, renumber, typ
 import { SHIFT_LABEL, SHIFT_TYPES, type ChecklistCategory, type ChecklistItem, type ShiftType } from '@/lib/checklist/types';
 import { STORES, type StoreId } from '@/lib/types';
 import CategoryManager from './CategoryManager';
+import DeadlineEditor from './DeadlineEditor';
 import ItemForm, { WEEKDAYS } from './ItemForm';
 import SuggestionInbox from './SuggestionInbox';
 import { useRowDrag } from './useRowDrag';
@@ -33,6 +34,7 @@ export default function ChecklistItemManager() {
   const [manageStores, setManageStores] = useState<StoreId[]>([]);
   const [showArchive, setShowArchive] = useState(false);
   const [categories, setCategories] = useState<ChecklistCategory[]>([]);
+  const [deadlines, setDeadlines] = useState<(string | null)[]>([]);
   const [openSuggestions, setOpenSuggestions] = useState<Map<number, number>>(new Map()); // 항목별 대기 중인 제안 수
   // 알림을 눌러 들어오면(?tab=suggestions) 제안함을 펼쳐 둔다
   const [inboxOpen] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('tab') === 'suggestions');
@@ -46,6 +48,7 @@ export default function ChecklistItemManager() {
     // 맡지 않은 지점을 물었으면 서버가 맡은 지점으로 바꿔 준다
     if (j.store !== store) return setStore(j.store);
     setCategories(j.categories ?? []);
+    setDeadlines(j.deadlines ?? []);
     setItems(j.items);
   }, [store]);
 
@@ -144,6 +147,18 @@ export default function ChecklistItemManager() {
     return true;
   };
 
+  const saveDeadline = async (weekday: number, time: string | null) => {
+    const r = await fetch('/api/garden-checklist/deadlines', json('PUT', { store, weekday, time })).catch(() => null);
+    const j = await r?.json().catch(() => null);
+    if (!r?.ok) {
+      setError(j?.error ?? '저장하지 못했습니다. 연결을 확인해 주세요.');
+      return false;
+    }
+    setError(null);
+    setDeadlines(j.deadlines);
+    return true;
+  };
+
   const { dragId, over, handleProps } = useRowDrag((id: number, drop: DropTarget) => void saveOrder(moveItem(shown, id, drop)));
 
   return (
@@ -179,6 +194,7 @@ export default function ChecklistItemManager() {
           onRemove={(id) => categoryCall('DELETE', { id })}
         />
       )}
+      {items !== null && deadlines.length === 7 && <DeadlineEditor deadlines={deadlines} onSave={saveDeadline} />}
       {manageStores.includes(store) && <SuggestionInbox store={store} defaultOpen={inboxOpen} onCounts={setOpenSuggestions} />}
       {deleted && (
         <p className="text-body text-muted-foreground">

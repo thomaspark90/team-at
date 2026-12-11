@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { isShiftType } from '@/lib/checklist/types';
 import { badRequest, canManageStore, dbError, forbid, requireChecklistActor, type ChecklistActor } from '@/lib/checklist/access';
-import { loadCategories, loadItems, toItem } from '@/lib/checklist/queries';
+import { loadCategories, loadDeadlines, loadItems, toItem } from '@/lib/checklist/queries';
 import { isStore } from '@/lib/schedule/access';
 
 export const runtime = 'nodejs';
@@ -63,8 +63,8 @@ export async function GET(req: Request) {
   const store = isStore(asked) && canManageStore(a, asked) ? asked : a.manageStores[0];
   if (!store) return forbid('체크리스트 관리 담당으로 지정된 지점이 없습니다.');
   try {
-    const [items, categories] = await Promise.all([loadItems(a.svc, store), loadCategories(a.svc, store)]);
-    return NextResponse.json({ store, manageStores: a.manageStores, items, categories });
+    const [items, categories, deadlines] = await Promise.all([loadItems(a.svc, store), loadCategories(a.svc, store), loadDeadlines(a.svc)]);
+    return NextResponse.json({ store, manageStores: a.manageStores, items, categories, deadlines: deadlines[store] });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }

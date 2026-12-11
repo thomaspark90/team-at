@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { canTakeOver, overrideFromMembers, NO_OVERRIDE, pickLead, resolveCrew, type CrewPerson } from '@/lib/checklist/assignment';
-import { assignmentsFor, isPastDeadline, categoryOf, categoryTabs, groupBySection, isClosedDay, isDeviceFor, isEnabledStore, isMissed, itemsDue, photoCutoff, unfinishedItems } from '@/lib/checklist/logic';
+import { assignmentsFor, deadlineOf, isPastDeadline, categoryOf, categoryTabs, groupBySection, isClosedDay, isDeviceFor, isEnabledStore, isMissed, itemsDue, photoCutoff, unfinishedItems } from '@/lib/checklist/logic';
 import { insertAtSectionEnd, moveItem, moveSection, renameSection, renumber } from '@/lib/checklist/ordering';
 import type { ChecklistItem } from '@/lib/checklist/types';
 import { buildOverview, dateRange } from '@/lib/checklist/overview';
@@ -180,13 +180,13 @@ describe('운영 범위와 미제출', () => {
     expect(isEnabledStore('yangjae')).toBe(false);
   });
   it('지난날 미제출만 미제출로 친다', () => {
-    expect(isMissed('pangyo', '2026-11-10', '2026-11-11', null)).toBe(true);
-    expect(isMissed('pangyo', '2026-11-11', '2026-11-11', null)).toBe(false);
-    expect(isMissed('pangyo', '2026-11-10', '2026-11-11', '2026-11-10T10:00:00Z')).toBe(false);
+    expect(isMissed('pangyo', '2026-12-11', '2026-12-12', null)).toBe(true);
+    expect(isMissed('pangyo', '2026-12-12', '2026-12-12', null)).toBe(false);
+    expect(isMissed('pangyo', '2026-12-11', '2026-12-12', '2026-12-11T10:00:00Z')).toBe(false);
   });
   it('운영 시작 전 날짜와 미운영 지점은 치지 않는다', () => {
-    expect(isMissed('pangyo', '2026-11-09', '2026-11-11', null)).toBe(false);
-    expect(isMissed('yangjae', '2026-11-10', '2026-11-11', null)).toBe(false);
+    expect(isMissed('pangyo', '2026-12-10', '2026-12-12', null)).toBe(false);
+    expect(isMissed('yangjae', '2026-12-11', '2026-12-12', null)).toBe(false);
   });
 });
 
@@ -224,14 +224,14 @@ describe('현황 집계', () => {
     { ...base, id: 2, label: '나', sortOrder: 1 },
   ];
   it('기록이 없는 지난 날은 전부 안 함, 운영 전·미래는 기록 없음', () => {
-    const days = buildOverview(['2026-11-09', '2026-12-09', '2026-12-10', '2026-12-12'], {
+    const days = buildOverview(['2026-12-10', '2026-12-11', '2026-12-12', '2026-12-14'], {
       store: 'pangyo',
-      today: '2026-12-11',
+      today: '2026-12-13',
       items: its,
-      runs: [{ id: 7, date: '2026-12-10', submitted: false, snapshot: null }],
-      checks: [{ runId: 7, itemId: 1, done: true, byName: '한지우', at: '2026-12-10T01:00:00Z' }],
+      runs: [{ id: 7, date: '2026-12-12', submitted: false, snapshot: null }],
+      checks: [{ runId: 7, itemId: 1, done: true, byName: '한지우', at: '2026-12-12T01:00:00Z' }],
     });
-    expect(days[0].items).toBeNull(); // 운영 시작(11/10) 전
+    expect(days[0].items).toBeNull(); // 운영 시작(12/11) 전
     expect(days[1].items?.map((i) => i.done)).toEqual([false, false]);
     expect(days[2].items?.map((i) => i.done)).toEqual([true, false]);
     expect(days[3].items).toBeNull(); // 미래
@@ -242,13 +242,18 @@ describe('현황 집계', () => {
 });
 
 describe('체크 마감 시각', () => {
-  it('판교는 19:00 이 지나면 누구도 체크할 수 없다', () => {
-    expect(isPastDeadline('pangyo', '2026-12-11', '2026-12-11', '18:59')).toBe(false);
-    expect(isPastDeadline('pangyo', '2026-12-11', '2026-12-11', '19:00')).toBe(true);
-    expect(isPastDeadline('pangyo', '2026-12-10', '2026-12-11', '09:00')).toBe(true); // 지난 날짜
+  const dl = { pangyo: Array(7).fill('19:00'), yangjae: [ '22:00', null, '19:00', '19:00', '19:00', '22:00', '22:00' ] };
+  it('마감 시각이 지나면 누구도 체크할 수 없다', () => {
+    expect(isPastDeadline('19:00', '2026-12-11', '2026-12-11', '18:59')).toBe(false);
+    expect(isPastDeadline('19:00', '2026-12-11', '2026-12-11', '19:00')).toBe(true);
+    expect(isPastDeadline('19:00', '2026-12-10', '2026-12-11', '09:00')).toBe(true); // 지난 날짜
+    expect(isPastDeadline(null, '2026-12-11', '2026-12-11', '23:59')).toBe(false); // 없으면 자정까지
   });
-  it('마감 시각이 없는 지점은 자정까지', () => {
-    expect(isPastDeadline('yangjae', '2026-12-11', '2026-12-11', '23:59')).toBe(false);
+  it('요일별로 다르다 — 양재천 목 19:00 · 금 22:00', () => {
+    expect(deadlineOf(dl, 'yangjae', '2026-12-10')).toBe('19:00'); // 목
+    expect(deadlineOf(dl, 'yangjae', '2026-12-11')).toBe('22:00'); // 금
+    expect(deadlineOf(dl, 'yangjae', '2026-12-14')).toBeNull(); // 월
+    expect(deadlineOf(dl, 'pangyo', '2026-12-13')).toBe('19:00'); // 일
   });
 });
 

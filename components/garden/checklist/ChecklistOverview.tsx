@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import SegmentControl from '@/components/nav/SegmentControl';
 import type { OverviewDay } from '@/lib/checklist/overview';
 import { SHIFT_LABEL, SHIFT_TYPES, type ShiftType } from '@/lib/checklist/types';
@@ -33,9 +34,8 @@ const shiftAnchor = (mode: Mode, anchor: string, dir: 1 | -1) => {
 const rate = (d: OverviewDay) => (d.items ? { done: d.items.filter((i) => i.done).length, total: d.items.length } : null);
 const pctOf = (r: { done: number; total: number } | null) => (r && r.total ? Math.round((r.done / r.total) * 100) : null);
 
-export default function ChecklistOverview() {
+export default function ChecklistOverview({ store }: { store: StoreId }) {
   const today = useMemo(() => kstToday(), []);
-  const [store, setStore] = useState<StoreId>('pangyo');
   const [shiftType, setShiftType] = useState<ShiftType>('open');
   const [mode, setMode] = useState<Mode>('week');
   const [anchor, setAnchor] = useState(today);
@@ -44,6 +44,8 @@ export default function ChecklistOverview() {
   const [picked, setPicked] = useState<string | null>(null);
 
   const { from, to } = rangeOf(mode, anchor);
+
+  useEffect(() => setPicked(null), [store]);
 
   useEffect(() => {
     let live = true;
@@ -93,7 +95,6 @@ export default function ChecklistOverview() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap gap-3">
-        <SegmentControl ariaLabel="지점" items={STORES.map((s) => ({ id: s.id, label: s.short }))} value={store} onSelect={(id) => (setStore(id as StoreId), setPicked(null))} />
         <SegmentControl ariaLabel="조" items={SHIFT_TYPES.map((id) => ({ id, label: SHIFT_LABEL[id] }))} value={shiftType} onSelect={(id) => (setShiftType(id as ShiftType), setPicked(null))} />
         <SegmentControl
           ariaLabel="기간"
@@ -110,6 +111,9 @@ export default function ChecklistOverview() {
         />
       </div>
       <div className="flex items-center gap-2">
+        <Link href="/garden/checklist" className="mr-auto min-h-11 content-center text-body text-muted-foreground sm:order-last sm:ml-auto sm:mr-0">
+          ‹ 체크리스트로
+        </Link>
         <button type="button" className="ta-btn px-3" aria-label="이전" onClick={() => move(-1)}>
           ‹
         </button>

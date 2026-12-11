@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>모바일 미리보기 · team-at</title>
+<!-- 개발용 미리보기(2026-12-11) — 넓은 창에서도 휴대폰 폭(390×844)으로 화면을 본다. 새로고침해도 유지된다.
+     쓰는 법: /phone-preview.html?path=/garden/checklist  (같은 사이트 경로만 열린다. 화면 자체의 로그인·권한은 그대로 적용) -->
+<style>
+  html, body { height: 100%; margin: 0; background: #ecebe8; font-family: system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+  .phone { width: 390px; height: min(844px, calc(100vh - 70px)); border: 10px solid #111; border-radius: 44px; overflow: hidden; background: #fff; box-shadow: 0 20px 50px rgb(0 0 0 / .2); }
+  iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .bar { font-size: 12px; color: #666; display: flex; gap: 12px; align-items: center; }
+  .bar a { color: #111; }
+</style>
+</head>
+<body>
+  <div class="phone"><iframe id="f" title="모바일 미리보기"></iframe></div>
+  <div class="bar"><span id="p"></span><a href="#" id="r">안쪽만 새로고침</a></div>
+<script>
+  // 같은 사이트의 경로만 — '/'로 시작하고 '//'가 아닌 것
+  var q = new URLSearchParams(location.search).get('path') || '/garden/checklist';
+  var path = /^\/(?!\/)/.test(q) ? q : '/garden/checklist';
+  var f = document.getElementById('f');
+  f.src = path;
+  document.getElementById('p').textContent = '390 × 844 · ' + path;
+  document.getElementById('r').onclick = function (e) { e.preventDefault(); f.contentWindow.location.reload(); };
+  // 안에서 다른 화면으로 옮겨 가면 주소에도 반영해, 바깥을 새로고침해도 보던 화면이 다시 열린다
+  f.addEventListener('load', function () {
+    try {
+      var cur = f.contentWindow.location.pathname + f.contentWindow.location.search;
+      history.replaceState(null, '', '?path=' + encodeURIComponent(cur));
+      document.getElementById('p').textContent = '390 × 844 · ' + cur;
+    } catch (_) {}
+  });
+</script>
+</body>
+</html>
