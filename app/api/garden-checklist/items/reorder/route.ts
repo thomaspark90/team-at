@@ -19,7 +19,7 @@ export async function POST(req: Request) {
     id: Number(o?.id),
     section: typeof o?.section === 'string' ? o.section.trim().slice(0, 120) : '',
   }));
-  if (order.some((o) => !Number.isInteger(o.id) || !o.section)) return badRequest('구역 이름을 적어주세요.');
+  if (order.some((o) => !Number.isInteger(o.id) || !o.section)) return badRequest('카테고리 이름을 적어주세요.');
 
   try {
     const current = (await loadItems(a.svc, b.store)).filter((i) => i.shiftType === b.shiftType);

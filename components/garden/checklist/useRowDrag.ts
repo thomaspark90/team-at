@@ -10,14 +10,16 @@ import type { DropTarget } from '@/lib/checklist/ordering';
 const EDGE = 64; // 화면 가장자리에 닿으면 자동 스크롤
 const SCROLL_STEP = 14;
 
-const targetAt = (x: number, y: number): DropTarget | null => {
-  const row = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-row-id]');
+// key = 끌 대상에 단 data 속성의 dataset 이름. 항목은 rowId(data-row-id), 묶음(카테고리)은 groupIndex(data-group-index).
+const targetAt = (x: number, y: number, key: string): DropTarget | null => {
+  const attr = key.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
+  const row = document.elementFromPoint(x, y)?.closest<HTMLElement>(`[data-${attr}]`);
   if (!row) return null;
   const box = row.getBoundingClientRect();
-  return { targetId: Number(row.dataset.rowId), place: y < box.top + box.height / 2 ? 'before' : 'after' };
+  return { targetId: Number(row.dataset[key]), place: y < box.top + box.height / 2 ? 'before' : 'after' };
 };
 
-export function useRowDrag(onDrop: (id: number, drop: DropTarget) => void) {
+export function useRowDrag(onDrop: (id: number, drop: DropTarget) => void, key = 'rowId') {
   const dragging = useRef<number | null>(null);
   const [dragId, setDragId] = useState<number | null>(null);
   const [over, setOver] = useState<DropTarget | null>(null);
@@ -39,12 +41,12 @@ export function useRowDrag(onDrop: (id: number, drop: DropTarget) => void) {
       if (dragging.current == null) return;
       if (e.clientY < EDGE) window.scrollBy(0, -SCROLL_STEP);
       else if (e.clientY > window.innerHeight - EDGE) window.scrollBy(0, SCROLL_STEP);
-      const next = targetAt(e.clientX, e.clientY);
+      const next = targetAt(e.clientX, e.clientY, key);
       if (next) setOver(next);
     },
     onPointerUp: (e: PointerEvent<HTMLElement>) => {
       const from = dragging.current;
-      const drop = targetAt(e.clientX, e.clientY);
+      const drop = targetAt(e.clientX, e.clientY, key);
       end();
       if (from != null && drop && drop.targetId !== from) onDrop(from, drop);
     },

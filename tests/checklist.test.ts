@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { canTakeOver, overrideFromMembers, NO_OVERRIDE, pickLead, resolveCrew, type CrewPerson } from '@/lib/checklist/assignment';
 import { assignmentsFor, deadlineOf, isPastDeadline, categoryOf, categoryTabs, groupBySection, isClosedDay, isDeviceFor, isEnabledStore, isMissed, itemsDue, photoCutoff, unfinishedItems } from '@/lib/checklist/logic';
-import { insertAtSectionEnd, moveItem, moveSection, renameSection, renumber } from '@/lib/checklist/ordering';
+import { insertAtSectionEnd, moveItem, moveSection, moveSectionTo, renameSection, renumber } from '@/lib/checklist/ordering';
 import type { ChecklistItem } from '@/lib/checklist/types';
 import { buildOverview, dateRange } from '@/lib/checklist/overview';
 import type { Shift } from '@/lib/schedule/types';
@@ -317,4 +317,13 @@ describe('항목 순서', () => {
   it('10 간격으로 번호를 매긴다', () => {
     expect(renumber(list).map((i) => i.sortOrder)).toEqual([10, 20, 30, 40]);
   });
+});
+
+describe('묶음 끌어서 옮기기', () => {
+  const list = [item({ id: 1, section: 'A' }), item({ id: 2, section: 'A' }), item({ id: 3, section: 'B' }), item({ id: 4, section: 'C' })];
+  const ids = (l: ChecklistItem[]) => l.map((i) => i.id);
+  it('첫 묶음을 맨 뒤로', () => expect(ids(moveSectionTo(list, 0, { targetId: 2, place: 'after' }))).toEqual([3, 4, 1, 2]));
+  it('맨 뒤 묶음을 맨 앞으로', () => expect(ids(moveSectionTo(list, 2, { targetId: 0, place: 'before' }))).toEqual([4, 1, 2, 3]));
+  it('가운데 앞으로', () => expect(ids(moveSectionTo(list, 0, { targetId: 2, place: 'before' }))).toEqual([3, 1, 2, 4]));
+  it('자기 자신이면 그대로', () => expect(moveSectionTo(list, 1, { targetId: 1, place: 'after' })).toBe(list));
 });

@@ -25,7 +25,7 @@ function toColumns(b: Body): Record<string, unknown> | string {
   for (const [key, col] of [['section', 'section'], ['label', 'label']] as const) {
     if (key in b) {
       const v = typeof b[key] === 'string' ? (b[key] as string).trim() : '';
-      if (!v) return key === 'label' ? '항목 이름을 적어주세요.' : '구역을 적어주세요.';
+      if (!v) return key === 'label' ? '업무를 적어주세요.' : '카테고리를 적어주세요.';
       out[col] = v.slice(0, 120);
     }
   }

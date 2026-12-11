@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { categoryOf, groupBySection } from '@/lib/checklist/logic';
-import { insertAtSectionEnd, moveItem, moveSection, renameSection, renumber, type DropTarget } from '@/lib/checklist/ordering';
+import { insertAtSectionEnd, moveItem, moveSectionTo, renameSection, renumber, type DropTarget } from '@/lib/checklist/ordering';
 import { SHIFT_LABEL, SHIFT_TYPES, type ChecklistCategory, type ChecklistItem, type ShiftType } from '@/lib/checklist/types';
 import { STORES, type StoreId } from '@/lib/types';
 import CategoryManager from './CategoryManager';
@@ -163,6 +163,8 @@ export default function ChecklistItemManager() {
   };
 
   const { dragId, over, handleProps } = useRowDrag((id: number, drop: DropTarget) => void saveOrder(moveItem(shown, id, drop)));
+  // 묶음(카테고리)도 손잡이로 끌어서 옮긴다 — 대상은 data-group-index
+  const groupDrag = useRowDrag((from: number, drop: DropTarget) => void saveOrder(moveSectionTo(shown, from, drop)), 'groupIndex');
 
   return (
     <div className="space-y-5">
@@ -225,49 +227,71 @@ export default function ChecklistItemManager() {
         </p>
       )}
       {groups.map((g, groupIndex) => (
-        <section key={`${groupIndex}-${g.section}`} className="ta-panel">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            {renaming === groupIndex ? (
-              <form
-                className="flex min-w-0 flex-1 gap-2"
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  const name = String(new FormData(e.currentTarget).get('name') ?? '').trim();
-                  if (!name) return setError('구역 이름을 적어주세요.');
-                  if (name === g.section || (await saveOrder(renameSection(shown, groupIndex, name)))) setRenaming(null);
-                }}
-              >
-                <input name="name" aria-label="구역 이름" className="ta-input min-w-0 flex-1" defaultValue={g.section} maxLength={120} autoFocus />
-                <button type="submit" className="ta-btn">저장</button>
-                <button type="button" className="ta-btn" onClick={() => setRenaming(null)}>취소</button>
-              </form>
-            ) : (
-              <>
-                <h3 className="text-body font-medium">{g.section}</h3>
-                <div className="flex flex-wrap gap-1">
-                  {categories.length > 0 && (
-                    <select
-                      aria-label={`${g.section} 구역 카테고리`}
-                      className="ta-input w-[110px]"
-                      value={categoryOf(g.items[0], categories) ?? ''}
-                      onChange={(e) => categoryCall('PUT', { store, shiftType, section: g.section, categoryId: Number(e.target.value) })}
-                    >
-                      {categories.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                  <button type="button" className="ta-btn px-3" aria-label={`${g.section} 구역 위로`} disabled={groupIndex === 0} onClick={() => saveOrder(moveSection(shown, groupIndex, -1))}>↑</button>
-                  <button type="button" className="ta-btn px-3" aria-label={`${g.section} 구역 아래로`} disabled={groupIndex === groups.length - 1} onClick={() => saveOrder(moveSection(shown, groupIndex, 1))}>↓</button>
-                  <button type="button" className="ta-btn" onClick={() => setRenaming(groupIndex)}>수정</button>
-                  <button type="button" className="ta-btn" onClick={() => setAdding({ section: g.section })}>+ 항목</button>
-                </div>
-              </>
-            )}
+        <section
+          key={`${groupIndex}-${g.section}`}
+          data-group-index={groupIndex}
+          className={`relative pt-4 ${groupDrag.dragId === groupIndex ? 'opacity-40' : ''}`}
+        >
+          {groupDrag.over?.targetId === groupIndex && groupDrag.dragId !== groupIndex && groupDrag.dragId !== null && (
+            <span aria-hidden className={`absolute inset-x-0 h-0.5 bg-foreground ${groupDrag.over.place === 'before' ? 'top-0' : '-bottom-2'}`} />
+          )}
+          {/* 머리(시안 B · 2026-12-11) — 상자 · 버튼 없이: ≡ 끌어서 순서, 이름을 누르면 고치기, 이름 아래에서 탭 고르기, + 로 업무 추가 */}
+          <div className="flex items-center gap-x-3 border-b border-foreground pb-1.5">
+            <button
+              type="button"
+              aria-label={`${g.section} 카테고리 끌어서 옮기기`}
+              title="끌어서 옮기기"
+              className="flex h-10 w-8 shrink-0 cursor-grab touch-none select-none items-center justify-center text-title text-muted-foreground active:cursor-grabbing"
+              {...groupDrag.handleProps(groupIndex)}
+            >
+              ≡
+            </button>
+            <div className="min-w-0 flex-1">
+              {renaming === groupIndex ? (
+                <input
+                  aria-label="카테고리 이름"
+                  className="h-8 w-full border-b border-foreground bg-transparent text-body outline-none"
+                  defaultValue={g.section}
+                  maxLength={120}
+                  autoFocus
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') e.currentTarget.value = g.section;
+                    if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur();
+                  }}
+                  onBlur={async (e) => {
+                    const name = e.currentTarget.value.trim();
+                    if (name && name !== g.section) await saveOrder(renameSection(shown, groupIndex, name));
+                    setRenaming(null);
+                  }}
+                />
+              ) : (
+                <button type="button" className="block min-h-8 max-w-full cursor-text truncate text-left text-body" title="눌러서 이름 고치기" onClick={() => setRenaming(groupIndex)}>
+                  {g.section}
+                </button>
+              )}
+              {categories.length > 1 && (
+                <label className="flex items-center text-caption text-muted-foreground">
+                  <select
+                    aria-label={`${g.section} 카테고리의 탭`}
+                    className="cursor-pointer appearance-none bg-transparent pr-1 outline-none [field-sizing:content]"
+                    value={categoryOf(g.items[0], categories) ?? ''}
+                    onChange={(e) => categoryCall('PUT', { store, shiftType, section: g.section, categoryId: Number(e.target.value) })}
+                  >
+                    {categories.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                  ⌄
+                </label>
+              )}
+            </div>
+            <button type="button" aria-label={`${g.section}에 업무 추가`} title="업무 추가" className="flex h-10 w-10 shrink-0 items-center justify-center text-title leading-none text-muted-foreground hover:text-foreground" onClick={() => setAdding({ section: g.section })}>
+              +
+            </button>
           </div>
-          <ul className="mt-2 divide-y divide-border">
+          <ul className="mt-1">
             {g.items.map((item) => {
               const index = shown.findIndex((i) => i.id === item.id);
               const marker = over?.targetId === item.id && dragId !== item.id ? over.place : null;

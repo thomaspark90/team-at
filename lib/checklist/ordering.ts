@@ -31,6 +31,16 @@ export function moveSection<T extends Orderable>(list: T[], groupIndex: number, 
   return groups.flatMap((g) => g.items);
 }
 
+/** 구역(묶음)을 끌어서 다른 구역의 앞 · 뒤로 옮긴다. */
+export function moveSectionTo<T extends Orderable>(list: T[], from: number, drop: DropTarget): T[] {
+  const groups = groupBySection(list);
+  if (from < 0 || from >= groups.length || drop.targetId < 0 || drop.targetId >= groups.length || from === drop.targetId) return list;
+  const target = groups[drop.targetId];
+  const [moved] = groups.splice(from, 1);
+  groups.splice(groups.indexOf(target) + (drop.place === 'after' ? 1 : 0), 0, moved);
+  return groups.flatMap((g) => g.items);
+}
+
 /** 구역 끝에 넣는다. 없는 구역이면 목록 끝에 새로 만든다. */
 export function insertAtSectionEnd<T extends Orderable>(list: T[], item: T): T[] {
   const last = list.map((i) => i.section).lastIndexOf(item.section);
