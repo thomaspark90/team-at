@@ -16,7 +16,7 @@ export async function POST(req: Request) {
   const b = await req.json().catch(() => null);
   if (!b || !isStore(b.store) || !isShiftType(b.shiftType)) return badRequest('요청이 올바르지 않습니다.');
   const itemId = Number(b.itemId);
-  if (!Number.isInteger(itemId)) return badRequest('항목이 올바르지 않습니다.');
+  if (!Number.isInteger(itemId)) return badRequest('업무가 올바르지 않습니다.');
 
   const run = await openRun(a.svc, a, { store: b.store, date: b.date, shiftType: b.shiftType });
   if ('error' in run) return NextResponse.json({ error: run.error }, { status: run.status });
@@ -25,7 +25,7 @@ export async function POST(req: Request) {
 
   const { data: item, error: itemErr } = await a.svc.from('checklist_items').select('id, store, shift_type, photo_required').eq('id', itemId).maybeSingle();
   if (itemErr) return dbError(itemErr);
-  if (!item || item.store !== b.store || item.shift_type !== b.shiftType) return badRequest('이 체크리스트의 항목이 아닙니다.');
+  if (!item || item.store !== b.store || item.shift_type !== b.shiftType) return badRequest('이 체크리스트의 업무가 아닙니다.');
 
   const { data: prev } = await a.svc.from('checklist_checks').select('photo_path').eq('run_id', run.runId).eq('item_id', itemId).maybeSingle();
   const dropPhoto = async () => {

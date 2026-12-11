@@ -35,7 +35,7 @@ export async function POST(req: Request) {
   if ('error' in by) return badRequest(by.error);
   const { data: item, error: itemErr } = await a.svc.from('checklist_items').select('id, store, shift_type').eq('id', itemId).maybeSingle();
   if (itemErr) return dbError(itemErr);
-  if (!item || item.store !== store || item.shift_type !== shiftType) return badRequest('이 체크리스트의 항목이 아닙니다.');
+  if (!item || item.store !== store || item.shift_type !== shiftType) return badRequest('이 체크리스트의 업무가 아닙니다.');
 
   const { data: prev } = await a.svc.from('checklist_checks').select('photo_path').eq('run_id', run.runId).eq('item_id', itemId).maybeSingle();
   const blob = await put(`checklist/${store}/${date}/${shiftType}-${itemId}-${Date.now()}.jpg`, file, {

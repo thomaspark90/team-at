@@ -198,7 +198,7 @@ export default function ChecklistOverview({ store }: { store: StoreId }) {
                   {!selected.submitted && selected.date === today && ' · 진행 중'}
                 </p>
               </div>
-              <p className="mt-3 text-caption text-muted-foreground">안 한 항목이 위로</p>
+              <p className="mt-3 text-caption text-muted-foreground">안 한 업무가 위로</p>
               <ul className="mt-1">
                 {[...selected.items]
                   .sort((a, b) => Number(a.done) - Number(b.done))

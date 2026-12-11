@@ -40,12 +40,12 @@ export async function POST(req: Request) {
   const b = await req.json().catch(() => null);
   const itemId = Number(b?.itemId);
   const body = typeof b?.body === 'string' ? b.body.trim().slice(0, 500) : '';
-  if (!Number.isInteger(itemId)) return badRequest('항목이 올바르지 않습니다.');
+  if (!Number.isInteger(itemId)) return badRequest('업무가 올바르지 않습니다.');
   if (!body) return badRequest('의견을 적어 주세요.');
 
   const { data: item, error: itemErr } = await a.svc.from('checklist_items').select('id, store, shift_type, label').eq('id', itemId).maybeSingle();
   if (itemErr) return dbError(itemErr);
-  if (!item || !isStore(item.store)) return badRequest('항목을 찾을 수 없습니다.');
+  if (!item || !isStore(item.store)) return badRequest('업무를 찾을 수 없습니다.');
   const store = item.store as StoreId;
   if (!usesStore(a, store)) return forbid('이 지점 체크리스트에만 의견을 보낼 수 있습니다.');
   const by = await recordedBy(a, store, b?.staffId);
@@ -69,7 +69,7 @@ export async function GET(req: Request) {
   if (a instanceof NextResponse) return a;
   const store = new URL(req.url).searchParams.get('store');
   if (!isStore(store)) return badRequest('지점이 올바르지 않습니다.');
-  if (!canManageStore(a, store)) return forbid('이 지점 항목을 관리하는 사람만 볼 수 있습니다.');
+  if (!canManageStore(a, store)) return forbid('이 지점 업무를 관리하는 사람만 볼 수 있습니다.');
   const { data, error } = await a.svc.from('checklist_suggestions').select(COLS).eq('store', store).order('created_at', { ascending: false }).limit(100);
   if (error) return dbError(error);
   const list = (data ?? []).map(toSuggestion);
@@ -88,7 +88,7 @@ export async function PATCH(req: Request) {
   const { data: row, error: rowErr } = await a.svc.from('checklist_suggestions').select('store').eq('id', id).maybeSingle();
   if (rowErr) return dbError(rowErr);
   if (!row) return badRequest('의견을 찾을 수 없습니다.');
-  if (!canManageStore(a, row.store)) return forbid('이 지점 항목을 관리하는 사람만 처리할 수 있습니다.');
+  if (!canManageStore(a, row.store)) return forbid('이 지점 업무를 관리하는 사람만 처리할 수 있습니다.');
 
   const handled = status === 'open' ? { handled_by_name: null, handled_at: null } : { handled_by_name: a.name, handled_at: new Date().toISOString() };
   const { data, error } = await a.svc.from('checklist_suggestions').update({ status, ...handled }).eq('id', id).select(COLS).single();

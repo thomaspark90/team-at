@@ -15,7 +15,7 @@ type Body = Record<string, unknown>;
 async function guardItem(a: ChecklistActor, id: number) {
   const { data, error } = await a.svc.from('checklist_items').select('store').eq('id', id).maybeSingle();
   if (error) return dbError(error);
-  if (!data) return badRequest('항목을 찾지 못했습니다.');
+  if (!data) return badRequest('업무를 찾지 못했습니다.');
   return canManageStore(a, data.store) ? null : forbid('이 지점의 체크리스트 관리 담당이 아닙니다.');
 }
 
@@ -110,7 +110,7 @@ export async function PATCH(req: Request) {
   if (a instanceof NextResponse) return a;
   const b = (await req.json().catch(() => null)) as Body | null;
   const id = Number(b?.id);
-  if (!b || !Number.isInteger(id)) return badRequest('항목이 올바르지 않습니다.');
+  if (!b || !Number.isInteger(id)) return badRequest('업무가 올바르지 않습니다.');
   const denied = await guardItem(a, id);
   if (denied) return denied;
   const cols = toColumns(b);
@@ -130,7 +130,7 @@ export async function DELETE(req: Request) {
   if (a instanceof NextResponse) return a;
   const b = (await req.json().catch(() => null)) as Body | null;
   const id = Number(b?.id);
-  if (!Number.isInteger(id)) return badRequest('항목이 올바르지 않습니다.');
+  if (!Number.isInteger(id)) return badRequest('업무가 올바르지 않습니다.');
   const denied = await guardItem(a, id);
   if (denied) return denied;
   const now = new Date().toISOString();

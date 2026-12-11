@@ -25,7 +25,7 @@ export async function POST(req: Request) {
     const current = (await loadItems(a.svc, b.store)).filter((i) => i.shiftType === b.shiftType);
     const known = new Map(current.map((i) => [i.id, i]));
     if (new Set(order.map((o) => o.id)).size !== order.length || order.length !== current.length || order.some((o) => !known.has(o.id))) {
-      return NextResponse.json({ error: '다른 사람이 항목을 바꿨습니다. 새로고침한 뒤 다시 해 주세요.' }, { status: 409 });
+      return NextResponse.json({ error: '다른 사람이 업무를 바꿨습니다. 새로고침한 뒤 다시 해 주세요.' }, { status: 409 });
     }
     const changed = renumber(order).filter((o) => {
       const cur = known.get(o.id)!;

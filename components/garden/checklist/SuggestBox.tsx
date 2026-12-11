@@ -24,7 +24,7 @@ export default function SuggestBox({ onSend, onClose }: { onSend: (body: string)
         className="ta-input min-h-20 w-full"
         value={body}
         onChange={(e) => setBody(e.target.value)}
-        placeholder="이 항목에 대한 의견 (예: 순서를 바꾸면 좋겠어요, 설명이 더 필요해요, 매일 말고 주 1회면 충분해요)"
+        placeholder="이 업무에 대한 의견 (예: 순서를 바꾸면 좋겠어요, 설명이 더 필요해요, 매일 말고 주 1회면 충분해요)"
         maxLength={500}
         autoFocus
       />

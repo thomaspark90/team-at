@@ -80,8 +80,8 @@ export default function ChecklistSummary({
 
       {remaining.length > 0 && (
         <div className="px-1 pt-8">
-          <p className="ta-label !mb-1 normal-case tracking-normal">안 한 항목 {remaining.length}</p>
-          <p className="text-caption text-muted-foreground">이대로 제출하면 아래 항목은 &apos;안 함&apos;으로 남습니다.</p>
+          <p className="ta-label !mb-1 normal-case tracking-normal">안 한 업무 {remaining.length}</p>
+          <p className="text-caption text-muted-foreground">이대로 제출하면 아래 업무는 &apos;안 함&apos;으로 남습니다.</p>
           <ul className="mt-2">
             {remaining.map((i) => (
               <li key={i.id} className="flex items-center gap-3 py-2 text-body">
@@ -94,7 +94,7 @@ export default function ChecklistSummary({
       )}
       {skipped.length > 0 && (
         <div className="px-1 pt-6">
-          <p className="ta-label !mb-1 normal-case tracking-normal">못 한 항목</p>
+          <p className="ta-label !mb-1 normal-case tracking-normal">못 한 업무</p>
           <ul className="space-y-1 text-body">
             {skipped.map((i) => (
               <li key={i.id}>

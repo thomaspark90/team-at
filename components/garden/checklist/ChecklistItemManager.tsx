@@ -209,7 +209,7 @@ export default function ChecklistItemManager() {
       </div>
       {deleted && (
         <p className="text-body text-muted-foreground">
-          &apos;{deleted.label}&apos; 항목을 삭제했습니다. 지난 기록은 남습니다.{' '}
+          &apos;{deleted.label}&apos; 업무를 삭제했습니다. 지난 기록은 남습니다.{' '}
           <button type="button" className="min-h-9 text-foreground underline" onClick={undoDelete}>
             되돌리기
           </button>
@@ -223,7 +223,7 @@ export default function ChecklistItemManager() {
       {items === null && !error && <p className="text-body text-muted-foreground">불러오는 중</p>}
       {items !== null && shown.length === 0 && adding === null && (
         <p className="text-body text-muted-foreground">
-          {SHIFT_LABEL[shiftType]} 항목이 없습니다. [+ 설정]으로 만들면 그날부터 체크리스트에 {SHIFT_LABEL[shiftType]} 장이 생깁니다.
+          {SHIFT_LABEL[shiftType]} 업무가 없습니다. [+ 설정]으로 만들면 그날부터 체크리스트에 {SHIFT_LABEL[shiftType]} 장이 생깁니다.
         </p>
       )}
       {groups.map((g, groupIndex) => (
