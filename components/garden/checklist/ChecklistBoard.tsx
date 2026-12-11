@@ -9,7 +9,7 @@ import { SHIFT_LABEL, type ShiftType } from '@/lib/checklist/types';
 import { STORES, type StoreId } from '@/lib/types';
 import ChecklistCardView from './ChecklistCardView';
 import ChecklistDateStrip from './ChecklistDateStrip';
-import UnderlineTabs from './UnderlineTabs';
+import ChecklistHero from './ChecklistHero';
 import WorkerPicker from './WorkerPicker';
 
 // 공용 기기(매장 태블릿)는 지점마다 '지금 체크하는 사람'을 한 번 고르고, 바꿀 때까지 그 이름으로 기록한다(2026-12-11).
@@ -113,75 +113,63 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
   const pctOf = (c: ChecklistCard) => (c.items.length ? Math.round(((c.items.length - unfinishedItems(c.items, c.checks).length) / c.items.length) * 100) : 0);
   const left = card ? unfinishedItems(card.items, card.checks).length : 0;
 
+  const links = (
+    <>
+      <Link href="/garden/checklist/overview" className="min-h-11 shrink-0 content-center px-2 text-caption text-muted-foreground hover:text-foreground">
+        기록 ›
+      </Link>
+      {day.canManageItems && (
+        <Link
+          href="/garden/checklist/items"
+          aria-label="항목 관리"
+          title="항목 관리"
+          className="flex h-11 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
+        >
+          <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </Link>
+      )}
+    </>
+  );
+
   return (
     <div className="space-y-5">
-      {storeCards.length > 0 && card && (
-        <div className="flex flex-wrap gap-x-8 border-b border-border [&_.fc-index-tab]:-mb-px">
-          <UnderlineTabs<ShiftType>
-            ariaLabel="조"
-            items={storeCards.map((c) => ({ id: c.shiftType, label: `${SHIFT_LABEL[c.shiftType]} ${pctOf(c)}%` }))}
-            value={card.shiftType}
-            onSelect={setShift}
-          />
-        </div>
+      {card ? (
+        <ChecklistHero
+          title={`${storeLabel(card.store)} ${SHIFT_LABEL[card.shiftType]}`}
+          pct={pctOf(card)}
+          leftLabel={card.submittedAt || card.closed || card.missed ? '안 한 항목' : '남은 항목'}
+          left={left}
+          total={card.items.length}
+          deadline={card.deadline ?? null}
+          closed={!!card.closed}
+          shifts={storeCards.map((c) => ({ shiftType: c.shiftType, pct: pctOf(c) }))}
+          shift={card.shiftType}
+          onShift={setShift}
+          actions={links}
+        />
+      ) : (
+        <div className="flex items-center justify-end">{links}</div>
       )}
-      {
-        <div className="flex items-center gap-2">
-          {store && (
-            <ChecklistDateStrip
-              store={store}
-              shiftType={card?.shiftType ?? shift ?? 'open'}
-              today={day.today}
-              value={date}
-              live={card ? { date: card.date, pct: pctOf(card) } : null}
-              onChange={(d) => {
-                // 날짜를 넘겨도 보던 조가 유지되게 고정한다
-                if (card) setShift(card.shiftType);
-                setDate(d);
-              }}
-            />
-          )}
-          <Link href="/garden/checklist/overview" className="min-h-11 shrink-0 content-center px-1 text-body text-muted-foreground hover:text-foreground">
-            기록
-          </Link>
-          {day.canManageItems && (
-            <Link
-              href="/garden/checklist/items"
-              aria-label="항목 관리"
-              title="항목 관리"
-              className="flex h-11 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
-            >
-              <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="3" />
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-              </svg>
-            </Link>
-          )}
-        </div>
-      }
+      {store && (
+        <ChecklistDateStrip
+          store={store}
+          shiftType={card?.shiftType ?? shift ?? 'open'}
+          today={day.today}
+          value={date}
+          live={card ? { date: card.date, pct: pctOf(card) } : null}
+          onChange={(d) => {
+            // 날짜를 넘겨도 보던 조가 유지되게 고정한다
+            if (card) setShift(card.shiftType);
+            setDate(d);
+          }}
+        />
+      )}
 
         <>
           {date !== day.today && <p className="text-body text-muted-foreground">{fmtMd(date)} 기록 · 지난 날은 보기만 됩니다. 체크는 당일에만 할 수 있습니다.</p>}
-          {card && (
-            // 요약 — 상자 없이 글자 한 줄(2026-12-11 대표 지시)
-            <dl className="flex flex-wrap items-baseline gap-x-6 gap-y-1 text-body">
-              <div className="flex items-baseline gap-1.5">
-                <dt className="text-caption text-muted-foreground">진행률</dt>
-                <dd>{pctOf(card)}%</dd>
-              </div>
-              <div className="flex items-baseline gap-1.5">
-                <dt className="text-caption text-muted-foreground">{card.submittedAt || card.closed || card.missed ? '안 한 항목' : '남은 항목'}</dt>
-                <dd>
-                  {left}
-                  <span className="text-caption text-muted-foreground"> / {card.items.length}개</span>
-                </dd>
-              </div>
-              <div className="flex items-baseline gap-1.5">
-                <dt className="text-caption text-muted-foreground">체크 마감</dt>
-                <dd className={card.closed ? 'text-amber-600' : ''}>{card.deadline ?? '자정'}</dd>
-              </div>
-            </dl>
-          )}
           {day.editor && day.closedStores.length > 0 && (
             <p className="text-body text-muted-foreground">{day.closedStores.map(storeLabel).join(', ')} 정기 휴무</p>
           )}
@@ -215,6 +203,7 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
           <div>
             {(card ? [card] : []).map((card) => (
               <ChecklistCardView
+                hideTitle
                 key={`${card.store}-${card.shiftType}-${card.date}`}
                 card={card}
                 canAct={day.canAct && (card.onCrew || day.editor)}

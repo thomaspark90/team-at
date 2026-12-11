@@ -31,6 +31,7 @@ export default function ChecklistCardView({
   onNeedWorker,
   onChange,
   onReload,
+  hideTitle,
 }: {
   card: ChecklistCard;
   canAct: boolean; // 오늘 + 담당 또는 운영진
@@ -42,6 +43,7 @@ export default function ChecklistCardView({
   worker?: { id: number; name: string } | null; // 지금 체크하는 사람(공용 기기)
   onNeedWorker?: () => void; // 이름을 고르지 않고 누름 — 보드가 고르기 창으로 안내
   onChange: (next: ChecklistCard) => void;
+  hideTitle?: boolean; // 화면 머리(ChecklistHero)가 제목을 이미 보여 줄 때
   onReload: () => void; // 조·책임자·제출 상태가 바뀌어 하루치를 다시 읽는다
 }) {
   const [busy, setBusy] = useState<number | null>(null);
@@ -179,9 +181,11 @@ export default function ChecklistCardView({
   return (
     <section>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="text-title">
-          {storeLabel} {SHIFT_LABEL[card.shiftType]}
-        </h2>
+        {!hideTitle && (
+          <h2 className="text-title">
+            {storeLabel} {SHIFT_LABEL[card.shiftType]}
+          </h2>
+        )}
         {card.submittedAt ? (
           <p className={`text-body ${remaining > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>
             {card.submittedByName} · {kstTime(card.submittedAt)} 제출
@@ -252,11 +256,11 @@ export default function ChecklistCardView({
 
       {tabs.length > 0 && <CategoryTabs tabs={tabs} value={activeTab} onChange={setCategory} />}
 
-      <div className="mt-5 min-h-40 space-y-6" {...(tabs.length > 1 ? swipe : {})}>
+      <div className="mt-5 min-h-40 space-y-12" {...(tabs.length > 1 ? swipe : {})}>
         {groupBySection(visibleItems).map((g) => (
           <div key={g.section}>
             <h3 className="ta-label !mb-1 normal-case tracking-normal">{g.section}</h3>
-            <ul className="divide-y divide-border">
+            <ul>
               {g.items.map((item) => {
                 const check = checkOf.get(item.id);
                 const isDone = check?.status === 'done';
