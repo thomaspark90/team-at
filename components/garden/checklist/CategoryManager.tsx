@@ -63,7 +63,6 @@ export default function CategoryManager({
       </button>
       {open && (
         <>
-          <p className="mt-2 text-caption text-muted-foreground">파트가 둘 이상이면 체크 화면 위쪽에 파트별로 나뉘어 나옵니다. 카테고리마다 어느 파트에 넣을지는 아래 카테고리 이름 밑에서 고릅니다.</p>
           {/* 시안 B(2026-12-11) — 이름을 누르면 그 자리에서 고친다. 오른쪽엔 지우는 × 하나 */}
           <ul className="mt-1">
             {categories.map((c) => (

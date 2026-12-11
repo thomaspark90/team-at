@@ -60,7 +60,6 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
     applyShifts(j.shifts ?? []);
     return true;
   };
-  const shiftName = shifts.find((s) => s.key === shiftType)?.name ?? '';
 
   const load = useCallback(async () => {
     const r = await fetch(`${API}?store=${store}`, { cache: 'no-store' }).catch(() => null);
@@ -245,11 +244,6 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
         </section>
       )}
       {items === null && !error && <p className="text-body text-muted-foreground">불러오는 중</p>}
-      {items !== null && shown.length === 0 && adding === null && (
-        <p className="text-body text-muted-foreground">
-          {shiftName} 업무가 없습니다. 오른쪽 위 +로 만들면 그날부터 체크리스트에 {shiftName} 장이 생깁니다.
-        </p>
-      )}
       {groups.map((g, groupIndex) => (
         <section
           key={`${groupIndex}-${g.section}`}
