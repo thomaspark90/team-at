@@ -76,7 +76,6 @@ export default function ShiftManager({
       </button>
       {open && (
         <>
-          <p className="mt-2 text-caption text-muted-foreground">조마다 체크리스트가 한 장씩 생깁니다. 업무가 하나도 없는 조는 체크 화면에 나오지 않습니다.</p>
           <ul className="mt-1">
             {shifts.map((s, i) => (
               <li key={s.key} data-shift-index={i} className={`relative flex min-h-11 items-center gap-2 ${dragId === i ? 'opacity-40' : ''}`}>
