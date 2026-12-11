@@ -13,6 +13,9 @@ export type SalesQuery = {
   to: string;
   div?: Division; // 없으면 전체
   gran: TrendGran;
+  /** 추이 그래프만의 기간 — 없으면 위에서 고른 기간을 따른다 */
+  tfrom?: string;
+  tto?: string;
 };
 
 export const parseStore = (s: string | undefined): SalesStore => (s === 'pangyo' || s === 'all' ? s : 'yangjae');
@@ -29,5 +32,9 @@ export function salesHref(q: SalesQuery, patch: Partial<SalesQuery> = {}): strin
   p.set('to', n.to);
   if (n.div) p.set('div', n.div);
   p.set('gran', n.gran);
+  if (n.tfrom && n.tto) {
+    p.set('tfrom', n.tfrom);
+    p.set('tto', n.tto);
+  }
   return `${SALES_REPORT_PATH}?${p.toString()}`;
 }

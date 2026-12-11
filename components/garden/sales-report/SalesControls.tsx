@@ -56,6 +56,12 @@ export default function SalesControls({
           {q.store !== 'yangjae' && <input type="hidden" name="store" value={q.store} />}
           {q.div && <input type="hidden" name="div" value={q.div} />}
           <input type="hidden" name="gran" value={q.gran} />
+          {q.tfrom && q.tto && (
+            <>
+              <input type="hidden" name="tfrom" value={q.tfrom} />
+              <input type="hidden" name="tto" value={q.tto} />
+            </>
+          )}
           <input type="date" name="from" defaultValue={q.from} className="ta-input tabular" aria-label="시작일" />
           <span className="text-muted-foreground">~</span>
           <input type="date" name="to" defaultValue={q.to} className="ta-input tabular" aria-label="종료일" />

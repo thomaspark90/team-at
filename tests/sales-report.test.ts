@@ -11,6 +11,9 @@ import {
   parseRange,
   previousRange,
   quickRanges,
+  addMonths,
+  shiftRangeByMonths,
+  trendQuickRanges,
 } from '@/lib/garden/sales-report';
 import type { ItemRow } from '@/lib/garden/menu-sales';
 
@@ -64,6 +67,25 @@ describe('ranges', () => {
     expect(q.prev).toEqual({ from: '2026-11-01', to: '2026-11-30' });
     expect(q.all).toEqual({ from: '2026-05-07', to: '2026-12-04' });
     expect(quickRanges('2026-12-01', '2026-12-04').find((r) => r.key === '30d')!.range.from).toBe('2026-12-01');
+  });
+  it('addMonths clamps to month end', () => {
+    expect(addMonths('2026-01-31', 1)).toBe('2026-02-28');
+    expect(addMonths('2026-12-04', -3)).toBe('2026-09-04');
+    expect(addMonths('2026-02-10', -3)).toBe('2025-11-10');
+  });
+  it('trend quick ranges step by 3 months and drop spans longer than the data', () => {
+    const t = trendQuickRanges('2026-05-07', '2026-12-04');
+    expect(t.map((r) => r.key)).toEqual(['3m', '6m', 'all']);
+    expect(t[0].range).toEqual({ from: '2026-09-05', to: '2026-12-04' });
+    expect(t[1].range).toEqual({ from: '2026-06-05', to: '2026-12-04' });
+    expect(t[2].range).toEqual({ from: '2026-05-07', to: '2026-12-04' });
+  });
+  it('shiftRangeByMonths moves the window and stops at data edges', () => {
+    const r = { from: '2026-09-05', to: '2026-12-04' };
+    expect(shiftRangeByMonths(r, -3, '2026-05-07', '2026-12-04')).toEqual({ from: '2026-06-05', to: '2026-09-04' });
+    expect(shiftRangeByMonths(r, 3, '2026-05-07', '2026-12-04')).toBeNull();
+    expect(shiftRangeByMonths({ from: '2026-06-05', to: '2026-09-04' }, -3, '2026-05-07', '2026-12-04')).toEqual({ from: '2026-05-07', to: '2026-06-04' });
+    expect(shiftRangeByMonths({ from: '2026-05-07', to: '2026-06-04' }, -3, '2026-05-07', '2026-12-04')).toBeNull();
   });
   it('previous range has the same length', () => {
     expect(previousRange({ from: '2026-11-01', to: '2026-11-30' })).toEqual({ from: '2026-10-02', to: '2026-10-31' });

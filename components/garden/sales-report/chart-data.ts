@@ -1,7 +1,7 @@
 // 세일즈 그래프에 넘길 직렬화 가능한 데이터 — 서버에서 만들어 클라이언트 차트로 넘긴다(함수 prop 금지).
 // 색은 항목 고정 순서(stableGroupKeys·DIVISIONS)로 정해 순위가 바뀌어도 같은 항목은 같은 색.
 import { periodLabels, periodNote, periodTitles } from '@/lib/garden/period-labels';
-import { DIVISIONS, partialBuckets, stableGroupKeys, type Division, type PeriodReport, type Trend } from '@/lib/garden/sales-report';
+import { DIVISIONS, partialBuckets, stableGroupKeys, type Division, type PeriodReport, type Range, type Trend } from '@/lib/garden/sales-report';
 import { salesHref, type SalesQuery } from '@/lib/garden/sales-report-url';
 import { colorMap } from './charts/chart-colors';
 import type { CompareItem } from './charts/CompareLines';
@@ -30,13 +30,13 @@ export type ChartData = {
 type Series = { key: string; label: string; color: string; qty: number[]; supply: number[] };
 const sumArr = (a: number[], b: number[]) => a.map((v, i) => v + (b[i] ?? 0));
 
-/** trend 는 상품 줄까지 든 것(buildTrend(..., { products: true })) — 상품 체크 칩을 만든다. */
-export function buildChartData(report: PeriodReport, prev: PeriodReport, trend: Trend, q: SalesQuery): ChartData {
+/** trendRange: 추이 그래프 기간(위 기간과 따로 잡을 수 있다). trend 는 상품 줄까지 든 것(buildTrend(..., { products: true })) — 상품 체크 칩을 만든다. */
+export function buildChartData(report: PeriodReport, prev: PeriodReport, trend: Trend, q: SalesQuery, trendRange: Range = { from: q.from, to: q.to }): ChartData {
   // 시점 이름: 월 Jan…, 주 W1(Jan)…, 일 12.1 (2026-12-07 대표 지시, lib/garden/period-labels.ts)
   const labels = periodLabels(trend.buckets, trend.gran);
   const tipTitles = periodTitles(trend.buckets, trend.gran);
   const note = periodNote(trend.gran);
-  const partial = partialBuckets(trend.buckets, { from: q.from, to: q.to }, q.gran);
+  const partial = partialBuckets(trend.buckets, trendRange, q.gran);
   const groupRows = trend.rows.filter((r) => r.isGroup);
   const productItems = (gk: string): CompareItem[] =>
     trend.rows

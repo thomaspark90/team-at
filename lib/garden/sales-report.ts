@@ -76,6 +76,37 @@ export function quickRanges(first: string, last: string): QuickRange[] {
   ];
 }
 
+/** 달 더하기 — 그 달에 같은 날이 없으면 말일로(1.31 + 1달 = 2.28). */
+export function addMonths(ymd: string, n: number): string {
+  const [y, m, d] = ymd.split('-').map(Number);
+  const t = new Date(Date.UTC(y, m - 1 + n, 1));
+  const lastDay = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate();
+  t.setUTCDate(Math.min(d, lastDay));
+  return t.toISOString().slice(0, 10);
+}
+
+/** 추이 그래프 전용 빠른 기간 — 3개월 단위(2026-12-11 대표 지시). 데이터 마지막 날 기준, 데이터보다 긴 구간은 뺀다. */
+export function trendQuickRanges(first: string, last: string): QuickRange[] {
+  const out: QuickRange[] = [];
+  for (const n of [3, 6, 9, 12]) {
+    const from = addDays(addMonths(last, -n), 1);
+    if (from < first) break;
+    out.push({ key: `${n}m`, label: `${n}개월`, range: { from, to: last } });
+  }
+  out.push({ key: 'all', label: '전체', range: { from: first, to: last } });
+  return out;
+}
+
+/** 추이 기간을 n달(±) 옮긴다 — 데이터 범위를 벗어나면 그 끝에 붙이고, 더 못 가면 null. */
+export function shiftRangeByMonths(r: Range, n: number, first: string, last: string): Range | null {
+  if (n < 0 ? r.from <= first : r.to >= last) return null;
+  let from = addMonths(r.from, n);
+  let to = addMonths(r.to, n);
+  if (from < first) from = first;
+  if (to > last) to = last;
+  return from <= to ? { from, to } : null;
+}
+
 /** 같은 길이의 직전 기간 — 증감 비교용. */
 export const previousRange = (r: Range): Range => {
   const len = daysBetween(r.from, r.to);

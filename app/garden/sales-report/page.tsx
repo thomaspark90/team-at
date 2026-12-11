@@ -8,6 +8,7 @@ import SalesKpis from '@/components/garden/sales-report/SalesKpis';
 import GroupTable from '@/components/garden/sales-report/GroupTable';
 import ProductTable from '@/components/garden/sales-report/ProductTable';
 import TrendTable from '@/components/garden/sales-report/TrendTable';
+import TrendPeriod from '@/components/garden/sales-report/TrendPeriod';
 import ChartSection from '@/components/garden/sales-report/ChartSection';
 import DailyChart from '@/components/garden/sales-report/charts/DailyChart';
 import ShareSlope from '@/components/garden/sales-report/charts/ShareSlope';
@@ -30,6 +31,7 @@ import {
   parseRange,
   previousRange,
   quickRanges,
+  trendQuickRanges,
 } from '@/lib/garden/sales-report';
 import { parseDivision, parseGran, parseStore, salesHref, type SalesQuery } from '@/lib/garden/sales-report-url';
 
@@ -41,7 +43,7 @@ export const dynamic = 'force-dynamic';
 export default async function GardenSalesReportPage({
   searchParams,
 }: {
-  searchParams: { store?: string; from?: string; to?: string; div?: string; gran?: string };
+  searchParams: { store?: string; from?: string; to?: string; div?: string; gran?: string; tfrom?: string; tto?: string };
 }) {
   const supabase = await createClient();
   const user = await getSessionUser(supabase);
@@ -70,31 +72,41 @@ export default async function GardenSalesReportPage({
   const quick = quickRanges(first, last);
   const range = parseRange(searchParams.from, searchParams.to, quick.find((r) => r.key === '30d')!.range);
   const div = parseDivision(searchParams.div);
-  // 추이 단위 기본값: 기간이 석 달 이상이면 월별, 아니면 주별
-  const gran = parseGran(searchParams.gran) ?? (daysBetween(range.from, range.to) >= 90 ? 'month' : 'week');
-  const q: SalesQuery = { store, from: range.from, to: range.to, div, gran };
+  // 추이 그래프만의 기간(2026-12-11) — tfrom·tto 가 있으면 위 기간과 따로, 없으면 위 기간 그대로. 데이터 범위 안으로 자른다.
+  const ownTrend = !!(searchParams.tfrom || searchParams.tto);
+  const trendRaw = ownTrend ? parseRange(searchParams.tfrom, searchParams.tto, range) : range;
+  const trendRange = ownTrend
+    ? { from: trendRaw.from < first ? first : trendRaw.from > last ? last : trendRaw.from, to: trendRaw.to > last ? last : trendRaw.to < first ? first : trendRaw.to }
+    : range;
+  // 추이 단위 기본값: 추이 기간이 석 달 이상이면 월별, 아니면 주별
+  const gran = parseGran(searchParams.gran) ?? (daysBetween(trendRange.from, trendRange.to) >= 90 ? 'month' : 'week');
+  const q: SalesQuery = { store, from: range.from, to: range.to, div, gran, ...(ownTrend ? { tfrom: trendRange.from, tto: trendRange.to } : {}) };
 
   const prevRange = previousRange(range);
+  // 받아올 범위 = 직전 + 이번 기간에 추이 기간까지 덮게
+  const since = trendRange.from < prevRange.from ? trendRange.from : prevRange.from;
+  const until = trendRange.to > range.to ? trendRange.to : range.to;
+  const hourSince = trendRange.from < range.from ? trendRange.from : range.from;
   // 시간대 행은 양재천(토스)만 있다 — 판교만 볼 땐 조회하지 않는다
   const [itemRows, hourRows] = await Promise.all([
-    fetchItemRows(supabase, { brand: 'garden', since: prevRange.from, until: range.to, store: store === 'all' ? undefined : store }).catch(() => []),
-    store === 'pangyo' ? Promise.resolve([]) : fetchHourRows(supabase, { since: range.from, until: range.to, store: 'yangjae' }).catch(() => []),
+    fetchItemRows(supabase, { brand: 'garden', since, until, store: store === 'all' ? undefined : store }).catch(() => []),
+    store === 'pangyo' ? Promise.resolve([]) : fetchHourRows(supabase, { since: hourSince, until, store: 'yangjae' }).catch(() => []),
   ]);
   const rows = classifyRows(itemRows);
   const now = buildPeriodReport(rows, range, div);
   const prev = buildPeriodReport(rows, prevRange, div);
-  const trend = buildTrend(rows, range, gran, div);
+  const trend = buildTrend(rows, trendRange, gran, div);
   // 대분류 탭은 받아온 범위(직전 + 이번 기간)에 기록이 있는 것만
   const divisionsWithData = buildPeriodReport(rows, { from: prevRange.from, to: range.to }).divisions.map((d) => d.division);
   const daily = buildDaily(rows, range, div);
   // 추이 그래프는 전체에서도 상품 체크 칩이 필요해 상품 줄까지 든 추이로(표는 trend 그대로)
-  const charts = buildChartData(now, prev, div ? trend : buildTrend(rows, range, gran, undefined, { products: true }), q);
+  const charts = buildChartData(now, prev, div ? trend : buildTrend(rows, trendRange, gran, undefined, { products: true }), q, trendRange);
   const hourItems = buildHourItems(hourRows, range, div);
   // 브런치바 접시당 평균 g — 브런치를 골랐을 때만(시안 4-A). 0접시 칸은 뺀다.
   const gramRule = GRAM_PRODUCTS.find((r) => r.product === '브런치바');
   const gramPoints =
     div === '브런치' && gramRule
-      ? (buildGramTrend(hourRows, trend.buckets, range, gran) ?? [])
+      ? (buildGramTrend(hourRows, trend.buckets, trendRange, gran) ?? [])
           .map((p, i) => ({ label: charts.labels[i], grams: p.grams ?? 0, plates: p.plates, partial: charts.partial[i] }))
           .filter((p) => p.plates > 0)
       : [];
@@ -144,6 +156,7 @@ export default async function GardenSalesReportPage({
               }
               table={<TrendTable trend={trend} q={q} />}
             >
+              <TrendPeriod q={q} range={trendRange} quick={trendQuickRanges(first, last)} first={first} last={last} />
               <CompareLines
                 key={`${q.div ?? 'all'}|${q.store}|${q.gran}`}
                 title={charts.trendTitle}
