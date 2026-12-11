@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { categoryOf, groupBySection } from '@/lib/checklist/logic';
-import { insertAtSectionEnd, moveSectionTo, renameSection, renumber, type DropTarget } from '@/lib/checklist/ordering';
+import { insertAtSectionEnd, moveItem, moveSectionTo, renameSection, renumber, type DropTarget } from '@/lib/checklist/ordering';
 import type { ChecklistCategory, ChecklistItem, ChecklistShift, ShiftType } from '@/lib/checklist/types';
 import type { StoreId } from '@/lib/types';
 import CategoryManager from './CategoryManager';
@@ -187,6 +187,8 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
     return true;
   };
 
+  // 업무 끌기 — 카테고리 안은 시각 순이 먼저라, 끌어서 정한 순서는 시각이 같거나 없는 업무끼리에서 보인다. 다른 카테고리로도 옮겨진다
+  const { dragId, over, handleProps } = useRowDrag((id: number, drop: DropTarget) => void saveOrder(moveItem(shown, id, drop)));
   // 묶음(카테고리)도 손잡이로 끌어서 옮긴다 — 대상은 data-group-index
   const groupDrag = useRowDrag((from: number, drop: DropTarget) => void saveOrder(moveSectionTo(shown, from, drop)), 'groupIndex');
 
@@ -306,9 +308,19 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
           <ul className="mt-1">
             {g.items.map((item) => {
               return (
-                <li key={item.id} className="py-1">
+                <li key={item.id} data-row-id={item.id} className={`relative py-1 ${dragId === item.id ? 'opacity-40' : ''}`}>
+                  {over?.targetId === item.id && dragId !== item.id && <span aria-hidden className={`absolute inset-x-0 h-0.5 bg-foreground ${over.place === 'before' ? 'top-0' : 'bottom-0'}`} />}
                     <div className="flex items-center gap-x-3">
-                      {/* 맨 왼쪽은 시각 — 끌어서 옮기기는 카테고리만(2026-12-11). 카테고리 안은 시각 순으로 놓인다 */}
+                      {/* ≡ 끌기 · 시각 · 이름 순(2026-12-12) */}
+                      <button
+                        type="button"
+                        aria-label={`${item.label} 끌어서 옮기기`}
+                        title="끌어서 옮기기"
+                        className="flex h-10 w-8 shrink-0 cursor-grab touch-none select-none items-center justify-center text-title text-muted-foreground active:cursor-grabbing"
+                        {...handleProps(item.id)}
+                      >
+                        ≡
+                      </button>
                       <TimeSelect label={`${item.label} 시간`} value={item.dueTime} onChange={(v) => void patch(item.id, { dueTime: v })} className="h-10 w-11 shrink-0 text-caption" />
                       <div className="min-w-0 flex-1">
                         <p className="text-body">
