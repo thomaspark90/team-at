@@ -230,14 +230,6 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
         {items !== null && deadlines.length === 7 && <DeadlineEditor deadlines={deadlines} onSave={saveDeadline} />}
         {manageStores.includes(store) && <SuggestionInbox store={store} defaultOpen={inboxOpen} onCounts={setOpenSuggestions} />}
       </div>
-      {deleted && (
-        <p className="text-body text-muted-foreground">
-          &apos;{deleted.label}&apos; 업무를 삭제했습니다. 지난 기록은 남습니다.{' '}
-          <button type="button" className="min-h-9 text-foreground underline" onClick={undoDelete}>
-            되돌리기
-          </button>
-        </p>
-      )}
       {items === null && !error && <p className="text-body text-muted-foreground">불러오는 중</p>}
       {groups.map((g, groupIndex) => (
         <section
@@ -372,6 +364,15 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
             </ul>
           )}
         </section>
+      )}
+      {/* 삭제 안내 · 되돌리기 — 목록 맨 아래(2026-12-11) */}
+      {deleted && (
+        <p className="text-body text-muted-foreground">
+          &apos;{deleted.label}&apos; 업무를 삭제했습니다. 지난 기록은 남습니다.{' '}
+          <button type="button" className="min-h-9 text-foreground underline" onClick={undoDelete}>
+            되돌리기
+          </button>
+        </p>
       )}
       {/* 입력은 아래 시트 하나(2026-12-11 시안 C1) — 새 카테고리 · 업무 추가 · 업무 수정이 같이 쓴다 */}
       {adding && <ItemForm key={`add-${adding.section}`} defaultSection={adding.section} sections={groups.map((g) => g.section)} onCancel={() => setAdding(null)} onSave={add} />}

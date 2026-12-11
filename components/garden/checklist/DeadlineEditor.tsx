@@ -41,7 +41,6 @@ export default function DeadlineEditor({ deadlines, onSave }: { deadlines: (stri
       </button>
       {open && (
         <>
-          <p className="mt-2 text-caption text-muted-foreground">그날 이 시각이 지나면 누구도 체크 · 제출할 수 없습니다. 비워 두면 자정까지 열려 있습니다.</p>
           <ul className="mt-2 divide-y divide-border">
             {ORDER.map((d) => (
               <li key={d} className="flex items-center justify-between gap-3 py-2">
