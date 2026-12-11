@@ -450,6 +450,10 @@ select.ta-input {
   transform: none;
 }
 /* 고정 버튼이 있는 화면에서는 하단 알림(Toast)을 버튼 위로 올린다 */
+/* 하단 고정 버튼이 있으면 본문 끝이 버튼에 가리지 않게 */
+body:has(.ta-dock:not(:empty)) main {
+  padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+}
 body:has(.fc-fab) .ta-toasts,
 body:has(.ta-fab) .ta-toasts {
   bottom: calc(84px + env(safe-area-inset-bottom, 0px));
