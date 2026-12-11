@@ -222,27 +222,22 @@ export default function ChecklistOverview({ store }: { store: StoreId }) {
                 {[...selected.items]
                   .sort((a, b) => Number(a.done) - Number(b.done))
                   .map((i) => (
-                    <li key={i.id} className="flex items-center gap-3 py-2">
+                    <li key={i.id} className="flex min-h-14 items-center gap-3 py-2">
                       <span
                         aria-hidden
                         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] ${i.done ? 'bg-emerald-600 text-background' : 'ring-1 ring-inset ring-amber-500'}`}
                       >
                         {i.done ? '✓' : ''}
                       </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-body">{i.label}</span>
-                        <span className="block text-caption text-muted-foreground">{i.section}</span>
-                      </span>
-                      <span className={`shrink-0 text-right text-caption leading-tight ${i.done ? 'text-muted-foreground' : 'text-amber-600'}`}>
-                        {i.done ? (
-                          <>
-                            <span className="block max-w-[7rem] truncate">{i.byName}</span>
-                            {i.at && <span className="block">{kstTime(i.at)}</span>}
-                          </>
-                        ) : selected.date === today && !selected.submitted ? (
-                          '아직'
-                        ) : (
-                          '안 함'
+                      <span className="min-w-0 flex-1 text-body">{i.label}</span>
+                      {/* 오른쪽: 구역, 한 항목은 그 아래 체크한 사람·시각. 안 한 항목은 빈 동그라미로만 표시한다(2026-12-11 '아직' 문구 제거) */}
+                      <span className="max-w-[9rem] shrink-0 text-right text-caption leading-tight text-muted-foreground">
+                        <span className="block truncate">{i.section}</span>
+                        {i.done && (
+                          <span className="block truncate">
+                            {i.byName}
+                            {i.at && ` · ${kstTime(i.at)}`}
+                          </span>
                         )}
                       </span>
                     </li>
