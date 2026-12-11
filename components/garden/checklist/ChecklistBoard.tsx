@@ -146,8 +146,9 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
         <ChecklistHero<ShiftType | 'all'>
           storeLabel={stores.length > 1 ? null : storeLabel(card.store)}
           pct={pct}
-          leftLabel={shown.every((c) => c.submittedAt || c.closed || c.missed) ? '안 한 항목' : '남은 항목'}
-          left={left}
+          // 라벨은 「업무」 하나(2026-12-11 대표 지시) — 값은 한 것 / 전체
+          leftLabel="업무"
+          left={total - left}
           total={total}
           deadline={card.deadline ?? null}
           closed={!!card.closed}
