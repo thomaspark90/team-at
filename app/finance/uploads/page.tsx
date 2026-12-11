@@ -6,7 +6,6 @@ import PageShell from '@/components/PageShell';
 import AccountingNav from '@/components/AccountingNav';
 import UploadHistory, { type UploadRow } from '@/components/finance/UploadHistory';
 import { unitOf } from '@/lib/finance/types';
-import CloseLink from '@/components/nav/CloseLink';
 
 export default async function UploadsPage({ searchParams }: { searchParams: { unit?: string } }) {
   const supabase = await createClient();
@@ -68,9 +67,7 @@ export default async function UploadsPage({ searchParams }: { searchParams: { un
           {unit?.store && ' 통장·카드는 가든 공용 자료라 양재천·판교에 같이 보여요.'}
         </>
       }
-      actions={
-        <CloseLink href="/finance/classify" label="지출 자료 분류로 돌아가기" />
-      }
+      close={{ href: "/finance/classify", label: "지출 자료 분류로 돌아가기" }}
     >
       <UploadHistory uploads={list} />
     </PageShell>

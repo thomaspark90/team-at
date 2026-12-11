@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import TabNav from '@/components/TabNav';
+import CloseLink from '@/components/nav/CloseLink';
 
 // 페이지 셸(2026-09-09 소프트 UI 3단계) — 전역 바 + 로컬 내비 + 본문 컨테이너 + 제목 줄을 한 곳에서 정한다.
 // 이전엔 페이지마다 max-w 가 12종이었다(1100·1120·1600·1680·860·720…). 이제 둘만:
@@ -20,6 +21,7 @@ export default function PageShell({
   subtitle,
   subtitleWide = false,
   actions,
+  close,
   divide = false,
   children,
 }: {
@@ -29,6 +31,7 @@ export default function PageShell({
   subtitle?: ReactNode;
   subtitleWide?: boolean; // 부제 72ch(ta-prose) 제한 해제 — 날씨 2주 카드처럼 폭이 필요한 블록용
   actions?: ReactNode;
+  close?: { href: string; label: string }; // 세부 페이지 — 제목 줄 오른쪽 위에 둥근 × (부제가 길어도 자리가 밀리지 않게 고정)
   divide?: boolean;
   children: ReactNode;
 }) {
@@ -38,7 +41,7 @@ export default function PageShell({
       {nav}
       <main className={`mx-auto ${WIDTH[width]} px-6 py-10 sm:py-12`}>
         {title && (
-          <header className="mb-10 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <header className={`relative mb-10 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 ${close ? 'pr-14' : ''}`}>
             <div className={subtitleWide ? 'min-w-0 flex-1' : 'min-w-0'}>
               <h1 className="m-0 text-display">{title}</h1>
               {/* div — 부제 자리에 날씨 한 줄 같은 블록 컴포넌트도 들어온다(p 안에 section 금지) */}
@@ -47,6 +50,11 @@ export default function PageShell({
               )}
             </div>
             {actions && <div className="flex shrink-0 items-center gap-3">{actions}</div>}
+            {close && (
+              <div className="absolute right-0 top-0">
+                <CloseLink href={close.href} label={close.label} />
+              </div>
+            )}
           </header>
         )}
         <div className={divide ? 'divide-y divide-border' : undefined}>{children}</div>

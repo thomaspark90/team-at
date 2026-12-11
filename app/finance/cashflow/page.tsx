@@ -11,7 +11,6 @@ import Cashflow from '@/components/finance/Cashflow';
 import CashflowReconTable from '@/components/finance/CashflowRecon';
 import { UNITS, unitOf } from '@/lib/finance/types';
 import { fetchAllRows } from '@/lib/finance/fetchAll';
-import CloseLink from '@/components/nav/CloseLink';
 
 // 월별 요약 — 통장 현금흐름을 전처리1(지출)·전처리3(매출)과 나란히 대사한다(2026-08-20 개편).
 // 통장 숫자만 보여주던 이전 화면은 전처리와 "왜 다른지"가 숨었다 — 식권 시차·선수금·대여금이
@@ -146,9 +145,7 @@ export default async function CashflowPage({ searchParams }: { searchParams: { u
           등) 때문이고, 그 차이를 열로 드러내요 — 값은 전처리 화면과 같은 계산이라 항상 일치해요.
         </>
       }
-      actions={
-        <CloseLink href="/finance" label="업로드로 돌아가기" />
-      }
+      close={{ href: "/finance", label: "업로드로 돌아가기" }}
     >
       {unit.store && unassignedCount > 0 && (
         <div className="mb-5 rounded-md border border-amber-600/40 bg-amber-500/5 px-4 py-3 text-body">

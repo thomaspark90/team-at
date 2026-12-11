@@ -8,7 +8,6 @@ import PageShell from '@/components/PageShell';
 import FinanceNav from '@/components/finance/FinanceNav';
 import SankeyFlow, { type Period } from '@/components/finance/SankeyFlow';
 import { UNITS, unitOf } from '@/lib/finance/types';
-import CloseLink from '@/components/nav/CloseLink';
 
 const fmtYm = (ym: string) => {
   const [y, mo] = ym.split('-');
@@ -67,9 +66,7 @@ export default async function FlowPage({ searchParams }: { searchParams: { unit?
           통장 현금 기준으로 매출·지출을 카테고리·품목별로 보여줘요(미분류 포함, 카드는 품목까지). 현금 입출금·잔액 합계는 <Link href="/finance/cashflow" className="underline">월별 요약</Link>, 발생주의 손익은 <Link href="/finance/pnl" className="underline">관리손익</Link>에서 봐요.
         </>
       }
-      actions={
-        <CloseLink href="/finance" label="재무 홈로 돌아가기" />
-      }
+      close={{ href: "/finance", label: "재무 홈으로 돌아가기" }}
     >
       {unit.store && unassignedCount > 0 && (
         <div className="mb-5 rounded-md border border-amber-600/40 bg-amber-500/5 px-4 py-3 text-body">

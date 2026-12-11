@@ -17,7 +17,6 @@ import { cashflow } from '@/lib/finance/cashflow';
 import { buildCashflowRecon } from '@/lib/finance/cashflowRecon';
 import { fetchAllRows } from '@/lib/finance/fetchAll';
 import { isStoreBlocking } from '@/lib/finance/unassignedStore';
-import CloseLink from '@/components/nav/CloseLink';
 
 export default async function ClosePage({ searchParams }: { searchParams: { brand?: string; unit?: string } }) {
   const supabase = await createClient();
@@ -248,9 +247,7 @@ export default async function ClosePage({ searchParams }: { searchParams: { bran
           잠겨요. {allowConfirm ? '' : '(확정 권한은 관리자에게 요청하세요.)'}
         </>
       }
-      actions={
-        <CloseLink href="/finance" label="재무 홈로 돌아가기" />
-      }
+      close={{ href: "/finance", label: "재무 홈으로 돌아가기" }}
     >
       {/* 지점 뷰의 손익 요약이 조용히 빼는 '지점 미지정' 거래 — 경고 배너(2026-08-22 감사 D12).
           아래 확정 표에는 달별 건수가 있지만, 손익 요약(지출·통장 열)에도 빠져 있음을 여기서 알린다. */}
