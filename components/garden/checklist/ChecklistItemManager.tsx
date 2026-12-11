@@ -347,30 +347,31 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
           </ul>
         </section>
       ))}
+      {/* 보관함 — 상자 없이 가는 선 아래 한 줄, 누르면 펼친다. 줄마다 글자 버튼 「꺼내기」 「삭제」(2026-12-11) */}
       {archived.length > 0 && (
-        <section className="ta-panel">
-          <button type="button" className="flex min-h-9 w-full items-center justify-between text-body" aria-expanded={showArchive} onClick={() => setShowArchive((v) => !v)}>
-            <span className="font-medium">보관함 {archived.length}</span>
-            <Chevron open={showArchive} className="text-muted-foreground" />
+        <section className="pt-4">
+          <button type="button" className="flex min-h-11 w-full items-center justify-between border-b border-border text-left" aria-expanded={showArchive} onClick={() => setShowArchive((v) => !v)}>
+            <span className="text-body text-muted-foreground">보관함 {archived.length}</span>
+            <span className="flex h-10 w-10 items-center justify-center text-muted-foreground">
+              <Chevron open={showArchive} />
+            </span>
           </button>
           {showArchive && (
-            <ul className="mt-2 divide-y divide-border">
+            <ul className="mt-1">
               {archived.map((item) => (
-                <li key={item.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2">
-                  <div className="min-w-[10rem] flex-1 text-muted-foreground">
-                    <p className="text-body">{item.label}</p>
-                    <p className="text-caption">
+                <li key={item.id} className="flex items-center gap-x-5 py-1">
+                  <div className="min-w-0 flex-1 text-muted-foreground">
+                    <p className="truncate text-body">{item.label}</p>
+                    <p className="truncate text-caption">
                       {item.section} · {freqText(item)}
                     </p>
                   </div>
-                  <div className="flex flex-wrap gap-1">
-                    <button type="button" className="ta-btn" onClick={() => restore(item)}>
-                      꺼내기
-                    </button>
-                    <button type="button" className="ta-btn" onClick={() => remove(item)}>
-                      삭제
-                    </button>
-                  </div>
+                  <button type="button" className="min-h-10 shrink-0 text-body hover:opacity-70" onClick={() => restore(item)}>
+                    꺼내기
+                  </button>
+                  <button type="button" className="min-h-10 shrink-0 text-body text-muted-foreground hover:text-foreground" onClick={() => remove(item)}>
+                    삭제
+                  </button>
                 </li>
               ))}
             </ul>
