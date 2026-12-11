@@ -41,13 +41,13 @@ export default function ItemForm({
         save();
       }}
     >
-      <input className="ta-input" aria-label="구역" list="checklist-sections" value={section} onChange={(e) => setSection(e.target.value)} placeholder="구역" maxLength={120} />
+      <input className="ta-input" aria-label="카테고리" list="checklist-sections" value={section} onChange={(e) => setSection(e.target.value)} placeholder="카테고리" maxLength={120} />
       <datalist id="checklist-sections">
         {sections.map((s) => (
           <option key={s} value={s} />
         ))}
       </datalist>
-      <input className="ta-input" aria-label="항목 이름" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="항목 이름" maxLength={120} autoFocus={!item} />
+      <input className="ta-input" aria-label="업무" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="업무" maxLength={120} autoFocus={!item} />
       <input className="ta-input sm:col-span-2" aria-label="세부 설명" value={detail} onChange={(e) => setDetail(e.target.value)} placeholder="세부 설명(선택)" maxLength={200} />
       {!item && (
         <label className="flex min-h-9 items-center gap-2 text-body sm:col-span-2">

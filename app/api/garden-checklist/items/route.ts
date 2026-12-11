@@ -84,7 +84,7 @@ export async function POST(req: Request) {
   if (!canManageStore(a, b.store)) return forbid('이 지점의 체크리스트 관리 담당이 아닙니다.');
   const cols = toColumns({ frequency: 'daily', ...b });
   if (typeof cols === 'string') return badRequest(cols);
-  if (!cols.label || !cols.section) return badRequest('구역과 항목 이름을 적어주세요.');
+  if (!cols.label || !cols.section) return badRequest('카테고리와 업무를 적어주세요.');
   // 새 항목은 들어가는 구역의 카테고리를 따른다(카테고리는 구역 단위로 지정 — 2026-12-11). 새 구역이면 비워 첫 카테고리.
   const { data: peer } = await a.svc
     .from('checklist_items')
