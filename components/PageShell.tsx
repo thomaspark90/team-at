@@ -32,7 +32,7 @@ export default function PageShell({
   subtitle?: ReactNode;
   subtitleWide?: boolean; // 부제 72ch(ta-prose) 제한 해제 — 날씨 2주 카드처럼 폭이 필요한 블록용
   actions?: ReactNode;
-  close?: { href: string; label: string }; // 세부 페이지 — 제목 줄 오른쪽 위에 둥근 × (부제가 길어도 자리가 밀리지 않게 고정)
+  close?: { href: string; label: string; plain?: boolean }; // plain = 동그라미 없는 회색 ×, 제목 줄 가운데 높이에 맞춘다 // 세부 페이지 — 제목 줄 오른쪽 위에 둥근 × (부제가 길어도 자리가 밀리지 않게 고정)
   divide?: boolean;
   children: ReactNode;
 }) {
@@ -42,7 +42,7 @@ export default function PageShell({
       {nav}
       <main className={`mx-auto ${WIDTH[width]} px-6 py-10 sm:py-12`}>
         {title && (
-          <header className={`relative mb-10 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 ${close ? 'pr-14' : ''}`}>
+          <header className={`relative mb-10 flex flex-wrap ${close?.plain ? 'items-center' : 'items-end'} justify-between gap-x-6 gap-y-3 ${close ? (close.plain ? 'pr-10' : 'pr-14') : ''}`}>
             <div className={subtitleWide ? 'min-w-0 flex-1' : 'min-w-0'}>
               <h1 className="m-0 text-display">{title}</h1>
               {/* div — 부제 자리에 날씨 한 줄 같은 블록 컴포넌트도 들어온다(p 안에 section 금지) */}
@@ -52,8 +52,8 @@ export default function PageShell({
             </div>
             {actions && <div className="flex shrink-0 items-center gap-3">{actions}</div>}
             {close && (
-              <div className="absolute right-0 top-0">
-                <CloseLink href={close.href} label={close.label} />
+              <div className={close.plain ? 'absolute inset-y-0 right-0 flex items-center' : 'absolute right-0 top-0'}>
+                <CloseLink href={close.href} label={close.label} plain={close.plain} />
               </div>
             )}
           </header>

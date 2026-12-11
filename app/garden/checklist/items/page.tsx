@@ -16,7 +16,7 @@ export default function GardenChecklistItemsPage() {
     <PageShell
       nav={<GardenNav />}
       title="체크리스트 설정"
-      close={{ href: '/garden/checklist', label: '체크리스트로 돌아가기' }}
+      close={{ href: '/garden/checklist', label: '체크리스트로 돌아가기', plain: true }}
       actions={
         stores.length > 1 ? (
           <label className="flex min-h-10 items-center text-body text-muted-foreground">
