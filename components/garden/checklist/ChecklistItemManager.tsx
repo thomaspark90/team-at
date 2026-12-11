@@ -9,6 +9,7 @@ import CategoryManager from './CategoryManager';
 import DeadlineEditor from './DeadlineEditor';
 import ItemForm, { WEEKDAYS } from './ItemForm';
 import ItemSheet from './ItemSheet';
+import PillTabs from './PillTabs';
 import SuggestionInbox from './SuggestionInbox';
 import UnderlineTabs from './UnderlineTabs';
 import { useRowDrag } from './useRowDrag';
@@ -172,7 +173,10 @@ export default function ChecklistItemManager() {
           value={store}
           onSelect={setStore}
         />
-        <UnderlineTabs<ShiftType>
+      </div>
+      {/* 둘째 줄(시안 B) — 조는 알약, 오른쪽에 상자 없는 작은 글자 버튼 */}
+      <div className="flex items-center justify-between gap-3">
+        <PillTabs<ShiftType>
           ariaLabel="조"
           items={SHIFT_TYPES.map((id) => ({ id, label: SHIFT_LABEL[id] }))}
           value={shiftType}
@@ -183,7 +187,7 @@ export default function ChecklistItemManager() {
             setRenaming(null);
           }}
         />
-        <button type="button" className="ta-btn mb-2 ml-auto" onClick={() => setAdding({ section: '' })}>
+        <button type="button" className="min-h-10 shrink-0 text-caption text-muted-foreground hover:text-foreground" onClick={() => setAdding({ section: '' })}>
           + 설정
         </button>
       </div>

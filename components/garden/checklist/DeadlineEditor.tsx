@@ -10,16 +10,33 @@ const NAME = ['일', '월', '화', '수', '목', '금', '토'];
 
 export default function DeadlineEditor({ deadlines, onSave }: { deadlines: (string | null)[]; onSave: (weekday: number, time: string | null) => Promise<boolean> }) {
   const [open, setOpen] = useState(false);
-  // 일곱 요일이 모두 같으면 「매일 19:00」 한마디로 줄인다
-  const same = ORDER.every((d) => deadlines[d] && deadlines[d] === deadlines[ORDER[0]]);
-  const summary = same ? `매일 ${deadlines[ORDER[0]]}` : ORDER.filter((d) => deadlines[d]).map((d) => `${NAME[d]} ${deadlines[d]}`).join(' · ') || '없음 (자정까지)';
+  // 요약 — 같은 시각끼리 묶어 한 줄씩(「화~목 · 일 19:00」). 일곱 요일이 모두 같으면 「매일 19:00」, 이어진 요일은 ~ 로 줄인다.
+  const summary = (() => {
+    const times = Array.from(new Set(ORDER.map((d) => deadlines[d]).filter((t): t is string => !!t))).sort();
+    if (times.length === 0) return ['없음 (자정까지)'];
+    if (times.length === 1 && ORDER.every((d) => deadlines[d])) return [`매일 ${times[0]}`];
+    return times.map((t) => {
+      const runs: number[][] = [];
+      ORDER.forEach((d, i) => {
+        if (deadlines[d] !== t) return;
+        const last = runs[runs.length - 1];
+        if (last && last[last.length - 1] === i - 1) last.push(i);
+        else runs.push([i]);
+      });
+      const names = runs.map((r) => (r.length >= 3 ? `${NAME[ORDER[r[0]]]}~${NAME[ORDER[r[r.length - 1]]]}` : r.map((i) => NAME[ORDER[i]]).join(' · ')));
+      return `${names.join(' · ')} ${t}`;
+    });
+  })();
   return (
     <section className={open ? 'pb-4' : undefined}>
-      <button type="button" className="flex min-h-10 w-full items-baseline justify-between gap-4 text-left" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        <span className="shrink-0 text-caption text-muted-foreground">체크 기한</span>
-        <span className="min-w-0 truncate text-body">
-          {summary} <span className="text-muted-foreground">{open ? '접기' : '›'}</span>
+      <button type="button" className="flex w-full items-center justify-between gap-3 py-3.5 text-left" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <span className="min-w-0">
+          <span className="block text-caption text-muted-foreground">체크 기한</span>
+          <span className="mt-0.5 block text-body">{summary.map((l) => (
+              <span key={l} className="block">{l}</span>
+            ))}</span>
         </span>
+        <span className="shrink-0 text-body text-muted-foreground">{open ? '접기' : '›'}</span>
       </button>
       {open && (
         <>
