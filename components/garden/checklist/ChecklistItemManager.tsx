@@ -306,12 +306,6 @@ export default function ChecklistItemManager() {
                         사진 필수
                       </label>
                       <div className="flex flex-wrap gap-1">
-                        <button type="button" className="ta-btn px-3" aria-label={`${item.label} 위로`} disabled={index === 0} onClick={() => saveOrder(moveItem(shown, item.id, { targetId: shown[index - 1].id, place: 'before' }))}>
-                          ↑
-                        </button>
-                        <button type="button" className="ta-btn px-3" aria-label={`${item.label} 아래로`} disabled={index === shown.length - 1} onClick={() => saveOrder(moveItem(shown, item.id, { targetId: shown[index + 1].id, place: 'after' }))}>
-                          ↓
-                        </button>
                         <button type="button" className="ta-btn" onClick={() => setEditing(item.id)}>
                           수정
                         </button>
