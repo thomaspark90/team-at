@@ -8,6 +8,7 @@ import type { StoreId } from '@/lib/types';
 import CategoryManager from './CategoryManager';
 import DeadlineEditor from './DeadlineEditor';
 import ItemForm, { WEEKDAYS } from './ItemForm';
+import Chevron from './Chevron';
 import ItemSheet from './ItemSheet';
 import PillTabs from './PillTabs';
 import ShiftManager from './ShiftManager';
@@ -374,7 +375,7 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
         <section className="ta-panel">
           <button type="button" className="flex min-h-9 w-full items-center justify-between text-body" aria-expanded={showArchive} onClick={() => setShowArchive((v) => !v)}>
             <span className="font-medium">보관함 {archived.length}</span>
-            <span className="text-muted-foreground">{showArchive ? '접기' : '펼치기'}</span>
+            <Chevron open={showArchive} className="text-muted-foreground" />
           </button>
           {showArchive && (
             <ul className="mt-2 divide-y divide-border">

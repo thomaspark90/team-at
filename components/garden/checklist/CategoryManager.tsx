@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import type { ChecklistCategory } from '@/lib/checklist/types';
+import Chevron from './Chevron';
 
 // 카테고리 관리(2026-12-11) — 체크 화면 헤더 탭의 이름을 추가·변경·삭제한다. 어느 구역이 어느 카테고리인지는 구역 제목 옆에서 고른다.
 // 삭제한 카테고리의 구역은 첫 카테고리로 간다.
@@ -58,7 +59,7 @@ export default function CategoryManager({
           <span className="block text-caption text-muted-foreground">탭</span>
           <span className="mt-0.5 block text-body">{categories.map((c) => c.name).join(' · ')}</span>
         </span>
-        <span className="shrink-0 text-body text-muted-foreground">{open ? '접기' : '›'}</span>
+        <Chevron open={open} className="text-muted-foreground" />
       </button>
       {open && (
         <>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Chevron from './Chevron';
 
 // 체크 마감 시각(2026-12-11) — 요일별. 그날 이 시각이 지나면 누구도 체크 · 제출할 수 없다. 비워 두면 자정까지.
 // 그 지점 관리 담당 · 운영진이 고친다. 바꾸면 바로 저장.
@@ -36,7 +37,7 @@ export default function DeadlineEditor({ deadlines, onSave }: { deadlines: (stri
               <span key={l} className="block">{l}</span>
             ))}</span>
         </span>
-        <span className="shrink-0 text-body text-muted-foreground">{open ? '접기' : '›'}</span>
+        <Chevron open={open} className="text-muted-foreground" />
       </button>
       {open && (
         <>

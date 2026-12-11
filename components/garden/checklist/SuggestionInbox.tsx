@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { ChecklistSuggestion, SuggestionStatus } from '@/lib/checklist/types';
 import type { StoreId } from '@/lib/types';
+import Chevron from './Chevron';
 
 // 제안함(2026-12-11) — 근무자가 항목에 남긴 제안. 관리 담당·운영진이 [반영]·[보류]로 처리한다.
 // 반영은 기록용 표시일 뿐 항목을 자동으로 바꾸지 않는다 — 실제 수정은 아래 항목 목록에서 한다.
@@ -94,7 +95,7 @@ export default function SuggestionInbox({
           <span className="block text-caption text-muted-foreground">의견</span>
           <span className="mt-0.5 block text-body">{list === null ? '' : waiting.length > 0 ? <span className="text-amber-600">새 의견 {waiting.length}</span> : '없음'}</span>
         </span>
-        <span className="shrink-0 text-body text-muted-foreground">{open ? '접기' : '›'}</span>
+        <Chevron open={open} className="text-muted-foreground" />
       </button>
       {error && <p className="ta-error mt-2 text-body">{error}</p>}
       {open && list !== null && (
@@ -104,7 +105,7 @@ export default function SuggestionInbox({
           {handled.length > 0 && (
             <div className="mt-2">
               <button type="button" className="min-h-9 text-caption text-muted-foreground" onClick={() => setShowHandled((v) => !v)}>
-                처리한 의견 {handled.length} {showHandled ? '접기' : '›'}
+                처리한 의견 {handled.length} <Chevron open={showHandled} />
               </button>
               {showHandled && <ul className="divide-y divide-border opacity-70">{handled.map(row)}</ul>}
             </div>

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import PageShell from '@/components/PageShell';
 import GardenNav from '@/components/garden/GardenNav';
+import Chevron from '@/components/garden/checklist/Chevron';
 import ChecklistItemManager from '@/components/garden/checklist/ChecklistItemManager';
 import { STORES, type StoreId } from '@/lib/types';
 
@@ -26,7 +27,7 @@ export default function GardenChecklistItemsPage() {
                 </option>
               ))}
             </select>
-            ⌄
+            <Chevron />
           </label>
         ) : undefined
       }

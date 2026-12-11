@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import type { ChecklistShift } from '@/lib/checklist/types';
 import { useRowDrag } from './useRowDrag';
+import Chevron from './Chevron';
 
 // 조 관리(2026-12-11 시안 B) — 오픈 · 미들 · 마감 같은 조를 직접 만든다. 탭 편집과 같은 방식:
 // 이름을 누르면 그 자리에서 고치고, ≡ 로 끌어서 순서를 바꾸고, × 를 두 번 눌러 지우고, 맨 아래 「+ 추가」.
@@ -71,7 +72,7 @@ export default function ShiftManager({
           <span className="block text-caption text-muted-foreground">조</span>
           <span className="mt-0.5 block text-body">{shifts.map((s) => s.name).join(' · ')}</span>
         </span>
-        <span className="shrink-0 text-body text-muted-foreground">{open ? '접기' : '›'}</span>
+        <Chevron open={open} className="text-muted-foreground" />
       </button>
       {open && (
         <>
