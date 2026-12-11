@@ -54,7 +54,7 @@ export default function CategoryManager({
                 ) : (
                   <>
                     <span className="min-w-0 flex-1 text-body">{c.name}</span>
-                    <button type="button" className="ta-btn" onClick={() => begin(c.id, c.name)}>이름</button>
+                    <button type="button" className="ta-btn" onClick={() => begin(c.id, c.name)}>수정</button>
                     <button type="button" className="ta-btn" disabled={categories.length <= 1} onClick={() => onRemove(c.id)} title="이 카테고리의 구역은 첫 카테고리로 갑니다">
                       삭제
                     </button>

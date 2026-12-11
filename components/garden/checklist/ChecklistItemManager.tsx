@@ -257,7 +257,7 @@ export default function ChecklistItemManager() {
                   )}
                   <button type="button" className="ta-btn px-3" aria-label={`${g.section} 구역 위로`} disabled={groupIndex === 0} onClick={() => saveOrder(moveSection(shown, groupIndex, -1))}>↑</button>
                   <button type="button" className="ta-btn px-3" aria-label={`${g.section} 구역 아래로`} disabled={groupIndex === groups.length - 1} onClick={() => saveOrder(moveSection(shown, groupIndex, 1))}>↓</button>
-                  <button type="button" className="ta-btn" onClick={() => setRenaming(groupIndex)}>이름</button>
+                  <button type="button" className="ta-btn" onClick={() => setRenaming(groupIndex)}>수정</button>
                   <button type="button" className="ta-btn" onClick={() => setAdding({ section: g.section })}>+ 항목</button>
                 </div>
               </>
