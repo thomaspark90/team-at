@@ -182,7 +182,7 @@ export default function ChecklistItemManager() {
           }}
         />
         <button type="button" className="ta-btn mb-2 ml-auto" onClick={() => setAdding({ section: '' })}>
-          + 새 구역
+          + 설정
         </button>
       </div>
       {error && <p className="ta-error text-body">{error}</p>}
@@ -215,7 +215,7 @@ export default function ChecklistItemManager() {
       {items === null && !error && <p className="text-body text-muted-foreground">불러오는 중</p>}
       {items !== null && shown.length === 0 && adding === null && (
         <p className="text-body text-muted-foreground">
-          {SHIFT_LABEL[shiftType]} 항목이 없습니다. [+ 새 구역]으로 만들면 그날부터 체크리스트에 {SHIFT_LABEL[shiftType]} 장이 생깁니다.
+          {SHIFT_LABEL[shiftType]} 항목이 없습니다. [+ 설정]으로 만들면 그날부터 체크리스트에 {SHIFT_LABEL[shiftType]} 장이 생깁니다.
         </p>
       )}
       {groups.map((g, groupIndex) => (
