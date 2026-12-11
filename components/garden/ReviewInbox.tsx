@@ -363,8 +363,8 @@ export default function ReviewInbox() {
                       return (
                         <div
                           key={v.tone}
-                          className={`flex items-start gap-3 rounded-md ring-1 ring-inset transition-colors ${
-                            selected ? 'ring-foreground' : 'ring-foreground/15'
+                          className={`flex items-start gap-3 rounded-md transition-colors ${
+                            selected ? 'bg-muted/60' : 'hover:bg-muted/40'
                           }`}
                           style={{ padding: '10px 12px' }}
                         >
@@ -486,7 +486,7 @@ export default function ReviewInbox() {
                             className={`flex items-start gap-3 rounded-md ${
                               isSel
                                 ? 'bg-tone-ok/50 text-foreground'
-                                : 'opacity-40 ring-1 ring-inset ring-foreground/15'
+                                : 'opacity-40'
                             }`}
                             style={{ padding: '10px 12px' }}
                           >
