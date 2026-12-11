@@ -59,7 +59,7 @@ export default function ChecklistHero({
           </dl>
           <p className="tabular text-[76px] leading-[0.8] tracking-[-0.04em]" aria-label={`진행률 ${pct}%`}>
             {pct}
-            <sup className="ml-0.5 align-top text-caption tracking-normal">%</sup>
+            <span className="ml-1 text-body tracking-normal">%</span>
           </p>
         </div>
       </section>
