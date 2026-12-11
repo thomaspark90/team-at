@@ -203,8 +203,9 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
             setRenaming(null);
           }}
         />
-        <button type="button" className="min-h-10 shrink-0 text-caption text-muted-foreground hover:text-foreground" onClick={() => setAdding({ section: '' })}>
-          + 설정
+        {/* 카테고리 머리의 +(업무 추가)와 같은 모양 · 같은 자리 — 위의 + 는 새 카테고리(2026-12-11 시안 A) */}
+        <button type="button" aria-label="새 카테고리 추가" title="새 카테고리 추가" className="flex h-10 w-10 shrink-0 items-center justify-center text-title leading-none text-muted-foreground hover:text-foreground" onClick={() => setAdding({ section: '' })}>
+          +
         </button>
       </div>
       {error && <p className="ta-error text-body">{error}</p>}
@@ -246,7 +247,7 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
       {items === null && !error && <p className="text-body text-muted-foreground">불러오는 중</p>}
       {items !== null && shown.length === 0 && adding === null && (
         <p className="text-body text-muted-foreground">
-          {shiftName} 업무가 없습니다. [+ 설정]으로 만들면 그날부터 체크리스트에 {shiftName} 장이 생깁니다.
+          {shiftName} 업무가 없습니다. 오른쪽 위 +로 만들면 그날부터 체크리스트에 {shiftName} 장이 생깁니다.
         </p>
       )}
       {groups.map((g, groupIndex) => (
