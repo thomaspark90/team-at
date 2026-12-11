@@ -14,6 +14,7 @@ export default function GardenChecklistOverviewPage() {
   return (
     <PageShell
       nav={<GardenNav />}
+      width="medium"
       title="체크리스트 현황"
       // 지점 버튼은 제목과 같은 높이, 오른쪽 위(2026-12-11 대표 지시)
       // 제목 · 지점 탭 · × 가 휴대폰 한 줄에 들어가야 해서 × 를 actions 안에 둔다(close 를 쓰면 탭이 아래로 밀린다)

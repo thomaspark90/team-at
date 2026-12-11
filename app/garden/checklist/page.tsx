@@ -15,6 +15,7 @@ export default function GardenChecklistPage() {
   return (
     <PageShell
       nav={<GardenNav />}
+      width="medium"
       title="체크리스트"
       actions={
         stores.length > 1 ? (

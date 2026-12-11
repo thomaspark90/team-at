@@ -12,7 +12,8 @@ import CloseLink from '@/components/nav/CloseLink';
 // 서버·클라이언트 컴포넌트 어디서든 쓸 수 있게 훅 없음(TabNav 는 자체 'use client').
 
 //   full — 화면 폭 전체(좌우 여백만). 열이 많은 표 화면용 — 필터커피(2026-11-19 대표 지시). 상단 바·로컬 내비는 1400 그대로다.
-const WIDTH = { default: 'max-w-[1400px]', wide: 'max-w-[1400px]', narrow: 'max-w-[640px]', full: 'max-w-none' } as const;
+//   medium  760px — 휴대폰·태블릿에서 주로 쓰는 한 줄 목록 화면(체크리스트 · 현황). PC 에서 줄이 1400 까지 늘어져 항목과 이름이 멀어지지 않게(2026-12-11).
+const WIDTH = { default: 'max-w-[1400px]', wide: 'max-w-[1400px]', medium: 'max-w-[760px]', narrow: 'max-w-[640px]', full: 'max-w-none' } as const;
 
 export default function PageShell({
   nav,

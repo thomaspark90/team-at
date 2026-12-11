@@ -93,6 +93,30 @@ export default function ChecklistOverview({ store }: { store: StoreId }) {
 
   return (
     <div className="space-y-5">
+      {/* 머리 카드 — 체크 화면(ChecklistHero)과 같은 짜임: 작은 라벨 + 값, 오른쪽 아래 완수율 숫자(2026-12-11 두 화면 맞춤) */}
+      <section className="rounded-[22px] bg-muted/50 p-5">
+        <h2 className="text-body">
+          {STORES.find((s) => s.id === store)?.label} {SHIFT_LABEL[shiftType]} <span className="text-muted-foreground">· {periodLabel}</span>
+        </h2>
+        <div className="mt-9 flex items-end justify-between gap-4">
+          <dl className="flex min-w-0 gap-6">
+            <div className="shrink-0">
+              <dt className="text-caption text-muted-foreground">전부 한 날</dt>
+              <dd className="text-body">
+                {summary.perfect} / {summary.open}일
+              </dd>
+            </div>
+            <div className="min-w-0">
+              <dt className="text-caption text-muted-foreground">가장 자주 빠짐</dt>
+              <dd className="truncate text-body">{summary.worst ? `${summary.worst[0]} (${summary.worst[1]}번)` : '–'}</dd>
+            </div>
+          </dl>
+          <p className="tabular shrink-0 text-[40px] leading-[0.8] tracking-[-0.04em]" aria-label="완수율">
+            {summary.pct ?? '–'}
+            {summary.pct != null && <span className="ml-1 text-body tracking-normal">%</span>}
+          </p>
+        </div>
+      </section>
       {/* 조 · 기간 — 밑줄 탭 한 줄, 아래 가는 선 하나(시안 A) */}
       <div className="flex flex-wrap gap-x-8 border-b border-border [&_.fc-index-tab]:-mb-px">
         <UnderlineTabs ariaLabel="조" items={SHIFT_TYPES.map((id) => ({ id, label: SHIFT_LABEL[id] }))} value={shiftType} onSelect={(id) => (setShiftType(id), setPicked(null))} />
@@ -110,7 +134,7 @@ export default function ChecklistOverview({ store }: { store: StoreId }) {
           }}
         />
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center justify-center gap-2">
         <button type="button" className="flex h-10 w-8 items-center justify-center text-title leading-none text-muted-foreground hover:text-foreground disabled:opacity-30" aria-label="이전" onClick={() => move(-1)}>
           ‹
         </button>
@@ -125,25 +149,7 @@ export default function ChecklistOverview({ store }: { store: StoreId }) {
 
       {days !== null && (
         <>
-          <div className="grid grid-cols-3 gap-3">
-            <div className="rounded-md bg-muted/40 p-3">
-              <p className="text-caption text-muted-foreground">완수율</p>
-              <p className="text-title">{summary.pct == null ? '–' : `${summary.pct}%`}</p>
-            </div>
-            <div className="rounded-md bg-muted/40 p-3">
-              <p className="text-caption text-muted-foreground">전부 한 날</p>
-              <p className="text-title">
-                {summary.perfect}
-                <span className="text-caption text-muted-foreground"> / {summary.open}일</span>
-              </p>
-            </div>
-            <div className="rounded-md bg-muted/40 p-3">
-              <p className="text-caption text-muted-foreground">가장 자주 빠짐</p>
-              <p className="text-body leading-snug">{summary.worst ? `${summary.worst[0]} (${summary.worst[1]}번)` : '–'}</p>
-            </div>
-          </div>
-
-          <section className="ta-panel">
+          <section>
             {recorded.length === 0 && <p className="mb-3 text-body text-muted-foreground">이 기간에는 기록이 없습니다.</p>}
             {/* 주 · 월 모두 같은 달력 칸(요일 머리줄 + 날짜 · 완수율, 아래에서 차오르는 면) — 주는 한 줄(2026-12-11) */}
             {(
@@ -166,9 +172,9 @@ export default function ChecklistOverview({ store }: { store: StoreId }) {
                       type="button"
                       disabled={p == null}
                       onClick={() => setPicked(d.date)}
-                      className={`flex aspect-square flex-col items-center justify-center rounded-md text-caption ${
+                      className={`flex aspect-square max-h-16 w-full flex-col items-center justify-center rounded-2xl text-caption ${
                         p == null ? 'text-muted-foreground/50' : full ? 'bg-emerald-600 text-background' : 'bg-muted/40'
-                      } ${on ? 'ring-2 ring-foreground ring-offset-1' : ''}`}
+                      } ${on ? 'ring-2 ring-inset ring-foreground' : ''}`}
                       style={p != null && !full ? { background: `linear-gradient(to top, hsl(160 55% ${p < 80 ? 84 : 76}%) ${p}%, hsl(40 10% 94%) ${p}%)`, color: 'hsl(0 0% 7%)' } : undefined}
                     >
                       {Number(d.date.slice(8, 10))}
@@ -181,9 +187,9 @@ export default function ChecklistOverview({ store }: { store: StoreId }) {
           </section>
 
           {selected?.items && (
-            <section className="ta-panel">
+            <section className="pt-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="text-body font-medium">
+                <h2 className="text-body">
                   {fmtMd(selected.date)} {STORES.find((s) => s.id === store)?.label} {SHIFT_LABEL[shiftType]}
                 </h2>
                 <p className={`text-body ${selected.items.every((i) => i.done) ? 'text-emerald-600' : 'text-amber-600'}`}>
@@ -193,14 +199,14 @@ export default function ChecklistOverview({ store }: { store: StoreId }) {
                 </p>
               </div>
               <p className="mt-3 text-caption text-muted-foreground">안 한 항목이 위로</p>
-              <ul className="mt-1 divide-y divide-border">
+              <ul className="mt-1">
                 {[...selected.items]
                   .sort((a, b) => Number(a.done) - Number(b.done))
                   .map((i) => (
                     <li key={i.id} className="flex min-h-14 items-center gap-3 py-2">
                       <span
                         aria-hidden
-                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] ${i.done ? 'bg-emerald-600 text-background' : 'ring-1 ring-inset ring-amber-500'}`}
+                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-caption ${i.done ? 'bg-emerald-600 text-background' : 'ring-1 ring-inset ring-muted-foreground/40'}`}
                       >
                         {i.done ? '✓' : ''}
                       </span>
