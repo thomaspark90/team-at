@@ -76,14 +76,14 @@ export default function SuggestionInbox({
           {s.status !== 'open' && ` · ${STATUS_LABEL[s.status]}: ${s.handledByName ?? ''}`}
         </p>
       </div>
-      <div className="flex gap-1">
+      <div className="flex gap-5 text-body">
         {s.status === 'open' ? (
           <>
-            <button type="button" className="ta-btn" onClick={() => decide(s.id, 'accepted')}>반영</button>
-            <button type="button" className="ta-btn" onClick={() => decide(s.id, 'dismissed')}>보류</button>
+            <button type="button" className="min-h-10 hover:opacity-70" onClick={() => decide(s.id, 'accepted')}>반영</button>
+            <button type="button" className="min-h-10 text-muted-foreground hover:text-foreground" onClick={() => decide(s.id, 'dismissed')}>보류</button>
           </>
         ) : (
-          <button type="button" className="ta-btn" onClick={() => decide(s.id, 'open')}>되돌리기</button>
+          <button type="button" className="min-h-10 text-muted-foreground hover:text-foreground" onClick={() => decide(s.id, 'open')}>되돌리기</button>
         )}
       </div>
     </li>

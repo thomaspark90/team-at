@@ -38,22 +38,30 @@ export default function DeadlineEditor({ deadlines, onSave, open, dim, onToggle 
       </button>
       {open && (
         <div className={CELL_BODY}>
-          <ul className="mt-2 divide-y divide-border">
+          {/* 상자 없이 — 요일 · 시각(누르면 시계) · 지우는 ×. 탭 · 조 목록과 같은 결(2026-12-11) */}
+          <ul>
             {ORDER.map((d) => (
-              <li key={d} className="flex items-center justify-between gap-3 py-2">
-                <span className="text-body">{NAME[d]}요일</span>
-                <span className="flex items-center gap-2">
-                  <input
-                    type="time"
-                    aria-label={`${NAME[d]}요일 체크 기한`}
-                    className="ta-input w-[130px]"
-                    value={deadlines[d] ?? ''}
-                    onChange={(e) => e.target.value && void onSave(d, e.target.value)}
-                  />
-                  <button type="button" className="ta-btn" disabled={!deadlines[d]} onClick={() => onSave(d, null)}>
-                    비우기
-                  </button>
-                </span>
+              <li key={d} className="flex min-h-11 items-center gap-2">
+                <span className="flex-1 text-body">{NAME[d]}요일</span>
+                <input
+                  type="time"
+                  aria-label={`${NAME[d]}요일 체크 기한`}
+                  className={`h-10 cursor-pointer bg-transparent text-right text-body outline-none ${deadlines[d] ? '' : 'text-muted-foreground'}`}
+                  value={deadlines[d] ?? ''}
+                  onChange={(e) => e.target.value && void onSave(d, e.target.value)}
+                />
+                <button
+                  type="button"
+                  aria-label={`${NAME[d]}요일 체크 기한 비우기`}
+                  title="비우기 — 자정까지 열어 둔다"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center text-muted-foreground hover:text-foreground disabled:invisible"
+                  disabled={!deadlines[d]}
+                  onClick={() => onSave(d, null)}
+                >
+                  <svg aria-hidden width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+                    <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />
+                  </svg>
+                </button>
               </li>
             ))}
           </ul>
