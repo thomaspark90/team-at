@@ -208,7 +208,7 @@ export async function openRun(
   if (input.date !== kstToday()) return { error: '오늘 체크리스트만 기록할 수 있습니다.', status: 400 };
   // 마감 시각이 지나면 운영진을 포함해 누구도 기록할 수 없다
   const limit = deadlineOf(await loadDeadlines(svc), input.store, input.date);
-  if (isPastDeadline(limit, input.date, input.date, kstHm())) return { error: `오늘 체크는 ${limit}에 마감됐습니다.`, status: 400 };
+  if (isPastDeadline(limit, input.date, input.date, kstHm())) return { error: `오늘 체크 기한(${limit})이 지났습니다.`, status: 400 };
   const device = isDeviceFor(actor, input.store);
   if ((!isEnabledStore(input.store) && !actor.editor && !device) || isClosedDay(input.store, input.date)) return { error: '오늘 이 지점은 체크리스트가 없습니다.', status: 400 };
   if (!actor.editor && !device) {

@@ -194,7 +194,7 @@ export default function ChecklistCardView({
         ) : hideTitle && !card.missed && !card.closed ? null : (
           <p className={`text-body ${card.missed || card.closed ? 'text-amber-600' : 'text-muted-foreground'}`}>
             {card.missed && '미제출 · '}
-            {card.closed && `${card.deadline} 마감 · 미제출 · `}
+            {card.closed && `기한 ${card.deadline} 지남 · 미제출 · `}
             {done} / {card.items.length}
           </p>
         )}
