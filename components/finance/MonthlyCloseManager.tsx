@@ -195,7 +195,7 @@ export default function MonthlyCloseManager({
 
   return (
     <div className="flex flex-col gap-6">
-      {error && <div className="text-body text-destructive">⚠️ {error}</div>}
+      {error && <div className="text-body ta-tone-bad">⚠️ {error}</div>}
 
       {/* 일괄 확정 툴바 — 확정 대기(미분류 0) 달을 골라 한 번에 */}
       {canConfirm && eligible.length > 0 && (
@@ -329,7 +329,7 @@ export default function MonthlyCloseManager({
                         {(() => {
                           const sn = snaps[r.ym]!;
                           if (sn.loading) return <span className="text-muted-foreground">결산값 확인 중…</span>;
-                          if (sn.error) return <span className="text-destructive">{sn.error}</span>;
+                          if (sn.error) return <span className="ta-tone-bad">{sn.error}</span>;
                           if (!sn.snapshot)
                             return (
                               <span className="flex flex-wrap items-center gap-2 text-muted-foreground">
@@ -405,7 +405,7 @@ export default function MonthlyCloseManager({
             </p>
             <ul className="mt-3 flex max-h-[300px] list-none flex-col gap-1.5 overflow-y-auto p-0">
               {bulkGate.map((g) => (
-                <li key={g.ym} className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-body">
+                <li key={g.ym} className="rounded-lg border border-tone-warn bg-tone-warn/45 px-3 py-2 text-body">
                   <b>{fmtYm(g.ym)}</b> — {g.issues.join(' · ')}
                 </li>
               ))}
@@ -449,7 +449,7 @@ export default function MonthlyCloseManager({
             </p>
             <ul className="mt-3 flex list-none flex-col gap-1.5 p-0">
               {gate.issues.map((msg) => (
-                <li key={msg} className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-body">
+                <li key={msg} className="rounded-lg border border-tone-warn bg-tone-warn/45 px-3 py-2 text-body">
                   {msg}
                 </li>
               ))}

@@ -338,7 +338,7 @@ export default function GrindMeasurementUpload() {
     height: 34,
     paddingLeft: 12,
     paddingRight: 12,
-    fontSize: 13,
+    fontSize: 12,
     cursor: 'pointer',
     borderRadius: 6,
     border: '1px solid hsl(var(--border))',
@@ -448,7 +448,7 @@ export default function GrindMeasurementUpload() {
 
         {/* 이미지 선택 */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <label className="ta-btn" style={{ height: 34, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', paddingLeft: 12, paddingRight: 12, fontSize: 13, cursor: 'pointer', width: 'fit-content' }}>
+          <label className="ta-btn" style={{ height: 34, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', paddingLeft: 12, paddingRight: 12, fontSize: 12, cursor: 'pointer', width: 'fit-content' }}>
             + 컴퍼스 결과 이미지 선택 — 수치 자동 인식 {files.length > 0 && `(${files.length}장)`}
             <input
               type="file"
@@ -535,7 +535,7 @@ export default function GrindMeasurementUpload() {
           </p>
         )}
 
-        <button onClick={save} disabled={!canSave || saving} className="ta-btn-primary" style={{ height: 38, fontSize: 13, opacity: !canSave || saving ? 0.5 : 1 }}>
+        <button onClick={save} disabled={!canSave || saving} className="ta-btn-primary" style={{ height: 38, fontSize: 12, opacity: !canSave || saving ? 0.5 : 1 }}>
           {saving ? '저장 중…' : '측정 기록 저장'}
         </button>
 
@@ -625,7 +625,7 @@ export default function GrindMeasurementUpload() {
                           </div>
                         ))}
                       </div>
-                      <button onClick={() => remove(m.id)} className="text-muted-foreground hover:text-foreground" style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 13, padding: 6, margin: -6 }} title="측정 삭제" aria-label="측정 삭제">
+                      <button onClick={() => remove(m.id)} className="text-muted-foreground hover:text-foreground" style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, padding: 6, margin: -6 }} title="측정 삭제" aria-label="측정 삭제">
                         ×
                       </button>
                     </div>

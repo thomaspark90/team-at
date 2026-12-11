@@ -130,7 +130,7 @@ export default function EmailPreRegister({
                 <button
                   onClick={() => removeAllowed(email)}
                   className="text-muted-foreground hover:text-foreground"
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 11, flexShrink: 0 }}
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, flexShrink: 0 }}
                 >
                   허용 해제
                 </button>

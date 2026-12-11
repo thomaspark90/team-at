@@ -204,7 +204,7 @@ export default function BeanReceiveDialog({
                 />
                 <label
                   className="ta-btn"
-                  style={{ height: 'auto', paddingLeft: 10, paddingRight: 10, fontSize: 13, flexShrink: 0, cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }}
+                  style={{ height: 'auto', paddingLeft: 10, paddingRight: 10, fontSize: 12, flexShrink: 0, cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }}
                   title="봉투 라벨을 찍으면 인쇄된 영문 표기를 읽어 채워요"
                 >
                   {scanning ? '인식 중…' : '📷 봉투 촬영'}

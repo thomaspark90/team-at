@@ -45,7 +45,7 @@ export default function MemberManager({ initial }: { initial: Member[] }) {
 
   return (
     <div className="flex flex-col gap-12">
-      {error && <div className="text-body text-destructive">⚠️ {error}</div>}
+      {error && <div className="text-body ta-tone-bad">⚠️ {error}</div>}
 
       <Section title={`승인 대기 (${pending.length})`} empty="대기 중인 요청이 없어요.">
         {pending.map((m) => (

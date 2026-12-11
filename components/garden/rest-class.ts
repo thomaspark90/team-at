@@ -7,16 +7,16 @@ import type { RestStage } from '@/lib/garden/roast';
 
 // 알약(옅은 바탕 + 글자색) — 필터커피 장부 · 원두 카드의 D+
 export const restClass: Record<RestStage, string> = {
-  resting: 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
-  peak: 'bg-emerald-600/10 text-emerald-700 dark:text-emerald-400',
-  late: 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
-  old: 'bg-destructive/10 text-destructive',
+  resting: 'bg-tone-warn/60 ta-tone-warn ',
+  peak: 'bg-tone-ok/50 ta-tone-ok ',
+  late: 'bg-tone-warn/60 ta-tone-warn ',
+  old: 'bg-tone-bad/60 ta-tone-bad',
 };
 
 // 글자색만 — 레시피 보드의 「+NN」
 export const restTextClass: Record<RestStage, string> = {
-  resting: 'text-amber-700 dark:text-amber-400',
-  peak: 'text-emerald-700 dark:text-emerald-400',
-  late: 'text-amber-700 dark:text-amber-400',
-  old: 'text-destructive',
+  resting: 'ta-tone-warn ',
+  peak: 'ta-tone-ok ',
+  late: 'ta-tone-warn ',
+  old: 'ta-tone-bad',
 };

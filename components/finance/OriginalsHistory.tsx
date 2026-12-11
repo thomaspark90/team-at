@@ -97,7 +97,7 @@ export default function OriginalsHistory({ rows }: { rows: OriginalRow[] }) {
 
   return (
     <div className="flex flex-col gap-6">
-      {error && <div className="text-body text-destructive">⚠️ {error}</div>}
+      {error && <div className="text-body ta-tone-bad">⚠️ {error}</div>}
       {notice && <div className="text-body text-muted-foreground">✓ {notice}</div>}
       <div className="overflow-hidden rounded-md border border-border bg-background">
         <div className="overflow-x-auto">
@@ -146,7 +146,7 @@ export default function OriginalsHistory({ rows }: { rows: OriginalRow[] }) {
                     )}
                   </Td>
                   <Td right>
-                    <button onClick={() => remove(r)} disabled={busy === r.id} className="ta-btn h-7 px-3 text-body text-destructive">
+                    <button onClick={() => remove(r)} disabled={busy === r.id} className="ta-btn h-7 px-3 text-body ta-tone-bad">
                       삭제
                     </button>
                   </Td>

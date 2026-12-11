@@ -61,7 +61,7 @@ function Row({ r, waiting, open, isMobile, onPick }: { r: BoardBeanRow; waiting:
           </span>
           {/* 영문명 — 캡션(12px)보다 조금 작게: 대표 지시(2026-12-02), 폰트 램프 예외 */}
           {r.beanEn && (
-            <span className="text-muted-foreground" style={{ fontSize: 11, lineHeight: 1.35, letterSpacing: '0.01em', overflowWrap: 'anywhere' }}>
+            <span className="text-muted-foreground" style={{ fontSize: 12, lineHeight: 1.35, letterSpacing: '0.01em', overflowWrap: 'anywhere' }}>
               {r.beanEn}
             </span>
           )}

@@ -47,7 +47,7 @@ export default function ChecklistSummary({
           </div>
           <div>
             <dt className="text-caption text-muted-foreground">남음</dt>
-            <dd className={`text-body ${remaining.length ? 'text-amber-600' : 'text-emerald-600'}`}>{remaining.length}</dd>
+            <dd className={`text-body ${remaining.length ? 'ta-tone-warn' : 'ta-tone-ok'}`}>{remaining.length}</dd>
           </div>
           <div>
             <dt className="text-caption text-muted-foreground">전체</dt>

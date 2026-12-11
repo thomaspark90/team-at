@@ -203,7 +203,7 @@ export default function CategoryManager({ initial }: { initial: ManagedCat[] }) 
       <p className="text-body text-muted-foreground">
         왼쪽 <b>손잡이(⠿)를 드래그</b>해 순서를 바꿔요. <b>이름을 클릭</b>하면 ⭐즐겨찾기로 지정돼 분류 드롭다운 맨 위 &ldquo;자주 쓰는&rdquo;에 떠요. <b>이름 변경</b>으로 계정 이름을 바꾸면 이전에 분류해둔 거래·손익에도 새 이름이 그대로 반영돼요. <b>복제</b>는 같은 설정(상위·과세·활성)으로 바로 아래에 새 항목을 만들어요 — 이름만 바꿔 쓰면 돼요. <b>활성</b>을 끄면 숨겨져요. <b>과세/면세</b>는 손익 계산 기준 — 과세 항목은 대시보드에서 공급가액(÷1.1)으로 순액 처리돼요(인건비·이자·수도·세금 등 면세는 그대로).
       </p>
-      {error && <div className="text-body text-destructive">⚠️ {error}</div>}
+      {error && <div className="text-body ta-tone-bad">⚠️ {error}</div>}
 
       {GROUPS.map((group) => (
         <div key={group.title} className="flex flex-col gap-8">
@@ -343,7 +343,7 @@ export default function CategoryManager({ initial }: { initial: ManagedCat[] }) 
                         onClick={() => remove(c.id)}
                         disabled={busy === c.id || isSystem(c.name)}
                         title={isSystem(c.name) ? '시스템 계정은 삭제할 수 없어요' : undefined}
-                        className="whitespace-nowrap rounded-md border border-border px-3 py-1 text-caption text-muted-foreground hover:text-destructive disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-muted-foreground"
+                        className="whitespace-nowrap rounded-md border border-border px-3 py-1 text-caption text-muted-foreground hover:bg-tone-bad/70 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-muted-foreground"
                       >
                         삭제
                       </button>

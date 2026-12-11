@@ -40,6 +40,14 @@ const config: Config = {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
+        // 파스텔 상태색(2026-12-12 가든 현장 UI D5-B) — 상태는 파스텔 면 + 검은 글자. 글자 자체에 색을 칠하지 않는다.
+        tone: {
+          ok: 'hsl(var(--tone-ok) / <alpha-value>)',
+          warn: 'hsl(var(--tone-warn) / <alpha-value>)',
+          bad: 'hsl(var(--tone-bad) / <alpha-value>)',
+          info: 'hsl(var(--tone-info) / <alpha-value>)',
+        },
+        line: 'hsl(var(--line) / <alpha-value>)',
       },
       // 폰트 크기 4단계 램프(2026-09-09 대표 확정) — px 직접 지정(text-[Npx]) 금지, 이 네 토큰만 쓴다.
       // line-height는 건드리지 않는다(기존 text-[Npx]도 font-size만 바꿨음).
@@ -51,10 +59,13 @@ const config: Config = {
         display: ['34px', { letterSpacing: '-0.02em' }], // 페이지 타이틀·KPI 큰 숫자
       },
       // 소프트 UI 그림자 — 값은 globals.css 변수(라이트/다크 각각). 보더 대신 이걸로 면을 만든다.
+      // 2026-12-12 그림자 폐기(가든 현장 UI) — soft · soft-sm 은 이제 없음(none), inset 은 가는 테두리 한 줄.
+      // 그림자가 남는 곳은 떠 있는 것(하단 고정 버튼 · 시트 · 드롭다운 메뉴) 하나뿐: shadow-float.
       boxShadow: {
         soft: 'var(--shadow-soft)',
         'soft-sm': 'var(--shadow-soft-sm)',
         inset: 'var(--shadow-inset)',
+        float: 'var(--shadow-float)',
       },
       fontFamily: {
         sans: ['Freesentation', 'system-ui', 'sans-serif'],
@@ -70,6 +81,9 @@ const config: Config = {
         xl: '12px',
         '2xl': '12px',
         '3xl': '12px',
+        // 2026-12-12 D2-A: 면(요약 카드) 20 · 시트(아래에서 올라오는 창 · 모달) 26 · 누르는 것은 rounded-full.
+        surface: '20px',
+        sheet: '26px',
       },
     },
   },

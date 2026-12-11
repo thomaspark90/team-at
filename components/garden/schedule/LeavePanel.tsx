@@ -69,7 +69,7 @@ export default function LeavePanel({ staff, onWeekChanged }: { staff: Staff[]; o
         <input aria-label="사유" className="ta-input min-w-[140px] flex-1" placeholder="사유(선택)" value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} />
         <button type="submit" className="ta-btn" disabled={!form.staffId}>기록</button>
       </form>
-      {error && <p className="m-0 mt-2 text-body text-destructive">{error}</p>}
+      {error && <p className="m-0 mt-2 text-body ta-tone-bad">{error}</p>}
 
       <table className="mt-4 w-full border-collapse">
         <thead>

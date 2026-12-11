@@ -187,7 +187,7 @@ export default function NotifySettings({
 
       {/* 권한이 '차단'된 기기 — 사이트가 다시 물을 수 없으니 해제 방법 팝업으로 바로 연결 */}
       {denied && push !== 'unsupported' && push !== 'ios-browser' && (
-        <p className="mt-2 text-caption text-destructive">
+        <p className="mt-2 text-caption ta-tone-bad">
           알림 권한이 거부됐어요. 브라우저 설정에서 허용해주세요.{' '}
           <button
             onClick={() => setGuide('unblock')}
@@ -197,7 +197,7 @@ export default function NotifySettings({
           </button>
         </p>
       )}
-      {error && <p className="mt-2 text-caption text-destructive">{error}</p>}
+      {error && <p className="mt-2 text-caption ta-tone-bad">{error}</p>}
 
       {/* ---------- 푸시알림 안내 팝업 (setup = 최초 설정 / unblock = 차단 해제) ---------- */}
       {guide && (
@@ -294,7 +294,7 @@ export default function NotifySettings({
 
             <div className="mt-3 rounded-xl bg-muted/40 p-4">
               <h4 className="m-0 text-body font-medium">아이폰 / 아이패드</h4>
-              <p className="mt-1.5 text-body text-amber-600">
+              <p className="mt-1.5 text-body ta-tone-warn">
                 아이폰은 사파리 탭에서는 알림을 못 받아요. 꼭 홈 화면에 추가한 뒤 그 아이콘으로 열어야 해요.
               </p>
               <ol className="mt-2 flex list-decimal flex-col gap-1.5 pl-5 text-body">
@@ -326,7 +326,7 @@ export default function NotifySettings({
               </p>
             </div>
 
-            <div className="mt-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-body">
+            <div className="mt-3 rounded-xl border border-tone-warn bg-tone-warn/45 p-4 text-body">
               <p className="m-0 font-medium">잘 안 될 때</p>
               <ul className="mt-1.5 flex list-disc flex-col gap-1 pl-5">
                 <li>

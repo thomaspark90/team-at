@@ -84,7 +84,7 @@ export default function ChampionRecipes() {
 function SpecRow({ label, value }: { label: string; value: string | null }) {
   if (!value) return null;
   return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 13 }}>
+    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 12 }}>
       <span className="text-muted-foreground" style={{ flexShrink: 0 }}>{label}</span>
       <span className="tabular text-foreground" style={{ textAlign: 'right', minWidth: 0 }}>{value}</span>
     </div>

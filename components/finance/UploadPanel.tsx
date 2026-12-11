@@ -200,14 +200,14 @@ export default function UploadPanel({
           {brandLabel(brand)} 명의 통장의 거래내역 PDF 또는 엑셀(.xlsx/.xls/.csv)을 <b>여러 개 한 번에</b> 올려
           파싱·미리보기 후 저장해요. 엑셀은 AI가 양식과 무관하게 열을 읽어요. 같은 거래는 파일 안·파일 간·재업로드 모두
           자동으로 중복 제거되고, 거래는 각자 실제 날짜의 달로, 전부 <b>{brandLabel(brand)}</b> 회계로 들어가요.{' '}
-          <span className="text-amber-600 dark:text-amber-500">
+          <span className="ta-tone-warn ">
             단, 같은 기간을 PDF와 엑셀로 번갈아 올리면 중복을 걸러내지 못하니 계좌마다 한 가지 형식으로만 올려주세요.
             한 번에 올리는 파일들은 위에서 고른 같은 은행 것이어야 해요.
           </span>
           {sharedGardenNote && (
             <>
               {' '}
-              <span className="text-amber-600 dark:text-amber-500">
+              <span className="ta-tone-warn ">
                 통장은 가든 공용이라 지점이 자동으로 찍히지 않아요 — 지출 자료 분류에서 지점 지정·분할로 나눠주세요.
               </span>
             </>
@@ -222,7 +222,7 @@ export default function UploadPanel({
           <div className="text-body text-muted-foreground">
             {won(done.saved)}건 저장 (자동 분류 {won(done.autoClassified)}건) · 중복 {won(done.duplicates)}건 건너뜀
             {(done.blockedConfirmed ?? 0) > 0 && (
-              <span className="text-amber-600"> · 확정월 거래 {won(done.blockedConfirmed!)}건 제외(재오픈 후 업로드)</span>
+              <span className="ta-tone-warn"> · 확정월 거래 {won(done.blockedConfirmed!)}건 제외(재오픈 후 업로드)</span>
             )}
           </div>
         </div>
@@ -297,7 +297,7 @@ export default function UploadPanel({
           </button>
         </div>
 
-        {error && <div className="text-body text-destructive">⚠️ {error}</div>}
+        {error && <div className="text-body ta-tone-bad">⚠️ {error}</div>}
       </div>
 
       {/* 파일별 목록 — 선택 즉시 표시, 파싱·저장 진행 상태 겸용 */}
@@ -320,9 +320,9 @@ export default function UploadPanel({
               <span className="flex shrink-0 items-center gap-3">
                 {e.preview?.continuity && (
                   e.preview.continuity.breaks === 0 ? (
-                    <span className="text-caption text-emerald-600">잔액연속 ✓</span>
+                    <span className="text-caption ta-tone-ok">잔액연속 ✓</span>
                   ) : e.preview.continuity.reliable ? (
-                    <span className="text-caption text-destructive">⚠ 잔액 끊김 {e.preview.continuity.breaks}곳</span>
+                    <span className="text-caption ta-tone-bad">⚠ 잔액 끊김 {e.preview.continuity.breaks}곳</span>
                   ) : (
                     <span className="text-caption text-muted-foreground">잔액연속 판정불가</span>
                   )
@@ -332,7 +332,7 @@ export default function UploadPanel({
                 {e.status === 'ready' && e.preview && (
                   e.preview.fresh > 0 ? (
                     <span>
-                      <b className="text-emerald-600">신규 {won(e.preview.fresh)}건</b>
+                      <b className="ta-tone-ok">신규 {won(e.preview.fresh)}건</b>
                       {e.preview.duplicates > 0 && <span className="text-muted-foreground"> · 중복 {won(e.preview.duplicates)}</span>}
                     </span>
                   ) : (
@@ -341,9 +341,9 @@ export default function UploadPanel({
                 )}
                 {e.status === 'saving' && <span className="text-muted-foreground">저장 중…</span>}
                 {e.status === 'saved' && e.result && (
-                  <span className="text-emerald-600">✓ {won(e.result.saved)}건 저장</span>
+                  <span className="ta-tone-ok">✓ {won(e.result.saved)}건 저장</span>
                 )}
-                {e.status === 'error' && <span className="text-destructive">⚠ {e.error}</span>}
+                {e.status === 'error' && <span className="ta-tone-bad">⚠ {e.error}</span>}
                 {!loading && !saving && e.status !== 'saved' && e.status !== 'saving' && (
                   <button
                     onClick={() => setEntries((es) => es.filter((_, j) => j !== i))}
@@ -363,13 +363,13 @@ export default function UploadPanel({
       {ready.length > 0 && !done && (
         <>
           {boundaryGaps.length > 0 && (
-            <p className="m-0 text-body text-destructive">
+            <p className="m-0 text-body ta-tone-bad">
               ⚠ 파일 사이 잔액이 이어지지 않아요 — 그 사이 기간의 거래가 빠졌을 수 있어요: {boundaryGaps.join(', ')}.
               은행에서 빠진 기간을 다시 내려받아 함께 올려주세요.
             </p>
           )}
           {crossCount > 0 && (
-            <p className="m-0 text-body text-amber-600">
+            <p className="m-0 text-body ta-tone-warn">
               ⚠ 이 기간에 <b>다른 형식(PDF↔엑셀)</b>으로 올린 이력이 있어요. 형식이 다르면 중복이 걸러지지 않아
               같은 거래가 이중 저장될 수 있어요 — 같은 계좌 내역이면 저장 전에 업로드 이력을 확인하세요.
             </p>
@@ -457,6 +457,6 @@ function Th({ children, right }: { children: React.ReactNode; right?: boolean })
 }
 function Td({ children, right, mono, muted, pos }: { children: React.ReactNode; right?: boolean; mono?: boolean; muted?: boolean; pos?: boolean }) {
   return (
-    <td className={`whitespace-nowrap px-3 py-2 text-body ${right ? 'text-right' : 'text-left'} ${mono ? 'tabular' : ''} ${muted ? 'text-muted-foreground' : pos ? 'text-positive' : 'text-foreground'}`}>{children}</td>
+    <td className={`whitespace-nowrap px-3 py-2 text-body ${right ? 'text-right' : 'text-left'} ${mono ? 'tabular' : ''} ${muted ? 'text-muted-foreground' : pos ? 'ta-tone-ok' : 'text-foreground'}`}>{children}</td>
   );
 }

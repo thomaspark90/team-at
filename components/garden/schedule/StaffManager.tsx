@@ -98,7 +98,7 @@ export default function StaffManager() {
     return r.ok;
   };
 
-  if (!rows) return error ? <p className="m-0 text-body text-destructive">{error}</p> : <p className="m-0 text-body text-muted-foreground">불러오는 중…</p>;
+  if (!rows) return error ? <p className="m-0 text-body ta-tone-bad">{error}</p> : <p className="m-0 text-body text-muted-foreground">불러오는 중…</p>;
 
   const inStore = rows.filter((r) => store === 'all' || r.stores.includes(store));
   const list = inStore.filter((r) => status === 'all' || (status === 'active' ? r.active : !r.active));
@@ -155,7 +155,7 @@ export default function StaffManager() {
         </form>
       </div>
 
-      {error && <p className="m-0 text-body text-destructive">{error}</p>}
+      {error && <p className="m-0 text-body ta-tone-bad">{error}</p>}
 
       {(g === 'duty' || g === 'perm') &&
         (admin ? (
@@ -324,11 +324,11 @@ export default function StaffManager() {
                             if (e.target.value !== String(bal?.total ?? '')) saveTotal(s.id, e.target.value);
                           }}
                         />
-                        <span className={remaining != null && remaining < 0 ? 'text-destructive' : 'text-muted-foreground'}>/ {remaining ?? '–'}</span>
+                        <span className={remaining != null && remaining < 0 ? 'ta-tone-bad' : 'text-muted-foreground'}>/ {remaining ?? '–'}</span>
                         {bal && remaining != null && remaining > 0 && (() => {
                           const exp = leaveExpiry(bal.asOf);
                           const left = today ? Math.round((Date.parse(exp) - Date.parse(today)) / 86400000) : 999;
-                          return <span className={`whitespace-nowrap text-caption ${left <= 30 ? 'text-amber-600' : 'text-muted-foreground'}`} title="기준일로부터 1년">{exp.slice(2).replace(/-/g, '.')} 소멸{left <= 30 && left >= 0 ? ` D-${left}` : left < 0 ? ' 지남' : ''}</span>;
+                          return <span className={`whitespace-nowrap text-caption ${left <= 30 ? 'ta-tone-warn' : 'text-muted-foreground'}`} title="기준일로부터 1년">{exp.slice(2).replace(/-/g, '.')} 소멸{left <= 30 && left >= 0 ? ` D-${left}` : left < 0 ? ' 지남' : ''}</span>;
                         })()}
                       </span>
                       {stat && (
@@ -343,7 +343,7 @@ export default function StaffManager() {
                 </td>
                 <td className={`${hw} whitespace-nowrap px-3 py-2 tabular`}>
                   <span className="text-muted-foreground">{s.lastWorked ?? '–'}</span>
-                  {needsActiveCheck(s.active, s.lastWorked, today) && <span className="ml-2 text-caption text-amber-600">재직 확인</span>}
+                  {needsActiveCheck(s.active, s.lastWorked, today) && <span className="ml-2 text-caption ta-tone-warn">재직 확인</span>}
                 </td>
                 <td className={`${hb} px-3 py-2`}>
                   {/* 체크리스트 담당 판정의 기준. 이름이 같은 계정을 맨 위에 제안한다 */}

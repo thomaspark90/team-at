@@ -303,7 +303,7 @@ export default function GrindCalibrationCharts() {
                       onClick={() => applyFit(s.id)}
                       disabled={applying != null}
                       className="ta-btn"
-                      style={{ height: 28, paddingLeft: 10, paddingRight: 10, fontSize: 13 }}
+                      style={{ height: 28, paddingLeft: 10, paddingRight: 10, fontSize: 12 }}
                     >
                       {applying === s.id ? '적용 중…' : profileFit ? '이 측정으로 메쉬 기준 갱신' : '레시피 메쉬 기준에 적용'}
                     </button>
@@ -353,7 +353,7 @@ export default function GrindCalibrationCharts() {
               <XAxis type="number" dataKey="dial" name="다이얼" domain={[x0, x1]} tick={axisTick} stroke={AXIS} tickCount={Math.round((x1 - x0) * 2) + 1} />
               <YAxis type="number" dataKey="mean" name="평균 µm" domain={['dataMin - 60', 'dataMax + 60']} tick={axisTick} stroke={AXIS} tickFormatter={(v) => `${Math.round(v)}`} />
               <Tooltip content={<ScatterTip />} cursor={{ strokeDasharray: '3 3' }} />
-              <Legend wrapperStyle={{ fontSize: 13 }} />
+              <Legend wrapperStyle={{ fontSize: 12 }} />
               {(['yangjae', 'pangyo'] as StoreId[]).map((id) =>
                 fits[id] ? (
                   <ReferenceLine
@@ -451,7 +451,7 @@ export default function GrindCalibrationCharts() {
                     <XAxis dataKey="x" type="number" scale="log" domain={[200, 2000]} ticks={[200, 300, 450, 650, 950, 1400, 2000]} tick={axisTick} stroke={AXIS} tickFormatter={(v) => `${v}`} />
                     <YAxis tick={axisTick} stroke={AXIS} tickFormatter={(v) => `${v}%`} />
                     <Tooltip content={<CurveTip />} />
-                    <Legend wrapperStyle={{ fontSize: 13 }} />
+                    <Legend wrapperStyle={{ fontSize: 12 }} />
                     <Line type="monotone" dataKey="yangjae" name="양재천점" stroke={C.yangjae} strokeWidth={2} dot={false} />
                     <Line type="monotone" dataKey="pangyo" name="판교점" stroke={C.pangyo} strokeWidth={2} dot={false} />
                   </LineChart>

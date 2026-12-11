@@ -79,7 +79,7 @@ function RoastChart({ roast, label }: { roast: RoastKey; label: string }) {
             />
             <YAxis tick={axisTick} stroke={AXIS} tickFormatter={(v) => `${v}%`} />
             <Tooltip content={<ChartTooltip />} />
-            <Legend wrapperStyle={{ fontSize: 13 }} />
+            <Legend wrapperStyle={{ fontSize: 12 }} />
             <Line type="monotone" dataKey="yangjae" name="양재천점" stroke={C_YANGJAE} strokeWidth={2} dot={false} />
             <Line type="monotone" dataKey="pangyo" name="판교점" stroke={C_PANGYO} strokeWidth={2} dot={false} />
           </LineChart>

@@ -2,14 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Freesentation (freesentation.blog, OFL) — 셀프호스팅, 실사용 웨이트 400/500. 300 은 필터 커피 아카이브 인덱스의 레시피 숫자(.fc-index-val)에만(2026-11-29) */
-@font-face {
-  font-family: 'Freesentation';
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-  src: url('/fonts/Freesentation-3Light.woff2') format('woff2');
-}
+/* Freesentation (freesentation.blog, OFL) — 셀프호스팅, 웨이트 400/500 두 가지만(2026-12-12 D6-B: 300 폐기) */
 @font-face {
   font-family: 'Freesentation';
   font-weight: 400;
@@ -38,9 +31,9 @@
     color-scheme: light;
     --background: 0 0% 100%;
     --foreground: 0 0% 7%;
-    --card: 45 18% 96%;
+    --card: 40 11% 94.5%; /* 2026-12-12: 옅은 회색 면 = bg-muted/50 과 같은 색(요약 카드 하나에만) */
     --card-foreground: 240 10% 3.9%;
-    --popover: 45 18% 96%;
+    --popover: 0 0% 100%; /* 떠 있는 것(메뉴 · 시트)은 흰색 + shadow-float */
     --popover-foreground: 240 10% 3.9%;
     --primary: 240 5.9% 10%;
     --primary-foreground: 0 0% 98%;
@@ -53,16 +46,25 @@
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
     --number-colored: 140 100% 31%; /* #009e35 — 초록 숫자(양수/수입 강조용) */
-    --border: 45 5% 91%; /* 2026-09-09 소프트 UI: 남는 구분선은 한 톤 더 옅게 — 면(그림자)이 주 구획 수단 */
+    --border: 0 0% 91.8%; /* 2026-12-12: 옅은 선 #eaeaea 하나(가든 현장 UI, 구 --fc-line) */
+    --line: 0 0% 91.8%;
     --input: 240 5.9% 90%;
     --ring: 240 5.9% 10%;
 
     /* 소프트 UI(뉴모피즘) 그림자 — 2026-09-09 대표 결정. 흰 바탕 유지, 패널은 바탕과 같은 색이고
        아주 연한 그림자 두 개(우하단 어둡게·좌상단 밝게)로만 떠 보인다. 보더는 쓰지 않는다.
        흰 바탕에선 밝은 쪽이 거의 안 보이지만 회색 배경(bg-muted 등) 위에선 살아난다. */
-    --shadow-soft: 6px 6px 16px hsl(45 8% 78% / 0.42), -6px -6px 16px hsl(0 0% 100% / 0.9);
-    --shadow-soft-sm: 3px 3px 8px hsl(45 8% 78% / 0.38), -3px -3px 8px hsl(0 0% 100% / 0.9);
-    --shadow-inset: inset 3px 3px 6px hsl(45 8% 78% / 0.42), inset -3px -3px 6px hsl(0 0% 100% / 0.9);
+    /* 2026-12-12 그림자 폐기(가든 현장 UI 디자인 시스템 — docs/DESIGN_GARDEN_FIELD.md). 면은 옅은 회색, 구분은 선과 여백.
+       soft · soft-sm 은 none, inset(눌린 칸 · 빈 체크 원)은 가는 테두리 한 줄. 떠 있는 것만 shadow-float. */
+    --shadow-soft: none;
+    --shadow-soft-sm: none;
+    --shadow-inset: inset 0 0 0 1px hsl(0 0% 7% / 0.2);
+    --shadow-float: 0 0 0 1px hsl(0 0% 0% / 0.04), 0 2px 6px hsl(0 0% 0% / 0.08), 0 12px 32px hsl(0 0% 0% / 0.12);
+    /* 파스텔 상태색(D5-B) — 면에만 칠하고 글자는 늘 검정. 진행 막대(progressTone)와 같은 계열 */
+    --tone-ok: 158 48% 78%;
+    --tone-warn: 42 86% 80%;
+    --tone-bad: 8 84% 86%;
+    --tone-info: 210 60% 88%;
     /* radius: 전 스케일 10px 통일(2026-08-01) — tailwind.config borderRadius와 동기 유지 */
     --radius-sm: 10px;
     --radius-md: 10px;
@@ -112,12 +114,18 @@
     --destructive-foreground: 0 0% 100%;
     --number-colored: 140 100% 31%; /* #009e35 */
     --border: 0 0% 13%;
+    --line: 0 0% 16%;
     --input: 0 0% 11%;
     --ring: 240 4.9% 83.9%;
 
-    --shadow-soft: 6px 6px 16px hsl(0 0% 0% / 0.55), -6px -6px 16px hsl(0 0% 100% / 0.035);
-    --shadow-soft-sm: 3px 3px 8px hsl(0 0% 0% / 0.5), -3px -3px 8px hsl(0 0% 100% / 0.035);
-    --shadow-inset: inset 3px 3px 6px hsl(0 0% 0% / 0.55), inset -3px -3px 6px hsl(0 0% 100% / 0.035);
+    --shadow-soft: none;
+    --shadow-soft-sm: none;
+    --shadow-inset: inset 0 0 0 1px hsl(0 0% 100% / 0.22);
+    --shadow-float: 0 0 0 1px hsl(0 0% 100% / 0.08), 0 12px 32px hsl(0 0% 0% / 0.6);
+    --tone-ok: 158 30% 30%;
+    --tone-warn: 42 45% 32%;
+    --tone-bad: 8 45% 34%;
+    --tone-info: 210 35% 32%;
 
     --chart-grid-stroke: #1d1d1d;
     --chart-axis-text: #666666;
@@ -180,22 +188,89 @@
  * 플로팅 패널이나 화면 중앙 독립형 단일 카드(/install, /s/[token] 등)에만 사용.
  */
 @layer components {
+  /* 2026-12-12 가든 현장 UI 디자인 시스템(docs/DESIGN_GARDEN_FIELD.md) — 앱 전체 적용.
+     ta-card = 떠 있는 것(모달 · 팝오버 · 화면 가운데 단독 카드). 흰 면 + 시트 반경 26 + shadow-float. */
   .ta-card {
-    @apply rounded-md bg-background p-6 shadow-soft;
+    @apply rounded-sheet bg-background p-6 shadow-float;
   }
-  /* 소프트 UI 패널 — 페이지 안 정보 덩어리 하나. 보더 없이 그림자로만 뜬다(DESIGN_SYSTEM §1 Surface, not border). */
+  /* 묶음(D1 · D3) — 면 · 그림자 없이 위에 진한 괘선 하나. 아카이브 국가 묶음(.fc-index-sec)과 같은 선. */
   .ta-panel {
-    @apply rounded-md bg-background p-5 shadow-soft;
+    @apply border-t border-foreground pt-4;
   }
-  /* 세그먼트 컨트롤 — 파인 트랙 위에 떠 있는 선택 칩. 브랜드·지점·기간 전환용. */
+  /* 요약 면(D1) — 화면 맨 위 요약 하나에만. 옅은 회색 면 + 반경 20, 테두리 · 그림자 없음. */
+  .ta-surface {
+    @apply rounded-surface bg-muted/50 px-5 py-5;
+  }
+  /* 고르는 컨트롤(D4) — 알약: 글자만 늘어놓고 고른 것에 가는 테두리. 같은 목록을 다르게 보기 · 값 하나 고르기용.
+     (구 세그먼트 트랙 — 클래스 이름은 그대로 두고 모양만 알약으로) */
   .ta-seg {
-    @apply inline-flex items-center gap-0.5 rounded-md bg-background p-1 shadow-inset;
+    @apply -ml-1 inline-flex flex-wrap items-center gap-0.5;
   }
   .ta-seg-item {
-    @apply whitespace-nowrap rounded-md px-3 py-1 text-body text-muted-foreground transition-colors hover:text-foreground;
+    @apply inline-flex h-9 items-center whitespace-nowrap rounded-full px-4 text-body text-muted-foreground transition-colors hover:text-foreground;
   }
   .ta-seg-on {
-    @apply bg-background font-medium text-foreground shadow-soft-sm;
+    @apply text-foreground ring-1 ring-inset ring-foreground;
+  }
+  /* 밑줄 탭(D4) — 내용을 넘기는 탭(파트 · 국가 · 지점). 고른 것에 1px 밑줄 */
+  .ta-utabs {
+    @apply flex gap-5 overflow-x-auto whitespace-nowrap [scrollbar-width:none];
+  }
+  .ta-utab {
+    @apply inline-flex min-h-10 items-center border-b border-transparent py-1 text-body text-muted-foreground transition-colors hover:text-foreground;
+  }
+  .ta-utab-on {
+    @apply border-foreground text-foreground;
+  }
+  /* 파스텔 상태(D5-B) — 글자는 늘 검정, 상태는 파스텔 모양으로.
+     span(글 안의 짧은 말 · 숫자) = 형광펜 칸, 그 밖(블록 · 표 칸 · 버튼) = 글자 앞 작은 파스텔 점. */
+  .ta-tone-ok,
+  .ta-tone-warn,
+  .ta-tone-bad,
+  .ta-tone-info {
+    @apply text-foreground;
+    --tone: var(--tone-ok);
+  }
+  .ta-tone-warn {
+    --tone: var(--tone-warn);
+  }
+  .ta-tone-bad {
+    --tone: var(--tone-bad);
+  }
+  .ta-tone-info {
+    --tone: var(--tone-info);
+  }
+  :is(.ta-tone-ok, .ta-tone-warn, .ta-tone-bad, .ta-tone-info):not(span):not(:empty)::before {
+    content: '';
+    display: inline-block;
+    width: 0.5em;
+    height: 0.5em;
+    margin-right: 0.4em;
+    border-radius: 999px;
+    background: hsl(var(--tone));
+    vertical-align: 0.08em;
+  }
+  span:is(.ta-tone-ok, .ta-tone-warn, .ta-tone-bad, .ta-tone-info) {
+    border-radius: 6px;
+    padding: 0 0.3em;
+    background: hsl(var(--tone) / 0.85);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  /* 상태 점 — 글자 앞 작은 파스텔 동그라미 */
+  .ta-dot-ok,
+  .ta-dot-warn,
+  .ta-dot-bad {
+    @apply inline-block h-2 w-2 shrink-0 rounded-full;
+  }
+  .ta-dot-ok {
+    @apply bg-tone-ok;
+  }
+  .ta-dot-warn {
+    @apply bg-tone-warn;
+  }
+  .ta-dot-bad {
+    @apply bg-tone-bad;
   }
   /* 설명문·안내문 폭 — 컨테이너가 1400 이라 문단은 따로 72자에서 접는다(2026-09-10) */
   .ta-prose {
@@ -204,21 +279,37 @@
   .ta-label {
     @apply mb-3 block text-caption uppercase tracking-[0.06em] text-muted-foreground;
   }
+  /* 입력 칸 — 상자 없이 밑줄 하나(시트 입력과 같은 결). 포커스 때 밑줄이 진해진다 */
   .ta-input {
-    @apply h-9 rounded-md border border-transparent bg-background px-3 text-body text-foreground shadow-inset outline-none transition-colors placeholder:text-muted-foreground focus:border-ring;
+    @apply h-10 rounded-none border-0 border-b border-foreground/25 bg-transparent px-0.5 text-body text-foreground outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-foreground;
   }
+  textarea.ta-input {
+    @apply h-auto py-2;
+  }
+  /* 버튼 — 누르는 것은 알약(D2). 보조 버튼은 가는 테두리 알약, 주 버튼은 검은 알약(화면당 하나 — 되도록 하단 고정 Dock) */
   .ta-btn {
-    @apply inline-flex h-9 items-center justify-center gap-2 rounded-md bg-background px-4 text-body text-foreground shadow-soft-sm transition-shadow hover:shadow-soft active:shadow-inset disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none;
+    @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-transparent px-5 text-body text-foreground ring-1 ring-inset ring-foreground/20 transition-colors hover:ring-foreground/60 active:bg-foreground/5 disabled:cursor-not-allowed disabled:opacity-40;
   }
   .ta-btn-primary {
-    @apply inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-4 text-body text-primary-foreground shadow-soft-sm transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-primary px-5 text-body font-medium text-primary-foreground transition-opacity hover:opacity-90 active:opacity-80 disabled:cursor-not-allowed disabled:opacity-40;
   }
-  /* 에러 문구 공통색 — 컴포넌트별 하드코딩(#c0392b·text-red-500 등) 대체, 다크에서 한 단계 밝게 */
+  /* 에러 문구 — 파스텔(D5-B): 옅은 분홍 칸 + 검은 글자 */
   .ta-error {
-    color: hsl(0 72% 45%);
+    @apply rounded-md bg-tone-bad/70 px-3 py-2 text-foreground;
   }
-  .dark .ta-error {
-    color: hsl(0 84% 68%);
+  /* 하단 고정 행동(D7-A) — 화면의 주 행동 하나를 화면 아래 가운데 검은 알약으로. 보조는 흰 알약(.ta-fab-sub). */
+  .ta-dock {
+    @apply fixed left-1/2 z-40 flex -translate-x-1/2 gap-2.5;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+  .ta-dock:empty {
+    display: none;
+  }
+  .ta-fab {
+    @apply inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-primary px-6 text-body font-medium text-primary-foreground shadow-float transition-transform hover:-translate-y-0.5 active:scale-[0.98] disabled:translate-y-0 disabled:cursor-default disabled:opacity-55;
+  }
+  .ta-fab-sub {
+    @apply inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-background px-6 text-body text-foreground shadow-float transition-transform hover:-translate-y-0.5 active:scale-[0.98];
   }
 }
 
@@ -238,10 +329,10 @@ select option {
 select.ta-input {
   appearance: none;
   -webkit-appearance: none;
-  padding-right: 36px;
+  padding-right: 24px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right 14px center;
+  background-position: right 2px center;
   background-size: 14px 14px;
 }
 
@@ -268,8 +359,9 @@ select.ta-input {
   --fc-line: #eaeaea;
   --fc-shade: hsl(0 0% 0% / 0.055);
   --fc-shade-strong: hsl(0 0% 0% / 0.1);
-  --fc-lift: 0 0 0 1px var(--fc-line), 0 1px 2px hsl(0 0% 0% / 0.03), 0 4px 14px hsl(0 0% 0% / 0.04);
-  --fc-lift-strong: 0 1px 2px hsl(0 0% 0% / 0.08), 0 4px 16px hsl(0 0% 0% / 0.13);
+  /* 2026-12-12 그림자 폐기 — 떠 보이던 칸은 가는 선 한 줄, 추천 칸은 진한 선 한 줄 */
+  --fc-lift: 0 0 0 1px var(--fc-line);
+  --fc-lift-strong: 0 0 0 1px hsl(var(--foreground));
   /* 펼친 원두의 상세 칸(음영 서랍) 바탕 — 흰 원두 칸과 색으로 갈린다 (2026-11-27 대표 결정 2안 #fafaf9) */
   --fc-drawer: #fafaf9;
   --fc-drawer-inset: hsl(0 0% 0% / 0.11);
@@ -280,8 +372,8 @@ select.ta-input {
   --fc-line: hsl(0 0% 100% / 0.1);
   --fc-shade: hsl(0 0% 100% / 0.06);
   --fc-shade-strong: hsl(0 0% 100% / 0.14);
-  --fc-lift: 0 0 0 1px hsl(0 0% 100% / 0.05), 0 6px 22px hsl(0 0% 0% / 0.5);
-  --fc-lift-strong: 0 0 0 1px hsl(0 0% 100% / 0.16), 0 4px 16px hsl(0 0% 0% / 0.6);
+  --fc-lift: 0 0 0 1px hsl(0 0% 100% / 0.1);
+  --fc-lift-strong: 0 0 0 1px hsl(0 0% 100% / 0.7);
 }
 /* 위쪽 1px 실선 — 줄·블록 사이 구분 (배경으로 그려 높이·표 레이아웃을 건드리지 않는다. 클래스 이름은 음영 시절 그대로) */
 .fc-shade-t {
@@ -291,7 +383,7 @@ select.ta-input {
 .fc-lift {
   background-color: hsl(var(--background));
   box-shadow: var(--fc-lift);
-  border-radius: 14px;
+  border-radius: 20px;
 }
 /* 글자 버튼 — 선택된 것만 진하게 */
 .fc-txt {
@@ -343,7 +435,7 @@ select.ta-input {
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
-  box-shadow: 0 2px 6px hsl(0 0% 0% / 0.16), 0 10px 28px hsl(0 0% 0% / 0.2);
+  box-shadow: var(--shadow-float);
   transition: transform 0.15s;
 }
 .fc-fab:hover {
@@ -358,7 +450,8 @@ select.ta-input {
   transform: none;
 }
 /* 고정 버튼이 있는 화면에서는 하단 알림(Toast)을 버튼 위로 올린다 */
-body:has(.fc-fab) .ta-toasts {
+body:has(.fc-fab) .ta-toasts,
+body:has(.ta-fab) .ta-toasts {
   bottom: calc(84px + env(safe-area-inset-bottom, 0px));
 }
 /* 필터커피 맨 윗줄(2026-11-25 대표 결정 시안 B) — 선택(지점)은 굵은 밑줄 탭, 이동(도구)은 진한 글자 + 「→」.
@@ -493,12 +586,12 @@ button.fc-need:hover {
   height: 46px;
   padding: 0 14px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 999px;
   cursor: pointer;
   line-height: 1.25;
   background: hsl(var(--background));
   color: hsl(var(--muted-foreground));
-  box-shadow: 0 1px 2px hsl(0 0% 0% / 0.05), 0 2px 10px hsl(0 0% 0% / 0.06);
+  box-shadow: var(--fc-lift);
 }
 .fc-pick small {
   font-size: 12px;
@@ -752,7 +845,7 @@ button.fc-need:hover {
   margin-left: 0;
 }
 .fc-index-val {
-  font-weight: 300; /* 원두명(400)보다 한 단계 가볍게 */
+  /* 2026-12-12 D6-B: 굵기 300 폐기 — 400 하나로(숫자는 회색 대신 본문색 그대로) */
   white-space: nowrap;
 }
 /* 값 칸 — 도징량 | 총 추출량 | 온도 | Mesh | 시간 | 기타. 칸 사이는 왼쪽 여백으로 띄운다(첫 칸은 HOT·ICE 바로 옆) */
@@ -1011,7 +1104,7 @@ button.fc-need:hover {
   font-family: inherit;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 0 0 1px var(--fc-line), var(--fc-lift-strong);
+  box-shadow: var(--shadow-float);
   transition: transform 0.15s;
 }
 .fc-fab-sub:hover {

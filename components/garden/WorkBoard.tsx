@@ -114,7 +114,7 @@ function Card({ card, onReceive }: { card: BoardCard; onReceive: (c: BoardCard) 
               <span
                 style={{
                   width: 18, height: 18, borderRadius: 999, display: 'grid', placeItems: 'center',
-                  fontSize: 11, background: 'hsl(var(--foreground))', color: 'hsl(var(--background))',
+                  fontSize: 12, background: 'hsl(var(--foreground))', color: 'hsl(var(--background))',
                 }}
               >
                 나
@@ -126,7 +126,7 @@ function Card({ card, onReceive }: { card: BoardCard; onReceive: (c: BoardCard) 
               <span
                 style={{
                   width: 18, height: 18, borderRadius: 999, display: 'grid', placeItems: 'center',
-                  fontSize: 11, background: 'hsl(var(--muted-foreground))', color: 'hsl(var(--background))',
+                  fontSize: 12, background: 'hsl(var(--muted-foreground))', color: 'hsl(var(--background))',
                 }}
               >
                 {initials(card.assignees[0])}
@@ -146,7 +146,7 @@ function Card({ card, onReceive }: { card: BoardCard; onReceive: (c: BoardCard) 
               type="button"
               onClick={() => onReceive(card)}
               className={card.mine ? 'ta-btn-primary' : 'ta-btn'}
-              style={{ height: 28, paddingLeft: 10, paddingRight: 10, fontSize: 13, display: 'inline-flex', alignItems: 'center' }}
+              style={{ height: 28, paddingLeft: 10, paddingRight: 10, fontSize: 12, display: 'inline-flex', alignItems: 'center' }}
             >
               {card.actionLabel}
             </button>
@@ -155,7 +155,7 @@ function Card({ card, onReceive }: { card: BoardCard; onReceive: (c: BoardCard) 
           <Link
             href={card.href}
             className={card.mine ? 'ta-btn-primary' : 'ta-btn'}
-            style={{ height: 28, paddingLeft: 10, paddingRight: 10, fontSize: 13, display: 'inline-flex', alignItems: 'center' }}
+            style={{ height: 28, paddingLeft: 10, paddingRight: 10, fontSize: 12, display: 'inline-flex', alignItems: 'center' }}
           >
             {card.actionLabel}
           </Link>

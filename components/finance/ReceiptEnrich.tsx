@@ -100,7 +100,7 @@ export default function ReceiptEnrich() {
         </button>
       </div>
 
-      {error && <div className="text-body text-destructive">⚠️ {error}</div>}
+      {error && <div className="text-body ta-tone-bad">⚠️ {error}</div>}
 
       {done && (
         <div className="rounded-md bg-muted p-4 text-body">
@@ -119,7 +119,7 @@ export default function ReceiptEnrich() {
             <span className="rounded-md border border-border px-3 py-1.5">전표 품목 <b>{preview.totalItems}</b></span>
             <span className="rounded-md border border-border px-3 py-1.5">결제(승인) <b>{preview.groups}</b>건</span>
             <span className="rounded-md border border-border px-3 py-1.5">
-              카드 매칭 <b className={preview.matched ? 'text-positive' : 'text-muted-foreground'}>{preview.matched}</b>건
+              카드 매칭 <b className={preview.matched ? 'ta-tone-ok' : 'text-muted-foreground'}>{preview.matched}</b>건
             </span>
           </div>
           {preview.matched === 0 && (
@@ -147,7 +147,7 @@ export default function ReceiptEnrich() {
                         <Td>
                           {idx === 0 &&
                             (g.matched ? (
-                              <span className="text-positive">✓ {won(g.matched.amount)}{g.matched.amount !== g.sum ? ' ⚠️금액상이' : ''}</span>
+                              <span className="ta-tone-ok">✓ {won(g.matched.amount)}{g.matched.amount !== g.sum ? ' ⚠️금액상이' : ''}</span>
                             ) : (
                               <span className="text-muted-foreground">미매칭</span>
                             ))}

@@ -126,7 +126,7 @@ export default function CardReconcile({ brand = 'garden' }: { brand?: Brand }) {
             {loading ? '업로드 중…' : '업로드'}
           </button>
         </div>
-        {error && <div className="text-body text-destructive">⚠️ {error}</div>}
+        {error && <div className="text-body ta-tone-bad">⚠️ {error}</div>}
       </div>
 
       {/* 정산(B안): 스트립 + 내역 미리보기 */}
@@ -162,7 +162,7 @@ export default function CardReconcile({ brand = 'garden' }: { brand?: Brand }) {
             <div>
               {cand ? (
                 Math.abs(diff) < 1 ? (
-                  <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2.5 py-1 text-caption font-medium text-positive">✅ 일치 · 차액 ₩0</span>
+                  <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2.5 py-1 text-caption font-medium ta-tone-ok">✅ 일치 · 차액 ₩0</span>
                 ) : (
                   <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2.5 py-1 text-caption font-medium text-foreground">⚠️ 차액 {won(Math.abs(diff))}</span>
                 )
@@ -197,7 +197,7 @@ export default function CardReconcile({ brand = 'garden' }: { brand?: Brand }) {
                       {t.isInstallment && <span className="ml-1.5 rounded-sm bg-accent px-1.5 py-0.5 text-caption font-medium text-muted-foreground">할부</span>}
                     </Td>
                     <Td right mono>
-                      {t.amountIn > 0 ? <span className="text-positive">+{won(t.amountIn).replace('₩', '')} 환불</span> : `-${won(t.amountOut).replace('₩', '')}`}
+                      {t.amountIn > 0 ? <span className="ta-tone-ok">+{won(t.amountIn).replace('₩', '')} 환불</span> : `-${won(t.amountOut).replace('₩', '')}`}
                     </Td>
                     <Td mono muted>{t.normalizedKey}</Td>
                   </tr>

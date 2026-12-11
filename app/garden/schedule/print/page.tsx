@@ -49,7 +49,7 @@ export default function SchedulePrintPage() {
           ))}
         </tbody>
       </table>
-      {!week.published && <p className="mt-3 text-caption text-amber-600">아직 배포되지 않은 계획입니다.</p>}
+      {!week.published && <p className="mt-3 text-caption ta-tone-warn">아직 배포되지 않은 계획입니다.</p>}
     </main>
   );
 }

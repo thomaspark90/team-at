@@ -42,14 +42,14 @@ export default function SwapRequests({ staff, onChanged }: { staff: Staff[]; onC
           <button type="button" className="ta-btn" disabled={busy} onClick={() => act(r.id, 'reject')}>반려</button>
         </span>
       ) : (
-        <span className={`ml-auto text-caption ${r.status === 'approved' ? 'text-emerald-600' : 'text-muted-foreground'}`}>{r.status === 'approved' ? '승인' : '반려'}{r.decidedAt && ` · ${r.decidedAt.slice(5, 10).replace('-', '/')}`}</span>
+        <span className={`ml-auto text-caption ${r.status === 'approved' ? 'ta-tone-ok' : 'text-muted-foreground'}`}>{r.status === 'approved' ? '승인' : '반려'}{r.decidedAt && ` · ${r.decidedAt.slice(5, 10).replace('-', '/')}`}</span>
       )}
     </li>
   );
   return (
     <div>
       <p className="m-0 text-caption text-muted-foreground">직원 링크에서 보낸 요청. 승인하면 그날 계획 근무의 사람이 바뀌고, 배포된 주면 '다시 배포'가 필요합니다.</p>
-      {error && <p className="m-0 mt-2 text-body text-destructive">{error}</p>}
+      {error && <p className="m-0 mt-2 text-body ta-tone-bad">{error}</p>}
       <ul className="m-0 mt-2 list-none divide-y divide-border p-0">
         {pending.length === 0 && <li className="py-2 text-body text-muted-foreground">대기 중인 요청이 없습니다.</li>}
         {pending.map(row)}

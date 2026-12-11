@@ -62,7 +62,7 @@ export default function RulesManager({ catNames }: { catNames: Record<number, st
     setBusy(null);
   }
 
-  if (error) return <p className="text-body text-destructive">⚠️ {error}</p>;
+  if (error) return <p className="text-body ta-tone-bad">⚠️ {error}</p>;
   if (!rules) return <p className="text-body text-muted-foreground">불러오는 중…</p>;
 
   return (

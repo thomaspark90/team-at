@@ -56,7 +56,7 @@ function Line({
       </td>
       <td
         className={`py-1 text-right tabular-nums ${
-          bold ? 'font-medium text-foreground' : warn ? 'text-amber-600 dark:text-amber-500' : 'text-foreground/90'
+          bold ? 'font-medium text-foreground' : warn ? 'ta-tone-warn ' : 'text-foreground/90'
         }`}
       >
         {won(amount)}
@@ -96,7 +96,7 @@ export default function ClosePnlDrilldown({ ym, unitId, colSpan }: { ym: string;
       <td />
       <td colSpan={colSpan - 1} className="px-3 py-3">
         {error ? (
-          <span className="text-caption text-destructive">{error}</span>
+          <span className="text-caption ta-tone-bad">{error}</span>
         ) : !data ? (
           <span className="text-caption text-muted-foreground">관리손익 불러오는 중…</span>
         ) : (
@@ -108,7 +108,7 @@ export default function ClosePnlDrilldown({ ym, unitId, colSpan }: { ym: string;
               </Link>
             </div>
             {data.sales.gross === 0 && (
-              <p className="mb-1.5 mt-0 text-caption text-amber-600">
+              <p className="mb-1.5 mt-0 text-caption ta-tone-warn">
                 이 달 POS 매출이 없어(미업로드) 지출만 잡혀요 — 영업이익이 실제보다 낮게 보여요.
               </p>
             )}

@@ -64,7 +64,7 @@ export default function ArchiveIndex({
   return (
     <div className="fc-index">
       <div className="fc-index-sec fc-index-head">
-        <div className="text-body font-semibold">Index</div>
+        <div className="text-body font-medium">Index</div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}>
           <p className="text-body" style={{ margin: 0, maxWidth: 420, lineHeight: 1.45, wordBreak: 'keep-all' }}>
             원두 <span className="tabular">{total}</span>종의 레시피 — 판매 중 · 대기 중 · 품절 모두. 국가 가나다순, 국가 안에서는 최근 수정순, {storeLabel} 기준.
@@ -87,7 +87,7 @@ export default function ArchiveIndex({
 
       {sections.map(({ country, groups }, i) => (
         <section key={country} className="fc-index-sec">
-          <h2 className="text-body font-semibold" style={{ margin: 0, display: 'flex', gap: 10, alignItems: 'baseline' }}>
+          <h2 className="text-body font-medium" style={{ margin: 0, display: 'flex', gap: 10, alignItems: 'baseline' }}>
             <span className="tabular">{i + 1}</span>
             <span style={{ wordBreak: 'keep-all' }}>{country}</span>
           </h2>

@@ -43,7 +43,7 @@ export default function MonthlyReport() {
         <Link href="/garden/schedule/staff" className="ml-auto text-caption text-muted-foreground">시급은 직원 명부에서 ›</Link>
       </div>
       <section className="ta-panel">
-        {error && <p className="m-0 text-body text-destructive">{error}</p>}
+        {error && <p className="m-0 text-body ta-tone-bad">{error}</p>}
         {rows === null && !error && <p className="m-0 text-body text-muted-foreground">불러오는 중…</p>}
         {rows?.length === 0 && <p className="m-0 text-body text-muted-foreground">이 달 기록이 없습니다.</p>}
         {rows && rows.length > 0 && (

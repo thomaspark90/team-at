@@ -103,7 +103,7 @@ export default function HourlyStrip({
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="m-0 text-title">
           시간대별 인원
-          {leadWarn && noLeadCells > 0 && <span className="ml-3 text-caption font-normal text-amber-600" title="책임 태그(매니저 등)를 가진 사람이 아무도 없는 시간대">책임자 없는 시간대 {noLeadCells}</span>}
+          {leadWarn && noLeadCells > 0 && <span className="ml-3 text-caption font-normal ta-tone-warn" title="책임 태그(매니저 등)를 가진 사람이 아무도 없는 시간대">책임자 없는 시간대 {noLeadCells}</span>}
         </h2>
         <div className="flex flex-wrap items-center gap-4">
           {showRoles && (
@@ -140,7 +140,7 @@ export default function HourlyStrip({
               <tr key={d} className="border-t border-border">
                 <td className="py-2 pr-2 align-top text-caption tabular text-foreground">{fmtMd(d)}</td>
                 {cells.map((c, i) => (
-                  <td key={i} className={`px-1 py-2 align-top whitespace-nowrap ${c.noLead ? 'bg-amber-500/10' : ''}`} title={c.ids.length ? `${HOURS[i]}시 ${c.ids.length}명${c.noLead ? ' · 책임자 없음' : ''}` : undefined}>
+                  <td key={i} className={`px-1 py-2 align-top whitespace-nowrap ${c.noLead ? 'bg-tone-warn/45' : ''}`} title={c.ids.length ? `${HOURS[i]}시 ${c.ids.length}명${c.noLead ? ' · 책임자 없음' : ''}` : undefined}>
                     {c.ids.length > 0 && (
                       <>
                         <div className="text-caption font-medium tabular">{c.ids.length}명</div>

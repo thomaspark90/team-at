@@ -248,7 +248,7 @@ export default function GardenService({
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
             <p className="ta-label">{embedded ? '원두' : '원두 정보 입력'}</p>
             {/* 원두봉투 촬영 → AI 인식으로 원두명·로스팅사·용량 자동 기입 (영수증 인식과 동일 패턴) */}
-            <label className={embedded ? 'fc-txt text-body' : 'ta-btn'} style={embedded ? { cursor: 'pointer' } : { height: 30, paddingLeft: 10, paddingRight: 10, fontSize: 13, cursor: 'pointer' }}>
+            <label className={embedded ? 'fc-txt text-body' : 'ta-btn'} style={embedded ? { cursor: 'pointer' } : { height: 30, paddingLeft: 10, paddingRight: 10, fontSize: 12, cursor: 'pointer' }}>
               {scanning ? '인식 중…' : embedded ? '원두봉투 스캔' : '📷 원두봉투 스캔'}
               <input
                 type="file"
@@ -608,7 +608,7 @@ export default function GardenService({
                             <span className="tabular text-muted-foreground" style={{ flexShrink: 0 }}>
                               원가 {won(rec.purchasePrice)}
                               {/* VAT 포함가로 입력한 기록만 표시 — 무표시 = 별도(구 기록 포함) */}
-                              {rec.settings?.vatIncluded && <span style={{ fontSize: 11 }}>·VAT포함</span>}
+                              {rec.settings?.vatIncluded && <span style={{ fontSize: 12 }}>·VAT포함</span>}
                             </span>
                             <span className="tabular text-foreground" style={{ flexShrink: 0 }}>
                               재료비 {won(cost)}
@@ -633,7 +633,7 @@ export default function GardenService({
                           <a
                             href={`/garden/beancard?recordId=${rec.id}`}
                             className="text-muted-foreground hover:text-foreground"
-                            style={{ fontSize: 11, flexShrink: 0, textDecoration: 'none' }}
+                            style={{ fontSize: 12, flexShrink: 0, textDecoration: 'none' }}
                             title="원두카드 인쇄 (A4 3×3)"
                           >
                             카드
@@ -641,7 +641,7 @@ export default function GardenService({
                           <button
                             onClick={() => deletePurchase(rec.id)}
                             className="gs-del text-muted-foreground hover:text-foreground"
-                            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 13, padding: 6, margin: -6 }}
+                            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, padding: 6, margin: -6 }}
                           >
                             ×
                           </button>
@@ -723,7 +723,7 @@ function PickOrType({
           onChange('');
         }}
         className="ta-btn"
-        style={{ height: 'auto', paddingLeft: 10, paddingRight: 10, fontSize: 13, flexShrink: 0 }}
+        style={{ height: 'auto', paddingLeft: 10, paddingRight: 10, fontSize: 12, flexShrink: 0 }}
       >
         목록에서 선택
       </button>

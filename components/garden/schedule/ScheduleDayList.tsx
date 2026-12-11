@@ -33,7 +33,7 @@ export default function ScheduleDayList({
           <section key={d}>
             <h2 className="m-0 mb-2 text-body font-medium">
               {fmtMd(d)}
-              {d === today && <span className="ml-2 text-caption text-emerald-600">오늘</span>}
+              {d === today && <span className="ml-2 text-caption ta-tone-ok">오늘</span>}
             </h2>
             {rows.length ? (
               <ul className="m-0 list-none space-y-1 p-0">
@@ -42,7 +42,7 @@ export default function ScheduleDayList({
                     <span className="tabular w-[64px] shrink-0 text-muted-foreground">{time}</span>
                     <span>
                       {g.names.map((n, i) => (
-                        <span key={i} className={n.changed ? 'font-medium text-amber-600' : ''}>{i > 0 && ', '}{n.name}</span>
+                        <span key={i} className={n.changed ? 'font-medium ta-tone-warn' : ''}>{i > 0 && ', '}{n.name}</span>
                       ))}
                     </span>
                   </li>

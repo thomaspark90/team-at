@@ -14,7 +14,7 @@ function SweepChart({ sweep }: { sweep: TempSweep }) {
         <YAxis domain={sweep.domain} ticks={sweep.ticks} tickFormatter={(v) => `${v}%`} tick={axisTick} stroke={GRID} width={44} />
         <Tooltip content={<ValueTip heading={(l) => `${l} °C`} digits={2} unit="%" />} cursor={{ stroke: 'var(--chart-axis-text)', strokeWidth: 1 }} />
         <Line dataKey="v" name={sweep.unit} stroke={sweep.color} strokeWidth={2} dot={{ r: 3, fill: sweep.color, strokeWidth: 0 }} isAnimationActive={false}>
-          <LabelList dataKey="v" position="top" offset={8} fontSize={11} fill="var(--chart-axis-text)" formatter={(v: unknown) => Number(v).toFixed(2)} />
+          <LabelList dataKey="v" position="top" offset={8} fontSize={12} fill="var(--chart-axis-text)" formatter={(v: unknown) => Number(v).toFixed(2)} />
         </Line>
       </LineChart>
     </ResponsiveContainer>

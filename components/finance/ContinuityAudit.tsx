@@ -69,7 +69,7 @@ export default function ContinuityAudit({ brand }: { brand: Brand }) {
       <button onClick={run} disabled={loading} className="ta-btn-primary text-body">
         {loading ? '검사 중…' : results ? '다시 검사' : '전체 기간 검사'}
       </button>
-      {error && <p className="mt-4 text-body text-destructive">⚠ {error}</p>}
+      {error && <p className="mt-4 text-body ta-tone-bad">⚠ {error}</p>}
 
       {results && (
         <div className="mt-8 flex flex-col gap-6">
@@ -89,14 +89,14 @@ export default function ContinuityAudit({ brand }: { brand: Brand }) {
                   거래의 순서가 뒤섞였을 수 있어요.
                 </p>
               ) : r.breaks.length === 0 ? (
-                <p className="mb-0 mt-1 text-body text-emerald-600">✓ 전 기간 잔액이 이어져요 — 누락 구간 없음</p>
+                <p className="mb-0 mt-1 text-body ta-tone-ok">✓ 전 기간 잔액이 이어져요 — 누락 구간 없음</p>
               ) : (
                 <ul className="mb-0 mt-4 flex list-none flex-col gap-3 p-0">
                   {r.breaks.map((b, i) => (
                     <li key={i}>
                       <button
                         onClick={() => goMonth(b.from)}
-                        className="w-full rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-left text-body transition-colors hover:border-amber-600"
+                        className="w-full rounded-lg border border-tone-warn bg-tone-warn/45 px-3 py-2 text-left text-body transition-colors hover:border-foreground"
                       >
                         ⚠ <b>{b.from} → {b.to}</b> 사이 누락 의심 — 예상 잔액 {won(b.expected)} vs 실제{' '}
                         {won(b.actual)} (차이 {won(b.actual - b.expected)})

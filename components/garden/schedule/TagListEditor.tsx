@@ -62,7 +62,7 @@ export default function TagListEditor({ kind, items, onSaved, onClose }: { kind:
             + 추가
           </button>
         )}
-        {error && <p className="m-0 mt-3 text-body text-destructive">{error}</p>}
+        {error && <p className="m-0 mt-3 text-body ta-tone-bad">{error}</p>}
         <div className="mt-6 flex justify-end gap-2">
           <button type="button" className="ta-btn" onClick={onClose}>닫기</button>
           <button type="button" className="ta-btn-primary" disabled={busy} onClick={save}>저장</button>

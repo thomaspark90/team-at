@@ -79,7 +79,7 @@ export default function CategoryManager({
                   type="button"
                   aria-label={`${c.name} 파트 삭제`}
                   title="삭제 — 이 파트의 카테고리는 첫 파트로 갑니다"
-                  className={`flex h-10 min-w-10 shrink-0 items-center justify-center hover:text-foreground disabled:opacity-30 ${confirming === c.id ? 'text-body text-amber-600' : 'text-muted-foreground'}`}
+                  className={`flex h-10 min-w-10 shrink-0 items-center justify-center hover:text-foreground disabled:opacity-30 ${confirming === c.id ? 'text-body ta-tone-warn' : 'text-muted-foreground'}`}
                   disabled={categories.length <= 1}
                   onBlur={() => setConfirming(null)}
                   onClick={() => (confirming === c.id ? (setConfirming(null), void onRemove(c.id)) : setConfirming(c.id))}

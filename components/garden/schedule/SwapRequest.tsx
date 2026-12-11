@@ -68,14 +68,14 @@ export default function SwapRequest({ token, people, shifts, today }: { token: s
           <input aria-label="사유" className="ta-input min-w-[160px] flex-1" placeholder="사유(선택)" value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} />
           <button type="button" className="ta-btn-primary" disabled={busy || !me || !myDate || !other} onClick={submit}>요청 보내기</button>
         </div>
-        {error && <p className="m-0 text-body text-destructive">{error}</p>}
-        {done && <p className="m-0 text-body text-emerald-600">보냈습니다. 운영진이 확인하면 근무표가 바뀝니다.</p>}
+        {error && <p className="m-0 text-body ta-tone-bad">{error}</p>}
+        {done && <p className="m-0 text-body ta-tone-ok">보냈습니다. 운영진이 확인하면 근무표가 바뀝니다.</p>}
         {list.length > 0 && (
           <ul className="m-0 list-none space-y-1 p-0 text-caption">
             {list.map((r) => (
               <li key={r.id} className="flex flex-wrap gap-2">
                 <span>{r.requester} {fmtMd(r.requesterDate)} → {r.target}{r.targetDate ? ` ${fmtMd(r.targetDate)}와 맞바꾸기` : ' 대신 근무'}</span>
-                <span className={r.status === 'approved' ? 'text-emerald-600' : r.status === 'rejected' ? 'text-muted-foreground' : 'text-amber-600'}>{STATUS[r.status]}</span>
+                <span className={r.status === 'approved' ? 'ta-tone-ok' : r.status === 'rejected' ? 'text-muted-foreground' : 'ta-tone-warn'}>{STATUS[r.status]}</span>
               </li>
             ))}
           </ul>

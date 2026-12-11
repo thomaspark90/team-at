@@ -93,7 +93,7 @@ export default function NaverpayConfig() {
         </p>
       )}
       {notice && <p className="mt-2 text-body" style={{ color: 'hsl(var(--number-colored))' }}>{notice}</p>}
-      {error && <p className="mt-2 text-body text-destructive">{error}</p>}
+      {error && <p className="mt-2 text-body ta-tone-bad">{error}</p>}
     </section>
   );
 }

@@ -221,10 +221,10 @@ export default function ScheduleBoard() {
       <section className="ta-panel space-y-4">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-muted-foreground">
           {week && view === 'plan' && (
-            <span className={week.published ? 'text-emerald-600' : 'text-amber-600'}>{week.published ? '배포됨' : editor ? '작성 중 · 직원에게 안 보임' : '아직 배포되지 않음'}</span>
+            <span className={week.published ? 'ta-tone-ok' : 'ta-tone-warn'}>{week.published ? '배포됨' : editor ? '작성 중 · 직원에게 안 보임' : '아직 배포되지 않음'}</span>
           )}
           {week && editor && view === 'plan' && week.published && week.unpublishedChanges > 0 && (
-            <span className="text-amber-600">배포 후 고친 칸 {week.unpublishedChanges} · 다시 배포해야 직원에게 보입니다</span>
+            <span className="ta-tone-warn">배포 후 고친 칸 {week.unpublishedChanges} · 다시 배포해야 직원에게 보입니다</span>
           )}
           {week && editor && view === 'plan' && week.published && ackTargets.length > 0 && (
             <span>
@@ -233,13 +233,13 @@ export default function ScheduleBoard() {
             </span>
           )}
           {warnings.length > 0 && (
-            <button type="button" className="text-amber-600" onClick={() => setShowWarnings(!showWarnings)}>경고 {warnings.length}건 {showWarnings ? '접기' : '›'}</button>
+            <button type="button" className="ta-tone-warn" onClick={() => setShowWarnings(!showWarnings)}>경고 {warnings.length}건 {showWarnings ? '접기' : '›'}</button>
           )}
           {hasSheet && <span>시트 이관 기록 포함</span>}
           {view === 'actual' && <span>달라진 칸만 고치면 됩니다. 기록이 없는 칸은 계획대로 근무한 것으로 봅니다.</span>}
           {notice && <span className="text-foreground">{notice}</span>}
           {copyConflict != null && (
-            <button type="button" className="text-destructive" onClick={() => copyPrev(true)}>이번 주 계획 {copyConflict}건을 지우고 덮어쓰기 ›</button>
+            <button type="button" className="ta-tone-bad" onClick={() => copyPrev(true)}>이번 주 계획 {copyConflict}건을 지우고 덮어쓰기 ›</button>
           )}
           {onlyActual && <button type="button" className="text-foreground" onClick={() => setView('actual')}>이 주는 실제 기록만 있습니다. 실제 보기 ›</button>}
           {week && (
@@ -256,9 +256,9 @@ export default function ScheduleBoard() {
           )}
         </div>
         {editor && week && <LeaveExpiryNotice staff={week.staff} today={kstToday()} />}
-        {error && <p className="m-0 text-body text-destructive">{error}</p>}
+        {error && <p className="m-0 text-body ta-tone-bad">{error}</p>}
         {showWarnings && warnings.length > 0 && (
-          <ul className="m-0 list-none space-y-1 p-0 text-caption text-amber-600">
+          <ul className="m-0 list-none space-y-1 p-0 text-caption ta-tone-warn">
             {warnings.map((w, i) => <li key={i}>{warnLine(w)}</li>)}
           </ul>
         )}

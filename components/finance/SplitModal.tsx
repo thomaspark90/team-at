@@ -155,7 +155,7 @@ export default function SplitModal({
               {lines.length > 2 && (
                 <button
                   onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))}
-                  className="text-title text-muted-foreground hover:text-destructive"
+                  className="text-title text-muted-foreground hover:bg-tone-bad/70 hover:text-foreground"
                   title="줄 삭제"
                 >
                   ×
@@ -181,7 +181,7 @@ export default function SplitModal({
           <button onClick={evenSplit} className="ta-btn h-7 px-2.5 text-body">
             균등 분할
           </button>
-          <span className={`ml-auto tabular ${remain === 0 ? 'text-positive' : 'text-destructive'}`}>
+          <span className={`ml-auto tabular ${remain === 0 ? 'ta-tone-ok' : 'ta-tone-bad'}`}>
             {remain === 0 ? '✓ 합계 일치' : remain > 0 ? `남음 ${won(remain)}` : `초과 ${won(-remain)}`}
           </span>
         </div>
@@ -191,7 +191,7 @@ export default function SplitModal({
           이 가맹점({target.memo.slice(0, 20)})의 분할 비율을 학습해 다음부터 자동 제안
         </label>
 
-        {error && <p className="mt-2 text-body text-destructive">⚠️ {error}</p>}
+        {error && <p className="mt-2 text-body ta-tone-bad">⚠️ {error}</p>}
 
         <div className="mt-4 flex gap-2">
           <button onClick={onClose} disabled={saving} className="flex-1 rounded-xl border border-border py-2 text-body text-muted-foreground hover:text-foreground">

@@ -93,14 +93,14 @@ export default function ChannelFeeInput({
         </button>
       </div>
       <div className="mt-1.5 flex items-center gap-3 text-body">
-        {saved && <span className="text-positive">✓ 저장됨</span>}
+        {saved && <span className="ta-tone-ok">✓ 저장됨</span>}
         {initial != null && (
           <button onClick={reset} disabled={saving} className="text-muted-foreground underline hover:text-foreground disabled:opacity-50">
             추정으로 되돌리기
           </button>
         )}
       </div>
-      {error && <div className="mt-2 text-body text-destructive">⚠️ {error}</div>}
+      {error && <div className="mt-2 text-body ta-tone-bad">⚠️ {error}</div>}
     </div>
   );
 }

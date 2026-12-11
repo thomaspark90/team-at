@@ -102,7 +102,7 @@ export default async function PrepExpenseDetailPage({
       close={{ href: `/finance/prep/expense?unit=${unit.id}&grain=${grain}`, label: '전처리1 지출 총합으로 돌아가기' }}
     >
       {unit.store && unassigned.count > 0 && (
-        <div className="mb-5 rounded-md border border-amber-600/40 bg-amber-500/5 px-4 py-3 text-body">
+        <div className="mb-5 rounded-md border border-tone-warn bg-tone-warn/30 px-4 py-3 text-body">
           ⚠️ 가든 공용(지점 미지정) 거래 {unassigned.count}건이 이 지점 운영 기간({unassigned.sinceYm}~)에
           있어요 — 지정 전까지 어느 지점 표에도 안 잡혀요. 분류 화면에서 지점을 지정해 주세요.
         </div>

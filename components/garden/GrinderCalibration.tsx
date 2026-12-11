@@ -138,7 +138,7 @@ export default function GrinderCalibration({
                       <button
                         onClick={() => removeRow(s.id, i)}
                         className="text-muted-foreground hover:text-foreground"
-                        style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 13, flexShrink: 0, padding: 4, margin: -4 }}
+                        style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, flexShrink: 0, padding: 4, margin: -4 }}
                         title="측정점 삭제"
                         aria-label="측정점 삭제"
                       >
@@ -148,14 +148,14 @@ export default function GrinderCalibration({
                   ))}
 
                   <div style={{ display: 'flex', gap: 8 }}>
-                    <button onClick={() => addRow(s.id)} className="ta-btn" style={{ height: 30, paddingLeft: 12, paddingRight: 12, fontSize: 13 }}>
+                    <button onClick={() => addRow(s.id)} className="ta-btn" style={{ height: 30, paddingLeft: 12, paddingRight: 12, fontSize: 12 }}>
                       + 측정점
                     </button>
                     <button
                       onClick={() => save(s.id)}
                       disabled={saving !== null}
                       className="ta-btn-primary"
-                      style={{ height: 30, paddingLeft: 12, paddingRight: 12, fontSize: 13 }}
+                      style={{ height: 30, paddingLeft: 12, paddingRight: 12, fontSize: 12 }}
                     >
                       {saving === s.id ? '저장 중…' : '저장'}
                     </button>

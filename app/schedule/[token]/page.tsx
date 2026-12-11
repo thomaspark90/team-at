@@ -61,7 +61,7 @@ export default async function SharedSchedulePage({ params, searchParams }: { par
             <p className="m-0 text-caption text-muted-foreground">{fmtAt(week.publishedAt)} 배포</p>
             {week.changes.length > 0 && (
               <div className="ta-panel">
-                <p className="m-0 text-body font-medium text-amber-600">지난 배포에서 바뀐 근무 {week.changes.length}건</p>
+                <p className="m-0 text-body font-medium ta-tone-warn">지난 배포에서 바뀐 근무 {week.changes.length}건</p>
                 <ul className="m-0 mt-2 list-none space-y-1 p-0 text-body">
                   {week.changes.map((c) => (
                     <li key={`${c.staffId}|${c.date}`} className="flex gap-3">

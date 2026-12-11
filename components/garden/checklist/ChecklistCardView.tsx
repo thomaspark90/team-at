@@ -189,12 +189,12 @@ export default function ChecklistCardView({
           </h2>
         )}
         {card.submittedAt ? (
-          <p className={`text-body ${remaining > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>
+          <p className={`text-body ${remaining > 0 ? 'ta-tone-warn' : 'ta-tone-ok'}`}>
             {card.submittedByName} · {kstTime(card.submittedAt)} 제출
             {remaining > 0 && ` · ${remaining}개 안 함`}
           </p>
         ) : hideTitle && !card.missed && !card.closed ? null : (
-          <p className={`text-body ${card.missed || card.closed ? 'text-amber-600' : 'text-muted-foreground'}`}>
+          <p className={`text-body ${card.missed || card.closed ? 'ta-tone-warn' : 'text-muted-foreground'}`}>
             {card.missed && '미제출 · '}
             {card.closed && `기한 ${card.deadline} 지남 · 미제출 · `}
             {done} / {card.items.length}
@@ -208,7 +208,7 @@ export default function ChecklistCardView({
         </p>
       )}
       {card.takeovers.map((t) => (
-        <p key={`t-${t.name}-${t.at}`} className="text-caption text-amber-600">
+        <p key={`t-${t.name}-${t.at}`} className="text-caption ta-tone-warn">
           대신 맡음: {t.name} · {kstTime(t.at)}
         </p>
       ))}
@@ -284,7 +284,7 @@ export default function ChecklistCardView({
                         <span
                           aria-hidden
                           className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-caption ${
-                            isDone ? 'bg-emerald-600 text-background' : isSkipped ? 'bg-amber-500 text-background' : 'ring-1 ring-inset ring-muted-foreground/40'
+                            isDone ? 'bg-tone-ok text-foreground' : isSkipped ? 'bg-tone-warn text-foreground' : 'ring-1 ring-inset ring-muted-foreground/40'
                           }`}
                         >
                           {isDone ? '✓' : isSkipped ? '–' : ''}
@@ -293,11 +293,11 @@ export default function ChecklistCardView({
                           <span className={`block text-body ${isDone ? 'text-muted-foreground' : ''}`}>
                             {item.label}
                             {tag && <span className="ml-2 text-caption text-muted-foreground">{tag}</span>}
-                            {item.photoRequired && <span className="ml-2 text-caption text-amber-600">사진</span>}
+                            {item.photoRequired && <span className="ml-2 text-caption ta-tone-warn">사진</span>}
                           </span>
                           {item.detail && <span className="block text-caption text-muted-foreground">{item.detail}</span>}
                           {(isSkipped || check?.photoExpired) && (
-                            <span className="block text-caption text-amber-600">
+                            <span className="block text-caption ta-tone-warn">
                               {isSkipped && `못 함: ${check?.skipReason}`}
                               {isSkipped && check?.photoExpired && ' · '}
                               {check?.photoExpired && '사진 보관 기간 지남'}
@@ -305,7 +305,7 @@ export default function ChecklistCardView({
                           )}
                         </span>
                         {/* 체크한 사람·시각은 오른쪽에 — 체크해도 줄 높이가 바뀌지 않게(2026-12-11) */}
-                        {!check && (card.submittedAt || card.missed || card.closed) && <span className="shrink-0 text-caption text-amber-600">안 함</span>}
+                        {!check && (card.submittedAt || card.missed || card.closed) && <span className="shrink-0 text-caption ta-tone-warn">안 함</span>}
                         {check && (
                           <span className="max-w-[7.5rem] shrink-0 text-right text-caption leading-tight text-muted-foreground">
                             <span className="block truncate">{check.doneByName}</span>
@@ -320,7 +320,7 @@ export default function ChecklistCardView({
                       )}
                       {canSuggest &&
                         (suggested.includes(item.id) ? (
-                          <span className="flex min-h-12 shrink-0 items-center px-2 text-caption text-emerald-600">의견 보냄</span>
+                          <span className="flex min-h-12 shrink-0 items-center px-2 text-caption ta-tone-ok">의견 보냄</span>
                         ) : (
                           <div className="relative shrink-0">
                             <button

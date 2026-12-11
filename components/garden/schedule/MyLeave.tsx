@@ -36,7 +36,7 @@ export default function MyLeave({ token }: { token: string }) {
           <option value="">이름</option>
           {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
-        {error && <p className="m-0 text-body text-destructive">{error}</p>}
+        {error && <p className="m-0 text-body ta-tone-bad">{error}</p>}
         {info && (
           <div className="space-y-2 text-body">
             {info.total == null ? (
@@ -54,7 +54,7 @@ export default function MyLeave({ token }: { token: string }) {
                   <li key={i} className="flex gap-2">
                     <span className="tabular w-[64px] text-muted-foreground">{fmtMd(r.date)}</span>
                     <span>{LEAVE_LABEL[r.type]}</span>
-                    <span className={r.status === 'approved' ? 'text-emerald-600' : r.status === 'rejected' ? 'text-muted-foreground' : 'text-amber-600'}>{STATUS[r.status]}</span>
+                    <span className={r.status === 'approved' ? 'ta-tone-ok' : r.status === 'rejected' ? 'text-muted-foreground' : 'ta-tone-warn'}>{STATUS[r.status]}</span>
                   </li>
                 ))}
               </ul>

@@ -211,7 +211,7 @@ export default function NametagPicker() {
                   <span>
                     {fmtWhen(r.createdAt)} · {nameOf(r.by)} · {summaryOf(r.lines)}
                   </span>
-                  <span className={`shrink-0 text-caption ${r.status === 'done' ? 'text-emerald-600' : 'text-amber-600'}`}>
+                  <span className={`shrink-0 text-caption ${r.status === 'done' ? 'ta-tone-ok' : 'ta-tone-warn'}`}>
                     {r.status === 'done' ? '인쇄 완료' : '인쇄 대기'}
                   </span>
                 </div>
@@ -265,7 +265,7 @@ export default function NametagPicker() {
                   {data.recipients.length > 0 ? (
                     <ContactList label="받는 사람" contacts={data.recipients} />
                   ) : (
-                    <p className="m-0 text-caption text-amber-600">받는 사람이 없어요. 오른쪽 ···를 눌러 등록해 주세요.</p>
+                    <p className="m-0 text-caption ta-tone-warn">받는 사람이 없어요. 오른쪽 ···를 눌러 등록해 주세요.</p>
                   )}
                   <button
                     type="button"

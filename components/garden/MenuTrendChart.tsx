@@ -61,7 +61,7 @@ export default function MenuTrendChart({ menus }: { menus: MenuPeriod }) {
           <XAxis dataKey="label" tick={axisTick} stroke={AXIS} interval="preserveStartEnd" />
           <YAxis tick={axisTick} stroke={AXIS} allowDecimals={false} />
           <Tooltip content={<TrendTip />} />
-          <Legend wrapperStyle={{ fontSize: 13 }} iconType="circle" />
+          <Legend wrapperStyle={{ fontSize: 12 }} iconType="circle" />
           {series.map((s, i) => (
             <Line
               key={s.label}

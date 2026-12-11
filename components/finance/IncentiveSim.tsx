@@ -148,14 +148,14 @@ export default function IncentiveSim({
                 </td>
                 <td
                   className={`whitespace-nowrap px-3 py-1.5 text-right font-medium tabular-nums ${
-                    r.base < 0 ? 'text-destructive' : ''
+                    r.base < 0 ? 'ta-tone-bad' : ''
                   }`}
                 >
                   {r.base < 0 ? `−${won(-r.base)}` : won(r.base)}
                 </td>
                 <td
                   className={`whitespace-nowrap px-3 py-1.5 text-right tabular-nums ${
-                    r.cum < 0 ? 'text-destructive' : 'text-muted-foreground'
+                    r.cum < 0 ? 'ta-tone-bad' : 'text-muted-foreground'
                   }`}
                 >
                   {r.cum < 0 ? `−${won(-r.cum)}` : won(r.cum)}
@@ -172,7 +172,7 @@ export default function IncentiveSim({
               <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">
                 {ebitTotal < 0 ? `−${won(-ebitTotal)}` : won(ebitTotal)}
               </td>
-              <td className={`px-3 py-2 text-right font-medium tabular-nums ${cum < 0 ? 'text-destructive' : ''}`}>
+              <td className={`px-3 py-2 text-right font-medium tabular-nums ${cum < 0 ? 'ta-tone-bad' : ''}`}>
                 {cum < 0 ? `−${won(-cum)}` : won(cum)}
               </td>
               <td className="px-3 py-2" />

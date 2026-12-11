@@ -264,7 +264,7 @@ export default function GardenSalePrice() {
                       onClick={() => setDismissed(rec, false)}
                       disabled={busyId === rec.id}
                       className="text-muted-foreground hover:text-foreground"
-                      style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 11, flexShrink: 0 }}
+                      style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, flexShrink: 0 }}
                     >
                       다시 보이기
                     </button>
@@ -285,7 +285,7 @@ export default function GardenSalePrice() {
               <button
                 onClick={() => sharePurchase(latestPriced)}
                 className="text-muted-foreground hover:text-foreground"
-                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 11, flexShrink: 0 }}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, flexShrink: 0 }}
                 title={`최근 책정 판매가 공유 — ${latestPriced.bean} (카톡방 공지용)`}
               >
                 {copiedId === latestPriced.id ? '링크 복사됨 ✓' : sharingId === latestPriced.id ? '…' : '공유'}
@@ -319,7 +319,7 @@ export default function GardenSalePrice() {
                             setError('');
                           }}
                           className="text-muted-foreground hover:text-foreground"
-                          style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 11, flexShrink: 0 }}
+                          style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, flexShrink: 0 }}
                         >
                           {openId === rec.id ? '접기' : '변경'}
                         </button>
@@ -328,7 +328,7 @@ export default function GardenSalePrice() {
                           <button
                             onClick={() => setConfirmDeleteId(rec.id)}
                             className="text-muted-foreground hover:text-foreground"
-                            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 11, flexShrink: 0 }}
+                            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, flexShrink: 0 }}
                             title="이 발주 기록 삭제"
                           >
                             삭제

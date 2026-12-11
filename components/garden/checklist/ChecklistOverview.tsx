@@ -145,7 +145,7 @@ export default function ChecklistOverview({ store }: { store: StoreId }) {
               <dd className="truncate text-body">{summary.worst ? `${summary.worst[0]} (${summary.worst[1]}번)` : '–'}</dd>
             </div>
           </dl>
-          <p className="tabular shrink-0 text-[40px] leading-[0.8] tracking-[-0.04em]" aria-label="완수율">
+          <p className="tabular shrink-0 text-display leading-[0.85]" aria-label="완수율">
             {summary.pct ?? '–'}
             {summary.pct != null && <span className="ml-1 text-body tracking-normal">%</span>}
           </p>
@@ -190,12 +190,12 @@ export default function ChecklistOverview({ store }: { store: StoreId }) {
                       disabled={p == null}
                       onClick={() => setPicked(d.date)}
                       className={`flex aspect-square max-h-16 w-full flex-col items-center justify-center rounded-2xl text-caption ${
-                        p == null ? 'text-muted-foreground/50' : full ? 'bg-emerald-600 text-background' : 'bg-muted/40'
+                        p == null ? 'text-muted-foreground/50' : full ? 'bg-tone-ok text-foreground' : 'bg-muted/40'
                       } ${on ? 'ring-2 ring-inset ring-foreground' : ''}`}
                       style={p != null && !full ? { background: `linear-gradient(to top, hsl(160 55% ${p < 80 ? 84 : 76}%) ${p}%, hsl(40 10% 94%) ${p}%)`, color: 'hsl(0 0% 7%)' } : undefined}
                     >
                       {Number(d.date.slice(8, 10))}
-                      {p != null && <span className="text-[10px] opacity-80">{p}%</span>}
+                      {p != null && <span className="text-caption opacity-80">{p}%</span>}
                     </button>
                   );
                 })}
@@ -209,7 +209,7 @@ export default function ChecklistOverview({ store }: { store: StoreId }) {
                 <h2 className="text-body">
                   {fmtMd(selected.date)} {STORES.find((s) => s.id === store)?.label} {shiftName}
                 </h2>
-                <p className={`text-body ${selected.items.every((i) => i.done) ? 'text-emerald-600' : 'text-amber-600'}`}>
+                <p className={`text-body ${selected.items.every((i) => i.done) ? 'ta-tone-ok' : 'ta-tone-warn'}`}>
                   {selected.items.filter((i) => i.done).length} / {selected.items.length}
                   {!selected.submitted && selected.date < today && ' · 미제출'}
                   {!selected.submitted && selected.date === today && ' · 진행 중'}
@@ -224,7 +224,7 @@ export default function ChecklistOverview({ store }: { store: StoreId }) {
                       {selected.items?.some((x) => x.dueTime) && <span className="w-10 shrink-0 text-caption tabular-nums text-muted-foreground">{i.dueTime ?? ''}</span>}
                       <span
                         aria-hidden
-                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-caption ${i.done ? 'bg-emerald-600 text-background' : 'ring-1 ring-inset ring-muted-foreground/40'}`}
+                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-caption ${i.done ? 'bg-tone-ok text-foreground' : 'ring-1 ring-inset ring-muted-foreground/40'}`}
                       >
                         {i.done ? '✓' : ''}
                       </span>

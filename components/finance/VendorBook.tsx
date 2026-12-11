@@ -165,7 +165,7 @@ export default function VendorBook() {
                         {v.account_holder && ` (${v.account_holder})`}
                       </>
                     ) : (
-                      <span className="text-amber-600">계좌 미등록</span>
+                      <span className="ta-tone-warn">계좌 미등록</span>
                     )}
                   </p>
                 </div>
@@ -184,7 +184,7 @@ export default function VendorBook() {
                   >
                     수정
                   </button>
-                  <button onClick={() => remove(v)} disabled={busy} className="rounded-lg border border-border px-2.5 py-1 text-muted-foreground hover:text-destructive disabled:opacity-60">
+                  <button onClick={() => remove(v)} disabled={busy} className="rounded-lg border border-border px-2.5 py-1 text-muted-foreground hover:bg-tone-bad/70 hover:text-foreground disabled:opacity-60">
                     삭제
                   </button>
                 </div>
@@ -192,7 +192,7 @@ export default function VendorBook() {
             )
           )}
 
-          {error && <p className="text-body text-destructive">{error}</p>}
+          {error && <p className="text-body ta-tone-bad">{error}</p>}
         </div>
       )}
     </section>

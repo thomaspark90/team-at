@@ -41,7 +41,7 @@ export default function RequestAccessButton() {
         {state === 'sending' ? '요청 중…' : '접근 권한 요청하기'}
       </button>
       {state === 'error' && (
-        <p className="mt-2 text-body text-destructive">
+        <p className="mt-2 text-body ta-tone-bad">
           요청에 실패했어요. 잠시 후 다시 시도해주세요.
         </p>
       )}

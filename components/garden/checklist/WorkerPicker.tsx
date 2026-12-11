@@ -47,7 +47,7 @@ const WorkerPicker = forwardRef<HTMLElement, {
     );
 
   return (
-    <section ref={ref} className={`ta-panel ${highlight ? 'ring-2 ring-amber-500' : ''}`}>
+    <section ref={ref} className={`ta-panel ${highlight ? 'ring-2 ring-tone-warn' : ''}`}>
       <h2 className="text-body">{title} · 누가 체크하나요?</h2>
       <p className="mt-1 text-caption text-muted-foreground">이름을 고르면 바꿀 때까지 그 이름으로 체크가 남습니다.</p>
       {onDuty.length > 0 ? (

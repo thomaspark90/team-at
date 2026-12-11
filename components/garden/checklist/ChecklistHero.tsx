@@ -70,10 +70,10 @@ export default function ChecklistHero<T extends string>({
           </div>
           <div>
             <dt className="text-caption text-muted-foreground">기한</dt>
-            <dd className={`text-body ${closed ? 'text-amber-600' : ''}`}>{deadline ?? '자정'}</dd>
+            <dd className={`text-body ${closed ? 'ta-tone-warn' : ''}`}>{deadline ?? '자정'}</dd>
           </div>
         </dl>
-        <p className="tabular shrink-0 text-[40px] leading-[0.8] tracking-[-0.04em]" aria-label={`진행률 ${pct}%`}>
+        <p className="tabular shrink-0 text-display leading-[0.85]" aria-label={`진행률 ${pct}%`}>
           {pct}
           <span className="ml-1 text-body tracking-normal">%</span>
         </p>

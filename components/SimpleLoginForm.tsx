@@ -78,7 +78,7 @@ export default function SimpleLoginForm() {
 
   return (
     <form onSubmit={submit} className="w-full space-y-3">
-      {done && <p className="text-center text-body text-emerald-600">{done}</p>}
+      {done && <p className="text-center text-body ta-tone-ok">{done}</p>}
       {mode === 'login' ? (
         <div className="flex gap-2">
           <input

@@ -278,14 +278,14 @@ function RoasteryList({
                     onClick={commitEdit}
                     disabled={busy || editValue.trim() === '' || (editValue.trim() !== v && items.includes(editValue.trim()))}
                     className="ta-btn-primary"
-                    style={{ height: 28, paddingLeft: 10, paddingRight: 10, fontSize: 13, flexShrink: 0 }}
+                    style={{ height: 28, paddingLeft: 10, paddingRight: 10, fontSize: 12, flexShrink: 0 }}
                   >
                     저장
                   </button>
                   <button
                     onClick={() => setEditing(null)}
                     className="ta-btn"
-                    style={{ height: 28, paddingLeft: 10, paddingRight: 10, fontSize: 13, flexShrink: 0 }}
+                    style={{ height: 28, paddingLeft: 10, paddingRight: 10, fontSize: 12, flexShrink: 0 }}
                   >
                     취소
                   </button>
@@ -302,7 +302,7 @@ function RoasteryList({
                     }}
                     disabled={busy}
                     className="text-muted-foreground hover:text-foreground"
-                    style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 11, padding: 6, margin: -6, flexShrink: 0 }}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, padding: 6, margin: -6, flexShrink: 0 }}
                     title="이름 수정 — 등록된 로고·QR도 새 이름으로 유지"
                   >
                     수정
@@ -315,7 +315,7 @@ function RoasteryList({
                 onClick={() => remove(v)}
                 disabled={busy}
                 className="text-muted-foreground hover:text-foreground"
-                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 13, padding: 6, margin: -6, lineHeight: 1, flexShrink: 0 }}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, padding: 6, margin: -6, lineHeight: 1, flexShrink: 0 }}
                 title="삭제"
               >
                 ×
@@ -416,7 +416,7 @@ function AssetSlot({
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
       <label
         className={url ? '' : 'ta-btn'}
-        style={{ cursor: busy ? 'default' : 'pointer', display: 'inline-flex', alignItems: 'center', gap: 4, ...(url ? {} : { height: 26, paddingLeft: 8, paddingRight: 8, fontSize: 11 }) }}
+        style={{ cursor: busy ? 'default' : 'pointer', display: 'inline-flex', alignItems: 'center', gap: 4, ...(url ? {} : { height: 26, paddingLeft: 8, paddingRight: 8, fontSize: 12 }) }}
         title={url ? `${label} 교체` : `${label} 업로드`}
       >
         {url ? (
@@ -442,7 +442,7 @@ function AssetSlot({
           onClick={onRemove}
           disabled={busy}
           className="text-muted-foreground hover:text-foreground"
-          style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 11, padding: 6, margin: -6 }}
+          style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, padding: 6, margin: -6 }}
           title={`${label} 제거`}
         >
           ×

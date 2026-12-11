@@ -97,7 +97,7 @@ export default function ShiftEditor({
           + 구간 추가
         </button>
 
-        {error && <p className="m-0 mt-3 text-body text-destructive">{error}</p>}
+        {error && <p className="m-0 mt-3 text-body ta-tone-bad">{error}</p>}
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-4 text-body text-muted-foreground">

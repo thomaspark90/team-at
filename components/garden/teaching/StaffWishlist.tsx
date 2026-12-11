@@ -91,10 +91,10 @@ export default function StaffWishlist({ me, onChange }: { me: TeachingMe; onChan
               const mine = s.trainees.some((t) => t.userId === me.userId);
               return (
                 <li key={s.id} className="tabular">
-                  <span className={s.date === me.today ? 'text-emerald-600' : ''}>{fmtMd(s.date)}</span>{' '}
+                  <span className={s.date === me.today ? 'ta-tone-ok' : ''}>{fmtMd(s.date)}</span>{' '}
                   {fmtRange(s.startTime, s.endTime) && <span>{fmtRange(s.startTime, s.endTime)} </span>}
                   <span className="text-muted-foreground">{storeLabel(s.store)}</span> {s.managerName}
-                  {mine && <span className="ml-1 text-caption text-emerald-600">내 교육</span>}
+                  {mine && <span className="ml-1 text-caption ta-tone-ok">내 교육</span>}
                 </li>
               );
             })}
@@ -127,12 +127,12 @@ export default function StaffWishlist({ me, onChange }: { me: TeachingMe; onChan
                           <span className={on ? '' : 'text-muted-foreground'}>{t.label}</span>
                         </label>
                         {on && rec && !again && (
-                          <span className="text-caption text-emerald-600">
+                          <span className="text-caption ta-tone-ok">
                             {fmtMd(rec.date)} {rec.managerName}에게 받음 ·{' '}
                             <button className="underline underline-offset-2" onClick={() => askAgain(t.key)}>다시 요청</button>
                           </span>
                         )}
-                        {on && again && <span className="text-caption text-amber-600">다시 요청 (저장하면 반영)</span>}
+                        {on && again && <span className="text-caption ta-tone-warn">다시 요청 (저장하면 반영)</span>}
                         {!on && last && <span className="text-caption text-muted-foreground">{fmtMd(last.date)} 받음</span>}
                       </li>
                     );
@@ -163,7 +163,7 @@ export default function StaffWishlist({ me, onChange }: { me: TeachingMe; onChan
         <button className="ta-btn-primary" disabled={busy || !dirty} onClick={save}>
           {busy ? '저장 중…' : '저장'}
         </button>
-        {saved && !dirty && <span className="text-body text-emerald-600">저장했어요</span>}
+        {saved && !dirty && <span className="text-body ta-tone-ok">저장했어요</span>}
         {error && <span className="ta-error text-body">{error}</span>}
         {me.profile?.simpleLogin && (
           <Link href="/account/pin" className="ml-auto text-caption text-muted-foreground underline underline-offset-2">

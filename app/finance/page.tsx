@@ -221,7 +221,7 @@ function SummaryCard({ label, value, negative = false }: { label: string; value:
   return (
     <div className="ta-panel min-w-[160px] flex-[1_1_auto]">
       <div className="mb-1.5 text-caption uppercase tracking-[0.04em] text-muted-foreground">{label}</div>
-      <div className={`tabular text-display ${negative ? 'text-destructive' : 'text-foreground'}`}>{value}</div>
+      <div className={`tabular text-display ${negative ? 'ta-tone-bad' : 'text-foreground'}`}>{value}</div>
     </div>
   );
 }
@@ -230,7 +230,7 @@ function TodoRow({ done, text, href, cta }: { done: boolean; text: string; href:
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-6 first:border-t-0 first:pt-0">
       <span className="flex items-center gap-2 text-body">
-        <span className={done ? 'text-positive' : 'text-muted-foreground'}>{done ? '✓' : '•'}</span>
+        <span className={done ? 'ta-tone-ok' : 'text-muted-foreground'}>{done ? '✓' : '•'}</span>
         <span className={done ? 'text-muted-foreground' : 'text-foreground'}>{text}</span>
       </span>
       <Link href={href} className="ta-btn h-8 px-3 text-body">

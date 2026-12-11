@@ -344,10 +344,10 @@ export default function SankeyFlow({
                       dominantBaseline={baseline}
                       style={{ cursor: href ? 'pointer' : 'default' }}
                     >
-                      <tspan x={n.labelX} dy={n.isIncome ? '0' : '-0.35em'} fontSize={12.5} fill="hsl(var(--foreground))">
+                      <tspan x={n.labelX} dy={n.isIncome ? '0' : '-0.35em'} fontSize={12} fill="hsl(var(--foreground))">
                         {n.name}
                       </tspan>
-                      <tspan x={n.labelX} dy="1.25em" fontSize={11} fill="hsl(var(--muted-foreground))">
+                      <tspan x={n.labelX} dy="1.25em" fontSize={12} fill="hsl(var(--muted-foreground))">
                         {won(n.amount)} ({pct(n.amount, n.total)})
                       </tspan>
                     </text>

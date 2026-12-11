@@ -378,7 +378,7 @@ export default function PnlUpload({ fixedUnitKey }: { fixedUnitKey?: string }) {
         </div>
       )}
 
-      {error && <div className="text-body text-destructive">⚠️ {error}</div>}
+      {error && <div className="text-body ta-tone-bad">⚠️ {error}</div>}
 
       {done && (
         <div className="rounded-md bg-muted p-4 text-body">
@@ -442,9 +442,9 @@ export default function PnlUpload({ fixedUnitKey }: { fixedUnitKey?: string }) {
                   <td className="px-3 py-2 text-right tabular text-foreground">{r.error ? '—' : won(r.supply)}</td>
                   <td className="px-3 py-2">
                     {r.error ? (
-                      <span className="text-destructive">❌ {r.error}</span>
+                      <span className="ta-tone-bad">❌ {r.error}</span>
                     ) : (
-                      <span className="text-positive">
+                      <span className="ta-tone-ok">
                         ✓ {r.inserted}행{r.excludedRows ? ` · 식권·상품권 ${r.excludedRows}건 제외` : ''}
                         {r.duplicateYms.length > 0 && (
                           <span className="text-muted-foreground"> · {r.duplicateYms.map(fmtYm).join(', ')} 동일 자료 건너뜀</span>
@@ -471,7 +471,7 @@ export default function PnlUpload({ fixedUnitKey }: { fixedUnitKey?: string }) {
         <>
           <div className="flex flex-wrap gap-3 text-body">
             <span className="rounded-md border border-border px-3 py-1.5">대상 월 <b>{preview.yms.map(fmtYm).join(', ')}</b></span>
-            <span className="rounded-md border border-border px-3 py-1.5">공급가액 매출 <b className="text-positive">{won(preview.totals.supply)}</b></span>
+            <span className="rounded-md border border-border px-3 py-1.5">공급가액 매출 <b className="ta-tone-ok">{won(preview.totals.supply)}</b></span>
             <span className="rounded-md border border-border px-3 py-1.5">주문행 <b>{preview.meta.dataRows.toLocaleString('ko-KR')}</b> (취소 {preview.meta.canceled})</span>
             {preview.excluded.rows > 0 && (
               <span className="rounded-md border border-border px-3 py-1.5 text-muted-foreground">식권·상품권 제외 {preview.excluded.rows}건 ({won(preview.excluded.gross)})</span>

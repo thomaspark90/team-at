@@ -94,7 +94,7 @@ export default function SuggestionInbox({
       <button type="button" className={CELL(dim)} aria-expanded={open} onClick={onToggle}>
         <span className="min-w-0">
           <span className={CELL_LABEL(open)}>의견</span>
-          <span className="mt-0.5 block text-body">{list === null ? '' : waiting.length > 0 ? <span className="text-amber-600">새 의견 {waiting.length}</span> : '없음'}</span>
+          <span className="mt-0.5 block text-body">{list === null ? '' : waiting.length > 0 ? <span className="ta-tone-warn">새 의견 {waiting.length}</span> : '없음'}</span>
         </span>
       </button>
       {error && <p className="ta-error order-last col-span-2 mt-2 text-body">{error}</p>}

@@ -28,7 +28,7 @@ import FinanceNav from '@/components/finance/FinanceNav';
 
 const BADGE: Record<Verdict, string> = {
   confirmed: 'bg-foreground text-background',
-  refuted: 'bg-destructive/10 text-destructive border border-destructive/30',
+  refuted: 'bg-tone-bad/60 ta-tone-bad border border-tone-bad',
   mixed: 'bg-muted text-foreground border border-border',
   insufficient: 'bg-muted/50 text-muted-foreground border border-border',
 };

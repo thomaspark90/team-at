@@ -409,7 +409,7 @@ export default function TransferPanel({ role, email, mode }: Props) {
             {r.brand && (
               <span
                 className={`rounded px-1.5 py-0.5 text-caption font-normal ${
-                  r.brand === 'staffmeal' ? 'bg-emerald-500/15 text-emerald-600' : 'bg-foreground/10 text-foreground'
+                  r.brand === 'staffmeal' ? 'bg-tone-ok/50 ta-tone-ok' : 'bg-foreground/10 text-foreground'
                 }`}
               >
                 {BRAND_LABEL[r.brand]}
@@ -417,7 +417,7 @@ export default function TransferPanel({ role, email, mode }: Props) {
             )}
             <span
               className={`rounded px-1.5 py-0.5 text-caption font-normal ${
-                r.status === 'pending' ? 'bg-amber-500/15 text-amber-600' : 'bg-foreground/10 text-muted-foreground'
+                r.status === 'pending' ? 'bg-tone-warn/60 ta-tone-warn' : 'bg-foreground/10 text-muted-foreground'
               }`}
             >
               {r.status === 'pending' ? '대기' : '완료'}
@@ -447,7 +447,7 @@ export default function TransferPanel({ role, email, mode }: Props) {
               </button>
             </span>
           ) : (
-            <span className="text-amber-600">계좌 미확인 — 거래처에 확인 필요</span>
+            <span className="ta-tone-warn">계좌 미확인 — 거래처에 확인 필요</span>
           )}
         </div>
 
@@ -487,7 +487,7 @@ export default function TransferPanel({ role, email, mode }: Props) {
             <button
               onClick={() => remove(r.id)}
               disabled={busyId === r.id}
-              className="rounded-lg border border-border px-3 py-1.5 text-muted-foreground hover:text-destructive disabled:opacity-60"
+              className="rounded-lg border border-border px-3 py-1.5 text-muted-foreground hover:bg-tone-bad/70 hover:text-foreground disabled:opacity-60"
             >
               삭제
             </button>
@@ -532,7 +532,7 @@ export default function TransferPanel({ role, email, mode }: Props) {
             {parsing ? `인식 중…${batchTotal > 1 ? ` (${batchTotal}장)` : ''}` : '📷 사진 촬영 / 여러 장 선택'}
           </button>
           {notice && <p className="mt-3 text-body" style={{ color: 'hsl(var(--number-colored))' }}>{notice}</p>}
-          {error && !draft && <p className="mt-3 text-body text-destructive">{error}</p>}
+          {error && !draft && <p className="mt-3 text-body ta-tone-bad">{error}</p>}
           {notifyPrompt && (
             <div className="mt-6 flex flex-wrap items-center gap-2 rounded-xl bg-muted/40 p-3 text-body">
               <span>🔔 내가 올린 송금이 <b>이체 완료되면 알림</b>으로 바로 알려드려요.</span>
@@ -591,7 +591,7 @@ export default function TransferPanel({ role, email, mode }: Props) {
             <div className="mt-4 grid grid-cols-2 gap-3">
               <div className="col-span-2 flex flex-col gap-1">
                 <span className={labelCls}>
-                  브랜드 (필수){!draft.brand && <span className="ml-1 text-amber-600">— 어느 매입인지 선택하세요</span>}
+                  브랜드 (필수){!draft.brand && <span className="ml-1 ta-tone-warn">— 어느 매입인지 선택하세요</span>}
                 </span>
                 <div className="grid grid-cols-2 gap-2">
                   {(['staffmeal', 'garden'] as const).map((b) => (
@@ -603,7 +603,7 @@ export default function TransferPanel({ role, email, mode }: Props) {
                       className={`rounded-lg border py-2.5 text-body transition-colors ${
                         draft.brand === b
                           ? b === 'staffmeal'
-                            ? 'border-emerald-600 bg-emerald-600 font-medium text-white'
+                            ? 'border-tone-ok bg-tone-ok font-medium text-foreground'
                             : 'border-foreground bg-foreground font-medium text-background'
                           : 'border-border bg-background text-muted-foreground hover:text-foreground'
                       }`}
@@ -712,7 +712,7 @@ export default function TransferPanel({ role, email, mode }: Props) {
               </div>
             </div>
 
-            {error && <p className="mt-3 text-body text-destructive">{error}</p>}
+            {error && <p className="mt-3 text-body ta-tone-bad">{error}</p>}
 
             <div className="mt-5 flex gap-2">
               <button
@@ -765,7 +765,7 @@ export default function TransferPanel({ role, email, mode }: Props) {
         <div className="mt-8 flex flex-col gap-6">
           {loadingList && <p className="text-body text-muted-foreground">불러오는 중…</p>}
           {!loadingList && listError && (
-            <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-body">
+            <div className="rounded-xl border border-tone-warn bg-tone-warn/45 p-3 text-body">
               <p className="m-0">{listError}</p>
               <button onClick={loadList} className="mt-2 rounded border border-border px-2 py-1 text-body text-muted-foreground hover:text-foreground">
                 다시 시도

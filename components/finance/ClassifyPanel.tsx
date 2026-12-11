@@ -985,7 +985,7 @@ export default function ClassifyPanel({
               setBasisOnly(false);
             }}
             className={`rounded-md border px-3 py-[7px] text-body font-medium ${
-              misangOnly ? 'border-amber-500 bg-amber-500/10 text-amber-600' : 'border-border text-muted-foreground hover:text-foreground'
+              misangOnly ? 'border-tone-warn bg-tone-warn/45 ta-tone-warn' : 'border-border text-muted-foreground hover:text-foreground'
             }`}
           >
             미상 {misangCount}건
@@ -1002,7 +1002,7 @@ export default function ClassifyPanel({
             }}
             title="배송지를 읽지 못해 기본값(가든)으로 들어온 쿠팡·네이버페이 거래 — 선택해서 브랜드·지점 이동으로 귀속을 확정해요"
             className={`rounded-md border px-3 py-[7px] text-body font-medium ${
-              basisOnly ? 'border-destructive bg-destructive/10 text-destructive' : 'border-border text-muted-foreground hover:text-foreground'
+              basisOnly ? 'border-tone-bad bg-tone-bad/60 ta-tone-bad' : 'border-border text-muted-foreground hover:text-foreground'
             }`}
           >
             귀속 미확정 {basisCount}건
@@ -1118,7 +1118,7 @@ export default function ClassifyPanel({
           <p className="text-body text-muted-foreground">
             <b className="text-foreground">{won(filtered.length)}건</b> · 미분류 <b className="text-foreground">{won(unclassified)}건</b>
             {unassignedStore > 0 && (
-              <> · 지점 미지정 <b className="text-amber-600">{won(unassignedStore)}건</b></>
+              <> · 지점 미지정 <b className="ta-tone-warn">{won(unassignedStore)}건</b></>
             )}{' '}
             · 분류 {progress}%
           </p>
@@ -1155,12 +1155,12 @@ export default function ClassifyPanel({
           onClick={resetAll}
           disabled={aiApplying}
           title="분류·학습 규칙을 모두 초기화(되돌릴 수 없음)"
-          className="text-caption text-muted-foreground underline underline-offset-2 transition-colors hover:text-destructive disabled:opacity-50"
+          className="text-caption text-muted-foreground underline underline-offset-2 transition-colors hover:bg-tone-bad/70 hover:text-foreground disabled:opacity-50"
         >
           전체 초기화
         </button>
       </div>
-      {error && <div className="text-body text-destructive">⚠️ {error}</div>}
+      {error && <div className="text-body ta-tone-bad">⚠️ {error}</div>}
 
       {/* 다중 선택 일괄 분류 바 */}
       {selCount > 0 && (
@@ -1228,7 +1228,7 @@ export default function ClassifyPanel({
               {moving ? '이동 중…' : '이동'}
             </button>
             {moveScope === 'key' && (
-              <span className="text-caption text-amber-600">선택한 거래의 가맹점 전체가 과거까지 소급 이동돼요 (확정월 제외)</span>
+              <span className="text-caption ta-tone-warn">선택한 거래의 가맹점 전체가 과거까지 소급 이동돼요 (확정월 제외)</span>
             )}
           </div>
         </div>
@@ -1288,7 +1288,7 @@ export default function ClassifyPanel({
                         : locked
                           ? 'bg-muted'
                           : unclOnly && tx.category_id != null
-                            ? 'bg-emerald-500/5' // 미분류 보기에서 방금 분류돼 남아있는 행 — 즉시 수정 가능
+                            ? 'bg-tone-ok/50' // 미분류 보기에서 방금 분류돼 남아있는 행 — 즉시 수정 가능
                             : ''
                     }`}
                   >
@@ -1305,12 +1305,12 @@ export default function ClassifyPanel({
                     <Td mono>{time ?? ''}</Td>
                     <Td right mono>
                       {tx.amount_in > 0
-                        ? <span className="text-positive">+{won(tx.amount_in)}</span>
+                        ? <span className="ta-tone-ok">+{won(tx.amount_in)}</span>
                         : `-${won(tx.amount_out)}`}
                     </Td>
                     <td className="px-3 py-2 align-middle">
                       <div className="flex max-w-[380px] items-center gap-1.5">
-                        {tx.source === 'naverpay' && <span title="네이버페이 결제내역" className="shrink-0 rounded bg-positive/10 px-1.5 py-0.5 text-caption font-medium text-positive">N</span>}
+                        {tx.source === 'naverpay' && <span title="네이버페이 결제내역" className="shrink-0 rounded bg-positive/10 px-1.5 py-0.5 text-caption font-medium ta-tone-ok">N</span>}
                         <span
                           title="출처(은행 통장 거래는 접두어 없음)·브랜드·지점 — 이 거래가 귀속된 회계 단위"
                           className="shrink-0 rounded bg-accent px-1.5 py-0.5 text-caption font-medium text-muted-foreground"
@@ -1327,7 +1327,7 @@ export default function ClassifyPanel({
                         {tx.brand_basis === 'default' && (
                           <span
                             title="귀속 미확정 — 배송지를 읽지 못해 기본값(가든)으로 들어온 거래예요. 선택해서 '브랜드·지점 이동'으로 실제 귀속을 확정해 주세요"
-                            className="shrink-0 rounded bg-destructive/10 px-1.5 py-0.5 text-caption font-medium text-destructive"
+                            className="shrink-0 rounded bg-tone-bad/60 px-1.5 py-0.5 text-caption font-medium ta-tone-bad"
                           >
                             귀속?
                           </span>
@@ -1335,7 +1335,7 @@ export default function ClassifyPanel({
                         {tx.brand_basis === 'default' && merchantHintMap.has(tx.normalized_key) && (
                           <span
                             title="가맹점 이력 힌트 — 이 가맹점의 확정된 과거 거래(배송지 판정·사용자 확정)가 전부 한 브랜드였어요. 선택해서 '브랜드·지점 이동'으로 확정해 주세요"
-                            className="shrink-0 rounded bg-amber-500/10 px-1.5 py-0.5 text-caption font-medium text-amber-600"
+                            className="shrink-0 rounded bg-tone-warn/45 px-1.5 py-0.5 text-caption font-medium ta-tone-warn"
                           >
                             과거 {merchantHintMap.get(tx.normalized_key)!.count}건 모두{' '}
                             {brandLabel(merchantHintMap.get(tx.normalized_key)!.brand)}
@@ -1347,7 +1347,7 @@ export default function ClassifyPanel({
                             title="가맹점명·학습 규칙 기반 지점 제안 — 클릭하면 이 건만 지정돼요"
                             onClick={() => quickAssignStore(tx, storeSug)}
                             disabled={busy === tx.id}
-                            className="shrink-0 rounded bg-amber-500/10 px-1.5 py-0.5 text-caption font-medium text-amber-600 hover:bg-amber-500/20"
+                            className="shrink-0 rounded bg-tone-warn/45 px-1.5 py-0.5 text-caption font-medium ta-tone-warn hover:bg-tone-warn"
                           >
                             제안: {storeLabel(storeSug)}
                           </button>
@@ -1377,7 +1377,7 @@ export default function ClassifyPanel({
                           <button
                             onClick={() => undoSplit(tx)}
                             disabled={busy === tx.id}
-                            className="rounded-full border border-border px-2 py-0.5 text-caption text-muted-foreground hover:text-destructive"
+                            className="rounded-full border border-border px-2 py-0.5 text-caption text-muted-foreground hover:bg-tone-bad/70 hover:text-foreground"
                           >
                             {busy === tx.id ? '해제 중…' : '분할 해제'}
                           </button>
@@ -1430,7 +1430,7 @@ export default function ClassifyPanel({
                             className={`whitespace-nowrap rounded-full border px-2 py-0.5 text-caption font-medium ${
                               sug.confidence >= CONF
                                 ? 'border-primary/40 bg-primary/10 text-primary'
-                                : 'border-amber-500/40 bg-amber-500/10 text-amber-600 hover:border-amber-600'
+                                : 'border-tone-warn bg-tone-warn/45 ta-tone-warn hover:border-foreground'
                             }`}
                           >
                             {sug.confidence >= CONF ? '추천' : '⚠️ 확인'} · {catName(sug.categoryId)} 적용

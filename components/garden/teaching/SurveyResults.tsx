@@ -102,7 +102,7 @@ export default function SurveyResults({ onApplied }: { onApplied?: () => void })
                   <span className="text-foreground">{r.name}</span>
                   <span className="tabular text-muted-foreground">{fmtKst(r.submittedAt)}</span>
                   {r.appliedUserId ? (
-                    <span className="text-emerald-600">명부 반영됨</span>
+                    <span className="ta-tone-ok">명부 반영됨</span>
                   ) : (
                     <button className="underline underline-offset-2" disabled={busyId === r.id} onClick={() => apply(r.id)}>
                       {busyId === r.id ? '반영 중…' : '명부에 반영'}

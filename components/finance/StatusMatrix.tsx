@@ -88,7 +88,7 @@ export default function StatusMatrix({
       <summary className="cursor-pointer select-none list-none text-title font-medium [&::-webkit-details-marker]:hidden">
         {brandLabel(brand)} · 전체 자료 현황
         {data && (
-          <span className={`ml-2 text-caption font-normal ${missingTotal === 0 ? 'text-emerald-600' : 'text-muted-foreground'}`}>
+          <span className={`ml-2 text-caption font-normal ${missingTotal === 0 ? 'ta-tone-ok' : 'text-muted-foreground'}`}>
             {missingTotal === 0 ? '전부 완료' : `남은 항목 ${missingTotal}개`}
           </span>
         )}
@@ -97,12 +97,12 @@ export default function StatusMatrix({
       <p className="mb-6 mt-1 text-body text-muted-foreground">
         연·월 × 자료 종류의 미입력 현황이에요. 칸을 누르면 그 달로 이동해요.{' '}
         <span className="text-body">
-          <span className="text-emerald-600">✓ 완료</span> · <span className="text-amber-600">◐ 일부만</span> ·{' '}
-          <span className="rounded bg-amber-500/15 px-1 text-amber-600">자료 업로드 필요 = 미입력</span>
+          <span className="ta-tone-ok">✓ 완료</span> · <span className="ta-tone-warn">◐ 일부만</span> ·{' '}
+          <span className="rounded bg-tone-warn/60 px-1 ta-tone-warn">자료 업로드 필요 = 미입력</span>
         </span>
       </p>
 
-      {error && <p className="text-body text-destructive">⚠ {error}</p>}
+      {error && <p className="text-body ta-tone-bad">⚠ {error}</p>}
       {!data && !error && <p className="text-body text-muted-foreground">불러오는 중…</p>}
 
       {data && (
@@ -200,12 +200,12 @@ export default function StatusMatrix({
                     {r.uncl > 0 ? (
                       <Link
                         href={`/finance/classify?ym=${r.ym}&brand=${brand}&unclassified=1`}
-                        className="inline-block min-w-[52px] rounded bg-amber-500/15 px-1.5 py-0.5 text-caption font-medium text-amber-600 hover:bg-amber-500/25"
+                        className="inline-block min-w-[52px] rounded bg-tone-warn/60 px-1.5 py-0.5 text-caption font-medium ta-tone-warn hover:bg-tone-warn"
                       >
                         {r.uncl.toLocaleString('ko-KR')}건
                       </Link>
                     ) : r.hasData ? (
-                      <span className="text-emerald-600">✓</span>
+                      <span className="ta-tone-ok">✓</span>
                     ) : (
                       <span className="text-muted-foreground/50">—</span>
                     )}
@@ -213,11 +213,11 @@ export default function StatusMatrix({
                   {/* 월 확정 */}
                   <td className="px-1 py-1 text-center">
                     {r.confirmed ? (
-                      <span className="text-emerald-600">✓</span>
+                      <span className="ta-tone-ok">✓</span>
                     ) : r.hasData ? (
                       <Link
                         href={`/finance/close?unit=${unitId ?? (brand === 'staffmeal' ? 'staffmeal' : 'yangjae')}`}
-                        className="inline-block rounded bg-amber-500/15 px-1.5 py-0.5 text-caption text-amber-600 hover:bg-amber-500/25"
+                        className="inline-block rounded bg-tone-warn/60 px-1.5 py-0.5 text-caption ta-tone-warn hover:bg-tone-warn"
                       >
                         미확정
                       </Link>
@@ -234,7 +234,7 @@ function Cell({ state, onClick }: { state: SlotState; onClick: () => void }) {
   if (state === 'full') {
     return (
       <td className="px-1 py-1 text-center">
-        <button onClick={onClick} className="text-emerald-600 hover:opacity-70" aria-label="완료 — 그 달로 이동">
+        <button onClick={onClick} className="ta-tone-ok hover:opacity-70" aria-label="완료 — 그 달로 이동">
           ✓
         </button>
       </td>
@@ -243,7 +243,7 @@ function Cell({ state, onClick }: { state: SlotState; onClick: () => void }) {
   if (state === 'partial') {
     return (
       <td className="px-1 py-1 text-center">
-        <button onClick={onClick} className="text-amber-600 hover:opacity-70" aria-label="일부만 입력 — 그 달로 이동">
+        <button onClick={onClick} className="ta-tone-warn hover:opacity-70" aria-label="일부만 입력 — 그 달로 이동">
           ◐
         </button>
       </td>
@@ -254,7 +254,7 @@ function Cell({ state, onClick }: { state: SlotState; onClick: () => void }) {
       <button
         onClick={onClick}
         aria-label="미입력 — 그 달로 이동"
-        className="w-full min-w-[52px] whitespace-nowrap rounded bg-amber-500/15 px-1.5 py-0.5 text-caption text-amber-600 transition-colors hover:bg-amber-500/30"
+        className="w-full min-w-[52px] whitespace-nowrap rounded bg-tone-warn/60 px-1.5 py-0.5 text-caption ta-tone-warn transition-colors hover:bg-tone-warn"
       >
         자료 업로드 필요
       </button>

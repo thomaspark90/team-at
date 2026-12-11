@@ -32,7 +32,7 @@ export default async function LandingPage({ searchParams }: { searchParams: { de
         <p className="caption mb-10 text-center">F&B Brand Operations</p>
         <LoginButton />
         {denied ? (
-          <p className="mt-4 text-center text-body text-destructive">
+          <p className="mt-4 text-center text-body ta-tone-bad">
             <b>@team-at.space</b> 팀 계정 또는 등록된 이메일만 이용할 수 있어요. 관리자에게 이메일 등록을 요청하세요.
           </p>
         ) : (

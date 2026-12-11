@@ -48,7 +48,7 @@ export default async function SharePage({ params }: { params: { token: string } 
           <p className="text-display text-foreground" style={{ margin: '12px 0 4px' }}>
             {share.bean}
           </p>
-          <p className="tabular text-foreground" style={{ fontSize: 28, fontWeight: 700, margin: '8px 0' }}>
+          <p className="tabular text-foreground" style={{ fontSize: 34, fontWeight: 500, margin: '8px 0' }}>
             {won(share.price)}
           </p>
           <p className="text-body text-muted-foreground" style={{ marginTop: 12 }}>

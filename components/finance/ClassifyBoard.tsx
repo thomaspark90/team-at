@@ -61,7 +61,7 @@ export default function ClassifyBoard({ ym }: { ym: string }) {
         <h2 className="m-0 text-title font-medium">
           지출 자료 분류
           {status && totalRows > 0 && (
-            <span className={`ml-2 text-caption font-normal ${totalUncl === 0 ? 'text-emerald-600' : 'text-amber-600'}`}>
+            <span className={`ml-2 text-caption font-normal ${totalUncl === 0 ? 'ta-tone-ok' : 'ta-tone-warn'}`}>
               {totalUncl === 0 ? '모두 분류됨' : `미분류 ${totalUncl}건`}
             </span>
           )}
@@ -95,7 +95,7 @@ export default function ClassifyBoard({ ym }: { ym: string }) {
             return (
               <div key={t.key} className="flex items-center justify-between gap-2 rounded-xl bg-muted/40 px-3.5 py-2.5 opacity-70">
                 <span className="flex items-center gap-2 text-body">
-                  <span className="text-emerald-600">✓</span>
+                  <span className="ta-tone-ok">✓</span>
                   <span className="text-muted-foreground line-through">{t.label}</span>
                 </span>
                 <span className="text-caption text-muted-foreground">{s.total}건 완료</span>
@@ -116,7 +116,7 @@ export default function ClassifyBoard({ ym }: { ym: string }) {
             >
               <span className="text-body font-medium">{t.label}</span>
               <span className="text-right text-caption">
-                <span className="font-medium text-amber-600">미분류 {s.unclassified}건</span>
+                <span className="font-medium ta-tone-warn">미분류 {s.unclassified}건</span>
                 <span className="block text-caption text-muted-foreground">{detail}</span>
               </span>
             </Link>
@@ -128,7 +128,7 @@ export default function ClassifyBoard({ ym }: { ym: string }) {
       {status && (
         <div className={`mt-6 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted/40 px-3.5 py-2.5 ${confirmed ? 'opacity-70' : ''}`}>
           <span className="flex items-center gap-2 text-body">
-            <span className={confirmed ? 'text-emerald-600' : 'text-muted-foreground'}>{confirmed ? '✓' : '•'}</span>
+            <span className={confirmed ? 'ta-tone-ok' : 'text-muted-foreground'}>{confirmed ? '✓' : '•'}</span>
             <span className={confirmed ? 'text-muted-foreground line-through' : ''}>
               {confirmed
                 ? `${fmtYm(ym)} 확정됨`
@@ -150,7 +150,7 @@ export default function ClassifyBoard({ ym }: { ym: string }) {
         </div>
       )}
 
-      {error && <p className="mt-6 text-body text-destructive">{error}</p>}
+      {error && <p className="mt-6 text-body ta-tone-bad">{error}</p>}
     </section>
   );
 }

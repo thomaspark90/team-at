@@ -64,7 +64,7 @@ export default function GrinderAlignmentLog() {
     height: 34,
     paddingLeft: 12,
     paddingRight: 12,
-    fontSize: 13,
+    fontSize: 12,
     cursor: 'pointer',
     borderRadius: 6,
     border: '1px solid hsl(var(--border))',
@@ -130,7 +130,7 @@ export default function GrinderAlignmentLog() {
           className="ta-input"
           style={{ flex: 1, minWidth: 220 }}
         />
-        <button onClick={save} disabled={saving} className="ta-btn-primary" style={{ height: 34, paddingLeft: 14, paddingRight: 14, fontSize: 13, opacity: saving ? 0.5 : 1 }}>
+        <button onClick={save} disabled={saving} className="ta-btn-primary" style={{ height: 34, paddingLeft: 14, paddingRight: 14, fontSize: 12, opacity: saving ? 0.5 : 1 }}>
           {saving ? '저장 중…' : kind === 'check' ? '점검 기록' : '얼라인 기록'}
         </button>
       </div>
@@ -151,7 +151,7 @@ export default function GrinderAlignmentLog() {
                 </span>
               )}
               {e.memo && <span className="text-body text-muted-foreground" style={{ flex: 1 }}>{e.memo}</span>}
-              <button onClick={() => remove(e.id)} className="text-muted-foreground hover:text-foreground" style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 13, padding: 6, margin: -6 }} title="기록 삭제" aria-label="기록 삭제">
+              <button onClick={() => remove(e.id)} className="text-muted-foreground hover:text-foreground" style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, padding: 6, margin: -6 }} title="기록 삭제" aria-label="기록 삭제">
                 ×
               </button>
             </div>

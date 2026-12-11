@@ -332,7 +332,7 @@ export default function ShiftSchedule({
           <li key={s.id} className="ta-panel space-y-3">
             {/* 헤더: 날짜(요일) · 지점 · 시간 · 스태프 → 대상 */}
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className={`text-title tabular ${isNext ? 'text-emerald-600' : ''}`}>{fmtMd(s.date)}</span>
+              <span className={`text-title tabular ${isNext ? 'ta-tone-ok' : ''}`}>{fmtMd(s.date)}</span>
               <span className="text-body text-muted-foreground">{storeShort(s.store)}</span>
               <span className="text-body tabular">{fmtRange(s.startTime, s.endTime) || '시간 미정'}</span>
               {isAdmin && <span className="text-body text-muted-foreground">{s.managerName}</span>}

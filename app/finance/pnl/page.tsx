@@ -18,9 +18,9 @@ const pct = (n: number) => (n * 100).toFixed(1) + '%';
 const fmtYm = (ym: string) => `${ym.split('-')[0]}년 ${Number(ym.split('-')[1])}월`;
 
 const SIG: Record<Signal, { cls: string; label: string }> = {
-  good: { cls: 'text-positive', label: '양호' },
-  warn: { cls: 'text-amber-600 dark:text-amber-500', label: '주의' },
-  bad: { cls: 'text-destructive', label: '높음' },
+  good: { cls: 'ta-tone-ok', label: '양호' },
+  warn: { cls: 'ta-tone-warn ', label: '주의' },
+  bad: { cls: 'ta-tone-bad', label: '높음' },
 };
 
 // 브랜드 세그먼트(BrandSeg) — 상단 매장 필(FinanceNav)이 정하는 단위. 개인(personal)은 손익 제외라 없다.
@@ -147,7 +147,7 @@ async function PnlBody({
       </div>
 
       {p.unclassified > 0 && (
-        <div className="mb-10 flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-600/40 bg-amber-500/5 px-4 py-3 text-body">
+        <div className="mb-10 flex flex-wrap items-center justify-between gap-2 rounded-md border border-tone-warn bg-tone-warn/30 px-4 py-3 text-body">
           <span className="text-foreground">
             ⚠️ 이 달 <b>미분류 지출 {won(p.unclassified)}</b>이 손익에 잡혀 있어요. 분류하면 지표가 정확해져요.
           </span>
@@ -158,7 +158,7 @@ async function PnlBody({
       )}
 
       {p.cardLump > 0 && (
-        <div className="mb-10 flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-600/40 bg-amber-500/5 px-4 py-3 text-body">
+        <div className="mb-10 flex flex-wrap items-center justify-between gap-2 rounded-md border border-tone-warn bg-tone-warn/30 px-4 py-3 text-body">
           <span className="text-foreground">
             ⚠️ 카드 명세가 연결되지 않은 <b>카드대금 {won(p.cardLump)}</b>을 '카드 지출(미분해)'로 잡았어요.
             신한카드 이용내역을 올려 정산 연결하면 재료비·판관비로 분해돼요.
@@ -173,7 +173,7 @@ async function PnlBody({
       )}
 
       {store && unassignedOut > 0 && (
-        <div className="mb-10 flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-600/40 bg-amber-500/5 px-4 py-3 text-body">
+        <div className="mb-10 flex flex-wrap items-center justify-between gap-2 rounded-md border border-tone-warn bg-tone-warn/30 px-4 py-3 text-body">
           <span className="text-foreground">
             ⚠️ 지점이 지정되지 않은 가든 지출 <b>{won(unassignedOut)}</b>이 이 지점 손익에서 빠져 있어요.
             분류 화면에서 지점을 지정하거나 건별 분할로 나눠주세요.
@@ -187,7 +187,7 @@ async function PnlBody({
       {/* 보정값 미입력 경고 — 관리손익 설계(2026-07-05)의 필수 보정 2가지가 빠지면 지표가 왜곡된다.
           수수료 미입력 → 추정률 사용(순매출 부정확), 기말재고 미입력 → 매입 전액이 재료비(이익 과소, 특히 초도발주 달). */}
       {(channelFee == null || !invBrand.some((i) => i.ym === selectedYm)) && (
-        <div className="mb-10 flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-600/40 bg-amber-500/5 px-4 py-3 text-body">
+        <div className="mb-10 flex flex-wrap items-center justify-between gap-2 rounded-md border border-tone-warn bg-tone-warn/30 px-4 py-3 text-body">
           <span className="text-foreground">
             ⚠️ 이 달{' '}
             {channelFee == null && <b>채널 수수료가 미입력</b>}
@@ -260,7 +260,7 @@ async function PnlBody({
             </tbody>
           </table>
           {p.cardReconcile && p.cardReconcile.settledWithdrawn > 0 && (
-            <p className={`mt-4 text-caption ${p.cardReconcile.diff !== 0 ? 'text-amber-600' : 'text-muted-foreground'}`}>
+            <p className={`mt-4 text-caption ${p.cardReconcile.diff !== 0 ? 'ta-tone-warn' : 'text-muted-foreground'}`}>
               카드 정산 대사 — 카드대금 인출 {won(p.cardReconcile.settledWithdrawn)} ↔ 연결 명세 사용액{' '}
               {won(p.cardReconcile.settledUsage)}
               {p.cardReconcile.diff !== 0 ? ` · 차액 ${won(Math.abs(p.cardReconcile.diff))} ⚠️` : ' · 일치 ✓'}
@@ -342,7 +342,7 @@ function Metric({
       <div className="mt-1 text-display tabular text-foreground">{value}</div>
       <div className="mt-0.5 flex items-center gap-1.5 text-caption text-muted-foreground">
         {showSig && <span className={sig.cls}>● {sig.label}</span>}
-        {uncertain && <span className="text-amber-600 dark:text-amber-500">● 미분류 있어 잠정</span>}
+        {uncertain && <span className="ta-tone-warn ">● 미분류 있어 잠정</span>}
         {sub && <span>{sub}</span>}
       </div>
     </div>
@@ -375,7 +375,7 @@ function Row({
         {sub && <span className="ml-2 text-caption font-normal text-muted-foreground">{sub}</span>}
       </td>
       <td className="py-2 text-right text-caption tabular text-muted-foreground">{rate != null ? pct(rate) : ''}</td>
-      <td className={`py-2 text-right tabular ${big ? 'text-title' : ''} ${bold ? 'font-medium text-foreground' : warn ? 'text-amber-600 dark:text-amber-500' : 'text-foreground'}`}>
+      <td className={`py-2 text-right tabular ${big ? 'text-title' : ''} ${bold ? 'font-medium text-foreground' : warn ? 'ta-tone-warn ' : 'text-foreground'}`}>
         {won(amount)}
       </td>
     </tr>

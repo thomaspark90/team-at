@@ -27,7 +27,7 @@ export default function Cashflow({ months }: { months: MonthCash[] }) {
                   월말 잔액 <b className="tabular text-foreground">{won(m.totalBalance)}</b>
                 </span>
                 <span>
-                  순증감 <b className={`tabular ${net >= 0 ? 'text-positive' : 'text-foreground'}`}>{net >= 0 ? '+' : ''}{won(net)}</b>
+                  순증감 <b className={`tabular ${net >= 0 ? 'ta-tone-ok' : 'text-foreground'}`}>{net >= 0 ? '+' : ''}{won(net)}</b>
                 </span>
               </span>
             </div>
@@ -50,7 +50,7 @@ export default function Cashflow({ months }: { months: MonthCash[] }) {
                         <Td>{BANK[b.bank] ?? b.bank}</Td>
                         <Td right mono pos>{won(b.inflow)}</Td>
                         <Td right mono>{won(b.outflow)}</Td>
-                        <Td right mono><span className={bn >= 0 ? 'text-positive' : ''}>{bn >= 0 ? '+' : ''}{won(bn)}</span></Td>
+                        <Td right mono><span className={bn >= 0 ? 'ta-tone-ok' : ''}>{bn >= 0 ? '+' : ''}{won(bn)}</span></Td>
                         <Td right mono bold>{won(b.balance)}</Td>
                       </tr>
                     );
@@ -59,7 +59,7 @@ export default function Cashflow({ months }: { months: MonthCash[] }) {
                     <Td bold>{m.banks.length > 1 ? `합계 (통장 ${m.banks.length}개)` : '합계'}</Td>
                     <Td right mono bold pos>{won(m.totalIn)}</Td>
                     <Td right mono bold>{won(m.totalOut)}</Td>
-                    <Td right mono bold><span className={net >= 0 ? 'text-positive' : ''}>{net >= 0 ? '+' : ''}{won(net)}</span></Td>
+                    <Td right mono bold><span className={net >= 0 ? 'ta-tone-ok' : ''}>{net >= 0 ? '+' : ''}{won(net)}</span></Td>
                     <Td right mono bold>{won(m.totalBalance)}</Td>
                   </tr>
                 </tbody>
@@ -84,7 +84,7 @@ function Th({ children, right }: { children: React.ReactNode; right?: boolean })
 function Td({ children, right, mono, bold, pos }: { children: React.ReactNode; right?: boolean; mono?: boolean; bold?: boolean; pos?: boolean }) {
   return (
     <td
-      className={`whitespace-nowrap p-[11px_16px] ${pos ? 'text-positive' : 'text-foreground'} ${right ? 'text-right' : 'text-left'} ${mono ? 'tabular font-mono' : ''} ${bold ? 'font-medium' : ''}`}
+      className={`whitespace-nowrap p-[11px_16px] ${pos ? 'ta-tone-ok' : 'text-foreground'} ${right ? 'text-right' : 'text-left'} ${mono ? 'tabular font-mono' : ''} ${bold ? 'font-medium' : ''}`}
     >
       {children}
     </td>

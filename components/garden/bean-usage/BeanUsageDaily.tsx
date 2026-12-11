@@ -26,7 +26,7 @@ const AXIS = 'var(--chart-axis-text)';
 const LINE = 'var(--chart-actual-line)';
 const CAT = ['var(--chart-cat-1)', 'var(--chart-cat-2)', 'var(--chart-cat-3)', 'var(--chart-cat-4)'];
 const HOLIDAY_FILL = 'var(--chart-grid-stroke)';
-const axisTick = { fontSize: 11, fill: AXIS };
+const axisTick = { fontSize: 12, fill: AXIS };
 const AXIS_W = 48;
 const MARGIN = { top: 16, right: 16, bottom: 4, left: 8 };
 
@@ -114,7 +114,7 @@ export default function BeanUsageDaily() {
         {toggle}
         {stores?.[0] && <StaleNote to={stores[0].to} />}
       </div>
-      {err && <p className="m-0 text-body text-destructive">{err}</p>}
+      {err && <p className="m-0 text-body ta-tone-bad">{err}</p>}
       {!stores && !err && <p className="m-0 text-body text-muted-foreground">불러오는 중…</p>}
       {stores && stores.length === 0 && <p className="m-0 text-body text-muted-foreground">원두 판매 자료가 없습니다.</p>}
       {stores?.map((s) => <StoreBlock key={s.store} report={s} />)}
@@ -169,7 +169,7 @@ function StoreBlock({ report: s }: { report: BeanDailyReport }) {
           fillOpacity={d.open ? 0.6 : 0.25}
           stroke="none"
           ifOverflow="extendDomain"
-          label={withLabel && !d.open ? { value: '휴무', position: 'insideTop', fontSize: 11, fill: AXIS } : undefined}
+          label={withLabel && !d.open ? { value: '휴무', position: 'insideTop', fontSize: 12, fill: AXIS } : undefined}
         />
       );
     });
@@ -188,7 +188,7 @@ function StoreBlock({ report: s }: { report: BeanDailyReport }) {
             <YAxis yAxisId="left" tickFormatter={(v) => `${v}kg`} tick={axisTick} stroke={AXIS} width={AXIS_W} />
             <YAxis yAxisId="right" orientation="right" tick={false} stroke="transparent" width={AXIS_W} />
             <Tooltip content={<ChartTooltip fmt={(v: number) => kg(Number(v))} />} />
-            <Legend wrapperStyle={{ fontSize: 11, color: AXIS }} />
+            <Legend wrapperStyle={{ fontSize: 12, color: AXIS }} />
             {beanNames.map((n, i) => (
               <Bar key={n} yAxisId="left" dataKey={n} stackId="kg" fill={CAT[i % CAT.length]} maxBarSize={22} isAnimationActive={false} />
             ))}
@@ -205,7 +205,7 @@ function StoreBlock({ report: s }: { report: BeanDailyReport }) {
             <YAxis yAxisId="left" tickFormatter={(v) => `${v}°`} tick={axisTick} stroke={AXIS} width={AXIS_W} />
             <YAxis yAxisId="right" orientation="right" tickFormatter={(v) => `${v}mm`} tick={axisTick} stroke={AXIS} width={AXIS_W} />
             <Tooltip content={<ChartTooltip fmt={(v: number, name?: string) => (name === '강수량' ? `${v}mm` : `${Number(v).toFixed(1)}°`)} />} />
-            <Legend wrapperStyle={{ fontSize: 11, color: AXIS }} />
+            <Legend wrapperStyle={{ fontSize: 12, color: AXIS }} />
             <Bar yAxisId="right" dataKey="강수량" fill={CAT[0]} fillOpacity={0.45} maxBarSize={22} isAnimationActive={false} />
             <Line yAxisId="left" type="monotone" dataKey="최고기온" stroke={LINE} strokeWidth={1.5} dot={{ r: 2, fill: LINE }} isAnimationActive={false} connectNulls />
           </ComposedChart>

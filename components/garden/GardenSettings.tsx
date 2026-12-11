@@ -29,7 +29,7 @@ const segBtn = (active: boolean): React.CSSProperties => ({
   height: 32,
   paddingLeft: 12,
   paddingRight: 12,
-  fontSize: 13,
+  fontSize: 12,
   cursor: 'pointer',
   borderRadius: 6,
   border: '1px solid hsl(var(--border))',
@@ -154,7 +154,7 @@ function NotificationCenter({ recipients }: { recipients: RecipientRow[] | null 
               onClick={() => onRemove(email)}
               disabled={busy}
               className="text-muted-foreground hover:text-foreground"
-              style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4, fontSize: 11 }}
+              style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4, fontSize: 12 }}
               title={`${email} 제거`}
             >
               ×

@@ -143,7 +143,7 @@ export function useKakaoOrder(enabled = true) {
         // pending·sent 는 서버가 중복 등록을 막지만, 눌러도 변화가 없어 혼란만 주므로 비활성화
         disabled={sending === rec.id || status === 'pending' || status === 'sent'}
         className={status === 'sent' ? 'text-muted-foreground' : 'text-foreground hover:text-foreground'}
-        style={{ background: 'none', border: 'none', cursor: status === 'sent' ? 'default' : 'pointer', fontSize: 11, flexShrink: 0, padding: 0 }}
+        style={{ background: 'none', border: 'none', cursor: status === 'sent' ? 'default' : 'pointer', fontSize: 12, flexShrink: 0, padding: 0 }}
         title={
           status === 'failed'
             ? `전송 실패 — ${errors[rec.id] ?? '원인 미상'}\n눌러서 다시 보내기`
@@ -188,7 +188,7 @@ export function useKakaoOrder(enabled = true) {
           onChange={(e) => setPreview((p) => (p ? { ...p, message: e.target.value } : p))}
           rows={7}
           className="ta-input"
-          style={{ width: '100%', minWidth: 0, height: 'auto', padding: 10, fontSize: 13, lineHeight: 1.6, resize: 'vertical', fontFamily: 'inherit' }}
+          style={{ width: '100%', minWidth: 0, height: 'auto', padding: 10, fontSize: 12, lineHeight: 1.6, resize: 'vertical', fontFamily: 'inherit' }}
         />
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
           {/* 이미 직접 발주한 건 — 카톡 없이 완료로만 바꾼다. 전송 버튼과 떨어뜨려 왼쪽에 둔다 */}

@@ -66,9 +66,9 @@ const DEFAULT_CHART_ORDER = ['bank', 'revenue', 'brunch', 'ebit', 'capex', 'rati
 type ChartId = (typeof DEFAULT_CHART_ORDER)[number];
 const CHART_ORDER_KEY = 'finance-metrics-chart-order-v1';
 
-const axisTick = { fontSize: 11, fill: AXIS };
+const axisTick = { fontSize: 12, fill: AXIS };
 // x축 각 지점마다 상시 노출하는 값 라벨 스타일
-const pointLabel = { fontSize: 11, fill: AXIS };
+const pointLabel = { fontSize: 12, fill: AXIS };
 const wonLabel = (v: any) => (v == null ? '' : manwon(Number(v)));
 const pctLabel = (v: any) => (v == null ? '' : `${v}%`);
 
@@ -97,10 +97,10 @@ function LoanDot(props: any) {
           <path d={`M ${cx - 3} ${cy - 19} L ${cx} ${cy - 13} L ${cx + 3} ${cy - 19}`} fill="none" stroke={LOAN_COLOR} strokeWidth={1} />
         </>
       )}
-      <text x={cx} y={textY} textAnchor="middle" fontSize={11} fill={LOAN_COLOR}>
+      <text x={cx} y={textY} textAnchor="middle" fontSize={12} fill={LOAN_COLOR}>
         {marker.label}
       </text>
-      <text x={cx} y={textY + 14} textAnchor="middle" fontSize={11} fill={LOAN_COLOR}>
+      <text x={cx} y={textY + 14} textAnchor="middle" fontSize={12} fill={LOAN_COLOR}>
         −{manwon(Math.abs(marker.amount))}
       </text>
     </g>
@@ -788,7 +788,7 @@ export default function Dashboard({
               취소
             </button>
             <span className="text-muted-foreground">비우고 저장하면 기본 문구로 돌아가요</span>
-            {markerErr && <span className="text-destructive">{markerErr}</span>}
+            {markerErr && <span className="ta-tone-bad">{markerErr}</span>}
           </div>
         )}
         <ResponsiveContainer width="100%" height={chartH('bank', 630)}>
@@ -797,7 +797,7 @@ export default function Dashboard({
             <XAxis dataKey="p" tick={axisTick} stroke={AXIS} />
             <YAxis tickFormatter={manwon} tick={axisTick} stroke={AXIS} width={52} />
             <Tooltip content={<ChartTooltip fmt={won} />} />
-            <Legend wrapperStyle={{ fontSize: 11 }} />
+            <Legend wrapperStyle={{ fontSize: 12 }} />
             {/* 극성 색 — 입금=초록(양수 숫자색과 통일), 출금=빨강. 카테고리 팔레트가 아닌 의미색 */}
             <Bar dataKey="입금" fill="hsl(var(--number-colored))" maxBarSize={18} />
             <Bar dataKey="출금" fill="hsl(var(--destructive))" maxBarSize={18} />
@@ -939,7 +939,7 @@ export default function Dashboard({
               <XAxis dataKey="p" tick={axisTick} stroke={AXIS} />
               <YAxis tick={axisTick} stroke={AXIS} width={48} />
               <Tooltip content={<ChartTooltip fmt={(v: number) => `${Number(v).toLocaleString()}개`} />} />
-              <Legend wrapperStyle={{ fontSize: 11, color: AXIS }} />
+              <Legend wrapperStyle={{ fontSize: 12, color: AXIS }} />
               {activeMenus
                 .filter((n) => menuSeries.names.includes(n))
                 .map((n) => (
@@ -996,7 +996,7 @@ export default function Dashboard({
                 />
               }
             />
-            <Legend wrapperStyle={{ fontSize: 11, color: AXIS }} />
+            <Legend wrapperStyle={{ fontSize: 12, color: AXIS }} />
             {isPast && unit === 'month' && <ReferenceLine x={focusP} stroke={LINE2} strokeDasharray="2 4" />}
             <Bar yAxisId="left" dataKey="매출" fill={CAT[0]} radius={[3, 3, 0, 0]} maxBarSize={46} isAnimationActive={false}>
               <LabelList dataKey="비중" position="top" offset={8} formatter={pctLabel} style={pointLabel} />
@@ -1033,7 +1033,7 @@ export default function Dashboard({
           <XAxis dataKey="p" tick={axisTick} stroke={AXIS} />
           <YAxis tickFormatter={manwon} tick={axisTick} stroke={AXIS} width={48} />
           <Tooltip content={<ChartTooltip fmt={(v: number) => won(Number(v))} />} />
-          <Legend wrapperStyle={{ fontSize: 11, color: AXIS }} />
+          <Legend wrapperStyle={{ fontSize: 12, color: AXIS }} />
           <ReferenceLine y={0} stroke={REF} />
           {isPast && unit === 'month' && <ReferenceLine x={focusP} stroke={LINE2} strokeDasharray="2 4" />}
           <Line type="monotone" dataKey="EBIT" stroke={LINE} strokeWidth={1.5} dot={{ r: 2, fill: LINE }}>
@@ -1061,7 +1061,7 @@ export default function Dashboard({
             <XAxis dataKey="p" tick={axisTick} stroke={AXIS} />
             <YAxis tickFormatter={manwon} tick={axisTick} stroke={AXIS} width={48} />
             <Tooltip content={<ChartTooltip fmt={(v: number) => won(Number(v))} />} />
-            <Legend wrapperStyle={{ fontSize: 11, color: AXIS }} />
+            <Legend wrapperStyle={{ fontSize: 12, color: AXIS }} />
             <ReferenceLine y={0} stroke={REF} />
             <Line type="monotone" dataKey="영업이익" stroke={LINE2} strokeWidth={1.5} strokeDasharray="4 3" dot={{ r: 2, fill: LINE2 }} />
             <Line type="monotone" dataKey="감가상각 반영" stroke={LINE} strokeWidth={1.5} dot={{ r: 2, fill: LINE }}>
@@ -1223,7 +1223,7 @@ export default function Dashboard({
           <XAxis dataKey="p" tick={axisTick} stroke={AXIS} />
           <YAxis tickFormatter={(v) => `${v}%`} tick={axisTick} stroke={AXIS} width={44} />
           <Tooltip content={<ChartTooltip fmt={(v: number) => `${v}%`} />} />
-          <Legend wrapperStyle={{ fontSize: 11 }} />
+          <Legend wrapperStyle={{ fontSize: 12 }} />
           <ReferenceLine
             y={60}
             stroke="hsl(var(--destructive))"
@@ -1232,7 +1232,7 @@ export default function Dashboard({
               value: 'Prime Cost 목표 ≤60%',
               position: 'insideRight',
               fill: 'hsl(var(--destructive))',
-              fontSize: 11,
+              fontSize: 12,
               dy: -9,
             }}
           />
@@ -1263,7 +1263,7 @@ export default function Dashboard({
             <YAxis yAxisId="n" tickFormatter={(v) => `${Number(v).toLocaleString()}`} tick={axisTick} stroke={AXIS} width={48} />
             <YAxis yAxisId="w" orientation="right" tickFormatter={(v) => `${Number(v).toLocaleString()}원`} tick={axisTick} stroke={AXIS} width={62} />
             <Tooltip content={<ChartTooltip fmt={(v: number) => Number(v).toLocaleString('ko-KR')} />} />
-            <Legend wrapperStyle={{ fontSize: 11 }} />
+            <Legend wrapperStyle={{ fontSize: 12 }} />
             <Bar yAxisId="n" dataKey="식수" fill={CAT[1]} maxBarSize={18} />
             <Line yAxisId="w" type="monotone" dataKey="객단가" stroke={LINE} strokeWidth={1.5} dot={{ r: 2, fill: LINE }} connectNulls>
               <LabelList dataKey="객단가" position="top" offset={30} formatter={(v: any) => (v == null ? '' : `${Number(v).toLocaleString()}원`)} style={pointLabel} />
@@ -1283,7 +1283,7 @@ export default function Dashboard({
             <XAxis dataKey="p" tick={axisTick} stroke={AXIS} />
             <YAxis tickFormatter={manwon} tick={axisTick} stroke={AXIS} width={48} />
             <Tooltip content={<ChartTooltip fmt={(v: number) => won(Number(v))} />} />
-            <Legend wrapperStyle={{ fontSize: 11 }} />
+            <Legend wrapperStyle={{ fontSize: 12 }} />
             <Bar dataKey="전년" fill={CAT_OTHER} maxBarSize={16} />
             <Bar dataKey="올해" fill={CAT[0]} maxBarSize={16}>
               <LabelList dataKey="올해" position="top" offset={8} formatter={wonLabel} style={pointLabel} />
@@ -1349,7 +1349,7 @@ export default function Dashboard({
                   <ChartTooltip fmt={(v: number, name?: string) => (name === '강수량' ? `${v}mm` : won(Number(v)))} />
                 }
               />
-              <Legend wrapperStyle={{ fontSize: 11, color: AXIS }} />
+              <Legend wrapperStyle={{ fontSize: 12, color: AXIS }} />
               <Bar yAxisId="right" dataKey="강수량" fill={CAT[0]} fillOpacity={0.45} maxBarSize={14} isAnimationActive={false} />
               <Bar
                 yAxisId="right"
@@ -1482,10 +1482,10 @@ export default function Dashboard({
               <ResponsiveContainer width="100%" height={chartH('menu', 495)}>
                 <LineChart data={menuQtyData} margin={{ top: 30, right: 8, bottom: 4, left: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={GRID} />
-                  <XAxis dataKey="p" tick={{ fontSize: 10, fill: AXIS }} stroke={AXIS} interval="preserveStartEnd" />
-                  <YAxis tick={{ fontSize: 10, fill: AXIS }} stroke={AXIS} width={30} />
+                  <XAxis dataKey="p" tick={{ fontSize: 12, fill: AXIS }} stroke={AXIS} interval="preserveStartEnd" />
+                  <YAxis tick={{ fontSize: 12, fill: AXIS }} stroke={AXIS} width={30} />
                   <Tooltip content={<ChartTooltip fmt={(v: number) => `${Number(v).toLocaleString()}개`} />} />
-                  <Legend wrapperStyle={{ fontSize: 10 }} />
+                  <Legend wrapperStyle={{ fontSize: 12 }} />
                   <Line type="monotone" dataKey={`${tier}-매장`} name="매장" stroke={LINE} strokeWidth={1.5} dot={{ r: 1.5, fill: LINE }} connectNulls />
                   <Line type="monotone" dataKey={`${tier}-포장`} name="포장" stroke={LINE2} strokeWidth={1.5} dot={{ r: 1.5, fill: LINE2 }} connectNulls />
                 </LineChart>
@@ -1588,7 +1588,7 @@ function Stat({ label, value, delta }: { label: string; value: string; delta: st
     <div className="min-w-[150px] flex-[1_1_auto] rounded-md bg-muted/40 p-[14px_18px]">
       <div className="mb-[5px] text-caption text-muted-foreground">{label}</div>
       <div className="tabular text-display text-foreground">{value}</div>
-      {delta && <div className={`mt-[3px] text-caption ${delta.startsWith('▲') ? 'text-positive' : 'text-muted-foreground'}`}>전기 {delta}</div>}
+      {delta && <div className={`mt-[3px] text-caption ${delta.startsWith('▲') ? 'ta-tone-ok' : 'text-muted-foreground'}`}>전기 {delta}</div>}
     </div>
   );
 }

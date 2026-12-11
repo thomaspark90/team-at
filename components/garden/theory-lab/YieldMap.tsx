@@ -25,7 +25,7 @@ export function YieldMap() {
         </marker>
       </defs>
       {/* 상단 안내 + 드립 표식 */}
-      <text x={x0} y={y0 - 16} fontSize={11} fill={AXIS}>
+      <text x={x0} y={y0 - 16} fontSize={12} fill={AXIS}>
         {"'단맛'은 당이 아니라 단 인상 · 글자 크기 = 패널 강도 · 점선 화살표 = 에스프레소 조작의 방향(해석)"}
       </text>
       <rect x={x1 - 88} y={y0 - 32} width={88} height={20} rx={10} fill="var(--chart-cat-8)" fillOpacity={0.12} />
@@ -56,7 +56,7 @@ export function YieldMap() {
         return (
           <g key={a.text}>
             <line x1={fx(a.from[0])} y1={fy(a.from[1])} x2={fx(a.to[0])} y2={fy(a.to[1])} stroke="hsl(var(--foreground))" strokeWidth={1.5} strokeDasharray="5 4" markerEnd="url(#ymap-arrow)" />
-            <text x={fx(a.to[0])} y={fy(a.to[1]) + (up ? -8 : 14)} fontSize={11} fill="hsl(var(--foreground))" textAnchor="middle">
+            <text x={fx(a.to[0])} y={fy(a.to[1]) + (up ? -8 : 14)} fontSize={12} fill="hsl(var(--foreground))" textAnchor="middle">
               {a.text}
             </text>
           </g>

@@ -184,13 +184,13 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
             <p className="text-body text-muted-foreground">{day.closedStores.map(storeLabel).join(', ')} 정기 휴무</p>
           )}
           {day.editor && day.unpublishedStores.length > 0 && (
-            <p className="text-body text-amber-600">{day.unpublishedStores.map(storeLabel).join(', ')} 이번 주 스케줄이 배포되지 않아 담당을 정하지 못했습니다.</p>
+            <p className="text-body ta-tone-warn">{day.unpublishedStores.map(storeLabel).join(', ')} 이번 주 스케줄이 배포되지 않아 담당을 정하지 못했습니다.</p>
           )}
           {day.editor && day.unlinked.length > 0 && (
-            <p className="text-body text-amber-600">로그인 계정이 연결되지 않은 근무자: {day.unlinked.join(', ')} (직원 명부에서 연결)</p>
+            <p className="text-body ta-tone-warn">로그인 계정이 연결되지 않은 근무자: {day.unlinked.join(', ')} (직원 명부에서 연결)</p>
           )}
           {!day.linked && !day.editor && day.deviceStores.length === 0 && (
-            <p className="text-body text-amber-600">근무자 명부에 계정이 연결되어 있지 않습니다. 운영진에게 연결을 요청해 주세요.</p>
+            <p className="text-body ta-tone-warn">근무자 명부에 계정이 연결되어 있지 않습니다. 운영진에게 연결을 요청해 주세요.</p>
           )}
           {(day.linked || day.deviceStores.length > 0) && day.cards.length === 0 && <p className="text-body text-muted-foreground">{date !== day.today ? '이날 체크리스트가 없습니다.' : day.assignment ? '오늘 맡은 체크리스트가 없습니다.' : '오늘 체크리스트가 없습니다.'}</p>}
           {!day.linked && day.editor && day.cards.length === 0 && <p className="text-body text-muted-foreground">이날 체크리스트가 없습니다.</p>}

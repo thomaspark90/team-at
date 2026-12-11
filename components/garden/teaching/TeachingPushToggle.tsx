@@ -90,7 +90,7 @@ export default function TeachingPushToggle({ compact = false }: { compact?: bool
       unsupported: '이 브라우저는 알림을 지원하지 않아요',
     };
     const clickable = status === 'on' || status === 'off';
-    const dot = status === 'on' ? 'bg-emerald-600' : status === 'denied' ? 'bg-amber-600' : '';
+    const dot = status === 'on' ? 'bg-tone-ok' : status === 'denied' ? 'bg-tone-warn' : '';
     return (
       <button
         type="button"
@@ -114,7 +114,7 @@ export default function TeachingPushToggle({ compact = false }: { compact?: bool
       <span className="text-muted-foreground">매니저 출근 전날 저녁 알림</span>
       {status === 'on' && (
         <>
-          <span className="text-emerald-600">켜짐</span>
+          <span className="ta-tone-ok">켜짐</span>
           <button className="underline underline-offset-2 text-muted-foreground" onClick={disable}>끄기</button>
         </>
       )}
@@ -123,7 +123,7 @@ export default function TeachingPushToggle({ compact = false }: { compact?: bool
           {status === 'busy' ? '처리 중…' : '이 기기에서 알림 켜기'}
         </button>
       )}
-      {status === 'denied' && <span className="text-amber-600">브라우저에서 알림이 차단돼 있어요 — 사이트 설정에서 허용해 주세요.</span>}
+      {status === 'denied' && <span className="ta-tone-warn">브라우저에서 알림이 차단돼 있어요 — 사이트 설정에서 허용해 주세요.</span>}
       {status === 'ios-browser' && <span className="text-muted-foreground">아이폰은 홈 화면에 추가한 앱에서만 알림을 켤 수 있어요.</span>}
       {status === 'unsupported' && <span className="text-muted-foreground">이 브라우저는 알림을 지원하지 않아요.</span>}
       {error && <span className="ta-error">{error}</span>}

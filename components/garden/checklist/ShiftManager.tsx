@@ -101,7 +101,7 @@ export default function ShiftManager({
                   type="button"
                   aria-label={`${s.name} 조 삭제`}
                   title="삭제 — 업무가 없는 조만 지울 수 있습니다"
-                  className={`flex h-10 min-w-10 shrink-0 items-center justify-center hover:text-foreground disabled:opacity-30 ${confirming === s.key ? 'text-body text-amber-600' : 'text-muted-foreground'}`}
+                  className={`flex h-10 min-w-10 shrink-0 items-center justify-center hover:text-foreground disabled:opacity-30 ${confirming === s.key ? 'text-body ta-tone-warn' : 'text-muted-foreground'}`}
                   disabled={shifts.length <= 1}
                   onBlur={() => setConfirming(null)}
                   onClick={() => (confirming === s.key ? (setConfirming(null), void onRemove(s.key)) : setConfirming(s.key))}

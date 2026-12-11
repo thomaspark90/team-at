@@ -64,7 +64,7 @@ export default function LeaveRequests({ staff, onChanged }: { staff: Staff[]; on
           <button type="button" className="ta-btn" disabled={busy} onClick={() => send('PATCH', { id: r.id, action: 'reject' })}>반려</button>
         </span>
       ) : (
-        <span className={`ml-auto text-caption ${r.status === 'approved' ? 'text-emerald-600' : 'text-muted-foreground'}`}>
+        <span className={`ml-auto text-caption ${r.status === 'approved' ? 'ta-tone-ok' : 'text-muted-foreground'}`}>
           {STATUS_LABEL[r.status]}{r.decidedAt && ` · ${r.decidedAt.slice(5, 10).replace('-', '/')}`}
         </span>
       )}
@@ -93,7 +93,7 @@ export default function LeaveRequests({ staff, onChanged }: { staff: Staff[]; on
         <input aria-label="신청 사유" className="ta-input min-w-[140px] flex-1" placeholder="사유(선택)" value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} />
         <button type="submit" className="ta-btn" disabled={busy || !form.staffId}>접수</button>
       </form>
-      {error && <p className="m-0 mt-2 text-body text-destructive">{error}</p>}
+      {error && <p className="m-0 mt-2 text-body ta-tone-bad">{error}</p>}
       <ul className="m-0 mt-3 list-none divide-y divide-border p-0">
         {pending.length === 0 && <li className="py-2 text-body text-muted-foreground">대기 중인 신청이 없습니다.</li>}
         {pending.map(row)}

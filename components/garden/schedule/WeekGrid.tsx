@@ -104,28 +104,28 @@ export default function WeekGrid({
                 const warned = !!mark?.warnings.length;
                 const body = (
                   <>
-                    <span className={`block tabular text-body ${off ? 'text-muted-foreground' : ''} ${changed ? 'text-amber-600' : ''}`}>
+                    <span className={`block tabular text-body ${off ? 'text-muted-foreground' : ''} ${changed ? 'ta-tone-warn' : ''}`}>
                       {text || (onCell ? <span className="text-muted-foreground/40">–</span> : '')}
-                      {uncertain && <span className="ml-1 text-caption text-amber-600" title="시트 메모상 실제와 다를 수 있는 기록">부정확</span>}
+                      {uncertain && <span className="ml-1 text-caption ta-tone-warn" title="시트 메모상 실제와 다를 수 있는 기록">부정확</span>}
                       {clocked && <span className="ml-1 text-caption text-muted-foreground" title="출퇴근 기록으로 생긴 실제 근무">출퇴근</span>}
                     </span>
                     {changed && <span className="block text-caption tabular text-muted-foreground">계획 {planned}</span>}
                     {elsewhere.length > 0 && <span className="block text-caption tabular text-muted-foreground">{storeShort(elsewhere[0].store)} {label(elsewhere)}</span>}
-                    {mark?.leave && <span className={`block text-caption ${warned ? 'text-amber-600' : 'text-muted-foreground'}`}>{mark.leave}</span>}
-                    {warned && <span className="block text-caption text-amber-600">{mark!.warnings.join(' · ')}</span>}
+                    {mark?.leave && <span className={`block text-caption ${warned ? 'ta-tone-warn' : 'text-muted-foreground'}`}>{mark.leave}</span>}
+                    {warned && <span className="block text-caption ta-tone-warn">{mark!.warnings.join(' · ')}</span>}
                   </>
                 );
                 return (
                   <td key={d} className="p-0">
                     {onCell ? (
-                      <button type="button" className={`block h-full min-h-[44px] w-full rounded-md px-1 py-2 text-left hover:bg-accent ${warned ? 'bg-amber-500/10' : ''}`} onClick={() => onCell(p, d)}>{body}</button>
+                      <button type="button" className={`block h-full min-h-[44px] w-full rounded-md px-1 py-2 text-left hover:bg-accent ${warned ? 'bg-tone-warn/45' : ''}`} onClick={() => onCell(p, d)}>{body}</button>
                     ) : (
                       <div className="px-1 py-2">{body}</div>
                     )}
                   </td>
                 );
               })}
-              <td className={`px-3 py-1 text-right text-body tabular ${weekWarn?.has(p.id) ? 'text-amber-600' : ''}`} title={weekWarn?.get(p.id)}>{hoursOf(shifts.filter((s) => s.staffId === p.id)) || ''}</td>
+              <td className={`px-3 py-1 text-right text-body tabular ${weekWarn?.has(p.id) ? 'ta-tone-warn' : ''}`} title={weekWarn?.get(p.id)}>{hoursOf(shifts.filter((s) => s.staffId === p.id)) || ''}</td>
             </tr>
           ))}
           {week.editor && (

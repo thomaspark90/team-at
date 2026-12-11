@@ -130,7 +130,7 @@ export default function RecordPricer({
       )}
 
       {/* 판매가 후보 표 (가로 스와이프) — 500원 단위 판매가 · 재료비율(평균 도징 기준 · ICE · HOT). 배수 줄은 2026-11-03 폐지 */}
-      <div ref={scrollerRef} className="rounded-md border border-border" style={{ overflowX: 'auto', fontSize: 13, WebkitOverflowScrolling: 'touch', minWidth: 0 }}>
+      <div ref={scrollerRef} className="rounded-md border border-border" style={{ overflowX: 'auto', fontSize: 12, WebkitOverflowScrolling: 'touch', minWidth: 0 }}>
         <div
           style={{
             display: 'grid',

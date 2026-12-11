@@ -940,8 +940,8 @@ function BoardCard({
           {/* 소진 — 못 팔게 되면 필터 커피 아카이브로 (레시피·이력·평가는 유지, 레시피 탭에서 되돌릴 수 있음) */}
           {noActions ? null : archived && confirmArchive ? (
             <span className="text-caption" style={{ display: 'flex', gap: 10, flexShrink: 0, whiteSpace: 'nowrap' }}>
-              <span className="text-destructive">레시피를 완전히 지울까요?</span>
-              <button onClick={stop(() => onDeleteRecord?.())} className="text-destructive underline" style={plainBtn}>
+              <span className="ta-tone-bad">레시피를 완전히 지울까요?</span>
+              <button onClick={stop(() => onDeleteRecord?.())} className="ta-tone-bad underline" style={plainBtn}>
                 삭제
               </button>
               <button onClick={stop(() => setConfirmArchive(false))} className="text-muted-foreground hover:text-foreground" style={plainBtn}>
@@ -961,7 +961,7 @@ function BoardCard({
               {onDeleteRecord && (
                 <button
                   onClick={stop(() => setConfirmArchive(true))}
-                  className="text-caption text-muted-foreground hover:text-destructive"
+                  className="text-caption text-muted-foreground hover:bg-tone-bad/70 hover:text-foreground"
                   style={plainBtn}
                   title="레시피(ICE·HOT·모든 지점)와 수정 이력 삭제 — 발주 기록·추출 평가는 남아요"
                 >
@@ -1224,9 +1224,9 @@ function Stat({ label, value, warn = false }: { label: string; value: string | n
   return (
     <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
       <div
-        className={warn ? 'text-body text-amber-600 dark:text-amber-500' : 'text-display'}
+        className={warn ? 'text-body ta-tone-warn ' : 'text-display'}
         // 보드 큰 숫자는 display(34px)보다 한 단계 작게 28px — 2026-10-31 대표 지정(폰트 램프 예외, 보드 전용)
-        style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: 1.1, ...(warn ? {} : { fontSize: 28 }) }}
+        style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: 1.1, ...(warn ? {} : { fontSize: 34 }) }}
       >
         {value ?? '—'}
       </div>

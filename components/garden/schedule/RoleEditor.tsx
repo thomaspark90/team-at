@@ -74,7 +74,7 @@ export default function RoleEditor({
           );
         })}
       </div>
-      {s.roles.length === 0 && <span className="text-caption text-amber-600">미지정</span>}
+      {s.roles.length === 0 && <span className="text-caption ta-tone-warn">미지정</span>}
     </li>
   );
 
@@ -86,7 +86,7 @@ export default function RoleEditor({
             <h2 className="m-0 text-title">근무 지점 · 담당 역할 편집</h2>
             <p className="m-0 mt-1 text-caption text-muted-foreground">
               누르면 바로 저장됩니다. 지점은 여러 개 고를 수 있고(기본 지점은 고정), 고른 지점의 근무표에 나옵니다.
-              {unassigned > 0 && <span className="text-amber-600"> 미지정 {unassigned}명</span>}
+              {unassigned > 0 && <span className="ta-tone-warn"> 미지정 {unassigned}명</span>}
             </p>
           </div>
           <span className="flex gap-2">
@@ -95,7 +95,7 @@ export default function RoleEditor({
           </span>
         </div>
         {editingList && <TagListEditor kind="role" items={roleDefs} onSaved={onChanged} onClose={() => setEditingList(false)} />}
-        {error && <p className="m-0 mt-3 text-body text-destructive">{error}</p>}
+        {error && <p className="m-0 mt-3 text-body ta-tone-bad">{error}</p>}
         <div className="mt-4 min-h-0 overflow-y-auto">
           <ul className="m-0 list-none divide-y divide-border p-0">{here.map(row)}</ul>
           {others.length > 0 && (

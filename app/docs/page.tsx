@@ -40,7 +40,7 @@ export default async function DocsPage() {
                 </Link>
               </div>
             ) : (
-              <p className="m-0 text-body text-destructive">DOCS_SHARE_SECRET 미설정 — 링크 발급 불가</p>
+              <p className="m-0 text-body ta-tone-bad">DOCS_SHARE_SECRET 미설정 — 링크 발급 불가</p>
             )}
           </div>
         ))}

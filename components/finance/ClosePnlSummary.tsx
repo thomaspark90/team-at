@@ -325,7 +325,7 @@ export default function ClosePnlSummary({ rows, unitId }: { rows: PnlSummaryRow[
                     )}
                     {r.pendingExpense !== 0 && pctBase > 0 && (
                       <span
-                        className={`ml-1 text-caption ${pendingPct >= 5 ? 'text-amber-600' : 'text-muted-foreground/70'}`}
+                        className={`ml-1 text-caption ${pendingPct >= 5 ? 'ta-tone-warn' : 'text-muted-foreground/70'}`}
                         title="미분해·미분류 ÷ 매출 — 이 몫이 클수록 왼쪽 구성 %가 실제보다 낮게 보여요"
                       >
                         ({pct(r.pendingExpense)}%{pendingPct >= 5 && ' ⚠'})
@@ -334,7 +334,7 @@ export default function ClosePnlSummary({ rows, unitId }: { rows: PnlSummaryRow[
                   </td>
                   <td
                     className={`whitespace-nowrap border-l-2 border-l-border px-3 py-1.5 text-right font-medium tabular-nums ${
-                      profit < 0 ? 'text-destructive' : ''
+                      profit < 0 ? 'ta-tone-bad' : ''
                     }`}
                     title={noPos ? 'POS 매출 미업로드 — 통장 실입금 − 지출로 임시 계산한 값이에요' : undefined}
                   >
@@ -379,7 +379,7 @@ export default function ClosePnlSummary({ rows, unitId }: { rows: PnlSummaryRow[
                       const delta = balanceDelta(r);
                       return delta == null ? null : (
                         <div
-                          className={`text-caption ${delta >= 0 ? 'text-positive' : 'text-destructive'}`}
+                          className={`text-caption ${delta >= 0 ? 'ta-tone-ok' : 'ta-tone-bad'}`}
                           title="전월 말 잔고 대비 증감 — 회수 시차·손익 밖 입출금 때문에 손익과는 달라요(잔고 ⓘ 참고)"
                         >
                           전월대비 {delta >= 0 ? '+' : '−'}{Math.abs(delta).toLocaleString()}

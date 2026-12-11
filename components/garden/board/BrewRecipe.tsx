@@ -105,7 +105,7 @@ function Stat({ label, value, warn = false }: { label: string; value: string | n
   return (
     <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
       <div
-        className={warn ? 'text-body text-amber-600 dark:text-amber-500' : 'text-display'}
+        className={warn ? 'text-body ta-tone-warn ' : 'text-display'}
         style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: 1.15 }}
       >
         {value ?? '—'}

@@ -72,7 +72,7 @@ export default function UploadHistory({ uploads }: { uploads: UploadRow[] }) {
 
   return (
     <div className="flex flex-col gap-6">
-      {error && <div className="text-body text-destructive">⚠️ {error}</div>}
+      {error && <div className="text-body ta-tone-bad">⚠️ {error}</div>}
       <div className="overflow-hidden rounded-md border border-border bg-background">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] border-collapse text-body">
@@ -108,7 +108,7 @@ export default function UploadHistory({ uploads }: { uploads: UploadRow[] }) {
                     <button
                       onClick={() => del(u)}
                       disabled={busy === u.id}
-                      className="ta-btn h-7 px-3 text-body text-destructive"
+                      className="ta-btn h-7 px-3 text-body ta-tone-bad"
                     >
                       {busy === u.id ? '삭제 중…' : '삭제'}
                     </button>

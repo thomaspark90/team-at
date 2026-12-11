@@ -58,7 +58,7 @@ export default function BrandBankSettings({ initial }: { initial: BrandBankRow[]
         브랜드가 실제로 쓰는 은행만 켜두세요. 꺼진 은행은 그 브랜드의 <b>자료 입력 보드·월 확정 점검·월 배지</b>에서
         요구하지 않아요. (은행을 새로 추가하는 기능이 아니라, 파서가 준비된 은행 중 사용 여부를 고르는 거예요.)
       </p>
-      {error && <div className="text-body text-destructive">⚠️ {error}</div>}
+      {error && <div className="text-body ta-tone-bad">⚠️ {error}</div>}
       <div className="overflow-hidden rounded-md border border-border bg-background">
         {BRANDS.map((b, i) => (
           <div

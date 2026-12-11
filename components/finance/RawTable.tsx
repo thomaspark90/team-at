@@ -423,7 +423,7 @@ export default function RawTable({
           </table>
           <div ref={sentinel} />
           {loading && <p className="py-3 text-center text-caption text-muted-foreground">불러오는 중…</p>}
-          {error && <p className="py-3 text-center text-caption text-destructive">{error}</p>}
+          {error && <p className="py-3 text-center text-caption ta-tone-bad">{error}</p>}
         </div>
       )}
     </div>

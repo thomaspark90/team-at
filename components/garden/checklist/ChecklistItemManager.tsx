@@ -325,8 +325,8 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
                       <div className="min-w-0 flex-1">
                         <p className="text-body">
                           {item.label}
-                          {item.origin === 'proposal' && <span className="ml-2 text-caption text-amber-600">제안</span>}
-                          {openSuggestions.has(item.id) && <span className="ml-2 text-caption text-amber-600">새 의견 {openSuggestions.get(item.id)}</span>}
+                          {item.origin === 'proposal' && <span className="ml-2 text-caption ta-tone-warn">제안</span>}
+                          {openSuggestions.has(item.id) && <span className="ml-2 text-caption ta-tone-warn">새 의견 {openSuggestions.get(item.id)}</span>}
                         </p>
                         {item.detail && <p className="text-caption text-muted-foreground">{item.detail}</p>}
                       </div>

@@ -70,7 +70,7 @@ export default function InventoryInput({ ym, brand, initial, prevMonth }: Props)
             <div key={kind}>
               <div className="mb-1.5 flex items-center gap-2 text-body text-foreground">
                 {kind}
-                {saved === kind && saving == null && <span className="text-caption text-positive">✓ 저장됨</span>}
+                {saved === kind && saving == null && <span className="text-caption ta-tone-ok">✓ 저장됨</span>}
               </div>
               <div className="flex items-center gap-2">
                 <div className="relative flex-1">
@@ -105,7 +105,7 @@ export default function InventoryInput({ ym, brand, initial, prevMonth }: Props)
           );
         })}
       </div>
-      {error && <div className="mt-3 text-body text-destructive">⚠️ {error}</div>}
+      {error && <div className="mt-3 text-body ta-tone-bad">⚠️ {error}</div>}
     </div>
   );
 }

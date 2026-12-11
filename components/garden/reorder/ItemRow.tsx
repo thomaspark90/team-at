@@ -35,7 +35,7 @@ export default function ItemRow({
           <p className="text-body">
             {item.name}
             <span className="ml-2 text-caption text-muted-foreground">{formatSpec(item.spec)}</span>
-            {pending > 0 && <span className="ml-2 text-caption text-amber-600">판매처 확인 {pending}</span>}
+            {pending > 0 && <span className="ml-2 text-caption ta-tone-warn">판매처 확인 {pending}</span>}
           </p>
           <p className="text-caption text-muted-foreground">
             {item.stat

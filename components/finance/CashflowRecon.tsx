@@ -177,7 +177,7 @@ export default function CashflowReconTable({ recon, unitId }: { recon: CashflowR
                           key={c.key}
                           className={`whitespace-nowrap px-3 py-1.5 text-right tabular-nums ${
                             i === 0 ? 'border-l-2 border-l-border' : ''
-                          } ${c.muted ? 'text-muted-foreground' : ''} ${signed && v! > 0 ? 'text-positive' : ''}`}
+                          } ${c.muted ? 'text-muted-foreground' : ''} ${signed && v! > 0 ? 'ta-tone-ok' : ''}`}
                         >
                           {signed && v! > 0 ? `+${display}` : display}
                         </td>

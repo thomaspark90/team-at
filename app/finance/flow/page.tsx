@@ -69,7 +69,7 @@ export default async function FlowPage({ searchParams }: { searchParams: { unit?
       close={{ href: "/finance", label: "재무 홈으로 돌아가기" }}
     >
       {unit.store && unassignedCount > 0 && (
-        <div className="mb-5 rounded-md border border-amber-600/40 bg-amber-500/5 px-4 py-3 text-body">
+        <div className="mb-5 rounded-md border border-tone-warn bg-tone-warn/30 px-4 py-3 text-body">
           ⚠️ 지점이 지정되지 않은 가든 거래 {unassignedCount}건이 이 지점 흐름도에서 빠져 있어요. 분류
           화면에서 지점을 지정해 주세요.
         </div>

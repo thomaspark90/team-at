@@ -179,7 +179,7 @@ export default function WeatherStrip({ compact = false, alignEnd = false }: { co
             {today && <span className="inline-flex items-center gap-1.5">오늘 {brief(today)}</span>}
             {next && <span className="inline-flex items-center gap-1.5">· 내일 {brief(next)}</span>}
             {pmToday != null && pmToday >= PM25_BAD && (
-              <span className="text-amber-600">· 미세 {pmToday >= PM25_VERY_BAD ? '매우 나쁨' : '나쁨'} {Math.round(pmToday)}</span>
+              <span className="ta-tone-warn">· 미세 {pmToday >= PM25_VERY_BAD ? '매우 나쁨' : '나쁨'} {Math.round(pmToday)}</span>
             )}
           </>
         )}

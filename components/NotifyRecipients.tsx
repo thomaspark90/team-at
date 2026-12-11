@@ -56,7 +56,7 @@ export default function NotifyRecipients({ initial }: { initial: RecipientRow[] 
 
       <div className="mt-3 flex flex-col gap-3">
         {rows.length === 0 && (
-          <span className="text-body text-amber-600">수신자가 없어요 — 기본값(대표)으로 발송돼요.</span>
+          <span className="text-body ta-tone-warn">수신자가 없어요 — 기본값(대표)으로 발송돼요.</span>
         )}
         {rows.map((r) => (
           <div key={r.email} className="flex flex-wrap items-center gap-1.5 rounded-lg bg-muted/40 px-3 py-1.5">
@@ -72,7 +72,7 @@ export default function NotifyRecipients({ initial }: { initial: RecipientRow[] 
                 if (confirm(`${r.email} 을(를) 수신자에서 제거할까요?`)) call('DELETE', { email: r.email });
               }}
               disabled={busy}
-              className="text-muted-foreground hover:text-destructive disabled:opacity-60"
+              className="text-muted-foreground hover:bg-tone-bad/70 hover:text-foreground disabled:opacity-60"
               aria-label={`${r.email} 제거`}
             >
               ×
@@ -101,7 +101,7 @@ export default function NotifyRecipients({ initial }: { initial: RecipientRow[] 
         </button>
       </div>
 
-      {error && <p className="mt-2 text-caption text-destructive">{error}</p>}
+      {error && <p className="mt-2 text-caption ta-tone-bad">{error}</p>}
     </div>
   );
 }
