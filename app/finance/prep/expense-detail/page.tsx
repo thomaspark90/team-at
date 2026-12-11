@@ -99,14 +99,7 @@ export default async function PrepExpenseDetailPage({
           계정(인건비)으로 합쳐 보여요. 금액을 누르면 그 계정 건들이 분류 화면에 필터된 상태로 열려요.
         </>
       }
-      actions={
-        <Link
-          href={`/finance/prep/expense?unit=${unit.id}&grain=${grain}`}
-          className="text-body text-muted-foreground transition-colors hover:text-foreground"
-        >
-          ← 전처리1 지출 총합
-        </Link>
-      }
+      close={{ href: `/finance/prep/expense?unit=${unit.id}&grain=${grain}`, label: '전처리1 지출 총합으로 돌아가기' }}
     >
       {unit.store && unassigned.count > 0 && (
         <div className="mb-5 rounded-md border border-amber-600/40 bg-amber-500/5 px-4 py-3 text-body">

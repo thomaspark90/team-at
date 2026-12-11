@@ -5,13 +5,14 @@ import { honorific } from '@/lib/staff/names';
 import { brewOnStyle } from '@/lib/garden/brew-colors';
 import { EDIT_SUGGEST_MIN } from '@/lib/garden/brew-feedback';
 import BrewRecipe from './BrewRecipe';
+import { CloseButton } from '@/components/nav/CloseLink';
 
 // 추출 화면 — 이름을 누르고 들어오면 그 원두의 레시피가 화면 전체에 크게 뜬다(2026-11-25 대표 결정).
 // 위쪽에 누가 추출 중인지, HOT · ICE 는 여기서 고른다(기본 HOT). 타이머 없음(저울 타이머 사용).
 // 대기 중(판매 전) 원두는 연습 — 이름 옆에 「연습」 표시, 버튼은 [연습 끝 · 평가 남기기](2026-11-26).
 // 지금 레시피에 수정 의견이 2건 이상 쌓인 타입은 HOT · ICE 위에 작은 말풍선 「수정 제안」(2026-11-26) — 누르면 의견 · 레시피 수정.
 // 윗줄 [＋ 함께 내리기] — 두 잔을 같이 내릴 때 원두를 하나 더 골라 두 잔 나란히 화면(DualBrewScreen)으로(2026-11-29). 레시피 본문은 BrewRecipe 와 같이 쓴다.
-// 나가는 길은 [추출 끝 · 평가 남기기] — 평가 없이 닫는 버튼은 두지 않는다. 잘못 눌러 들어온 경우만 「← 라인업」.
+// 나가는 길은 [추출 끝 · 평가 남기기] — 평가 없이 닫는 버튼은 두지 않는다. 잘못 눌러 들어온 경우만 오른쪽 위 ×(라인업으로).
 
 const BREW_TYPES: BrewType[] = ['hot', 'ice'];
 const plainBtn: React.CSSProperties = { background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit' };
@@ -74,9 +75,6 @@ export default function BrewScreen({
           padding: `${anyBubble ? 38 : 14}px ${pad}px 14px`,
         }}
       >
-        <button onClick={onBack} className="text-body text-muted-foreground hover:text-foreground" style={{ ...plainBtn, whiteSpace: 'nowrap' }}>
-          ← 라인업
-        </button>
         <h1
           className="text-title font-medium"
           // 휴대폰은 원두명을 둘째 줄로 — [＋ 함께 내리기]가 있으면 그 줄 오른쪽에 버튼 자리를 남긴다
@@ -125,6 +123,8 @@ export default function BrewScreen({
         >
           {honorific(staff)}
         </span>
+        {/* 닫기 — 오른쪽 위 둥근 ×(2026-12-11 세부 화면 공통). 평가 없이 라인업으로 돌아간다 */}
+        <CloseButton onClick={onBack} label="라인업으로 돌아가기" />
       </header>
 
       {/* 안쪽 칸이 남은 높이를 채워야 노트가 빈 공간 정중앙에 온다(BrewRecipe) */}

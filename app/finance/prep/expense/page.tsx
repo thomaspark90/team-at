@@ -130,14 +130,7 @@ export default async function PrepExpensePage({
           )}
         </>
       }
-      actions={
-        <Link
-          href={`/finance/raw?unit=${unit.id}`}
-          className="text-body text-muted-foreground transition-colors hover:text-foreground"
-        >
-          ← 로우데이터
-        </Link>
-      }
+      close={{ href: `/finance/raw?unit=${unit.id}`, label: '로우데이터로 돌아가기' }}
     >
       {unit.store && unassigned.count > 0 && (
         <div className="mb-5 rounded-md border border-amber-600/40 bg-amber-500/5 px-4 py-3 text-body">

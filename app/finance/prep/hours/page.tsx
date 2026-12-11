@@ -165,14 +165,7 @@ export default async function PrepHoursPage({
           할인·선불권 결제는 실판매금액이 깎여서 그램 계산엔 <b>정가</b>를 씁니다.
         </>
       }
-      actions={
-        <Link
-          href={`/finance/prep/menu?unit=${unit.id}`}
-          className="text-body text-muted-foreground transition-colors hover:text-foreground"
-        >
-          ← 전처리4 메뉴별 판매
-        </Link>
-      }
+      close={{ href: `/finance/prep/menu?unit=${unit.id}`, label: '전처리4 메뉴별 판매로 돌아가기' }}
     >
       {rows.length === 0 ? (
         <div className="rounded-md border border-border bg-muted/40 px-4 py-6 text-body text-muted-foreground">

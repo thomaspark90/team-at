@@ -4,6 +4,7 @@ import type { BrewType, DripRecipe } from '@/lib/types';
 import { honorific } from '@/lib/staff/names';
 import { BREW_TINT, brewOnStyle } from '@/lib/garden/brew-colors';
 import BrewRecipe from './BrewRecipe';
+import { CloseButton } from '@/components/nav/CloseLink';
 
 // 두 잔 함께 내리기 — 화면을 좌우 반으로 나눠 두 레시피를 나란히(2026-11-29 대표 결정 시안 A).
 // 추출 화면(BrewScreen)의 [＋ 함께 내리기]로 들어온다. 왼쪽 드리퍼 = 왼쪽 레시피.
@@ -51,9 +52,6 @@ export default function DualBrewScreen({
   return (
     <div className="bg-background text-foreground" style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', flexDirection: 'column' }}>
       <header style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 16, padding: `14px ${pad}px` }}>
-        <button onClick={onBack} className="text-body text-muted-foreground hover:text-foreground" style={{ ...plainBtn, whiteSpace: 'nowrap' }}>
-          ← 라인업
-        </button>
         <span className="text-body font-medium" style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           두 잔 함께 내리는 중
         </span>
@@ -64,6 +62,8 @@ export default function DualBrewScreen({
         >
           {honorific(staff)}
         </span>
+        {/* 닫기 — 오른쪽 위 둥근 ×(2026-12-11 세부 화면 공통). 평가 없이 라인업으로 돌아간다 */}
+        <CloseButton onClick={onBack} label="라인업으로 돌아가기" />
       </header>
 
       <div

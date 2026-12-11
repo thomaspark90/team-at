@@ -154,14 +154,7 @@ export default async function PrepRevenuePage({
           )}
         </>
       }
-      actions={
-        <Link
-          href={`/finance/prep/expense-detail?unit=${unit.id}&grain=${grain}`}
-          className="text-body text-muted-foreground transition-colors hover:text-foreground"
-        >
-          ← 전처리2 지출 세분화
-        </Link>
-      }
+      close={{ href: `/finance/prep/expense-detail?unit=${unit.id}&grain=${grain}`, label: '전처리2 지출 세분화로 돌아가기' }}
     >
       {unit.store && unassigned.count > 0 && (
         <div className="mb-5 rounded-md border border-amber-600/40 bg-amber-500/5 px-4 py-3 text-body">

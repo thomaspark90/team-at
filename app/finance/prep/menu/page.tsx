@@ -268,14 +268,7 @@ export default async function PrepMenuPage({
           매출 뷰의 <b>정합 차이</b> 열이 0이 아니면 품목 리포트와 POS 총액(전처리3 정본)이 어긋난 거예요.
         </>
       }
-      actions={
-        <Link
-          href={`/finance/prep/revenue?unit=${unit.id}&grain=${grain}`}
-          className="text-body text-muted-foreground transition-colors hover:text-foreground"
-        >
-          ← 전처리3 매출 총합
-        </Link>
-      }
+      close={{ href: `/finance/prep/revenue?unit=${unit.id}&grain=${grain}`, label: '전처리3 매출 총합으로 돌아가기' }}
     >
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="flex overflow-hidden rounded-md border border-border">
