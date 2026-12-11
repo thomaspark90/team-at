@@ -296,7 +296,7 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
               {categories.length > 1 && (
                 <label className="flex items-center text-caption text-muted-foreground">
                   <select
-                    aria-label={`${g.section} 카테고리의 탭`}
+                    aria-label={`${g.section} 카테고리의 파트`}
                     className="cursor-pointer appearance-none bg-transparent pr-1 outline-none [field-sizing:content]"
                     value={categoryOf(g.items[0], categories) ?? ''}
                     onChange={(e) => categoryCall('PUT', { store, shiftType, section: g.section, categoryId: Number(e.target.value) })}

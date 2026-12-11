@@ -56,20 +56,20 @@ export default function CategoryManager({
     <section className={open ? 'pb-4' : undefined}>
       <button type="button" className="flex w-full items-center justify-between gap-3 py-3.5 text-left" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <span className="min-w-0">
-          <span className="block text-caption text-muted-foreground">탭</span>
+          <span className="block text-caption text-muted-foreground">파트</span>
           <span className="mt-0.5 block text-body">{categories.map((c) => c.name).join(' · ')}</span>
         </span>
         <Chevron open={open} className="text-muted-foreground" />
       </button>
       {open && (
         <>
-          <p className="mt-2 text-caption text-muted-foreground">체크 화면 위쪽에 탭으로 나옵니다. 카테고리마다 어느 탭에 넣을지는 아래 카테고리 이름 밑에서 고릅니다.</p>
+          <p className="mt-2 text-caption text-muted-foreground">파트가 둘 이상이면 체크 화면 위쪽에 파트별로 나뉘어 나옵니다. 카테고리마다 어느 파트에 넣을지는 아래 카테고리 이름 밑에서 고릅니다.</p>
           {/* 시안 B(2026-12-11) — 이름을 누르면 그 자리에서 고친다. 오른쪽엔 지우는 × 하나 */}
           <ul className="mt-1">
             {categories.map((c) => (
               <li key={c.id} className="flex min-h-11 items-center gap-2">
                 {editing === c.id ? (
-                  field('탭 이름')
+                  field('파트 이름')
                 ) : (
                   <button type="button" className="min-h-11 min-w-0 flex-1 cursor-text truncate text-left text-body" title="눌러서 이름 고치기" onClick={() => begin(c.id, c.name)}>
                     {c.name}
@@ -77,8 +77,8 @@ export default function CategoryManager({
                 )}
                 <button
                   type="button"
-                  aria-label={`${c.name} 탭 삭제`}
-                  title="삭제 — 이 탭의 카테고리는 첫 탭으로 갑니다"
+                  aria-label={`${c.name} 파트 삭제`}
+                  title="삭제 — 이 파트의 카테고리는 첫 파트로 갑니다"
                   className={`flex h-10 min-w-10 shrink-0 items-center justify-center hover:text-foreground disabled:opacity-30 ${confirming === c.id ? 'text-body text-amber-600' : 'text-muted-foreground'}`}
                   disabled={categories.length <= 1}
                   onBlur={() => setConfirming(null)}
@@ -97,7 +97,7 @@ export default function CategoryManager({
           </ul>
           <div className="flex min-h-11 items-center pr-12">
             {editing === 'new' ? (
-              field('새 탭 이름', '새 탭 이름')
+              field('새 파트 이름', '새 파트 이름')
             ) : (
               <button type="button" className="min-h-11 text-body text-muted-foreground hover:text-foreground" onClick={() => begin('new')}>
                 + 추가

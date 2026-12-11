@@ -23,7 +23,7 @@ const reply = async (a: Actor, store: StoreId) => {
   return NextResponse.json({ categories, items });
 };
 const denied = () => forbid('이 지점의 체크리스트 관리 담당이 아닙니다.');
-const dup = (e: { code?: string; message: string }) => (e.code === '23505' ? badRequest('같은 이름의 탭이 이미 있습니다.') : dbError(e));
+const dup = (e: { code?: string; message: string }) => (e.code === '23505' ? badRequest('같은 이름의 파트가 이미 있습니다.') : dbError(e));
 
 async function own(a: Actor, id: number) {
   const { data } = await a.svc.from('checklist_categories').select('id, store').eq('id', id).maybeSingle();
@@ -35,7 +35,7 @@ export async function POST(req: Request) {
   if (a instanceof NextResponse) return a;
   const b = await req.json().catch(() => null);
   const name = nameOf(b?.name);
-  if (!isStore(b?.store) || !name) return badRequest('탭 이름을 적어주세요.');
+  if (!isStore(b?.store) || !name) return badRequest('파트 이름을 적어주세요.');
   if (!canManageStore(a, b.store)) return denied();
   try {
     const cur = await loadCategories(a.svc, b.store);
@@ -54,7 +54,7 @@ export async function PATCH(req: Request) {
   const b = await req.json().catch(() => null);
   const id = Number(b?.id);
   const name = nameOf(b?.name);
-  if (!Number.isInteger(id) || !name) return badRequest('탭 이름을 적어주세요.');
+  if (!Number.isInteger(id) || !name) return badRequest('파트 이름을 적어주세요.');
   const store = await own(a, id);
   if (!store) return denied();
   const { error } = await a.svc.from('checklist_categories').update({ name }).eq('id', id);
@@ -75,7 +75,7 @@ export async function DELETE(req: Request) {
   const store = await own(a, id);
   if (!store) return denied();
   try {
-    if ((await loadCategories(a.svc, store)).length <= 1) return badRequest('탭은 하나 이상 있어야 합니다.');
+    if ((await loadCategories(a.svc, store)).length <= 1) return badRequest('파트는 하나 이상 있어야 합니다.');
     // FK(on delete set null)가 항목의 카테고리를 비우고, 빈 항목은 첫 카테고리로 보인다
     const { error } = await a.svc.from('checklist_categories').delete().eq('id', id);
     if (error) return dbError(error);
@@ -93,7 +93,7 @@ export async function PUT(req: Request) {
   const section = typeof b?.section === 'string' ? b.section : '';
   if (!isStore(b?.store) || !isShiftType(b?.shiftType) || !section || !Number.isInteger(categoryId)) return badRequest('요청이 올바르지 않습니다.');
   if (!canManageStore(a, b.store)) return denied();
-  if ((await own(a, categoryId)) !== b.store) return badRequest('이 지점의 탭이 아닙니다.');
+  if ((await own(a, categoryId)) !== b.store) return badRequest('이 지점의 파트가 아닙니다.');
   const { error } = await a.svc
     .from('checklist_items')
     .update({ category_id: categoryId, updated_at: new Date().toISOString() })
