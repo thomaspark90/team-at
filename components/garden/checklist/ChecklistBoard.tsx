@@ -120,8 +120,11 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
 
   const links = (
     <>
-      <Link href="/garden/checklist/overview" className="min-h-11 shrink-0 content-center px-2 text-caption text-muted-foreground hover:text-foreground">
-        기록 ›
+      {/* 기록(현황) — 막대 세 개 아이콘(2026-12-11 시안 B). 설정 아이콘과 같은 선 굵기 */}
+      <Link href="/garden/checklist/overview" aria-label="기록 보기" title="기록 보기" className="flex h-11 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground">
+        <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+          <path d="M6 20v-6M12 20V5M18 20v-9" />
+        </svg>
       </Link>
       {day.canManageItems && (
         <Link
