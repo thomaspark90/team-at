@@ -12,7 +12,7 @@ import type { StoreId } from '@/lib/types';
 // 모양은 밑줄 탭(시안 A) — 알약·색 없이 글자만, 고른 날에 가는 밑줄. 완수율은 머리 카드가 보여 준다.
 
 const DAYS_BACK = 27;
-const DAYS_AHEAD = 2; // 오늘이 가운데 오도록 채우는 앞날(눌리지 않음)
+const DAYS_AHEAD = 4; // 오늘이 가운데 오도록 채우는 앞날(눌리지 않음). 한 화면에 6칸 — 가운데 ±2일은 온전히, ±3일은 반쯤 걸친다(2026-12-11)
 
 export default function ChecklistDateStrip({
   store,
@@ -69,7 +69,7 @@ export default function ChecklistDateStrip({
             aria-selected={on}
             disabled={date > today || (p == null && date !== today)}
             onClick={() => onChange(date)}
-            className="shrink-0 grow-0 basis-1/4 snap-center px-1"
+            className="shrink-0 grow-0 basis-1/6 snap-center px-0.5"
           >
             <span className={`flex h-12 items-center justify-center whitespace-nowrap text-body leading-none ${on ? 'text-foreground' : p == null ? 'text-muted-foreground/50' : 'text-muted-foreground'}`}>
               <span className={`border-b pb-2 ${on ? 'border-foreground' : 'border-transparent'}`}>
