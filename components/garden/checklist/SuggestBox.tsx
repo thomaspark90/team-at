@@ -11,7 +11,7 @@ export default function SuggestBox({ onSend, onClose }: { onSend: (body: string)
   const [error, setError] = useState<string | null>(null);
 
   const send = async () => {
-    if (!body.trim()) return setError('제안 내용을 적어 주세요.');
+    if (!body.trim()) return setError('의견을 적어 주세요.');
     setBusy(true);
     const err = await onSend(body.trim());
     setBusy(false);
@@ -24,14 +24,14 @@ export default function SuggestBox({ onSend, onClose }: { onSend: (body: string)
         className="ta-input min-h-20 w-full"
         value={body}
         onChange={(e) => setBody(e.target.value)}
-        placeholder="이 항목에 대한 제안 (예: 순서를 바꾸면 좋겠어요, 설명이 더 필요해요, 매일 말고 주 1회면 충분해요)"
+        placeholder="이 항목에 대한 의견 (예: 순서를 바꾸면 좋겠어요, 설명이 더 필요해요, 매일 말고 주 1회면 충분해요)"
         maxLength={500}
         autoFocus
       />
       {error && <p className="ta-error text-caption">{error}</p>}
       <div className="flex gap-2">
         <button type="button" className="ta-btn" onClick={send} disabled={busy}>
-          {busy ? '보내는 중' : '제안 보내기'}
+          {busy ? '보내는 중' : '의견 보내기'}
         </button>
         <button type="button" className="ta-btn" onClick={onClose} disabled={busy}>
           취소

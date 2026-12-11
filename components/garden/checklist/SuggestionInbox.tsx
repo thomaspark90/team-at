@@ -40,7 +40,7 @@ export default function SuggestionInbox({
     fetch(`/api/garden-checklist/suggestions?store=${store}`, { cache: 'no-store' })
       .then(async (r) => {
         const j = await r.json().catch(() => null);
-        if (!r.ok || !j) throw new Error(j?.error ?? '제안을 불러오지 못했습니다.');
+        if (!r.ok || !j) throw new Error(j?.error ?? '의견을 불러오지 못했습니다.');
         setError(null);
         publish(j.suggestions ?? []);
       })
@@ -91,20 +91,20 @@ export default function SuggestionInbox({
     <section className={open ? 'pb-4' : undefined}>
       <button type="button" className="flex w-full items-center justify-between gap-3 py-3.5 text-left" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <span className="min-w-0">
-          <span className="block text-caption text-muted-foreground">제안함</span>
-          <span className="mt-0.5 block text-body">{list === null ? '' : waiting.length > 0 ? <span className="text-amber-600">새 제안 {waiting.length}</span> : '없음'}</span>
+          <span className="block text-caption text-muted-foreground">의견</span>
+          <span className="mt-0.5 block text-body">{list === null ? '' : waiting.length > 0 ? <span className="text-amber-600">새 의견 {waiting.length}</span> : '없음'}</span>
         </span>
         <span className="shrink-0 text-body text-muted-foreground">{open ? '접기' : '›'}</span>
       </button>
       {error && <p className="ta-error mt-2 text-body">{error}</p>}
       {open && list !== null && (
         <>
-          {waiting.length === 0 && <p className="mt-2 text-body text-muted-foreground">처리할 제안이 없습니다.</p>}
+          {waiting.length === 0 && <p className="mt-2 text-body text-muted-foreground">처리할 의견이 없습니다.</p>}
           <ul className="mt-2 divide-y divide-border">{waiting.map(row)}</ul>
           {handled.length > 0 && (
             <div className="mt-2">
               <button type="button" className="min-h-9 text-caption text-muted-foreground" onClick={() => setShowHandled((v) => !v)}>
-                처리한 제안 {handled.length} {showHandled ? '접기' : '›'}
+                처리한 의견 {handled.length} {showHandled ? '접기' : '›'}
               </button>
               {showHandled && <ul className="divide-y divide-border opacity-70">{handled.map(row)}</ul>}
             </div>

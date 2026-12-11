@@ -315,7 +315,7 @@ export default function ChecklistCardView({
                       )}
                       {canSuggest &&
                         (suggested.includes(item.id) ? (
-                          <span className="flex min-h-12 shrink-0 items-center px-2 text-caption text-emerald-600">제안 보냄</span>
+                          <span className="flex min-h-12 shrink-0 items-center px-2 text-caption text-emerald-600">의견 보냄</span>
                         ) : (
                           <div className="relative shrink-0">
                             <button
@@ -338,7 +338,7 @@ export default function ChecklistCardView({
                                     setSuggesting(item.id);
                                   }}
                                 >
-                                  제안하기
+                                  의견 보내기
                                 </button>
                               </div>
                             )}

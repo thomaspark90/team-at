@@ -41,13 +41,13 @@ export async function POST(req: Request) {
   const itemId = Number(b?.itemId);
   const body = typeof b?.body === 'string' ? b.body.trim().slice(0, 500) : '';
   if (!Number.isInteger(itemId)) return badRequest('항목이 올바르지 않습니다.');
-  if (!body) return badRequest('제안 내용을 적어 주세요.');
+  if (!body) return badRequest('의견을 적어 주세요.');
 
   const { data: item, error: itemErr } = await a.svc.from('checklist_items').select('id, store, shift_type, label').eq('id', itemId).maybeSingle();
   if (itemErr) return dbError(itemErr);
   if (!item || !isStore(item.store)) return badRequest('항목을 찾을 수 없습니다.');
   const store = item.store as StoreId;
-  if (!usesStore(a, store)) return forbid('이 지점 체크리스트에만 제안할 수 있습니다.');
+  if (!usesStore(a, store)) return forbid('이 지점 체크리스트에만 의견을 보낼 수 있습니다.');
   const by = await recordedBy(a, store, b?.staffId);
   if ('error' in by) return badRequest(by.error);
 
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
     .single();
   if (error) return dbError(error);
 
-  afterResponse('체크리스트 제안 알림', () =>
+  afterResponse('체크리스트 의견 알림', () =>
     notifySuggestion(a.svc, { store, shiftLabel: SHIFT_LABEL[item.shift_type as keyof typeof SHIFT_LABEL] ?? '', itemLabel: item.label, body, byName: by.name }),
   );
   return NextResponse.json({ suggestion: toSuggestion(data) });
@@ -87,7 +87,7 @@ export async function PATCH(req: Request) {
   if (!Number.isInteger(id) || !STATUSES.includes(status)) return badRequest('요청이 올바르지 않습니다.');
   const { data: row, error: rowErr } = await a.svc.from('checklist_suggestions').select('store').eq('id', id).maybeSingle();
   if (rowErr) return dbError(rowErr);
-  if (!row) return badRequest('제안을 찾을 수 없습니다.');
+  if (!row) return badRequest('의견을 찾을 수 없습니다.');
   if (!canManageStore(a, row.store)) return forbid('이 지점 항목을 관리하는 사람만 처리할 수 있습니다.');
 
   const handled = status === 'open' ? { handled_by_name: null, handled_at: null } : { handled_by_name: a.name, handled_at: new Date().toISOString() };

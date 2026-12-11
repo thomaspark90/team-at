@@ -300,7 +300,7 @@ export default function ChecklistItemManager() {
                         <p className="text-body">
                           {item.label}
                           {item.origin === 'proposal' && <span className="ml-2 text-caption text-amber-600">제안</span>}
-                          {openSuggestions.has(item.id) && <span className="ml-2 text-caption text-amber-600">새 제안 {openSuggestions.get(item.id)}</span>}
+                          {openSuggestions.has(item.id) && <span className="ml-2 text-caption text-amber-600">새 의견 {openSuggestions.get(item.id)}</span>}
                         </p>
                         <p className="text-caption text-muted-foreground">
                           {freqText(item)}

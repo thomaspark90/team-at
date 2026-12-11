@@ -27,7 +27,7 @@ export async function notifySuggestion(
   const emails = await suggestionRecipients(svc, n.store);
   const storeLabel = STORES.find((s) => s.id === n.store)?.label ?? n.store;
   const url = '/garden/checklist/items?tab=suggestions';
-  const push = { title: `체크리스트 제안 · ${storeLabel}`, body: `${n.itemLabel} — ${n.body} (${n.byName})`, url };
+  const push = { title: `체크리스트 의견 · ${storeLabel}`, body: `${n.itemLabel} — ${n.body} (${n.byName})`, url };
   const simple = emails.filter(isSimple);
   if (simple.length) {
     const { data: subs } = await svc.from('push_subscriptions').select('user_id').in('email', simple);
@@ -36,13 +36,13 @@ export async function notifySuggestion(
   }
   await notifyGardenEvent(svc, {
     emails: emails.filter((e) => !isSimple(e)),
-    subject: `[체크리스트 제안] ${storeLabel} ${n.shiftLabel} · ${n.itemLabel}`,
+    subject: `[체크리스트 의견] ${storeLabel} ${n.shiftLabel} · ${n.itemLabel}`,
     html: `
       <div style="font-family:sans-serif;font-size:14px;line-height:1.7">
         <p><strong>${esc(storeLabel)} ${esc(n.shiftLabel)} · ${esc(n.itemLabel)}</strong></p>
         <p>${esc(n.body)}</p>
-        <p>제안: ${esc(n.byName)}</p>
-        <p><a href="${APP_URL}${url}">제안함 열기 →</a></p>
+        <p>보낸 사람: ${esc(n.byName)}</p>
+        <p><a href="${APP_URL}${url}">의견 열기 →</a></p>
       </div>`,
     push,
   });
