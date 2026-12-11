@@ -334,7 +334,11 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
                         {item.photoRequired && ' · 사진'}
                       </button>
                       <button type="button" aria-label={`${item.label} 설정`} title="설정" className="flex h-10 w-10 shrink-0 items-center justify-center text-title leading-none text-muted-foreground hover:text-foreground" onClick={() => setSheetId(item.id)}>
-                        ⋯
+                        <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                          <circle cx="3" cy="8" r="1.1" />
+                          <circle cx="8" cy="8" r="1.1" />
+                          <circle cx="13" cy="8" r="1.1" />
+                        </svg>
                       </button>
                     </div>
                 </li>
