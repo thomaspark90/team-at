@@ -17,7 +17,8 @@ export interface ChecklistItem {
   label: string;
   detail: string;
   frequency: Frequency;
-  weekday: number | null; // 0=일. weekly=그 요일, monthly=매월 첫 그 요일
+  weekday: number | null; // 0=일. weekly=그 요일, monthly=매월 monthWeek째 그 요일
+  monthWeek?: number; // monthly 일 때만 — 1=첫째 … 4=넷째, 5=마지막. 없으면 첫째
   photoRequired: boolean;
   active: boolean;
   origin: 'sheet' | 'proposal' | 'app';

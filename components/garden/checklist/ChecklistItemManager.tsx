@@ -18,7 +18,7 @@ import { useRowDrag } from './useRowDrag';
 // 보관(active=false)한 항목은 체크리스트에 나오지 않고 아래 '보관함'에 모인다. 순서 저장은 [사용 중 … , 보관 …] 순으로 통째로 보낸다.
 
 const freqText = (i: ChecklistItem) =>
-  i.frequency === 'daily' ? '매일' : i.frequency === 'weekly' ? `매주 ${WEEKDAYS[i.weekday ?? 0]}` : `매월 첫 ${WEEKDAYS[i.weekday ?? 0]}`;
+  i.frequency === 'daily' ? '매일' : i.frequency === 'weekly' ? `매주 ${WEEKDAYS[i.weekday ?? 0]}` : `매월 ${['첫', '둘째', '셋째', '넷째', '마지막'][(i.monthWeek ?? 1) - 1]} ${WEEKDAYS[i.weekday ?? 0]}`;
 
 const json = (method: string, body: unknown) => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 const API = '/api/garden-checklist/items';

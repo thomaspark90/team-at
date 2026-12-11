@@ -82,16 +82,22 @@ export function assignmentsFor(
   return { open, middle, close };
 }
 
-/** 이 날짜에 할 항목 — 켜진 것 중 매일 / 그 요일 / 매월 첫 그 요일. 표시 순서대로. */
+/** 이 날짜가 그 달의 몇째 ○요일인지에 맞는가 — week 1~4=첫째~넷째, 5=마지막(그 달에 같은 요일이 더 없음). */
+export function isMonthWeek(date: string, week: number): boolean {
+  const day = Number(date.slice(8, 10));
+  if (week >= 5) return day + 7 > new Date(Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)), 0)).getUTCDate();
+  return Math.ceil(day / 7) === week;
+}
+
+/** 이 날짜에 할 항목 — 켜진 것 중 매일 / 그 요일 / 매월 몇째 그 요일. 표시 순서대로. */
 export function itemsDue(items: ChecklistItem[], date: string): ChecklistItem[] {
   const dow = weekdayOf(date);
-  const dayOfMonth = Number(date.slice(8, 10));
   return items
     .filter((i) => {
       if (!i.active) return false;
       if (i.frequency === 'daily') return true;
       if (i.weekday !== dow) return false;
-      return i.frequency === 'weekly' || dayOfMonth <= 7;
+      return i.frequency === 'weekly' || isMonthWeek(date, i.monthWeek ?? 1);
     })
     .sort((a, b) => a.sortOrder - b.sortOrder || a.id - b.id);
 }

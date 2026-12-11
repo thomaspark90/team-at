@@ -9,7 +9,7 @@ import { SHIFT_TYPES, type ChecklistCard, type ChecklistCategory, type Checklist
 
 // 조회·쓰기 공용 — 조 구성은 lib/checklist/crew 가 근무표·수정값에서 매번 계산한다(스케줄을 고치면 바로 반영).
 
-const ITEM_COLS = 'id, store, shift_type, section, label, detail, frequency, weekday, photo_required, active, origin, sort_order, category_id';
+const ITEM_COLS = 'id, store, shift_type, section, label, detail, frequency, weekday, month_week, photo_required, active, origin, sort_order, category_id';
 const CHECK_COLS = 'id, run_id, item_id, status, skip_reason, photo_path, photo_taken_at, photo_deleted_at, done_by_name, done_at';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -22,6 +22,7 @@ export const toItem = (r: any): ChecklistItem => ({
   detail: r.detail,
   frequency: r.frequency,
   weekday: r.weekday,
+  monthWeek: r.month_week ?? 1,
   photoRequired: r.photo_required,
   active: r.active,
   origin: r.origin,

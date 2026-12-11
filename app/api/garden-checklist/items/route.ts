@@ -50,6 +50,12 @@ function toColumns(b: Body): Record<string, unknown> | string {
       if (!Number.isInteger(d) || (d as number) < 0 || (d as number) > 6) return '요일을 골라주세요.';
       out.frequency = f;
       out.weekday = d;
+      // 매월 몇째 주(1~4, 5=마지막) — 안 보내면 그대로 둔다(새 행은 DB 기본값 1)
+      if (f === 'monthly' && 'monthWeek' in b) {
+        const w = b.monthWeek;
+        if (!Number.isInteger(w) || (w as number) < 1 || (w as number) > 5) return '몇째 주인지 골라주세요.';
+        out.month_week = w;
+      }
     } else return '주기가 올바르지 않습니다.';
   }
   return out;

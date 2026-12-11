@@ -70,6 +70,16 @@ describe('그날 항목', () => {
   it('둘째 주 화요일엔 월간 항목이 빠진다', () => {
     expect(itemsDue(items, '2026-11-10').map((i) => i.id)).toEqual([2, 1]);
   });
+  it('몇째 주 — 셋째 화요일 · 마지막 화요일', () => {
+    const m = (monthWeek: number) => [item({ id: 9, frequency: 'monthly', weekday: 2, monthWeek })];
+    expect(itemsDue(m(3), '2026-11-17')).toHaveLength(1);
+    expect(itemsDue(m(3), '2026-11-10')).toHaveLength(0);
+    expect(itemsDue(m(5), '2026-11-24')).toHaveLength(1); // 11월 화요일은 3·10·17·24 — 넷째이자 마지막
+    expect(itemsDue(m(4), '2026-11-24')).toHaveLength(1);
+    expect(itemsDue(m(5), '2026-11-17')).toHaveLength(0);
+    expect(itemsDue(m(5), '2026-12-29')).toHaveLength(1); // 12월은 화요일이 다섯 번 — 다섯째가 마지막
+    expect(itemsDue(m(4), '2026-12-29')).toHaveLength(0);
+  });
   it('요일이 아니면 매일 항목만', () => {
     expect(itemsDue(items, '2026-11-13').map((i) => i.id)).toEqual([1]);
   });
