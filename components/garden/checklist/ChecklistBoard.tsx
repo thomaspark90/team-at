@@ -97,12 +97,12 @@ export default function ChecklistBoard() {
       {
         <div className="flex flex-wrap items-center gap-3">
           {day.editor && (
-            <div className="flex items-center gap-2">
-              <button type="button" className="ta-btn px-3" aria-label="전날" onClick={() => setDate((d) => addDays(d, -1))}>
+            <div className="flex items-center gap-1">
+              <button type="button" className="flex h-10 w-8 items-center justify-center text-title leading-none text-muted-foreground hover:text-foreground disabled:opacity-30" aria-label="전날" onClick={() => setDate((d) => addDays(d, -1))}>
                 ‹
               </button>
-              <span className="min-w-20 text-center text-body">{fmtMd(date)}</span>
-              <button type="button" className="ta-btn px-3" aria-label="다음 날" disabled={date >= day.today} onClick={() => setDate((d) => addDays(d, 1))}>
+              <span className="min-w-16 text-center text-body">{fmtMd(date)}</span>
+              <button type="button" className="flex h-10 w-8 items-center justify-center text-title leading-none text-muted-foreground hover:text-foreground disabled:opacity-30" aria-label="다음 날" disabled={date >= day.today} onClick={() => setDate((d) => addDays(d, 1))}>
                 ›
               </button>
             </div>

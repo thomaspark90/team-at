@@ -115,11 +115,11 @@ export default function ChecklistOverview({ store }: { store: StoreId }) {
         <Link href="/garden/checklist" className="mr-auto min-h-11 content-center text-body text-muted-foreground sm:order-last sm:ml-auto sm:mr-0">
           ‹ 체크리스트로
         </Link>
-        <button type="button" className="ta-btn px-3" aria-label="이전" onClick={() => move(-1)}>
+        <button type="button" className="flex h-10 w-8 items-center justify-center text-title leading-none text-muted-foreground hover:text-foreground disabled:opacity-30" aria-label="이전" onClick={() => move(-1)}>
           ‹
         </button>
-        <span className="min-w-40 text-center text-body">{periodLabel}</span>
-        <button type="button" className="ta-btn px-3" aria-label="다음" disabled={!canNext} onClick={() => move(1)}>
+        <span className="text-center text-body">{periodLabel}</span>
+        <button type="button" className="flex h-10 w-8 items-center justify-center text-title leading-none text-muted-foreground hover:text-foreground disabled:opacity-30" aria-label="다음" disabled={!canNext} onClick={() => move(1)}>
           ›
         </button>
       </div>
