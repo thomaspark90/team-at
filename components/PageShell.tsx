@@ -32,7 +32,7 @@ export default function PageShell({
   subtitle?: ReactNode;
   subtitleWide?: boolean; // 부제 72ch(ta-prose) 제한 해제 — 날씨 2주 카드처럼 폭이 필요한 블록용
   actions?: ReactNode;
-  close?: { href: string; label: string; plain?: boolean }; // plain = 동그라미 없는 회색 ×, 제목 줄 가운데 높이에 맞춘다 // 세부 페이지 — 제목 줄 오른쪽 위에 둥근 × (부제가 길어도 자리가 밀리지 않게 고정)
+  close?: { href: string; label: string; plain?: boolean }; // plain = × 를 제목 줄 가운데 높이에 맞춘다(부제 없는 화면용). 모양은 어디서나 동그라미 없는 회색 × // 세부 페이지 — 제목 줄 오른쪽 위에 둥근 × (부제가 길어도 자리가 밀리지 않게 고정)
   divide?: boolean;
   children: ReactNode;
 }) {
@@ -53,7 +53,7 @@ export default function PageShell({
             {actions && <div className="flex shrink-0 items-center gap-3">{actions}</div>}
             {close && (
               <div className={close.plain ? 'absolute inset-y-0 right-0 flex items-center' : 'absolute right-0 top-0'}>
-                <CloseLink href={close.href} label={close.label} plain={close.plain} />
+                <CloseLink href={close.href} label={close.label} />
               </div>
             )}
           </header>
