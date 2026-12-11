@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { ChecklistCategory } from '@/lib/checklist/types';
 
 // 카테고리 관리(2026-12-11) — 체크 화면 헤더 탭의 이름을 추가·변경·삭제한다. 어느 구역이 어느 카테고리인지는 구역 제목 옆에서 고른다.
@@ -20,16 +20,36 @@ export default function CategoryManager({
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<number | 'new' | null>(null);
   const [name, setName] = useState('');
+  const [confirming, setConfirming] = useState<number | null>(null); // × 를 한 번 누른 카테고리 — 「삭제」 글자로 바뀌고, 한 번 더 눌러야 지워진다
 
   const begin = (id: number | 'new', value = '') => {
     setEditing(id);
     setName(value);
   };
-  const save = async () => {
+  // 엔터 · 바깥 누르기 = 저장. 비었거나 그대로면 그냥 닫는다. (엔터 뒤에 blur 가 한 번 더 와도 두 번 저장하지 않게 busy 로 막는다)
+  const busy = useRef(false);
+  const finish = async () => {
+    if (busy.current || editing == null) return;
     const v = name.trim();
-    if (!v || editing == null) return;
+    const before = editing === 'new' ? '' : (categories.find((c) => c.id === editing)?.name ?? '');
+    if (!v || v === before) return setEditing(null);
+    busy.current = true;
     if (await (editing === 'new' ? onAdd(v) : onRename(editing, v))) setEditing(null);
+    busy.current = false;
   };
+  const field = (label: string, placeholder?: string) => (
+    <input
+      aria-label={label}
+      className="h-9 min-w-0 flex-1 border-b border-foreground bg-transparent text-body outline-none"
+      value={name}
+      placeholder={placeholder}
+      onChange={(e) => setName(e.target.value)}
+      onBlur={() => void finish()}
+      onKeyDown={(e) => (e.key === 'Enter' ? void finish() : e.key === 'Escape' ? setEditing(null) : undefined)}
+      maxLength={20}
+      autoFocus
+    />
+  );
 
   return (
     <section className={open ? 'pb-4' : undefined}>
@@ -42,38 +62,46 @@ export default function CategoryManager({
       {open && (
         <>
           <p className="mt-2 text-caption text-muted-foreground">체크 화면 위쪽 탭으로 나옵니다. 구역마다 어느 카테고리인지는 아래 구역 제목 옆에서 고릅니다.</p>
-          <ul className="mt-2 divide-y divide-border">
+          {/* 시안 B(2026-12-11) — 이름을 누르면 그 자리에서 고친다. 오른쪽엔 지우는 × 하나 */}
+          <ul className="mt-1">
             {categories.map((c) => (
-              <li key={c.id} className="flex flex-wrap items-center gap-2 py-2">
+              <li key={c.id} className="flex min-h-11 items-center gap-2">
                 {editing === c.id ? (
-                  <form className="flex min-w-0 flex-1 gap-2" onSubmit={(e) => (e.preventDefault(), void save())}>
-                    <input aria-label="카테고리 이름" className="ta-input min-w-0 flex-1" value={name} onChange={(e) => setName(e.target.value)} maxLength={20} autoFocus />
-                    <button type="submit" className="ta-btn">저장</button>
-                    <button type="button" className="ta-btn" onClick={() => setEditing(null)}>취소</button>
-                  </form>
+                  field('카테고리 이름')
                 ) : (
-                  <>
-                    <span className="min-w-0 flex-1 text-body">{c.name}</span>
-                    <button type="button" className="ta-btn" onClick={() => begin(c.id, c.name)}>수정</button>
-                    <button type="button" className="ta-btn" disabled={categories.length <= 1} onClick={() => onRemove(c.id)} title="이 카테고리의 구역은 첫 카테고리로 갑니다">
-                      삭제
-                    </button>
-                  </>
+                  <button type="button" className="min-h-11 min-w-0 flex-1 cursor-text truncate text-left text-body" title="눌러서 이름 고치기" onClick={() => begin(c.id, c.name)}>
+                    {c.name}
+                  </button>
                 )}
+                <button
+                  type="button"
+                  aria-label={`${c.name} 카테고리 삭제`}
+                  title="삭제 — 이 카테고리의 구역은 첫 카테고리로 갑니다"
+                  className={`flex h-10 min-w-10 shrink-0 items-center justify-center hover:text-foreground disabled:opacity-30 ${confirming === c.id ? 'text-body text-amber-600' : 'text-muted-foreground'}`}
+                  disabled={categories.length <= 1}
+                  onBlur={() => setConfirming(null)}
+                  onClick={() => (confirming === c.id ? (setConfirming(null), void onRemove(c.id)) : setConfirming(c.id))}
+                >
+                  {confirming === c.id ? (
+                    '삭제'
+                  ) : (
+                    <svg aria-hidden width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+                      <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />
+                    </svg>
+                  )}
+                </button>
               </li>
             ))}
           </ul>
-          {editing === 'new' ? (
-            <form className="mt-2 flex gap-2" onSubmit={(e) => (e.preventDefault(), void save())}>
-              <input aria-label="새 카테고리 이름" className="ta-input min-w-0 flex-1" value={name} onChange={(e) => setName(e.target.value)} placeholder="새 카테고리 이름" maxLength={20} autoFocus />
-              <button type="submit" className="ta-btn">추가</button>
-              <button type="button" className="ta-btn" onClick={() => setEditing(null)}>취소</button>
-            </form>
-          ) : (
-            <button type="button" className="ta-btn mt-2" onClick={() => begin('new')}>
-              + 카테고리
-            </button>
-          )}
+          <div className="flex min-h-11 items-center pr-12">
+            {editing === 'new' ? (
+              field('새 카테고리 이름', '새 카테고리 이름')
+            ) : (
+              <button type="button" className="min-h-11 text-body text-muted-foreground hover:text-foreground" onClick={() => begin('new')}>
+                + 추가
+              </button>
+            )}
+          </div>
         </>
       )}
     </section>
