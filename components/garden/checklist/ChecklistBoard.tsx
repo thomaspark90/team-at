@@ -30,7 +30,7 @@ const readPicked = (today: string): Picked => {
 const storeLabel = (id: StoreId) => STORES.find((s) => s.id === id)?.label ?? id;
 
 export default function ChecklistBoard({ store: askedStore, onStores }: { store?: StoreId; onStores?: (stores: StoreId[]) => void }) {
-  const [shift, setShift] = useState<ShiftType | null>(null);
+  const [shift, setShift] = useState<ShiftType | 'all' | null>(null); // 'all' = 그 지점의 모든 조를 이어서 본다(2026-12-11)
   const [date, setDate] = useState(() => kstToday());
   const [day, setDay] = useState<ChecklistDay | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -111,7 +111,12 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
   // 고른 조가 없으면 아직 제출하지 않은 첫 장(오픈 → 미들 → 마감), 다 제출했으면 마지막 장
   const card = storeCards.find((c) => c.shiftType === shift) ?? storeCards.find((c) => !c.submittedAt && !c.missed) ?? storeCards[storeCards.length - 1] ?? null;
   const pctOf = (c: ChecklistCard) => (c.items.length ? Math.round(((c.items.length - unfinishedItems(c.items, c.checks).length) / c.items.length) * 100) : 0);
-  const left = card ? unfinishedItems(card.items, card.checks).length : 0;
+  // 전체 — 조가 둘 이상일 때만. 숫자는 조를 합치고, 아래에는 조마다 한 장씩 이어서 보여 준다(제출은 조별로 따로).
+  const all = shift === 'all' && storeCards.length > 1;
+  const shown = all ? storeCards : card ? [card] : [];
+  const total = shown.reduce((n, c) => n + c.items.length, 0);
+  const left = shown.reduce((n, c) => n + unfinishedItems(c.items, c.checks).length, 0);
+  const pct = total ? Math.round(((total - left) / total) * 100) : 0;
 
   const links = (
     <>
@@ -138,16 +143,16 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
   return (
     <div className="space-y-5">
       {card ? (
-        <ChecklistHero
-          title={`${storeLabel(card.store)} ${SHIFT_LABEL[card.shiftType]}`}
-          pct={pctOf(card)}
-          leftLabel={card.submittedAt || card.closed || card.missed ? '안 한 항목' : '남은 항목'}
+        <ChecklistHero<ShiftType | 'all'>
+          storeLabel={stores.length > 1 ? null : storeLabel(card.store)}
+          pct={pct}
+          leftLabel={shown.every((c) => c.submittedAt || c.closed || c.missed) ? '안 한 항목' : '남은 항목'}
           left={left}
-          total={card.items.length}
+          total={total}
           deadline={card.deadline ?? null}
           closed={!!card.closed}
-          shifts={storeCards.map((c) => ({ shiftType: c.shiftType, pct: pctOf(c) }))}
-          shift={card.shiftType}
+          shifts={[...(storeCards.length > 1 ? [{ id: 'all' as const, label: '전체' }] : []), ...storeCards.map((c) => ({ id: c.shiftType, label: SHIFT_LABEL[c.shiftType] }))]}
+          shift={all ? 'all' : card.shiftType}
           onShift={setShift}
           actions={links}
         />
@@ -157,13 +162,13 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
       {store && (
         <ChecklistDateStrip
           store={store}
-          shiftType={card?.shiftType ?? shift ?? 'open'}
+          shiftType={card?.shiftType ?? 'open'}
           today={day.today}
           value={date}
-          live={card ? { date: card.date, pct: pctOf(card) } : null}
+          live={card && !all ? { date: card.date, pct: pctOf(card) } : null}
           onChange={(d) => {
             // 날짜를 넘겨도 보던 조가 유지되게 고정한다
-            if (card) setShift(card.shiftType);
+            if (card && !all) setShift(card.shiftType);
             setDate(d);
           }}
         />
@@ -201,10 +206,10 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
                   highlight={nudge === s}
                 />
               ))}
-          <div>
-            {(card ? [card] : []).map((card) => (
+          <div className={all ? 'space-y-16' : undefined}>
+            {shown.map((card) => (
               <ChecklistCardView
-                hideTitle
+                hideTitle={!all}
                 key={`${card.store}-${card.shiftType}-${card.date}`}
                 card={card}
                 canAct={day.canAct && (card.onCrew || day.editor)}
