@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { categoryOf, groupBySection } from '@/lib/checklist/logic';
 import { insertAtSectionEnd, moveItem, moveSectionTo, renameSection, renumber, type DropTarget } from '@/lib/checklist/ordering';
 import type { ChecklistCategory, ChecklistItem, ChecklistShift, ShiftType } from '@/lib/checklist/types';
-import { STORES, type StoreId } from '@/lib/types';
+import type { StoreId } from '@/lib/types';
 import CategoryManager from './CategoryManager';
 import DeadlineEditor from './DeadlineEditor';
 import ItemForm, { WEEKDAYS } from './ItemForm';
@@ -12,7 +12,6 @@ import ItemSheet from './ItemSheet';
 import PillTabs from './PillTabs';
 import ShiftManager from './ShiftManager';
 import SuggestionInbox from './SuggestionInbox';
-import UnderlineTabs from './UnderlineTabs';
 import { useRowDrag } from './useRowDrag';
 
 // 항목 관리 — 추가·삭제·끌어서 순서 바꾸기·구역 이동·사진 필수·보관/꺼내기. 저장은 바꿀 때마다 바로.
@@ -25,8 +24,8 @@ const freqText = (i: ChecklistItem) =>
 const json = (method: string, body: unknown) => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 const API = '/api/garden-checklist/items';
 
-export default function ChecklistItemManager() {
-  const [store, setStore] = useState<StoreId>('pangyo');
+// 지점은 거의 안 바꾸는 값이라 화면 머리(제목 오른쪽)의 드롭다운으로 뺐다(2026-12-11) — 페이지가 store 를 들고 있고, 맡은 지점 목록은 onManageStores 로 올려 준다.
+export default function ChecklistItemManager({ store, onStore: setStore, onManageStores }: { store: StoreId; onStore: (s: StoreId) => void; onManageStores?: (s: StoreId[]) => void }) {
   const [shiftType, setShiftType] = useState<ShiftType>('open');
   const [shifts, setShifts] = useState<ChecklistShift[]>([]); // 그 지점의 조 — 직접 만든다(2026-12-11)
   const [items, setItems] = useState<ChecklistItem[] | null>(null);
@@ -68,6 +67,7 @@ export default function ChecklistItemManager() {
     if (!r?.ok || !j || j.error) return setError(j?.error ?? '불러오지 못했습니다.');
     setError(null);
     setManageStores(j.manageStores ?? []);
+    onManageStores?.(j.manageStores ?? []);
     // 맡지 않은 지점을 물었으면 서버가 맡은 지점으로 바꿔 준다
     if (j.store !== store) return setStore(j.store);
     setCategories(j.categories ?? []);
@@ -189,15 +189,7 @@ export default function ChecklistItemManager() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center gap-x-8 gap-y-2 border-b border-border [&_.fc-index-tab]:-mb-px">
-        <UnderlineTabs<StoreId>
-          ariaLabel="지점"
-          items={STORES.filter((s) => manageStores.includes(s.id)).map((s) => ({ id: s.id, label: s.short }))}
-          value={store}
-          onSelect={setStore}
-        />
-      </div>
-      {/* 둘째 줄(시안 B) — 조는 알약, 오른쪽에 상자 없는 작은 글자 버튼 */}
+      {/* 조는 알약, 오른쪽에 상자 없는 작은 글자 버튼 */}
       <div className="flex items-center justify-between gap-3">
         <PillTabs<ShiftType>
           ariaLabel="조"
