@@ -368,8 +368,7 @@ export default function ChecklistCardView({
           />
         ) : (
           <>
-            <p className="mt-5 text-caption text-muted-foreground">체크는 누를 때마다 바로 저장됩니다.</p>
-            <button type="button" className="ta-btn-primary mt-2 h-12 w-full" onClick={() => setConfirming(true)} disabled={card.items.length === 0}>
+            <button type="button" className="ta-btn-primary mt-5 h-12 w-full" onClick={() => setConfirming(true)} disabled={card.items.length === 0}>
               확정 · 진행 상황 확인 ({done} / {card.items.length})
             </button>
           </>
