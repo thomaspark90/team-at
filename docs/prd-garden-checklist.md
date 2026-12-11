@@ -18,6 +18,8 @@
   - 카테고리는 지점별로 관리 담당이 추가 · 이름 변경 · 삭제한다(최대 8개). 구역 단위로 지정하며, 새 항목과 옮긴 항목은 그 구역의 카테고리를 따른다.
   - 초안 분류: 마감의 세척 · 위생 · 바닥 · 홀 구역 → 청소, 택배 · 이번 요일 업무 · 이달 업무 → 기타, 나머지 → 일반.
 - **항목 관리 진입**: 날짜 줄 오른쪽 기어 아이콘.
+- **체크 마감 시각**: 판교 19:00(마감 근무자 퇴근 시각, `CHECK_DEADLINE`). 지나면 담당 · 관리 담당 · 운영진 누구도 체크 · 제출할 수 없고 카드에 `19:00 마감 · 미제출`로 남는다. 양재는 미정(자정까지).
+- **현황 페이지**(`/garden/checklist/overview`): 시안 3종(표 · 달력 · 항목 순위) 중 **B 달력** 채택. 주는 요일 막대, 월은 달력에 날짜별 완수율, 날짜를 누르면 그날 항목(안 한 항목이 위). 읽기 전용이며 체크리스트 탭이 있으면 누구나 전 지점을 본다.
 - 저장: `finance.checklist_devices`, `finance.checklist_suggestions`, `finance.checklist_categories`, `checklist_checks.done_by_staff_id`, `checklist_items.category_id`.
 
 ## Problem Statement

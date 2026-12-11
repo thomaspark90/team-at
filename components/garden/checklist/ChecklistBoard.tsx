@@ -94,7 +94,7 @@ export default function ChecklistBoard() {
 
   return (
     <div className="space-y-5">
-      {(day.editor || day.canManageItems) && (
+      {
         <div className="flex flex-wrap items-center gap-3">
           {day.editor && (
             <div className="flex items-center gap-2">
@@ -107,6 +107,9 @@ export default function ChecklistBoard() {
               </button>
             </div>
           )}
+          <Link href="/garden/checklist/overview" className="min-h-11 content-center text-body text-muted-foreground hover:text-foreground">
+            현황 ›
+          </Link>
           {day.canManageItems && (
             <Link
               href="/garden/checklist/items"
@@ -121,7 +124,7 @@ export default function ChecklistBoard() {
             </Link>
           )}
         </div>
-      )}
+      }
 
         <>
           {!day.editor && <p className="text-body text-muted-foreground">{fmtMd(date)}</p>}

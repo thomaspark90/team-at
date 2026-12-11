@@ -70,7 +70,7 @@ export default function ChecklistCardView({
 
   const checkOf = useMemo(() => new Map(card.checks.map((c) => [c.itemId, c])), [card.checks]);
   const remaining = unfinishedItems(card.items, card.checks).length;
-  const editable = canAct && !card.submittedAt;
+  const editable = canAct && !card.submittedAt && !card.closed;
   const storeLabel = STORES.find((s) => s.id === card.store)?.label ?? card.store;
   const base = { store: card.store, date: card.date, shiftType: card.shiftType, staffId: worker?.id };
   /** 공용 기기인데 이름을 고르지 않았으면 고르기 창으로 보내고 멈춘다 */
@@ -188,8 +188,9 @@ export default function ChecklistCardView({
             {remaining > 0 && ` · ${remaining}개 안 함`}
           </p>
         ) : (
-          <p className={`text-body ${card.missed ? 'text-amber-600' : 'text-muted-foreground'}`}>
+          <p className={`text-body ${card.missed || card.closed ? 'text-amber-600' : 'text-muted-foreground'}`}>
             {card.missed && '미제출 · '}
+            {card.closed && `${card.deadline} 마감 · 미제출 · `}
             {done} / {card.items.length}
           </p>
         )}
@@ -295,7 +296,7 @@ export default function ChecklistCardView({
                           )}
                         </span>
                         {/* 체크한 사람·시각은 오른쪽에 — 체크해도 줄 높이가 바뀌지 않게(2026-12-11) */}
-                        {!check && (card.submittedAt || card.missed) && <span className="shrink-0 text-caption text-amber-600">안 함</span>}
+                        {!check && (card.submittedAt || card.missed || card.closed) && <span className="shrink-0 text-caption text-amber-600">안 함</span>}
                         {check && (
                           <span className="max-w-[7.5rem] shrink-0 text-right text-caption leading-tight text-muted-foreground">
                             <span className="block truncate">{check.doneByName}</span>
@@ -373,7 +374,7 @@ export default function ChecklistCardView({
             </button>
           </>
         ))}
-      {editor && card.submittedAt && card.date === today && (
+      {editor && card.submittedAt && card.date === today && !card.closed && (
         <button type="button" className="ta-btn mt-5 h-12 w-full" disabled={submitting} onClick={() => act('reopen', {})}>
           다시 열기
         </button>

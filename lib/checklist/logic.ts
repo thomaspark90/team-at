@@ -21,6 +21,24 @@ export const isEnabledStore = (store: StoreId): boolean => ENABLED_STORES.includ
 /** 이 지점에서 공용 기기로 쓰는가 — 그렇다면 기록마다 근무자를 골라야 한다(finance.checklist_devices, 2026-12-11) */
 export const isDeviceFor = (a: { deviceStores: StoreId[] }, store: unknown): boolean => a.deviceStores.includes(store as StoreId);
 
+/**
+ * 체크 마감 시각(KST 'HH:MM') — 그날 이 시각이 지나면 담당·관리 담당·운영진 누구도 체크·제출할 수 없다(2026-12-11 대표 결정).
+ * 판교 19:00 = 마감 근무자 퇴근 시각. 없는 지점은 자정까지.
+ */
+export const CHECK_DEADLINE: Partial<Record<StoreId, string>> = { pangyo: '19:00' };
+
+/** KST 'HH:MM' */
+export const kstHm = (now = new Date()): string =>
+  now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false });
+
+/** 오늘(today)의 체크 마감이 지났는가 — date 는 KST 날짜, hm 은 지금 KST 시각. 지난 날짜는 언제나 지났다. */
+export function isPastDeadline(store: StoreId, date: string, today: string, hm: string): boolean {
+  if (date < today) return true;
+  if (date > today) return false;
+  const limit = CHECK_DEADLINE[store];
+  return !!limit && hm >= limit;
+}
+
 /** 이날 이전은 운영 전이라 미제출로 치지 않는다. 시범이 미뤄지면 함께 옮긴다. */
 export const STORE_START: Partial<Record<StoreId, string>> = { pangyo: '2026-11-10' };
 

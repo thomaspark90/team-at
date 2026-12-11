@@ -4,7 +4,7 @@ import { STORES, type StoreId } from '@/lib/types';
 import { canTakeOver } from './assignment';
 import type { ChecklistActor } from './access';
 import { isOnCrew, loadCrews } from './crew';
-import { CREW_ASSIGNMENT, isClosedDay, isDeviceFor, isEnabledStore, isMissed, itemsDue, STORE_START } from './logic';
+import { CHECK_DEADLINE, CREW_ASSIGNMENT, isClosedDay, isDeviceFor, isPastDeadline, kstHm, isEnabledStore, isMissed, itemsDue, STORE_START } from './logic';
 import { SHIFT_TYPES, type ChecklistCard, type ChecklistCategory, type ChecklistCheck, type ChecklistDay, type ChecklistItem, type CrewPlan, type ShiftType } from './types';
 
 // 조회·쓰기 공용 — 조 구성은 lib/checklist/crew 가 근무표·수정값에서 매번 계산한다(스케줄을 고치면 바로 반영).
@@ -60,6 +60,7 @@ export const loadItems = async (svc: SupabaseClient, store?: StoreId): Promise<C
 /** 화면 하루치 — 직원은 오늘 자기 조만(담당 지정이 꺼져 있으면 자기 지점 전체), 운영진은 그날 운영 지점 전체. 장 순서는 오픈 → 미들 → 마감. */
 export async function loadDay(svc: SupabaseClient, date: string, actor: ChecklistActor): Promise<ChecklistDay> {
   const today = kstToday();
+  const hm = kstHm();
   const { editor, staffId } = actor;
   const [crews, items, categories, runsRes] = await Promise.all([
     loadCrews(svc, date),
@@ -114,6 +115,8 @@ export async function loadDay(svc: SupabaseClient, date: string, actor: Checklis
         onCrew,
         isLead: staffId != null && crew.leadId === staffId,
         missed: isMissed(store, date, today, run?.submitted_at ?? null),
+        closed: date === today && isPastDeadline(store, date, today, hm),
+        deadline: CHECK_DEADLINE[store] ?? null,
         takeovers: crew.takeovers.map((t) => ({ name: t.name, at: t.at })),
         reopens: run ? (reopensRes.data ?? []).filter((x: any) => x.run_id === run.id).map((x: any) => ({ name: x.reopened_by_name, at: x.reopened_at })) : [],
         submittedAt: run?.submitted_at ?? null,
@@ -192,6 +195,10 @@ export async function openRun(
   input: { store: StoreId; date: string; shiftType: ShiftType },
 ): Promise<{ runId: number } | { error: string; status: number }> {
   if (input.date !== kstToday()) return { error: '오늘 체크리스트만 기록할 수 있습니다.', status: 400 };
+  // 마감 시각이 지나면 운영진을 포함해 누구도 기록할 수 없다
+  if (isPastDeadline(input.store, input.date, input.date, kstHm())) {
+    return { error: `오늘 체크는 ${CHECK_DEADLINE[input.store]}에 마감됐습니다.`, status: 400 };
+  }
   const device = isDeviceFor(actor, input.store);
   if ((!isEnabledStore(input.store) && !actor.editor && !device) || isClosedDay(input.store, input.date)) return { error: '오늘 이 지점은 체크리스트가 없습니다.', status: 400 };
   if (!actor.editor && !device) {

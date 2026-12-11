@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { canTakeOver, overrideFromMembers, NO_OVERRIDE, pickLead, resolveCrew, type CrewPerson } from '@/lib/checklist/assignment';
-import { assignmentsFor, categoryOf, categoryTabs, groupBySection, isClosedDay, isDeviceFor, isEnabledStore, isMissed, itemsDue, photoCutoff, unfinishedItems } from '@/lib/checklist/logic';
+import { assignmentsFor, isPastDeadline, categoryOf, categoryTabs, groupBySection, isClosedDay, isDeviceFor, isEnabledStore, isMissed, itemsDue, photoCutoff, unfinishedItems } from '@/lib/checklist/logic';
 import { insertAtSectionEnd, moveItem, moveSection, renameSection, renumber } from '@/lib/checklist/ordering';
 import type { ChecklistItem } from '@/lib/checklist/types';
+import { buildOverview, dateRange } from '@/lib/checklist/overview';
 import type { Shift } from '@/lib/schedule/types';
 
 const shift = (o: Partial<Shift>): Shift => ({
@@ -213,6 +214,41 @@ describe('카테고리 탭', () => {
     expect(tabs.map((t) => t.name)).toEqual(['일반', '청소']); // 기타는 항목이 없어 빠진다
     expect(tabs[0]).toMatchObject({ total: 4, finished: 2, pct: 50 });
     expect(tabs[1]).toMatchObject({ total: 1, finished: 0, pct: 0 });
+  });
+});
+
+describe('현황 집계', () => {
+  const base = { store: 'pangyo' as const, shiftType: 'open' as const, section: '환경', detail: '', frequency: 'daily' as const, weekday: null, photoRequired: false, active: true, origin: 'app' as const };
+  const its: ChecklistItem[] = [
+    { ...base, id: 1, label: '가', sortOrder: 0 },
+    { ...base, id: 2, label: '나', sortOrder: 1 },
+  ];
+  it('기록이 없는 지난 날은 전부 안 함, 운영 전·미래는 기록 없음', () => {
+    const days = buildOverview(['2026-11-09', '2026-12-09', '2026-12-10', '2026-12-12'], {
+      store: 'pangyo',
+      today: '2026-12-11',
+      items: its,
+      runs: [{ id: 7, date: '2026-12-10', submitted: false, snapshot: null }],
+      checks: [{ runId: 7, itemId: 1, done: true, byName: '한지우', at: '2026-12-10T01:00:00Z' }],
+    });
+    expect(days[0].items).toBeNull(); // 운영 시작(11/10) 전
+    expect(days[1].items?.map((i) => i.done)).toEqual([false, false]);
+    expect(days[2].items?.map((i) => i.done)).toEqual([true, false]);
+    expect(days[3].items).toBeNull(); // 미래
+  });
+  it('기간은 양끝을 포함한다', () => {
+    expect(dateRange('2026-12-07', '2026-12-09')).toEqual(['2026-12-07', '2026-12-08', '2026-12-09']);
+  });
+});
+
+describe('체크 마감 시각', () => {
+  it('판교는 19:00 이 지나면 누구도 체크할 수 없다', () => {
+    expect(isPastDeadline('pangyo', '2026-12-11', '2026-12-11', '18:59')).toBe(false);
+    expect(isPastDeadline('pangyo', '2026-12-11', '2026-12-11', '19:00')).toBe(true);
+    expect(isPastDeadline('pangyo', '2026-12-10', '2026-12-11', '09:00')).toBe(true); // 지난 날짜
+  });
+  it('마감 시각이 없는 지점은 자정까지', () => {
+    expect(isPastDeadline('yangjae', '2026-12-11', '2026-12-11', '23:59')).toBe(false);
   });
 });
 
