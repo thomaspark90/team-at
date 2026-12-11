@@ -6,6 +6,7 @@ import { type ChecklistCard, type ChecklistCategory, type ChecklistCheck, type C
 import { STORES } from '@/lib/types';
 import CameraCapture from './CameraCapture';
 import CategoryTabs from './CategoryTabs';
+import Chevron from './Chevron';
 import ChecklistSummary from './ChecklistSummary';
 import CrewEditor from './CrewEditor';
 import SuggestBox from './SuggestBox';
@@ -245,7 +246,7 @@ export default function ChecklistCardView({
       {editor && assignment && card.date >= today && (
         <div className="mt-3">
           <button type="button" className="min-h-10 text-caption text-muted-foreground" onClick={() => setEditingCrew((v) => !v)}>
-            조 수정 {editingCrew ? '닫기' : '›'}
+            조 수정 <Chevron open={editingCrew} />
           </button>
           {editingCrew && (
             <div className="mt-2">
@@ -260,7 +261,8 @@ export default function ChecklistCardView({
       <div className="mt-5 min-h-40 space-y-12" {...(tabs.length > 1 ? swipe : {})}>
         {groupBySection(visibleItems).map((g) => (
           <div key={g.section}>
-            <h3 className="ta-label !mb-1 normal-case tracking-normal">{g.section}</h3>
+            {/* 카테고리 머리 — 설정 화면과 같은 검은 밑줄 한 줄(2026-12-12) */}
+            <h3 className="mb-1 border-b border-foreground pb-2 text-body">{g.section}</h3>
             <ul>
               {g.items.map((item) => {
                 const check = checkOf.get(item.id);
@@ -282,7 +284,7 @@ export default function ChecklistCardView({
                         <span
                           aria-hidden
                           className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-caption ${
-                            isDone ? 'bg-emerald-600 text-background' : isSkipped ? 'bg-amber-500 text-background' : 'shadow-inset'
+                            isDone ? 'bg-emerald-600 text-background' : isSkipped ? 'bg-amber-500 text-background' : 'ring-1 ring-inset ring-muted-foreground/40'
                           }`}
                         >
                           {isDone ? '✓' : isSkipped ? '–' : ''}
@@ -323,15 +325,19 @@ export default function ChecklistCardView({
                           <div className="relative shrink-0">
                             <button
                               type="button"
-                              className="flex min-h-12 w-10 items-center justify-center text-title leading-none text-muted-foreground"
+                              className="flex min-h-12 w-10 items-center justify-center text-muted-foreground hover:text-foreground"
                               aria-label={`${item.label} 더 보기`}
                               aria-expanded={menu === item.id}
                               onClick={() => setMenu(menu === item.id ? null : item.id)}
                             >
-                              ⋯
+                              <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                <circle cx="3" cy="8" r="1.1" />
+                                <circle cx="8" cy="8" r="1.1" />
+                                <circle cx="13" cy="8" r="1.1" />
+                              </svg>
                             </button>
                             {menu === item.id && (
-                              <div className="absolute right-0 top-11 z-10 rounded-md bg-background p-1 shadow-lg ring-1 ring-border">
+                              <div className="absolute right-0 top-11 z-10 rounded-2xl bg-background p-1 ring-1 ring-border">
                                 <button
                                   type="button"
                                   className="min-h-11 whitespace-nowrap px-4 text-body"
@@ -381,7 +387,7 @@ export default function ChecklistCardView({
           </>
         ))}
       {editor && card.submittedAt && card.date === today && !card.closed && (
-        <button type="button" className="ta-btn mt-5 h-12 w-full" disabled={submitting} onClick={() => act('reopen', {})}>
+        <button type="button" className="mt-5 min-h-11 w-full text-body text-muted-foreground hover:text-foreground disabled:opacity-40" disabled={submitting} onClick={() => act('reopen', {})}>
           다시 열기
         </button>
       )}

@@ -230,9 +230,9 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
             ))}
           </div>
           {day.takeoverOptions.length > 0 && (
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-x-6">
               {day.takeoverOptions.map((o) => (
-                <button key={`${o.store}-${o.shiftType}`} type="button" className="ta-btn" onClick={() => takeOver(o.store, o.shiftType)}>
+                <button key={`${o.store}-${o.shiftType}`} type="button" className="min-h-11 text-body text-muted-foreground underline underline-offset-4 hover:text-foreground" onClick={() => takeOver(o.store, o.shiftType)}>
                   오늘 {storeLabel(o.store)} {o.shiftName} 대신 맡기
                 </button>
               ))}
