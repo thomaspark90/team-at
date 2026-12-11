@@ -1,9 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import type { ChecklistItem, Frequency } from '@/lib/checklist/types';
+import type { ChecklistItem } from '@/lib/checklist/types';
 
-// 항목 추가·수정 입력 — 항목 관리 화면 전용.
+// 항목 추가·수정 입력 — 항목 관리 화면 전용. 구역 · 이름 · 설명만 받는다.
+// 반복(매일 · 매주 · 매월)은 여기서 고르지 않고 항목 줄의 「⋯」 시트에서만 고른다(2026-12-11). 새 항목은 매일로 만들어진다.
 
 export const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -17,20 +18,18 @@ export default function ItemForm({
   item?: ChecklistItem;
   defaultSection?: string;
   sections: string[];
-  onSave: (body: { section: string; label: string; detail: string; frequency: Frequency; weekday: number | null; photoRequired?: boolean }) => Promise<boolean>;
+  onSave: (body: { section: string; label: string; detail: string; photoRequired?: boolean }) => Promise<boolean>;
   onCancel: () => void;
 }) {
   const [section, setSection] = useState(item?.section ?? defaultSection);
   const [label, setLabel] = useState(item?.label ?? '');
   const [detail, setDetail] = useState(item?.detail ?? '');
-  const [frequency, setFrequency] = useState<Frequency>(item?.frequency ?? 'daily');
-  const [weekday, setWeekday] = useState(item?.weekday ?? 2);
   const [photoRequired, setPhotoRequired] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const save = async () => {
     setSaving(true);
-    await onSave({ section, label, detail, frequency, weekday: frequency === 'daily' ? null : weekday, ...(item ? {} : { photoRequired }) });
+    await onSave({ section, label, detail, ...(item ? {} : { photoRequired }) });
     setSaving(false);
   };
 
@@ -50,22 +49,6 @@ export default function ItemForm({
       </datalist>
       <input className="ta-input" aria-label="항목 이름" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="항목 이름" maxLength={120} autoFocus={!item} />
       <input className="ta-input sm:col-span-2" aria-label="세부 설명" value={detail} onChange={(e) => setDetail(e.target.value)} placeholder="세부 설명(선택)" maxLength={200} />
-      <select className="ta-input" value={frequency} onChange={(e) => setFrequency(e.target.value as Frequency)} aria-label="주기">
-        <option value="daily">매일</option>
-        <option value="weekly">매주</option>
-        <option value="monthly">매월 첫 요일</option>
-      </select>
-      {frequency !== 'daily' ? (
-        <select className="ta-input" value={weekday} onChange={(e) => setWeekday(Number(e.target.value))} aria-label="요일">
-          {WEEKDAYS.map((d, i) => (
-            <option key={d} value={i}>
-              {d}요일
-            </option>
-          ))}
-        </select>
-      ) : (
-        <span />
-      )}
       {!item && (
         <label className="flex min-h-9 items-center gap-2 text-body sm:col-span-2">
           <input type="checkbox" checked={photoRequired} onChange={(e) => setPhotoRequired(e.target.checked)} />
