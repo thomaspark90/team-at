@@ -8,6 +8,7 @@ import { STORES, type StoreId } from '@/lib/types';
 import CategoryManager from './CategoryManager';
 import DeadlineEditor from './DeadlineEditor';
 import ItemForm, { WEEKDAYS } from './ItemForm';
+import ItemSheet from './ItemSheet';
 import SuggestionInbox from './SuggestionInbox';
 import UnderlineTabs from './UnderlineTabs';
 import { useRowDrag } from './useRowDrag';
@@ -28,6 +29,7 @@ export default function ChecklistItemManager() {
   const [items, setItems] = useState<ChecklistItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState<number | null>(null);
+  const [sheetId, setSheetId] = useState<number | null>(null); // 「⋯」으로 연 항목 설정 시트
   const [adding, setAdding] = useState<{ section: string } | null>(null);
   const [renaming, setRenaming] = useState<number | null>(null);
   const [deleted, setDeleted] = useState<ChecklistItem | null>(null);
@@ -280,7 +282,7 @@ export default function ChecklistItemManager() {
                       }}
                     />
                   ) : (
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <div className="flex items-center gap-x-3">
                       <button
                         type="button"
                         aria-label={`${item.label} 끌어서 옮기기`}
@@ -290,7 +292,7 @@ export default function ChecklistItemManager() {
                       >
                         ≡
                       </button>
-                      <div className="min-w-[10rem] flex-1">
+                      <div className="min-w-0 flex-1">
                         <p className="text-body">
                           {item.label}
                           {item.origin === 'proposal' && <span className="ml-2 text-caption text-amber-600">제안</span>}
@@ -298,24 +300,13 @@ export default function ChecklistItemManager() {
                         </p>
                         <p className="text-caption text-muted-foreground">
                           {freqText(item)}
+                          {item.photoRequired && ' · 사진'}
                           {item.detail && ` · ${item.detail}`}
                         </p>
                       </div>
-                      <label className="flex min-h-9 items-center gap-2 text-body">
-                        <input type="checkbox" checked={item.photoRequired} onChange={(e) => patch(item.id, { photoRequired: e.target.checked })} />
-                        사진 필수
-                      </label>
-                      <div className="flex flex-wrap gap-1">
-                        <button type="button" className="ta-btn" onClick={() => setEditing(item.id)}>
-                          수정
-                        </button>
-                        <button type="button" className="ta-btn" onClick={() => archive(item)} title="체크리스트에서 빼고 보관함에 둡니다">
-                          보관
-                        </button>
-                        <button type="button" className="ta-btn" onClick={() => remove(item)}>
-                          삭제
-                        </button>
-                      </div>
+                      <button type="button" aria-label={`${item.label} 설정`} title="설정" className="flex h-10 w-10 shrink-0 items-center justify-center text-title leading-none text-muted-foreground hover:text-foreground" onClick={() => setSheetId(item.id)}>
+                        ⋯
+                      </button>
                     </div>
                   )}
                 </li>
@@ -359,6 +350,22 @@ export default function ChecklistItemManager() {
           )}
         </section>
       )}
+      {(() => {
+        const it = shown.find((i) => i.id === sheetId);
+        if (!it) return null;
+        const close = () => setSheetId(null);
+        return (
+          <ItemSheet
+            item={it}
+            note={it.frequency === 'monthly' ? `지금은 ${freqText(it)}요일에만 나옵니다. 위에서 고르면 바뀝니다.` : null}
+            onPatch={(body) => void patch(it.id, body)}
+            onEdit={() => (close(), setEditing(it.id))}
+            onArchive={() => (close(), void archive(it))}
+            onRemove={() => (close(), void remove(it))}
+            onClose={close}
+          />
+        );
+      })()}
     </div>
   );
 }
