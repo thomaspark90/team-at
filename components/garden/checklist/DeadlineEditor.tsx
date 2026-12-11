@@ -1,7 +1,6 @@
 'use client';
 
-import { useState } from 'react';
-import Chevron from './Chevron';
+import { CELL, CELL_BODY, CELL_LABEL, type CellProps } from './settingCell';
 
 // 체크 마감 시각(2026-12-11) — 요일별. 그날 이 시각이 지나면 누구도 체크 · 제출할 수 없다. 비워 두면 자정까지.
 // 그 지점 관리 담당 · 운영진이 고친다. 바꾸면 바로 저장.
@@ -9,8 +8,7 @@ import Chevron from './Chevron';
 const ORDER = [1, 2, 3, 4, 5, 6, 0]; // 월 … 일
 const NAME = ['일', '월', '화', '수', '목', '금', '토'];
 
-export default function DeadlineEditor({ deadlines, onSave }: { deadlines: (string | null)[]; onSave: (weekday: number, time: string | null) => Promise<boolean> }) {
-  const [open, setOpen] = useState(false);
+export default function DeadlineEditor({ deadlines, onSave, open, dim, onToggle }: { deadlines: (string | null)[]; onSave: (weekday: number, time: string | null) => Promise<boolean> } & CellProps) {
   // 요약 — 같은 시각끼리 묶어 한 줄씩(「화~목 · 일 19:00」). 일곱 요일이 모두 같으면 「매일 19:00」, 이어진 요일은 ~ 로 줄인다.
   const summary = (() => {
     const times = Array.from(new Set(ORDER.map((d) => deadlines[d]).filter((t): t is string => !!t))).sort();
@@ -29,18 +27,17 @@ export default function DeadlineEditor({ deadlines, onSave }: { deadlines: (stri
     });
   })();
   return (
-    <section className={open ? 'pb-4' : undefined}>
-      <button type="button" className="flex w-full items-center justify-between gap-3 py-3.5 text-left" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+    <section className="contents">
+      <button type="button" className={CELL(dim)} aria-expanded={open} onClick={onToggle}>
         <span className="min-w-0">
-          <span className="block text-caption text-muted-foreground">체크 기한</span>
+          <span className={CELL_LABEL(open)}>체크 기한</span>
           <span className="mt-0.5 block text-body">{summary.map((l) => (
               <span key={l} className="block">{l}</span>
             ))}</span>
         </span>
-        <Chevron open={open} className="text-muted-foreground" />
       </button>
       {open && (
-        <>
+        <div className={CELL_BODY}>
           <ul className="mt-2 divide-y divide-border">
             {ORDER.map((d) => (
               <li key={d} className="flex items-center justify-between gap-3 py-2">
@@ -60,7 +57,7 @@ export default function DeadlineEditor({ deadlines, onSave }: { deadlines: (stri
               </li>
             ))}
           </ul>
-        </>
+        </div>
       )}
     </section>
   );

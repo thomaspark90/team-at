@@ -42,7 +42,10 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
   const [deadlines, setDeadlines] = useState<(string | null)[]>([]);
   const [openSuggestions, setOpenSuggestions] = useState<Map<number, number>>(new Map()); // 항목별 대기 중인 제안 수
   // 알림을 눌러 들어오면(?tab=suggestions) 제안함을 펼쳐 둔다
-  const [inboxOpen] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('tab') === 'suggestions');
+  // 설정 상자에서 펼친 칸 — 한 번에 하나. 알림 링크(?tab=suggestions)로 들어오면 의견이 펼쳐져 있다
+  type CellKey = 'shift' | 'part' | 'deadline' | 'opinion';
+  const [openCell, setOpenCell] = useState<CellKey | null>(() => (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('tab') === 'suggestions' ? 'opinion' : null));
+  const cell = (k: CellKey) => ({ open: openCell === k, dim: openCell !== null && openCell !== k, onToggle: () => setOpenCell((cur) => (cur === k ? null : k)) });
 
   /** 조 목록을 받아 넣는다 — 보던 조가 없어졌으면 첫 조로 */
   const applyShifts = (list: ChecklistShift[]) => {
@@ -189,8 +192,9 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
 
   return (
     <div className="space-y-5">
-      {/* 조는 알약, 오른쪽에 상자 없는 작은 글자 버튼 */}
-      <div className="flex items-center justify-between gap-3">
+      {/* 설정 상자(2026-12-11 시안 C) — 체크 화면 머리 카드와 같은 연회색 상자. 위엔 조 알약과 +, 아래엔 조 · 파트 · 체크 기한 · 의견 네 칸. 칸을 누르면 상자 안에서 펼쳐진다(한 번에 하나) */}
+      <section className="rounded-[22px] bg-muted/50 px-5 pb-4 pt-4">
+        <div className="flex items-center justify-between gap-3">
         <PillTabs<ShiftType>
           ariaLabel="조"
           items={shifts.map((s) => ({ id: s.key, label: s.name }))}
@@ -206,13 +210,12 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
         <button type="button" aria-label="새 카테고리 추가" title="새 카테고리 추가" className="flex h-10 w-10 shrink-0 items-center justify-center text-title leading-none text-muted-foreground hover:text-foreground" onClick={() => setAdding({ section: '' })}>
           +
         </button>
-      </div>
-      {error && <p className="ta-error text-body">{error}</p>}
-      {/* 카테고리 · 체크 기한 · 제안함 — 상자 없이 글자 세 줄(시안 5) */}
-      <div>
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2">
         {items !== null && shifts.length > 0 && (
           <ShiftManager
             shifts={shifts}
+            {...cell('shift')}
             onAdd={(name) => shiftCall('POST', { name })}
             onRename={(key, name) => shiftCall('PATCH', { key, name })}
             onReorder={(order) => shiftCall('PUT', { order })}
@@ -222,14 +225,17 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
         {items !== null && categories.length > 0 && (
           <CategoryManager
             categories={categories}
+            {...cell('part')}
             onAdd={(name) => categoryCall('POST', { store, name })}
             onRename={(id, name) => categoryCall('PATCH', { id, name })}
             onRemove={(id) => categoryCall('DELETE', { id })}
           />
         )}
-        {items !== null && deadlines.length === 7 && <DeadlineEditor deadlines={deadlines} onSave={saveDeadline} />}
-        {manageStores.includes(store) && <SuggestionInbox store={store} defaultOpen={inboxOpen} onCounts={setOpenSuggestions} />}
-      </div>
+        {items !== null && deadlines.length === 7 && <DeadlineEditor deadlines={deadlines} onSave={saveDeadline} {...cell('deadline')} />}
+        {manageStores.includes(store) && <SuggestionInbox store={store} onCounts={setOpenSuggestions} {...cell('opinion')} />}
+        </div>
+      </section>
+      {error && <p className="ta-error text-body">{error}</p>}
       {items === null && !error && <p className="text-body text-muted-foreground">불러오는 중</p>}
       {groups.map((g, groupIndex) => (
         <section

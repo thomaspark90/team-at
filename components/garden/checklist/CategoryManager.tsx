@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import type { ChecklistCategory } from '@/lib/checklist/types';
-import Chevron from './Chevron';
+import { CELL, CELL_BODY, CELL_LABEL, type CellProps } from './settingCell';
 
 // 카테고리 관리(2026-12-11) — 체크 화면 헤더 탭의 이름을 추가·변경·삭제한다. 어느 구역이 어느 카테고리인지는 구역 제목 옆에서 고른다.
 // 삭제한 카테고리의 구역은 첫 카테고리로 간다.
@@ -12,13 +12,15 @@ export default function CategoryManager({
   onAdd,
   onRename,
   onRemove,
-}: {
+  open,
+  dim,
+  onToggle,
+}: CellProps & {
   categories: ChecklistCategory[];
   onAdd: (name: string) => Promise<boolean>;
   onRename: (id: number, name: string) => Promise<boolean>;
   onRemove: (id: number) => Promise<boolean>;
 }) {
-  const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<number | 'new' | null>(null);
   const [name, setName] = useState('');
   const [confirming, setConfirming] = useState<number | null>(null); // × 를 한 번 누른 카테고리 — 「삭제」 글자로 바뀌고, 한 번 더 눌러야 지워진다
@@ -53,16 +55,15 @@ export default function CategoryManager({
   );
 
   return (
-    <section className={open ? 'pb-4' : undefined}>
-      <button type="button" className="flex w-full items-center justify-between gap-3 py-3.5 text-left" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+    <section className="contents">
+      <button type="button" className={CELL(dim)} aria-expanded={open} onClick={onToggle}>
         <span className="min-w-0">
-          <span className="block text-caption text-muted-foreground">파트</span>
+          <span className={CELL_LABEL(open)}>파트</span>
           <span className="mt-0.5 block text-body">{categories.map((c) => c.name).join(' · ')}</span>
         </span>
-        <Chevron open={open} className="text-muted-foreground" />
       </button>
       {open && (
-        <>
+        <div className={CELL_BODY}>
           {/* 시안 B(2026-12-11) — 이름을 누르면 그 자리에서 고친다. 오른쪽엔 지우는 × 하나 */}
           <ul className="mt-1">
             {categories.map((c) => (
@@ -103,7 +104,7 @@ export default function CategoryManager({
               </button>
             )}
           </div>
-        </>
+        </div>
       )}
     </section>
   );

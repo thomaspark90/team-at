@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import type { ChecklistShift } from '@/lib/checklist/types';
 import { useRowDrag } from './useRowDrag';
-import Chevron from './Chevron';
+import { CELL, CELL_BODY, CELL_LABEL, type CellProps } from './settingCell';
 
 // 조 관리(2026-12-11 시안 B) — 오픈 · 미들 · 마감 같은 조를 직접 만든다. 탭 편집과 같은 방식:
 // 이름을 누르면 그 자리에서 고치고, ≡ 로 끌어서 순서를 바꾸고, × 를 두 번 눌러 지우고, 맨 아래 「+ 추가」.
@@ -15,14 +15,16 @@ export default function ShiftManager({
   onRename,
   onReorder,
   onRemove,
-}: {
+  open,
+  dim,
+  onToggle,
+}: CellProps & {
   shifts: ChecklistShift[];
   onAdd: (name: string) => Promise<boolean>;
   onRename: (key: string, name: string) => Promise<boolean>;
   onReorder: (keys: string[]) => Promise<boolean>;
   onRemove: (key: string) => Promise<boolean>;
 }) {
-  const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<string | null>(null); // 조 key, 새로 만들 땐 'new:'
   const [name, setName] = useState('');
   const [confirming, setConfirming] = useState<string | null>(null);
@@ -66,16 +68,15 @@ export default function ShiftManager({
   }, 'shiftIndex');
 
   return (
-    <section className={open ? 'pb-4' : undefined}>
-      <button type="button" className="flex w-full items-center justify-between gap-3 py-3.5 text-left" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+    <section className="contents">
+      <button type="button" className={CELL(dim)} aria-expanded={open} onClick={onToggle}>
         <span className="min-w-0">
-          <span className="block text-caption text-muted-foreground">조</span>
+          <span className={CELL_LABEL(open)}>조</span>
           <span className="mt-0.5 block text-body">{shifts.map((s) => s.name).join(' · ')}</span>
         </span>
-        <Chevron open={open} className="text-muted-foreground" />
       </button>
       {open && (
-        <>
+        <div className={CELL_BODY}>
           <ul className="mt-1">
             {shifts.map((s, i) => (
               <li key={s.key} data-shift-index={i} className={`relative flex min-h-11 items-center gap-2 ${dragId === i ? 'opacity-40' : ''}`}>
@@ -125,7 +126,7 @@ export default function ShiftManager({
               </button>
             )}
           </div>
-        </>
+        </div>
       )}
     </section>
   );

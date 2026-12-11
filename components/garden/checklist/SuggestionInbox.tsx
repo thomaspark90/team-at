@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { ChecklistSuggestion, SuggestionStatus } from '@/lib/checklist/types';
 import type { StoreId } from '@/lib/types';
 import Chevron from './Chevron';
+import { CELL, CELL_BODY, CELL_LABEL, type CellProps } from './settingCell';
 
 // 제안함(2026-12-11) — 근무자가 항목에 남긴 제안. 관리 담당·운영진이 [반영]·[보류]로 처리한다.
 // 반영은 기록용 표시일 뿐 항목을 자동으로 바꾸지 않는다 — 실제 수정은 아래 항목 목록에서 한다.
@@ -14,16 +15,16 @@ const STATUS_LABEL: Record<SuggestionStatus, string> = { open: '대기', accepte
 
 export default function SuggestionInbox({
   store,
-  defaultOpen,
   onCounts,
-}: {
+  open,
+  dim,
+  onToggle,
+}: CellProps & {
   store: StoreId;
-  defaultOpen?: boolean;
   onCounts: (openByItem: Map<number, number>) => void; // 항목 목록에 '제안 n' 표시용
 }) {
   const [list, setList] = useState<ChecklistSuggestion[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [open, setOpen] = useState(!!defaultOpen);
   const [showHandled, setShowHandled] = useState(false);
 
   const publish = useCallback(
@@ -89,17 +90,16 @@ export default function SuggestionInbox({
   );
 
   return (
-    <section className={open ? 'pb-4' : undefined}>
-      <button type="button" className="flex w-full items-center justify-between gap-3 py-3.5 text-left" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+    <section className="contents">
+      <button type="button" className={CELL(dim)} aria-expanded={open} onClick={onToggle}>
         <span className="min-w-0">
-          <span className="block text-caption text-muted-foreground">의견</span>
+          <span className={CELL_LABEL(open)}>의견</span>
           <span className="mt-0.5 block text-body">{list === null ? '' : waiting.length > 0 ? <span className="text-amber-600">새 의견 {waiting.length}</span> : '없음'}</span>
         </span>
-        <Chevron open={open} className="text-muted-foreground" />
       </button>
-      {error && <p className="ta-error mt-2 text-body">{error}</p>}
+      {error && <p className="ta-error order-last col-span-2 mt-2 text-body">{error}</p>}
       {open && list !== null && (
-        <>
+        <div className={CELL_BODY}>
           {waiting.length === 0 && <p className="mt-2 text-body text-muted-foreground">처리할 의견이 없습니다.</p>}
           <ul className="mt-2 divide-y divide-border">{waiting.map(row)}</ul>
           {handled.length > 0 && (
@@ -110,7 +110,7 @@ export default function SuggestionInbox({
               {showHandled && <ul className="divide-y divide-border opacity-70">{handled.map(row)}</ul>}
             </div>
           )}
-        </>
+        </div>
       )}
     </section>
   );
