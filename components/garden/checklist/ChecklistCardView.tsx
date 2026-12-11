@@ -191,7 +191,7 @@ export default function ChecklistCardView({
             {card.submittedByName} · {kstTime(card.submittedAt)} 제출
             {remaining > 0 && ` · ${remaining}개 안 함`}
           </p>
-        ) : (
+        ) : hideTitle && !card.missed && !card.closed ? null : (
           <p className={`text-body ${card.missed || card.closed ? 'text-amber-600' : 'text-muted-foreground'}`}>
             {card.missed && '미제출 · '}
             {card.closed && `${card.deadline} 마감 · 미제출 · `}
