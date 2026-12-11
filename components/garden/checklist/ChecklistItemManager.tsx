@@ -238,11 +238,6 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
           </button>
         </p>
       )}
-      {adding?.section === '' && (
-        <section className="ta-panel">
-          <ItemForm sections={groups.map((g) => g.section)} onCancel={() => setAdding(null)} onSave={add} />
-        </section>
-      )}
       {items === null && !error && <p className="text-body text-muted-foreground">불러오는 중</p>}
       {groups.map((g, groupIndex) => (
         <section
@@ -316,18 +311,6 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
               return (
                 <li key={item.id} data-row-id={item.id} className={`relative py-2 ${dragId === item.id ? 'opacity-40' : ''}`}>
                   {marker && <span aria-hidden className={`absolute inset-x-0 h-0.5 bg-foreground ${marker === 'before' ? 'top-0' : 'bottom-0'}`} />}
-                  {editing === item.id ? (
-                    <ItemForm
-                      item={item}
-                      sections={groups.map((x) => x.section)}
-                      onCancel={() => setEditing(null)}
-                      onSave={async (body) => {
-                        const ok = await patch(item.id, body);
-                        if (ok) setEditing(null);
-                        return ok;
-                      }}
-                    />
-                  ) : (
                     <div className="flex items-center gap-x-3">
                       <button
                         type="button"
@@ -354,16 +337,10 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
                         ⋯
                       </button>
                     </div>
-                  )}
                 </li>
               );
             })}
           </ul>
-          {adding?.section === g.section && adding.section !== '' && (
-            <div className="mt-3">
-              <ItemForm defaultSection={g.section} sections={groups.map((x) => x.section)} onCancel={() => setAdding(null)} onSave={add} />
-            </div>
-          )}
         </section>
       ))}
       {archived.length > 0 && (
@@ -396,6 +373,25 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
           )}
         </section>
       )}
+      {/* 입력은 아래 시트 하나(2026-12-11 시안 C1) — 새 카테고리 · 업무 추가 · 업무 수정이 같이 쓴다 */}
+      {adding && <ItemForm key={`add-${adding.section}`} defaultSection={adding.section} sections={groups.map((g) => g.section)} onCancel={() => setAdding(null)} onSave={add} />}
+      {(() => {
+        const item = editing === null ? undefined : (items ?? []).find((i) => i.id === editing);
+        if (!item) return null;
+        return (
+          <ItemForm
+            key={`edit-${item.id}`}
+            item={item}
+            sections={groups.map((g) => g.section)}
+            onCancel={() => setEditing(null)}
+            onSave={async (body) => {
+              const ok = await patch(item.id, body);
+              if (ok) setEditing(null);
+              return ok;
+            }}
+          />
+        );
+      })()}
       {(() => {
         const it = shown.find((i) => i.id === sheetId);
         if (!it) return null;
