@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { isShiftType } from '@/lib/checklist/types';
 import { badRequest, canManageStore, dbError, forbid, requireChecklistActor, type ChecklistActor } from '@/lib/checklist/access';
-import { loadItems, toItem } from '@/lib/checklist/queries';
+import { loadCategories, loadItems, toItem } from '@/lib/checklist/queries';
 import { isStore } from '@/lib/schedule/access';
 
 export const runtime = 'nodejs';
@@ -63,7 +63,8 @@ export async function GET(req: Request) {
   const store = isStore(asked) && canManageStore(a, asked) ? asked : a.manageStores[0];
   if (!store) return forbid('체크리스트 관리 담당으로 지정된 지점이 없습니다.');
   try {
-    return NextResponse.json({ store, manageStores: a.manageStores, items: await loadItems(a.svc, store) });
+    const [items, categories] = await Promise.all([loadItems(a.svc, store), loadCategories(a.svc, store)]);
+    return NextResponse.json({ store, manageStores: a.manageStores, items, categories });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }
@@ -78,9 +79,20 @@ export async function POST(req: Request) {
   const cols = toColumns({ frequency: 'daily', ...b });
   if (typeof cols === 'string') return badRequest(cols);
   if (!cols.label || !cols.section) return badRequest('구역과 항목 이름을 적어주세요.');
+  // 새 항목은 들어가는 구역의 카테고리를 따른다(카테고리는 구역 단위로 지정 — 2026-12-11). 새 구역이면 비워 첫 카테고리.
+  const { data: peer } = await a.svc
+    .from('checklist_items')
+    .select('category_id')
+    .eq('store', b.store)
+    .eq('shift_type', b.shiftType)
+    .eq('section', cols.section)
+    .is('deleted_at', null)
+    .not('category_id', 'is', null)
+    .limit(1)
+    .maybeSingle();
   const { data, error } = await a.svc
     .from('checklist_items')
-    .insert({ ...cols, store: b.store, shift_type: b.shiftType, origin: 'app' })
+    .insert({ ...cols, store: b.store, shift_type: b.shiftType, origin: 'app', category_id: peer?.category_id ?? null })
     .select('*')
     .single();
   if (error) return dbError(error);

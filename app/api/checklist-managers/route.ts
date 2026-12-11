@@ -11,7 +11,9 @@ export const runtime = 'nodejs';
 // 지점별 체크리스트 관리 담당(finance.checklist_managers) 지정 — 권한 표의 '체크리스트 관리 · 지점' 칸이 쓴다(2026-12-04).
 // 담당은 그 지점의 오픈·미들·마감 항목을 만들고 고치고 보관한다. 운영진은 지정 없이 전 지점을 관리한다.
 // 판정은 lib/checklist/access.ts 가 이 테이블을 읽어서 한다.
-// GET: [{ email, store }] / POST: { email, store, on } — 둘 다 재무 관리자(admin) 전용(운영진 지정과 같은 규칙).
+// 같은 표의 '체크리스트 공용 기기 · 지점' 칸(finance.checklist_devices, 2026-12-11)도 여기서 — 매장 공용 태블릿 계정을 지정하면
+// 그 지점 체크리스트를 쓰되 체크·제출·제안마다 근무자 이름을 고른다.
+// GET: { managers: [{ email, store }], devices: [...] } / POST: { email, store, on, kind?: 'manager' | 'device' } — 둘 다 재무 관리자(admin) 전용.
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -31,17 +33,23 @@ async function requireAdmin() {
 }
 
 type Svc = ReturnType<typeof createServiceClient>;
-const list = async (svc: Svc) => {
-  const { data, error } = await svc.from('checklist_managers').select('email, store').order('email');
+const TABLE = { manager: 'checklist_managers', device: 'checklist_devices' } as const;
+const LABEL = { manager: '체크리스트 관리 담당', device: '체크리스트 공용 기기' } as const;
+const read = async (svc: Svc, table: string) => {
+  const { data, error } = await svc.from(table).select('email, store').order('email');
   if (error) throw new Error(error.message);
   return (data ?? []) as { email: string; store: string }[];
+};
+const list = async (svc: Svc) => {
+  const [managers, devices] = await Promise.all([read(svc, TABLE.manager), read(svc, TABLE.device)]);
+  return { managers, devices };
 };
 
 export async function GET() {
   const g = await requireAdmin();
   if ('error' in g) return g.error;
   try {
-    return NextResponse.json({ managers: await list(g.svc as Svc) });
+    return NextResponse.json(await list(g.svc as Svc));
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }
@@ -54,18 +62,19 @@ export async function POST(req: Request) {
   const email = String(body?.email ?? '').trim().toLowerCase();
   const store = body?.store;
   const on = body?.on === true;
+  const kind: keyof typeof TABLE = body?.kind === 'device' ? 'device' : 'manager';
   if (!EMAIL_RE.test(email)) return NextResponse.json({ error: '이메일 형식이 올바르지 않습니다.' }, { status: 400 });
   if (!isStore(store)) return NextResponse.json({ error: '지점이 올바르지 않습니다.' }, { status: 400 });
 
   const svc = g.svc as Svc;
   const { error } = on
-    ? await svc.from('checklist_managers').upsert({ email, store } as never, { onConflict: 'email,store' })
-    : await svc.from('checklist_managers').delete().eq('email', email).eq('store', store);
+    ? await svc.from(TABLE[kind]).upsert({ email, store } as never, { onConflict: 'email,store' })
+    : await svc.from(TABLE[kind]).delete().eq('email', email).eq('store', store);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   const label = STORES.find((s) => s.id === store)?.label ?? store;
-  await logActivity(g.supabase, g.user, '체크리스트 관리 담당 변경', `${email} · ${label} · ${on ? '지정' : '해제'}`);
+  await logActivity(g.supabase, g.user, `${LABEL[kind]} 변경`, `${email} · ${label} · ${on ? '지정' : '해제'}`);
   try {
-    return NextResponse.json({ managers: await list(svc) });
+    return NextResponse.json(await list(svc));
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }

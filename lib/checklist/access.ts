@@ -5,9 +5,13 @@ import { serviceClient } from '@/lib/supabase/service';
 import { isOwner } from '@/lib/finance/access';
 import { requireGardenTab } from '@/lib/access/guard';
 import { STORES, type StoreId } from '@/lib/types';
+import { isDeviceFor } from './logic';
+
+export { isDeviceFor };
 
 // 체크리스트 권한 — 탭(checklist)이 있으면 자기 배정분, 운영진(대표 + schedule_editors)은 전체 열람·조 수정·항목 관리·대리 체크.
 // 항목 관리는 운영진(전 지점) 또는 지점별 관리 담당(finance.checklist_managers, 2026-12-04 — 지정된 지점만).
+// 공용 기기(finance.checklist_devices, 2026-12-11)는 그 지점 체크리스트를 쓰되, 체크·제출·제안마다 고른 근무자 이름으로 남긴다.
 // 근무자와 로그인 계정은 명부의 연결 값(schedule_staff.user_id)으로만 잇는다. 이름으로 판정하지 않는다.
 // RLS 는 정책 없이 닫혀 있어 모든 접근이 이 판정 뒤의 service role 로만 일어난다.
 
@@ -17,6 +21,7 @@ export interface ChecklistActor {
   editor: boolean;
   canManageItems: boolean;
   manageStores: StoreId[]; // 항목을 관리할 수 있는 지점
+  deviceStores: StoreId[]; // 이 계정이 공용 기기로 지정된 지점 — 이 지점에서는 근무자 이름을 골라야 기록된다
   staffId: number | null; // 명부에 연결되지 않았으면 null
   staff: { active: boolean; stores: StoreId[] } | null; // stores = 명부의 근무 지점
   stores: string[]; // 계정에 지정된 지점
@@ -35,21 +40,24 @@ export async function requireChecklistActor(): Promise<ChecklistActor | NextResp
   if (!svc) return NextResponse.json({ error: '서버 설정 누락' }, { status: 500 });
 
   const email = (user.email ?? '').toLowerCase();
-  const [{ data: profile }, { data: editorRow }, { data: staff }, { data: managerRows }] = await Promise.all([
+  const [{ data: profile }, { data: editorRow }, { data: staff }, { data: managerRows }, { data: deviceRows }] = await Promise.all([
     svc.from('profiles').select('display_name, stores').eq('user_id', user.id).maybeSingle(),
     svc.from('schedule_editors').select('email').eq('email', email).maybeSingle(),
     svc.from('schedule_staff').select('id, name, active, home_store, stores').eq('user_id', user.id).maybeSingle(),
     svc.from('checklist_managers').select('store').eq('email', email),
+    svc.from('checklist_devices').select('store').eq('email', email),
   ]);
   const editor = isOwner(user.email) || !!editorRow;
   const assigned = new Set(((managerRows ?? []) as { store: string }[]).map((r) => r.store));
   const manageStores = STORES.map((s) => s.id).filter((id) => editor || assigned.has(id));
+  const devices = new Set(((deviceRows ?? []) as { store: string }[]).map((r) => r.store));
   return {
     userId: user.id,
     name: (staff?.name as string | undefined) ?? (profile?.display_name as string | undefined) ?? email.split('@')[0],
     editor,
     canManageItems: manageStores.length > 0,
     manageStores,
+    deviceStores: STORES.map((s) => s.id).filter((id) => devices.has(id)),
     staffId: staff ? Number(staff.id) : null,
     staff: staff ? { active: !!staff.active, stores: (Array.isArray(staff.stores) && staff.stores.length ? staff.stores : [staff.home_store]) as StoreId[] } : null,
     stores: (profile?.stores as string[] | null) ?? [],
@@ -59,6 +67,25 @@ export async function requireChecklistActor(): Promise<ChecklistActor | NextResp
 
 /** 이 지점 항목을 고칠 수 있는가 */
 export const canManageStore = (a: Pick<ChecklistActor, 'manageStores'>, store: unknown): boolean => a.manageStores.includes(store as StoreId);
+
+
+/**
+ * 기록에 남길 이름 — 개인 계정은 자기 이름, 공용 기기는 고른 근무자(그 지점 재직자만).
+ * 공용 기기인데 고르지 않았거나 다른 지점 사람이면 문구를 돌려준다.
+ */
+export async function recordedBy(
+  a: Pick<ChecklistActor, 'deviceStores' | 'name' | 'svc'>,
+  store: StoreId,
+  pickedStaffId: unknown,
+): Promise<{ name: string; staffId: number | null } | { error: string }> {
+  if (!isDeviceFor(a, store)) return { name: a.name, staffId: null };
+  const id = Number(pickedStaffId);
+  if (!Number.isInteger(id) || id <= 0) return { error: '체크하는 사람 이름을 먼저 골라 주세요.' };
+  const { data } = await a.svc.from('schedule_staff').select('id, name, active, home_store, stores').eq('id', id).maybeSingle();
+  const stores = data ? ((Array.isArray(data.stores) && data.stores.length ? data.stores : [data.home_store]) as string[]) : [];
+  if (!data || !data.active || !stores.includes(store)) return { error: '이 지점 근무자만 고를 수 있습니다.' };
+  return { name: String(data.name), staffId: Number(data.id) };
+}
 
 export const badRequest = (error: string) => NextResponse.json({ error }, { status: 400 });
 export const forbid = (error = '권한이 없습니다.') => NextResponse.json({ error }, { status: 403 });

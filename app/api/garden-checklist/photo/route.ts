@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { del, get, put } from '@vercel/blob';
-import { badRequest, dbError, forbid, requireChecklistActor } from '@/lib/checklist/access';
+import { badRequest, dbError, forbid, isDeviceFor, recordedBy, requireChecklistActor } from '@/lib/checklist/access';
+import { kstToday } from '@/lib/teaching/kst';
 import { isOnCrew } from '@/lib/checklist/crew';
 import { openRun, toCheck } from '@/lib/checklist/queries';
 import { isStore } from '@/lib/schedule/access';
@@ -30,6 +31,8 @@ export async function POST(req: Request) {
 
   const run = await openRun(a.svc, a, { store, date, shiftType: shiftType as ShiftType });
   if ('error' in run) return NextResponse.json({ error: run.error }, { status: run.status });
+  const by = await recordedBy(a, store, form?.get('staffId'));
+  if ('error' in by) return badRequest(by.error);
   const { data: item, error: itemErr } = await a.svc.from('checklist_items').select('id, store, shift_type').eq('id', itemId).maybeSingle();
   if (itemErr) return dbError(itemErr);
   if (!item || item.store !== store || item.shift_type !== shiftType) return badRequest('이 체크리스트의 항목이 아닙니다.');
@@ -53,7 +56,8 @@ export async function POST(req: Request) {
         photo_taken_at: now,
         photo_deleted_at: null,
         done_by: a.userId,
-        done_by_name: a.name,
+        done_by_name: by.name,
+        done_by_staff_id: by.staffId,
         done_at: now,
       },
       { onConflict: 'run_id,item_id' },
@@ -83,7 +87,9 @@ export async function GET(req: Request) {
   if (!data?.photo_path) return NextResponse.json({ error: '사진이 없습니다.' }, { status: 404 });
   if (!a.editor) {
     const r = data.checklist_runs as unknown as { store: 'pangyo' | 'yangjae'; work_date: string; shift_type: ShiftType };
-    if (!(await isOnCrew(a.svc, r.store, r.work_date, r.shift_type, a.staffId))) return forbid('볼 수 있는 권한이 없습니다.');
+    // 공용 기기는 그 지점의 오늘 사진만(2026-12-11)
+    const deviceToday = isDeviceFor(a, r.store) && r.work_date === kstToday();
+    if (!deviceToday && !(await isOnCrew(a.svc, r.store, r.work_date, r.shift_type, a.staffId))) return forbid('볼 수 있는 권한이 없습니다.');
   }
   const blob = await get(data.photo_path, { access: 'private' });
   if (!blob) return NextResponse.json({ error: '사진이 없습니다.' }, { status: 404 });

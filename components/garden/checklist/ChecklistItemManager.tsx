@@ -2,11 +2,13 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import SegmentControl from '@/components/nav/SegmentControl';
-import { groupBySection } from '@/lib/checklist/logic';
+import { categoryOf, groupBySection } from '@/lib/checklist/logic';
 import { insertAtSectionEnd, moveItem, moveSection, renameSection, renumber, type DropTarget } from '@/lib/checklist/ordering';
-import { SHIFT_LABEL, SHIFT_TYPES, type ChecklistItem, type ShiftType } from '@/lib/checklist/types';
+import { SHIFT_LABEL, SHIFT_TYPES, type ChecklistCategory, type ChecklistItem, type ShiftType } from '@/lib/checklist/types';
 import { STORES, type StoreId } from '@/lib/types';
+import CategoryManager from './CategoryManager';
 import ItemForm, { WEEKDAYS } from './ItemForm';
+import SuggestionInbox from './SuggestionInbox';
 import { useRowDrag } from './useRowDrag';
 
 // 항목 관리 — 추가·삭제·끌어서 순서 바꾸기·구역 이동·사진 필수·보관/꺼내기. 저장은 바꿀 때마다 바로.
@@ -30,6 +32,10 @@ export default function ChecklistItemManager() {
   const [deleted, setDeleted] = useState<ChecklistItem | null>(null);
   const [manageStores, setManageStores] = useState<StoreId[]>([]);
   const [showArchive, setShowArchive] = useState(false);
+  const [categories, setCategories] = useState<ChecklistCategory[]>([]);
+  const [openSuggestions, setOpenSuggestions] = useState<Map<number, number>>(new Map()); // 항목별 대기 중인 제안 수
+  // 알림을 눌러 들어오면(?tab=suggestions) 제안함을 펼쳐 둔다
+  const [inboxOpen] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('tab') === 'suggestions');
 
   const load = useCallback(async () => {
     const r = await fetch(`${API}?store=${store}`, { cache: 'no-store' }).catch(() => null);
@@ -39,6 +45,7 @@ export default function ChecklistItemManager() {
     setManageStores(j.manageStores ?? []);
     // 맡지 않은 지점을 물었으면 서버가 맡은 지점으로 바꿔 준다
     if (j.store !== store) return setStore(j.store);
+    setCategories(j.categories ?? []);
     setItems(j.items);
   }, [store]);
 
@@ -123,6 +130,20 @@ export default function ChecklistItemManager() {
     );
   };
 
+  /** 카테고리 추가·이름·삭제·구역 지정 — 서버가 카테고리와 항목을 함께 돌려준다 */
+  const categoryCall = async (method: string, body: Record<string, unknown>) => {
+    const r = await fetch('/api/garden-checklist/categories', json(method, body)).catch(() => null);
+    const j = await r?.json().catch(() => null);
+    if (!r?.ok) {
+      setError(j?.error ?? '저장하지 못했습니다. 연결을 확인해 주세요.');
+      return false;
+    }
+    setError(null);
+    setCategories(j.categories);
+    setItems(j.items);
+    return true;
+  };
+
   const { dragId, over, handleProps } = useRowDrag((id: number, drop: DropTarget) => void saveOrder(moveItem(shown, id, drop)));
 
   return (
@@ -150,6 +171,15 @@ export default function ChecklistItemManager() {
         </button>
       </div>
       {error && <p className="ta-error text-body">{error}</p>}
+      {items !== null && categories.length > 0 && (
+        <CategoryManager
+          categories={categories}
+          onAdd={(name) => categoryCall('POST', { store, name })}
+          onRename={(id, name) => categoryCall('PATCH', { id, name })}
+          onRemove={(id) => categoryCall('DELETE', { id })}
+        />
+      )}
+      {manageStores.includes(store) && <SuggestionInbox store={store} defaultOpen={inboxOpen} onCounts={setOpenSuggestions} />}
       {deleted && (
         <p className="text-body text-muted-foreground">
           &apos;{deleted.label}&apos; 항목을 삭제했습니다. 지난 기록은 남습니다.{' '}
@@ -190,6 +220,20 @@ export default function ChecklistItemManager() {
               <>
                 <h3 className="text-body font-medium">{g.section}</h3>
                 <div className="flex flex-wrap gap-1">
+                  {categories.length > 0 && (
+                    <select
+                      aria-label={`${g.section} 구역 카테고리`}
+                      className="ta-input w-[110px]"
+                      value={categoryOf(g.items[0], categories) ?? ''}
+                      onChange={(e) => categoryCall('PUT', { store, shiftType, section: g.section, categoryId: Number(e.target.value) })}
+                    >
+                      {categories.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                   <button type="button" className="ta-btn px-3" aria-label={`${g.section} 구역 위로`} disabled={groupIndex === 0} onClick={() => saveOrder(moveSection(shown, groupIndex, -1))}>↑</button>
                   <button type="button" className="ta-btn px-3" aria-label={`${g.section} 구역 아래로`} disabled={groupIndex === groups.length - 1} onClick={() => saveOrder(moveSection(shown, groupIndex, 1))}>↓</button>
                   <button type="button" className="ta-btn" onClick={() => setRenaming(groupIndex)}>이름</button>
@@ -231,6 +275,7 @@ export default function ChecklistItemManager() {
                         <p className="text-body">
                           {item.label}
                           {item.origin === 'proposal' && <span className="ml-2 text-caption text-amber-600">제안</span>}
+                          {openSuggestions.has(item.id) && <span className="ml-2 text-caption text-amber-600">새 제안 {openSuggestions.get(item.id)}</span>}
                         </p>
                         <p className="text-caption text-muted-foreground">
                           {freqText(item)}

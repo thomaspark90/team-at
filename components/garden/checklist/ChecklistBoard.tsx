@@ -1,12 +1,26 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { addDays, fmtMd, kstToday } from '@/lib/teaching/kst';
 import type { ChecklistCard, ChecklistDay } from '@/lib/checklist/types';
 import { SHIFT_LABEL, type ShiftType } from '@/lib/checklist/types';
 import { STORES, type StoreId } from '@/lib/types';
 import ChecklistCardView from './ChecklistCardView';
+import WorkerPicker from './WorkerPicker';
+
+// 공용 기기(매장 태블릿)는 지점마다 '지금 체크하는 사람'을 한 번 고르고, 바꿀 때까지 그 이름으로 기록한다(2026-12-11).
+// 고른 사람은 이 기기에만(localStorage) 날짜와 함께 기억해 새로고침에도 남고, 날이 바뀌면 다시 고른다.
+const WORKER_KEY = 'ta.checklist.worker';
+type Picked = Partial<Record<StoreId, number>>;
+const readPicked = (today: string): Picked => {
+  try {
+    const v = JSON.parse(localStorage.getItem(WORKER_KEY) ?? 'null');
+    return v?.date === today ? (v.picked ?? {}) : {};
+  } catch {
+    return {};
+  }
+};
 
 // 체크리스트 화면의 상태만 담당한다. 직원은 오늘 내 담당 장만 보고, 운영진은 날짜를 넘겨 전 지점 현황을 본다. 항목 관리는 별도 페이지.
 
@@ -17,6 +31,34 @@ export default function ChecklistBoard() {
   const [day, setDay] = useState<ChecklistDay | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [picked, setPicked] = useState<Picked>({});
+  const [nudge, setNudge] = useState<StoreId | null>(null); // 이름을 고르지 않고 체크하려 한 지점
+  const pickerRefs = useRef<Partial<Record<StoreId, HTMLElement | null>>>({});
+  const today = day?.today;
+
+  useEffect(() => {
+    if (today) setPicked(readPicked(today));
+  }, [today]);
+
+  const pick = (store: StoreId, staffId: number | null) => {
+    setNudge(null);
+    setPicked((cur) => {
+      const next = { ...cur };
+      if (staffId == null) delete next[store];
+      else next[store] = staffId;
+      try {
+        localStorage.setItem(WORKER_KEY, JSON.stringify({ date: today, picked: next }));
+      } catch {
+        // 저장이 막힌 브라우저 — 새로고침하면 다시 고른다
+      }
+      return next;
+    });
+  };
+
+  const needWorker = (store: StoreId) => {
+    setNudge(store);
+    pickerRefs.current[store]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
 
   const load = useCallback(async () => {
     const r = await fetch(`/api/garden-checklist?date=${date}`, { cache: 'no-store' }).catch(() => null);
@@ -66,8 +108,16 @@ export default function ChecklistBoard() {
             </div>
           )}
           {day.canManageItems && (
-            <Link href="/garden/checklist/items" className="ta-btn">
-              항목 관리
+            <Link
+              href="/garden/checklist/items"
+              aria-label="항목 관리"
+              title="항목 관리"
+              className="ml-auto flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
+            >
+              <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </svg>
             </Link>
           )}
         </div>
@@ -84,11 +134,25 @@ export default function ChecklistBoard() {
           {day.editor && day.unlinked.length > 0 && (
             <p className="text-body text-amber-600">로그인 계정이 연결되지 않은 근무자: {day.unlinked.join(', ')} (직원 명부에서 연결)</p>
           )}
-          {!day.linked && !day.editor && (
+          {!day.linked && !day.editor && day.deviceStores.length === 0 && (
             <p className="text-body text-amber-600">근무자 명부에 계정이 연결되어 있지 않습니다. 운영진에게 연결을 요청해 주세요.</p>
           )}
-          {day.linked && day.cards.length === 0 && <p className="text-body text-muted-foreground">{day.assignment ? '오늘 맡은 체크리스트가 없습니다.' : '오늘 체크리스트가 없습니다.'}</p>}
+          {(day.linked || day.deviceStores.length > 0) && day.cards.length === 0 && <p className="text-body text-muted-foreground">{day.assignment ? '오늘 맡은 체크리스트가 없습니다.' : '오늘 체크리스트가 없습니다.'}</p>}
           {!day.linked && day.editor && day.cards.length === 0 && <p className="text-body text-muted-foreground">이날 체크리스트가 없습니다.</p>}
+          {day.canAct &&
+            day.deviceStores.map((store) => (
+              <WorkerPicker
+                key={store}
+                ref={(el) => {
+                  pickerRefs.current[store] = el;
+                }}
+                title={storeLabel(store)}
+                workers={day.workers[store] ?? []}
+                value={picked[store] ?? null}
+                onChange={(id) => pick(store, id)}
+                highlight={nudge === store}
+              />
+            ))}
           <div className="grid items-start gap-5 lg:grid-cols-2">
             {day.cards.map((card) => (
               <ChecklistCardView
@@ -98,6 +162,10 @@ export default function ChecklistBoard() {
                 editor={day.editor}
                 assignment={day.assignment}
                 today={day.today}
+                categories={day.categories.filter((c) => c.store === card.store)}
+                device={day.deviceStores.includes(card.store)}
+                worker={(day.workers[card.store] ?? []).find((w) => w.id === picked[card.store]) ?? null}
+                onNeedWorker={() => needWorker(card.store)}
                 onChange={replaceCard}
                 onReload={load}
               />

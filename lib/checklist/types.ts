@@ -22,6 +22,15 @@ export interface ChecklistItem {
   active: boolean;
   origin: 'sheet' | 'proposal' | 'app';
   sortOrder: number;
+  categoryId?: number | null; // 카테고리(2026-12-11) — 비었거나 지워졌으면 그 지점의 첫 카테고리로 본다
+}
+
+/** 체크 화면 헤더의 탭 — 지점별로 관리 담당이 만든다 */
+export interface ChecklistCategory {
+  id: number;
+  store: StoreId;
+  name: string;
+  sortOrder: number;
 }
 
 export interface ChecklistCheck {
@@ -34,6 +43,27 @@ export interface ChecklistCheck {
   photoTakenAt: string | null;
   doneByName: string;
   doneAt: string;
+}
+
+export interface Worker {
+  id: number;
+  name: string;
+  onDuty: boolean; // 오늘 근무표에 있다
+}
+
+/** 항목 제안 — 근무자가 남기고 관리 담당·운영진이 반영·보류한다 */
+export type SuggestionStatus = 'open' | 'accepted' | 'dismissed';
+export interface ChecklistSuggestion {
+  id: number;
+  itemId: number;
+  itemLabel: string;
+  shiftType: ShiftType;
+  body: string;
+  byName: string;
+  createdAt: string;
+  status: SuggestionStatus;
+  handledByName: string | null;
+  handledAt: string | null;
 }
 
 export interface CrewMember {
@@ -66,6 +96,9 @@ export interface ChecklistDay {
   editor: boolean;
   canManageItems: boolean;
   manageStores: StoreId[]; // 항목을 관리할 수 있는 지점 — 운영진은 전 지점, 관리 담당은 지정된 지점
+  deviceStores: StoreId[]; // 이 계정이 공용 기기인 지점 — 체크 전에 근무자 이름을 고른다
+  categories: ChecklistCategory[]; // 전 지점 — 카드가 자기 지점 것만 골라 탭을 그린다
+  workers: Partial<Record<StoreId, Worker[]>>; // 공용 기기의 이름 고르기 목록(오늘 근무자 먼저)
   assignment: boolean; // 담당 지정 사용 여부(CREW_ASSIGNMENT) — 꺼져 있으면 조·책임자 없이 지점 직원 누구나
   canAct: boolean; // 오늘 자리에서 체크할 수 있는 날인가
   linked: boolean; // 내 계정이 근무자 명부에 연결돼 있는가

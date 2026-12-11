@@ -4,12 +4,12 @@ import { STORES, type StoreId } from '@/lib/types';
 import { canTakeOver } from './assignment';
 import type { ChecklistActor } from './access';
 import { isOnCrew, loadCrews } from './crew';
-import { CREW_ASSIGNMENT, isClosedDay, isEnabledStore, isMissed, itemsDue, STORE_START } from './logic';
-import { SHIFT_TYPES, type ChecklistCard, type ChecklistCheck, type ChecklistDay, type ChecklistItem, type CrewPlan, type ShiftType } from './types';
+import { CREW_ASSIGNMENT, isClosedDay, isDeviceFor, isEnabledStore, isMissed, itemsDue, STORE_START } from './logic';
+import { SHIFT_TYPES, type ChecklistCard, type ChecklistCategory, type ChecklistCheck, type ChecklistDay, type ChecklistItem, type CrewPlan, type ShiftType } from './types';
 
 // 조회·쓰기 공용 — 조 구성은 lib/checklist/crew 가 근무표·수정값에서 매번 계산한다(스케줄을 고치면 바로 반영).
 
-const ITEM_COLS = 'id, store, shift_type, section, label, detail, frequency, weekday, photo_required, active, origin, sort_order';
+const ITEM_COLS = 'id, store, shift_type, section, label, detail, frequency, weekday, photo_required, active, origin, sort_order, category_id';
 const CHECK_COLS = 'id, run_id, item_id, status, skip_reason, photo_path, photo_taken_at, photo_deleted_at, done_by_name, done_at';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -26,7 +26,16 @@ export const toItem = (r: any): ChecklistItem => ({
   active: r.active,
   origin: r.origin,
   sortOrder: r.sort_order,
+  categoryId: r.category_id == null ? null : Number(r.category_id),
 });
+
+export const loadCategories = async (svc: SupabaseClient, store?: StoreId): Promise<ChecklistCategory[]> => {
+  let q = svc.from('checklist_categories').select('id, store, name, sort_order').order('sort_order').order('id');
+  if (store) q = q.eq('store', store);
+  const { data, error } = await q;
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((r: any) => ({ id: Number(r.id), store: r.store, name: r.name, sortOrder: r.sort_order }));
+};
 
 export const toCheck = (r: any): ChecklistCheck => ({
   id: Number(r.id),
@@ -52,9 +61,10 @@ export const loadItems = async (svc: SupabaseClient, store?: StoreId): Promise<C
 export async function loadDay(svc: SupabaseClient, date: string, actor: ChecklistActor): Promise<ChecklistDay> {
   const today = kstToday();
   const { editor, staffId } = actor;
-  const [crews, items, runsRes] = await Promise.all([
+  const [crews, items, categories, runsRes] = await Promise.all([
     loadCrews(svc, date),
     loadItems(svc),
+    loadCategories(svc),
     svc.from('checklist_runs').select('id, store, shift_type, submitted_at, submitted_by_name, items_snapshot').eq('work_date', date),
   ]);
   if (runsRes.error) throw new Error(runsRes.error.message);
@@ -69,7 +79,8 @@ export async function loadDay(svc: SupabaseClient, date: string, actor: Checklis
   if (checksRes.error) throw new Error(checksRes.error.message);
   if (reopensRes.error) throw new Error(reopensRes.error.message);
 
-  const openStores = STORES.map((s) => s.id).filter((s) => editor || isEnabledStore(s));
+  // 공용 기기로 지정된 지점은 직원 공개(ENABLED_STORES) 전이라도 그 기기에서 쓴다 — 양재천 태블릿 시범(2026-12-11)
+  const openStores = STORES.map((s) => s.id).filter((s) => editor || isEnabledStore(s) || isDeviceFor(actor, s));
   const cards: ChecklistCard[] = [];
   const takeoverOptions: ChecklistDay['takeoverOptions'] = [];
   const unlinked = new Set<string>();
@@ -84,7 +95,7 @@ export async function loadDay(svc: SupabaseClient, date: string, actor: Checklis
         return { id, name: p.name, linked: p.linked };
       });
       members.filter((m) => !m.linked).forEach((m) => unlinked.add(m.name));
-      const onCrew = CREW_ASSIGNMENT ? staffId != null && crew.memberIds.includes(staffId) : canTakeOver(actor, store);
+      const onCrew = isDeviceFor(actor, store) || (CREW_ASSIGNMENT ? staffId != null && crew.memberIds.includes(staffId) : canTakeOver(actor, store));
       if (CREW_ASSIGNMENT && date === today && isEnabledStore(store) && !onCrew && !run?.submitted_at && canTakeOver(actor, store)) takeoverOptions.push({ store, shiftType });
       if (!editor && !(onCrew && date === today)) continue;
       // 운영 시작 전 지난 날짜에 기록도 없으면 카드를 만들지 않는다
@@ -113,11 +124,24 @@ export async function loadDay(svc: SupabaseClient, date: string, actor: Checklis
     }
   }
 
+  // 공용 기기의 이름 고르기 목록 — 그 지점 재직자, 오늘 근무표에 있는 사람이 앞
+  const workers: ChecklistDay['workers'] = {};
+  for (const store of actor.deviceStores) {
+    const onDuty = new Set(SHIFT_TYPES.flatMap((t) => crews.of(store, t).autoIds));
+    workers[store] = Array.from(crews.people.values())
+      .filter((p) => onDuty.has(p.id) || (p.active && p.stores.includes(store)))
+      .map((p) => ({ id: p.id, name: p.name, onDuty: onDuty.has(p.id) }))
+      .sort((a, b) => Number(b.onDuty) - Number(a.onDuty) || a.name.localeCompare(b.name, 'ko'));
+  }
+
   return {
     date,
     today,
     editor,
     canManageItems: actor.canManageItems,
+    deviceStores: actor.deviceStores,
+    categories,
+    workers,
     manageStores: actor.manageStores,
     assignment: CREW_ASSIGNMENT,
     canAct: date === today,
@@ -164,12 +188,13 @@ export async function loadCrewPlan(svc: SupabaseClient, store: StoreId, date: st
 /** 체크 대상 항목 + 쓸 수 있는 run — 오늘·운영 지점·조 인원(담당 지정이 꺼져 있으면 지점 직원, 또는 운영진)·미제출만 통과. 실패 시 문구. */
 export async function openRun(
   svc: SupabaseClient,
-  actor: Pick<ChecklistActor, 'staffId' | 'editor' | 'staff' | 'stores'>,
+  actor: Pick<ChecklistActor, 'staffId' | 'editor' | 'staff' | 'stores' | 'deviceStores'>,
   input: { store: StoreId; date: string; shiftType: ShiftType },
 ): Promise<{ runId: number } | { error: string; status: number }> {
   if (input.date !== kstToday()) return { error: '오늘 체크리스트만 기록할 수 있습니다.', status: 400 };
-  if ((!isEnabledStore(input.store) && !actor.editor) || isClosedDay(input.store, input.date)) return { error: '오늘 이 지점은 체크리스트가 없습니다.', status: 400 };
-  if (!actor.editor) {
+  const device = isDeviceFor(actor, input.store);
+  if ((!isEnabledStore(input.store) && !actor.editor && !device) || isClosedDay(input.store, input.date)) return { error: '오늘 이 지점은 체크리스트가 없습니다.', status: 400 };
+  if (!actor.editor && !device) {
     const allowed = CREW_ASSIGNMENT ? await isOnCrew(svc, input.store, input.date, input.shiftType, actor.staffId) : canTakeOver(actor, input.store);
     if (!allowed) return { error: CREW_ASSIGNMENT ? '오늘 이 체크리스트의 담당이 아닙니다.' : '이 지점 직원만 기록할 수 있습니다.', status: 403 };
   }

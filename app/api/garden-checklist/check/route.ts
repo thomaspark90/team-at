@@ -1,13 +1,14 @@
 import { NextResponse } from 'next/server';
 import { isShiftType } from '@/lib/checklist/types';
 import { del } from '@vercel/blob';
-import { badRequest, dbError, requireChecklistActor } from '@/lib/checklist/access';
+import { badRequest, dbError, recordedBy, requireChecklistActor } from '@/lib/checklist/access';
 import { openRun, toCheck } from '@/lib/checklist/queries';
 import { isStore } from '@/lib/schedule/access';
 
 export const runtime = 'nodejs';
 
-// POST { store, date, shiftType, itemId, action: 'done' | 'skip' | 'clear', reason? }
+// POST { store, date, shiftType, itemId, action: 'done' | 'skip' | 'clear', reason?, staffId? }
+// staffId = 공용 기기에서 고른 근무자 — 공용 기기면 필수, 기록 이름이 그 사람이 된다(2026-12-11).
 // 사진 필수 항목의 완료는 여기로 못 온다 — /photo 로 촬영본을 보내야 완료가 된다.
 export async function POST(req: Request) {
   const a = await requireChecklistActor();
@@ -19,6 +20,8 @@ export async function POST(req: Request) {
 
   const run = await openRun(a.svc, a, { store: b.store, date: b.date, shiftType: b.shiftType });
   if ('error' in run) return NextResponse.json({ error: run.error }, { status: run.status });
+  const by = await recordedBy(a, b.store, b.staffId);
+  if ('error' in by) return badRequest(by.error);
 
   const { data: item, error: itemErr } = await a.svc.from('checklist_items').select('id, store, shift_type, photo_required').eq('id', itemId).maybeSingle();
   if (itemErr) return dbError(itemErr);
@@ -53,7 +56,8 @@ export async function POST(req: Request) {
         photo_taken_at: null,
         photo_deleted_at: null,
         done_by: a.userId,
-        done_by_name: a.name,
+        done_by_name: by.name,
+        done_by_staff_id: by.staffId,
         done_at: new Date().toISOString(),
       },
       { onConflict: 'run_id,item_id' },

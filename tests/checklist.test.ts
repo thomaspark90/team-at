@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { canTakeOver, overrideFromMembers, NO_OVERRIDE, pickLead, resolveCrew, type CrewPerson } from '@/lib/checklist/assignment';
-import { assignmentsFor, groupBySection, isClosedDay, isEnabledStore, isMissed, itemsDue, photoCutoff, unfinishedItems } from '@/lib/checklist/logic';
+import { assignmentsFor, categoryOf, categoryTabs, groupBySection, isClosedDay, isDeviceFor, isEnabledStore, isMissed, itemsDue, photoCutoff, unfinishedItems } from '@/lib/checklist/logic';
 import { insertAtSectionEnd, moveItem, moveSection, renameSection, renumber } from '@/lib/checklist/ordering';
 import type { ChecklistItem } from '@/lib/checklist/types';
 import type { Shift } from '@/lib/schedule/types';
@@ -186,6 +186,41 @@ describe('운영 범위와 미제출', () => {
   it('운영 시작 전 날짜와 미운영 지점은 치지 않는다', () => {
     expect(isMissed('pangyo', '2026-11-09', '2026-11-11', null)).toBe(false);
     expect(isMissed('yangjae', '2026-11-10', '2026-11-11', null)).toBe(false);
+  });
+});
+
+describe('카테고리 탭', () => {
+  const cats = [
+    { id: 1, name: '일반' },
+    { id: 2, name: '청소' },
+    { id: 3, name: '기타' },
+  ];
+  const its = [
+    { id: 10, categoryId: 1 },
+    { id: 11, categoryId: 1 },
+    { id: 12, categoryId: 2 },
+    { id: 13, categoryId: null }, // 비어 있으면 첫 카테고리
+    { id: 14, categoryId: 99 }, // 지워진 카테고리도 첫 카테고리
+  ];
+  it('비었거나 지워진 카테고리는 첫 카테고리로 본다', () => {
+    expect(categoryOf({ categoryId: null }, cats)).toBe(1);
+    expect(categoryOf({ categoryId: 99 }, cats)).toBe(1);
+    expect(categoryOf({ categoryId: 2 }, cats)).toBe(2);
+    expect(categoryOf({ categoryId: 2 }, [])).toBeNull();
+  });
+  it('항목이 있는 카테고리만 순서대로, 진행률은 처리한 항목 비율', () => {
+    const tabs = categoryTabs(its, [{ itemId: 10 }, { itemId: 13 }], cats);
+    expect(tabs.map((t) => t.name)).toEqual(['일반', '청소']); // 기타는 항목이 없어 빠진다
+    expect(tabs[0]).toMatchObject({ total: 4, finished: 2, pct: 50 });
+    expect(tabs[1]).toMatchObject({ total: 1, finished: 0, pct: 0 });
+  });
+});
+
+describe('공용 기기', () => {
+  it('지정된 지점에서만 공용 기기다 — 그 지점에서는 근무자 이름을 골라야 기록된다', () => {
+    expect(isDeviceFor({ deviceStores: ['yangjae'] }, 'yangjae')).toBe(true);
+    expect(isDeviceFor({ deviceStores: ['yangjae'] }, 'pangyo')).toBe(false);
+    expect(isDeviceFor({ deviceStores: [] }, 'yangjae')).toBe(false);
   });
 });
 

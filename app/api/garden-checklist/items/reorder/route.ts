@@ -31,9 +31,19 @@ export async function POST(req: Request) {
       const cur = known.get(o.id)!;
       return cur.sortOrder !== o.sortOrder || cur.section !== o.section;
     });
+    // 다른 구역으로 옮긴 항목은 그 구역의 카테고리를 따른다(원래 그 구역에 있던 항목 기준). 구역 이름만 바꾼 경우는 그대로.
+    const sectionCategory = new Map<string, number | null>();
+    for (const i of current) if (!sectionCategory.has(i.section)) sectionCategory.set(i.section, i.categoryId ?? null);
     const now = new Date().toISOString();
     const results = await Promise.all(
-      changed.map((o) => a.svc.from('checklist_items').update({ sort_order: o.sortOrder, section: o.section, updated_at: now }).eq('id', o.id)),
+      changed.map((o) => {
+        const cur = known.get(o.id)!;
+        const moved = cur.section !== o.section && sectionCategory.has(o.section);
+        return a.svc
+          .from('checklist_items')
+          .update({ sort_order: o.sortOrder, section: o.section, updated_at: now, ...(moved ? { category_id: sectionCategory.get(o.section) } : {}) })
+          .eq('id', o.id);
+      }),
     );
     const failed = results.find((r) => r.error);
     if (failed?.error) return dbError(failed.error);

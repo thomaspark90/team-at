@@ -18,6 +18,9 @@ export const CREW_ASSIGNMENT = false;
 export const ENABLED_STORES: StoreId[] = ['pangyo'];
 export const isEnabledStore = (store: StoreId): boolean => ENABLED_STORES.includes(store);
 
+/** 이 지점에서 공용 기기로 쓰는가 — 그렇다면 기록마다 근무자를 골라야 한다(finance.checklist_devices, 2026-12-11) */
+export const isDeviceFor = (a: { deviceStores: StoreId[] }, store: unknown): boolean => a.deviceStores.includes(store as StoreId);
+
 /** 이날 이전은 운영 전이라 미제출로 치지 않는다. 시범이 미뤄지면 함께 옮긴다. */
 export const STORE_START: Partial<Record<StoreId, string>> = { pangyo: '2026-11-10' };
 
@@ -84,6 +87,31 @@ export function unfinishedItems(
     if (!c) return true;
     return c.status === 'done' && i.photoRequired && !c.hasPhoto;
   });
+}
+
+/** 항목의 카테고리 — 비었거나 지워진 카테고리면 첫 카테고리. 카테고리가 하나도 없으면 null. */
+export function categoryOf(item: { categoryId?: number | null }, categories: { id: number }[]): number | null {
+  if (categories.length === 0) return null;
+  return categories.some((c) => c.id === item.categoryId) ? (item.categoryId as number) : categories[0].id;
+}
+
+/**
+ * 헤더 탭 — 항목이 있는 카테고리만, 카테고리 순서대로. 진행률 = 처리한(완료 + 못 함) 항목 / 전체, 반올림 %.
+ * categories 는 그 지점 것만 넘긴다.
+ */
+export function categoryTabs<C extends { id: number; name: string }>(
+  items: { id: number; categoryId?: number | null }[],
+  checks: { itemId: number }[],
+  categories: C[],
+): { id: number; name: string; total: number; finished: number; pct: number }[] {
+  const checked = new Set(checks.map((c) => c.itemId));
+  return categories
+    .map((c) => {
+      const own = items.filter((i) => categoryOf(i, categories) === c.id);
+      const finished = own.filter((i) => checked.has(i.id)).length;
+      return { id: c.id, name: c.name, total: own.length, finished, pct: own.length ? Math.round((finished / own.length) * 100) : 0 };
+    })
+    .filter((t) => t.total > 0);
 }
 
 /** 구역별로 묶기 — 항목 순서를 유지한다. */
