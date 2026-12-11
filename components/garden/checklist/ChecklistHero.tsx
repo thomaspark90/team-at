@@ -69,7 +69,7 @@ export default function ChecklistHero<T extends string>({
             </dd>
           </div>
           <div>
-            <dt className="text-caption text-muted-foreground">체크 마감</dt>
+            <dt className="text-caption text-muted-foreground">기한</dt>
             <dd className={`text-body ${closed ? 'text-amber-600' : ''}`}>{deadline ?? '자정'}</dd>
           </div>
         </dl>
