@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { SHIFT_LABEL, type ChecklistSuggestion, type SuggestionStatus } from '@/lib/checklist/types';
+import type { ChecklistSuggestion, SuggestionStatus } from '@/lib/checklist/types';
 import type { StoreId } from '@/lib/types';
 
 // 제안함(2026-12-11) — 근무자가 항목에 남긴 제안. 관리 담당·운영진이 [반영]·[보류]로 처리한다.
@@ -66,7 +66,7 @@ export default function SuggestionInbox({
     <li key={s.id} className="flex flex-wrap items-start gap-x-4 gap-y-2 py-2">
       <div className="min-w-[12rem] flex-1">
         <p className="text-caption text-muted-foreground">
-          {SHIFT_LABEL[s.shiftType]} · {s.itemLabel}
+          {s.shiftName} · {s.itemLabel}
         </p>
         <p className="text-body">{s.body}</p>
         <p className="text-caption text-muted-foreground">

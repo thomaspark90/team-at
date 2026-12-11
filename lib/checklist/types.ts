@@ -2,12 +2,22 @@ import type { StoreId } from '@/lib/types';
 
 // 오픈·마감 체크리스트 공용 타입 — 화면·API 가 함께 쓴다.
 
-export type ShiftType = 'open' | 'middle' | 'close';
+/** 조의 key — 지점별로 직접 만든다(2026-12-11). 처음 셋은 open · middle · close. 이름은 ChecklistShift.name */
+export type ShiftType = string;
+/** 담당 지정을 켰을 때 근무표에서 누구를 이 조로 볼지 — 여는 사람 · 그 밖 · 닫는 사람 · 그날 근무자 모두 */
+export type CrewRule = 'open' | 'middle' | 'close' | 'all';
+export interface ChecklistShift {
+  store: StoreId;
+  key: ShiftType;
+  name: string;
+  rule: CrewRule;
+  sortOrder: number;
+  deleted?: boolean; // 지운 조 — 지난 기록의 이름용
+}
 export type Frequency = 'daily' | 'weekly' | 'monthly';
 
-export const SHIFT_LABEL: Record<ShiftType, string> = { open: '오픈', middle: '미들', close: '마감' };
-export const SHIFT_TYPES: ShiftType[] = ['open', 'middle', 'close'];
-export const isShiftType = (v: unknown): v is ShiftType => typeof v === 'string' && (SHIFT_TYPES as string[]).includes(v);
+/** 조 key 의 글자 형식만 본다 — 실제로 있는 조인지는 쓰는 쪽에서(openRun · 항목 추가 · 조 편성) */
+export const isShiftType = (v: unknown): v is ShiftType => typeof v === 'string' && /^[a-z0-9_]{1,24}$/.test(v);
 
 export interface ChecklistItem {
   id: number;
@@ -59,6 +69,7 @@ export interface ChecklistSuggestion {
   itemId: number;
   itemLabel: string;
   shiftType: ShiftType;
+  shiftName: string;
   body: string;
   byName: string;
   createdAt: string;
@@ -78,6 +89,7 @@ export interface ChecklistCard {
   store: StoreId;
   date: string;
   shiftType: ShiftType;
+  shiftName: string; // 조 이름(지운 조면 지울 때의 이름)
   members: CrewMember[];
   leadId: number | null;
   onCrew: boolean; // 내가 이 조인가
@@ -108,7 +120,7 @@ export interface ChecklistDay {
   closedStores: StoreId[]; // 정기 휴무
   unpublishedStores: StoreId[]; // 그날의 주간 스케줄이 배포되지 않아 자동 제안을 못 한 지점
   unlinked: string[]; // 운영진 전용 — 조에 있지만 로그인할 수 있는 계정이 연결되지 않은 근무자
-  takeoverOptions: { store: StoreId; shiftType: ShiftType }[]; // 내가 대신 맡을 수 있는 오늘 체크리스트
+  takeoverOptions: { store: StoreId; shiftType: ShiftType; shiftName: string }[]; // 내가 대신 맡을 수 있는 오늘 체크리스트
   cards: ChecklistCard[];
 }
 
@@ -119,5 +131,6 @@ export interface CrewPlan {
   editable: boolean; // 지난날은 고정
   published: boolean;
   people: { id: number; name: string; linked: boolean }[];
+  shifts: { key: ShiftType; name: string }[]; // 그 지점의 조(순서대로)
   crews: Record<ShiftType, { autoIds: number[]; memberIds: number[]; leadId: number | null; pinnedLeadId: number | null; submitted: boolean }>;
 }

@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import { canTakeOver } from '@/lib/checklist/assignment';
 import { badRequest, canManageStore, dbError, forbid, isDeviceFor, recordedBy, requireChecklistActor, type ChecklistActor } from '@/lib/checklist/access';
 import { notifySuggestion } from '@/lib/checklist/suggestion-notify';
-import { SHIFT_LABEL, type ChecklistSuggestion, type SuggestionStatus } from '@/lib/checklist/types';
+import { loadShifts, shiftNameOf } from '@/lib/checklist/shifts';
+import type { ChecklistShift, ChecklistSuggestion, SuggestionStatus } from '@/lib/checklist/types';
 import { afterResponse } from '@/lib/after-response';
 import { isStore } from '@/lib/schedule/access';
 import type { StoreId } from '@/lib/types';
@@ -18,11 +19,12 @@ const STATUSES: SuggestionStatus[] = ['open', 'accepted', 'dismissed'];
 const COLS = 'id, item_id, store, body, by_name, status, handled_by_name, handled_at, created_at, checklist_items(label, shift_type)';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-const toSuggestion = (r: any): ChecklistSuggestion => ({
+const toSuggestion = (r: any, shifts: ChecklistShift[] = []): ChecklistSuggestion => ({
   id: Number(r.id),
   itemId: Number(r.item_id),
   itemLabel: r.checklist_items?.label ?? '',
   shiftType: r.checklist_items?.shift_type ?? 'open',
+  shiftName: shiftNameOf(shifts, r.store, r.checklist_items?.shift_type ?? ''),
   body: r.body,
   byName: r.by_name,
   createdAt: r.created_at,
@@ -58,8 +60,8 @@ export async function POST(req: Request) {
     .single();
   if (error) return dbError(error);
 
-  afterResponse('체크리스트 의견 알림', () =>
-    notifySuggestion(a.svc, { store, shiftLabel: SHIFT_LABEL[item.shift_type as keyof typeof SHIFT_LABEL] ?? '', itemLabel: item.label, body, byName: by.name }),
+  afterResponse('체크리스트 의견 알림', async () =>
+    notifySuggestion(a.svc, { store, shiftLabel: shiftNameOf(await loadShifts(a.svc, store, { withDeleted: true }), store, item.shift_type), itemLabel: item.label, body, byName: by.name }),
   );
   return NextResponse.json({ suggestion: toSuggestion(data) });
 }
@@ -72,7 +74,8 @@ export async function GET(req: Request) {
   if (!canManageStore(a, store)) return forbid('이 지점 업무를 관리하는 사람만 볼 수 있습니다.');
   const { data, error } = await a.svc.from('checklist_suggestions').select(COLS).eq('store', store).order('created_at', { ascending: false }).limit(100);
   if (error) return dbError(error);
-  const list = (data ?? []).map(toSuggestion);
+  const shifts = await loadShifts(a.svc, store, { withDeleted: true });
+  const list = (data ?? []).map((r) => toSuggestion(r, shifts));
   // 대기 중 먼저, 그 안에서는 최신순
   list.sort((x, y) => Number(y.status === 'open') - Number(x.status === 'open'));
   return NextResponse.json({ suggestions: list });

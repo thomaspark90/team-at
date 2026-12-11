@@ -1,7 +1,7 @@
 'use client';
 
 import { groupBySection, unfinishedItems } from '@/lib/checklist/logic';
-import { SHIFT_LABEL, type ChecklistCard } from '@/lib/checklist/types';
+import type { ChecklistCard } from '@/lib/checklist/types';
 import { progressTone } from './progressTone';
 
 // 확정 단계(2026-12-11) — 체크는 누를 때마다 저장되고, [확정]을 누르면 여기서 진행 상황을 확인한 뒤 제출한다.
@@ -39,7 +39,7 @@ export default function ChecklistSummary({
     <div className="mt-8 space-y-2">
       {/* 머리 카드(ChecklistHero)와 같은 결 — 작은 라벨 + 값, 구역은 파스텔 진행 줄, 가로선 없음. 주황은 '남음' 숫자 한 곳에만 */}
       <section className="rounded-[22px] bg-muted/50 p-5">
-        <h3 className="text-body">{SHIFT_LABEL[card.shiftType]} 진행 상황</h3>
+        <h3 className="text-body">{card.shiftName} 진행 상황</h3>
         <dl className="mt-6 flex gap-6">
           <div>
             <dt className="text-caption text-muted-foreground">완료</dt>
@@ -108,7 +108,7 @@ export default function ChecklistSummary({
       <div className="flex flex-col gap-2 pt-6">
         {canSubmit ? (
           <button type="button" className="ta-btn-primary h-12 w-full rounded-2xl" onClick={onSubmit} disabled={submitting || card.items.length === 0}>
-            {submitting ? '제출하는 중' : remaining.length > 0 ? `${remaining.length}개 남기고 제출` : `${submitterName ? `${submitterName} 이름으로 ` : ''}${SHIFT_LABEL[card.shiftType]} 제출`}
+            {submitting ? '제출하는 중' : remaining.length > 0 ? `${remaining.length}개 남기고 제출` : `${submitterName ? `${submitterName} 이름으로 ` : ''}${card.shiftName} 제출`}
           </button>
         ) : (
           <p className="text-body text-muted-foreground">제출은 {waitingFor ?? '책임자'}님이 합니다</p>

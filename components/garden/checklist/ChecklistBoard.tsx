@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { fmtMd, kstToday } from '@/lib/teaching/kst';
 import { unfinishedItems } from '@/lib/checklist/logic';
 import type { ChecklistCard, ChecklistDay } from '@/lib/checklist/types';
-import { SHIFT_LABEL, type ShiftType } from '@/lib/checklist/types';
+import type { ShiftType } from '@/lib/checklist/types';
 import { STORES, type StoreId } from '@/lib/types';
 import ChecklistCardView from './ChecklistCardView';
 import ChecklistDateStrip from './ChecklistDateStrip';
@@ -155,7 +155,7 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
           total={total}
           deadline={card.deadline ?? null}
           closed={!!card.closed}
-          shifts={[...(storeCards.length > 1 ? [{ id: 'all' as const, label: '전체' }] : []), ...storeCards.map((c) => ({ id: c.shiftType, label: SHIFT_LABEL[c.shiftType] }))]}
+          shifts={[...(storeCards.length > 1 ? [{ id: 'all' as const, label: '전체' }] : []), ...storeCards.map((c) => ({ id: c.shiftType, label: c.shiftName }))]}
           shift={all ? 'all' : card.shiftType}
           onShift={setShift}
           actions={links}
@@ -233,7 +233,7 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
             <div className="flex flex-wrap gap-2">
               {day.takeoverOptions.map((o) => (
                 <button key={`${o.store}-${o.shiftType}`} type="button" className="ta-btn" onClick={() => takeOver(o.store, o.shiftType)}>
-                  오늘 {storeLabel(o.store)} {SHIFT_LABEL[o.shiftType]} 대신 맡기
+                  오늘 {storeLabel(o.store)} {o.shiftName} 대신 맡기
                 </button>
               ))}
             </div>

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { categoryOf, categoryTabs, groupBySection, unfinishedItems } from '@/lib/checklist/logic';
-import { SHIFT_LABEL, type ChecklistCard, type ChecklistCategory, type ChecklistCheck, type ChecklistItem } from '@/lib/checklist/types';
+import { type ChecklistCard, type ChecklistCategory, type ChecklistCheck, type ChecklistItem } from '@/lib/checklist/types';
 import { STORES } from '@/lib/types';
 import CameraCapture from './CameraCapture';
 import CategoryTabs from './CategoryTabs';
@@ -183,7 +183,7 @@ export default function ChecklistCardView({
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         {!hideTitle && (
           <h2 className="text-body">
-            {storeLabel} {SHIFT_LABEL[card.shiftType]}
+            {storeLabel} {card.shiftName}
           </h2>
         )}
         {card.submittedAt ? (

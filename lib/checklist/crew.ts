@@ -5,7 +5,8 @@ import type { StoreId } from '@/lib/types';
 import { NO_OVERRIDE, resolveCrew, type CrewOverride, type CrewPerson } from './assignment';
 import { loadTags } from '@/lib/schedule/tags';
 import { assignmentsFor } from './logic';
-import type { ShiftType } from './types';
+import { loadShifts } from './shifts';
+import type { ChecklistShift, ShiftType } from './types';
 
 // 하루치 조 구성 읽기 — 근무표·운영진 수정·대신 맡기를 모아 판정 함수에 넘긴다. 쓰기 라우트의 권한 판정도 이것을 쓴다.
 
@@ -20,6 +21,7 @@ export interface Crew {
 export interface DayCrews {
   published: Set<string>;
   people: Map<number, CrewPerson & { active: boolean; stores: StoreId[] }>; // stores = 근무 지점(여러 개)
+  shifts: ChecklistShift[]; // 전 지점 · 지운 조 포함(지난 기록용). 순서대로
   of: (store: StoreId, shiftType: ShiftType) => Crew;
 }
 
@@ -40,7 +42,7 @@ const toShift = (r: any): Shift => ({
 const nums = (v: unknown): number[] => (Array.isArray(v) ? v.map(Number) : []);
 
 export async function loadCrews(svc: SupabaseClient, date: string): Promise<DayCrews> {
-  const [weeks, shifts, staff, profiles, overrides, takeovers, dutyTags] = await Promise.all([
+  const [weeks, shifts, staff, profiles, overrides, takeovers, dutyTags, shiftDefs] = await Promise.all([
     svc.from('schedule_weeks').select('store, status').eq('week_start', weekStartOf(date)),
     svc.from('schedule_shifts').select('id, work_date, store, staff_id, kind, start_min, end_min, is_off, source, uncertain').eq('work_date', date),
     svc.from('schedule_staff').select('id, name, home_store, stores, joined_on, active, duty_tag, user_id'),
@@ -48,6 +50,7 @@ export async function loadCrews(svc: SupabaseClient, date: string): Promise<DayC
     svc.from('checklist_crew_overrides').select('store, shift_type, added_staff, removed_staff, lead_staff_id').eq('work_date', date),
     svc.from('checklist_takeovers').select('store, shift_type, staff_id, staff_name, taken_at').eq('work_date', date).order('taken_at'),
     loadTags(svc, 'duty'),
+    loadShifts(svc, undefined, { withDeleted: true }),
   ]);
   const tagOrder = dutyTags.map((t) => t.key);
   const err = weeks.error ?? shifts.error ?? staff.error ?? profiles.error ?? overrides.error ?? takeovers.error;
@@ -78,7 +81,9 @@ export async function loadCrews(svc: SupabaseClient, date: string): Promise<DayC
   const allShifts = (shifts.data ?? []).map(toShift);
 
   const of = (store: StoreId, shiftType: ShiftType): Crew => {
-    const autoIds = assignmentsFor(allShifts, store, date, (s) => published.has(s.store))[shiftType];
+    // 조의 규칙(여는 사람 · 닫는 사람 · 그 밖 · 모두)으로 근무표에서 뽑는다. 모르는 조는 그날 근무자 모두
+    const rule = shiftDefs.find((d) => d.store === store && d.key === shiftType)?.rule ?? 'all';
+    const autoIds = assignmentsFor(allShifts, store, date, (s) => published.has(s.store))[rule];
     const row = (overrides.data ?? []).find((o: any) => o.store === store && o.shift_type === shiftType);
     const override: CrewOverride = row
       ? { added: nums(row.added_staff), removed: nums(row.removed_staff), leadStaffId: row.lead_staff_id == null ? null : Number(row.lead_staff_id) }
@@ -88,7 +93,7 @@ export async function loadCrews(svc: SupabaseClient, date: string): Promise<DayC
       .map((t: any) => ({ staffId: Number(t.staff_id), name: t.staff_name as string, at: t.taken_at as string }));
     return { autoIds, ...resolveCrew(autoIds, override, took.map((t) => t.staffId), people, tagOrder), override, takeovers: took };
   };
-  return { published, people, of };
+  return { published, people, shifts: shiftDefs, of };
 }
 
 /** 이 사람이 그날 이 조인가 — 정기 휴무·미운영 판정은 호출하는 쪽에서. */

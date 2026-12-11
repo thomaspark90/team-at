@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import type { OverviewDay } from '@/lib/checklist/overview';
-import { SHIFT_LABEL, SHIFT_TYPES, type ShiftType } from '@/lib/checklist/types';
+import type { ShiftType } from '@/lib/checklist/types';
 import { addDays, fmtMd, kstToday } from '@/lib/teaching/kst';
 import { STORES, type StoreId } from '@/lib/types';
 import UnderlineTabs from './UnderlineTabs';
@@ -36,6 +36,22 @@ const pctOf = (r: { done: number; total: number } | null) => (r && r.total ? Mat
 export default function ChecklistOverview({ store }: { store: StoreId }) {
   const today = useMemo(() => kstToday(), []);
   const [shiftType, setShiftType] = useState<ShiftType>('open');
+  const [shifts, setShifts] = useState<{ key: ShiftType; name: string }[]>([]); // 그 지점의 조(직접 만든다 — 2026-12-11)
+  const shiftName = shifts.find((s) => s.key === shiftType)?.name ?? '';
+  useEffect(() => {
+    let live = true;
+    fetch(`/api/garden-checklist/shifts?store=${store}`, { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((j) => {
+        if (!live || !Array.isArray(j?.shifts)) return;
+        setShifts(j.shifts);
+        setShiftType((cur) => (j.shifts.some((s: { key: string }) => s.key === cur) ? cur : (j.shifts[0]?.key ?? cur)));
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [store]);
   const [mode, setMode] = useState<Mode>('week');
   const [anchor, setAnchor] = useState(today);
   const [days, setDays] = useState<OverviewDay[] | null>(null);
@@ -96,7 +112,7 @@ export default function ChecklistOverview({ store }: { store: StoreId }) {
       {/* 머리 카드 — 체크 화면(ChecklistHero)과 같은 짜임: 작은 라벨 + 값, 오른쪽 아래 완수율 숫자(2026-12-11 두 화면 맞춤) */}
       <section className="rounded-[22px] bg-muted/50 p-5">
         <h2 className="text-body">
-          {STORES.find((s) => s.id === store)?.label} {SHIFT_LABEL[shiftType]} <span className="text-muted-foreground">· {periodLabel}</span>
+          {STORES.find((s) => s.id === store)?.label} {shiftName} <span className="text-muted-foreground">· {periodLabel}</span>
         </h2>
         <div className="mt-9 flex items-end justify-between gap-4">
           <dl className="flex min-w-0 gap-6">
@@ -119,7 +135,7 @@ export default function ChecklistOverview({ store }: { store: StoreId }) {
       </section>
       {/* 조 · 기간 — 밑줄 탭 한 줄, 아래 가는 선 하나(시안 A) */}
       <div className="flex flex-wrap gap-x-8 border-b border-border [&_.fc-index-tab]:-mb-px">
-        <UnderlineTabs ariaLabel="조" items={SHIFT_TYPES.map((id) => ({ id, label: SHIFT_LABEL[id] }))} value={shiftType} onSelect={(id) => (setShiftType(id), setPicked(null))} />
+        <UnderlineTabs ariaLabel="조" items={shifts.map((s) => ({ id: s.key, label: s.name }))} value={shiftType} onSelect={(id) => (setShiftType(id), setPicked(null))} />
         <UnderlineTabs
           ariaLabel="기간"
           items={[
@@ -190,7 +206,7 @@ export default function ChecklistOverview({ store }: { store: StoreId }) {
             <section className="pt-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 className="text-body">
-                  {fmtMd(selected.date)} {STORES.find((s) => s.id === store)?.label} {SHIFT_LABEL[shiftType]}
+                  {fmtMd(selected.date)} {STORES.find((s) => s.id === store)?.label} {shiftName}
                 </h2>
                 <p className={`text-body ${selected.items.every((i) => i.done) ? 'text-emerald-600' : 'text-amber-600'}`}>
                   {selected.items.filter((i) => i.done).length} / {selected.items.length}

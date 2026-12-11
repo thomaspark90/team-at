@@ -1,7 +1,7 @@
 import { effectiveActual } from '@/lib/schedule/time';
 import type { Shift } from '@/lib/schedule/types';
 import type { StoreId } from '@/lib/types';
-import type { ChecklistItem, ShiftType } from './types';
+import type { ChecklistItem, CrewRule } from './types';
 
 // 체크리스트 순수 계산 — 누구에게 무엇을 줄지, 제출해도 되는지. 날짜는 KST 'YYYY-MM-DD'.
 
@@ -66,12 +66,12 @@ export function assignmentsFor(
   store: StoreId,
   date: string,
   isPublished: (s: Shift) => boolean,
-): Record<ShiftType, number[]> {
+): Record<CrewRule, number[]> {
   const today = effectiveActual(
     shifts.filter((s) => s.store === store && s.date === date),
     isPublished,
   ).filter((s) => !s.isOff && s.start != null && s.end != null);
-  if (today.length === 0) return { open: [], middle: [], close: [] };
+  if (today.length === 0) return { open: [], middle: [], close: [], all: [] };
   const first = Math.min(...today.map((s) => s.start!));
   const last = Math.max(...today.map((s) => s.end!));
   const unique = (ids: number[]) => Array.from(new Set(ids));
@@ -79,7 +79,8 @@ export function assignmentsFor(
   const close = unique(today.filter((s) => s.end === last).map((s) => s.staffId));
   // 미들 = 오픈도 마감도 아닌 그날 근무자(2026-12-04 미들 장 추가)
   const middle = unique(today.map((s) => s.staffId)).filter((id) => !open.includes(id) && !close.includes(id));
-  return { open, middle, close };
+  // all = 그날 근무자 모두 — 직접 만든 조의 기본값(2026-12-11)
+  return { open, middle, close, all: unique(today.map((s) => s.staffId)) };
 }
 
 /** 이 날짜가 그 달의 몇째 ○요일인지에 맞는가 — week 1~4=첫째~넷째, 5=마지막(그 달에 같은 요일이 더 없음). */

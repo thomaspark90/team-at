@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { isClosedDay } from '@/lib/checklist/logic';
-import { SHIFT_TYPES } from '@/lib/checklist/types';
 import { fmtMd, kstToday } from '@/lib/teaching/kst';
 import type { StoreId } from '@/lib/types';
 import CrewEditor from './CrewEditor';
@@ -19,6 +18,16 @@ export default function CrewPlanner({ store, days }: { store: StoreId; days: str
     // eslint-disable-next-line react-hooks/exhaustive-deps -- open 은 days·store 에서 나온다
   }, [days, store]);
 
+  // 그 지점의 조 — 펼쳤을 때 한 번 불러온다
+  const [shiftKeys, setShiftKeys] = useState<string[]>([]);
+  useEffect(() => {
+    if (!expanded) return;
+    fetch(`/api/garden-checklist/shifts?store=${store}`, { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((j) => Array.isArray(j?.shifts) && setShiftKeys(j.shifts.map((s: { key: string }) => s.key)))
+      .catch(() => undefined);
+  }, [expanded, store]);
+
   if (!date) return null;
 
   return (
@@ -32,7 +41,7 @@ export default function CrewPlanner({ store, days }: { store: StoreId; days: str
             </option>
           ))}
         </select>
-        {SHIFT_TYPES.map((t) => (
+        {shiftKeys.map((t) => (
           <CrewEditor key={`${store}-${date}-${t}`} store={store} date={date} shiftType={t} />
         ))}
       </div>}

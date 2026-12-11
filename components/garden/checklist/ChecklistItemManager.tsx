@@ -3,13 +3,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { categoryOf, groupBySection } from '@/lib/checklist/logic';
 import { insertAtSectionEnd, moveItem, moveSectionTo, renameSection, renumber, type DropTarget } from '@/lib/checklist/ordering';
-import { SHIFT_LABEL, SHIFT_TYPES, type ChecklistCategory, type ChecklistItem, type ShiftType } from '@/lib/checklist/types';
+import type { ChecklistCategory, ChecklistItem, ChecklistShift, ShiftType } from '@/lib/checklist/types';
 import { STORES, type StoreId } from '@/lib/types';
 import CategoryManager from './CategoryManager';
 import DeadlineEditor from './DeadlineEditor';
 import ItemForm, { WEEKDAYS } from './ItemForm';
 import ItemSheet from './ItemSheet';
 import PillTabs from './PillTabs';
+import ShiftManager from './ShiftManager';
 import SuggestionInbox from './SuggestionInbox';
 import UnderlineTabs from './UnderlineTabs';
 import { useRowDrag } from './useRowDrag';
@@ -27,6 +28,7 @@ const API = '/api/garden-checklist/items';
 export default function ChecklistItemManager() {
   const [store, setStore] = useState<StoreId>('pangyo');
   const [shiftType, setShiftType] = useState<ShiftType>('open');
+  const [shifts, setShifts] = useState<ChecklistShift[]>([]); // 그 지점의 조 — 직접 만든다(2026-12-11)
   const [items, setItems] = useState<ChecklistItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState<number | null>(null);
@@ -42,6 +44,24 @@ export default function ChecklistItemManager() {
   // 알림을 눌러 들어오면(?tab=suggestions) 제안함을 펼쳐 둔다
   const [inboxOpen] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('tab') === 'suggestions');
 
+  /** 조 목록을 받아 넣는다 — 보던 조가 없어졌으면 첫 조로 */
+  const applyShifts = (list: ChecklistShift[]) => {
+    setShifts(list);
+    setShiftType((cur) => (list.some((s) => s.key === cur) ? cur : (list[0]?.key ?? cur)));
+  };
+  const shiftCall = async (method: string, body: Record<string, unknown>) => {
+    const r = await fetch('/api/garden-checklist/shifts', json(method, { store, ...body })).catch(() => null);
+    const j = await r?.json().catch(() => null);
+    if (!r?.ok || !j) {
+      setError(j?.error ?? '저장하지 못했습니다. 연결을 확인해 주세요.');
+      return false;
+    }
+    setError(null);
+    applyShifts(j.shifts ?? []);
+    return true;
+  };
+  const shiftName = shifts.find((s) => s.key === shiftType)?.name ?? '';
+
   const load = useCallback(async () => {
     const r = await fetch(`${API}?store=${store}`, { cache: 'no-store' }).catch(() => null);
     const j = await r?.json().catch(() => null);
@@ -52,6 +72,7 @@ export default function ChecklistItemManager() {
     if (j.store !== store) return setStore(j.store);
     setCategories(j.categories ?? []);
     setDeadlines(j.deadlines ?? []);
+    applyShifts(j.shifts ?? []);
     setItems(j.items);
   }, [store]);
 
@@ -180,7 +201,7 @@ export default function ChecklistItemManager() {
       <div className="flex items-center justify-between gap-3">
         <PillTabs<ShiftType>
           ariaLabel="조"
-          items={SHIFT_TYPES.map((id) => ({ id, label: SHIFT_LABEL[id] }))}
+          items={shifts.map((s) => ({ id: s.key, label: s.name }))}
           value={shiftType}
           onSelect={(id) => {
             setShiftType(id);
@@ -196,6 +217,15 @@ export default function ChecklistItemManager() {
       {error && <p className="ta-error text-body">{error}</p>}
       {/* 카테고리 · 체크 기한 · 제안함 — 상자 없이 글자 세 줄(시안 5) */}
       <div>
+        {items !== null && shifts.length > 0 && (
+          <ShiftManager
+            shifts={shifts}
+            onAdd={(name) => shiftCall('POST', { name })}
+            onRename={(key, name) => shiftCall('PATCH', { key, name })}
+            onReorder={(order) => shiftCall('PUT', { order })}
+            onRemove={(key) => shiftCall('DELETE', { key })}
+          />
+        )}
         {items !== null && categories.length > 0 && (
           <CategoryManager
             categories={categories}
@@ -223,7 +253,7 @@ export default function ChecklistItemManager() {
       {items === null && !error && <p className="text-body text-muted-foreground">불러오는 중</p>}
       {items !== null && shown.length === 0 && adding === null && (
         <p className="text-body text-muted-foreground">
-          {SHIFT_LABEL[shiftType]} 업무가 없습니다. [+ 설정]으로 만들면 그날부터 체크리스트에 {SHIFT_LABEL[shiftType]} 장이 생깁니다.
+          {shiftName} 업무가 없습니다. [+ 설정]으로 만들면 그날부터 체크리스트에 {shiftName} 장이 생깁니다.
         </p>
       )}
       {groups.map((g, groupIndex) => (

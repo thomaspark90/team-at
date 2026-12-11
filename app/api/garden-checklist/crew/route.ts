@@ -50,6 +50,7 @@ export async function POST(req: Request) {
 
   try {
     const crews = await loadCrews(a.svc, date);
+    if (!crews.shifts.some((d) => d.store === store && d.key === shiftType && !d.deleted)) return badRequest('없는 조입니다.');
     const crew = crews.of(store, shiftType);
 
     if (b.action === 'set') {

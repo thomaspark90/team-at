@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { SHIFT_LABEL, type CrewPlan, type ShiftType } from '@/lib/checklist/types';
+import type { CrewPlan, ShiftType } from '@/lib/checklist/types';
 import type { StoreId } from '@/lib/types';
 
 // 한 조의 인원·책임자 수정(운영진). 근무표는 바꾸지 않는다. 체크리스트 카드와 스케줄 화면이 함께 쓴다.
@@ -35,6 +35,8 @@ export default function CrewEditor({
   if (!plan) return error ? <p className="ta-error text-body">{error}</p> : <p className="text-body text-muted-foreground">불러오는 중</p>;
 
   const crew = plan.crews[shiftType];
+  const shiftName = plan.shifts.find((s) => s.key === shiftType)?.name ?? '';
+  if (!crew) return null; // 그 사이 지워진 조
   const nameOf = (id: number | null) => plan.people.find((p) => p.id === id)?.name ?? '';
   const locked = !plan.editable || crew.submitted;
 
@@ -56,12 +58,12 @@ export default function CrewEditor({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-        <h3 className="text-body">{SHIFT_LABEL[shiftType]}조</h3>
+        <h3 className="text-body">{shiftName}조</h3>
         <p className="text-caption text-muted-foreground">
           자동 제안: {crew.autoIds.map(nameOf).join(', ') || (plan.published ? '없음' : '스케줄 배포 전')}
         </p>
       </div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label={`${SHIFT_LABEL[shiftType]}조 인원`}>
+      <div className="flex flex-wrap gap-2" role="group" aria-label={`${shiftName}조 인원`}>
         {plan.people.map((p) => {
           const on = crew.memberIds.includes(p.id);
           return (
