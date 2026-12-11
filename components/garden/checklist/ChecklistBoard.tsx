@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { addDays, fmtMd, kstToday } from '@/lib/teaching/kst';
+import { fmtMd, kstToday } from '@/lib/teaching/kst';
 import { unfinishedItems } from '@/lib/checklist/logic';
 import type { ChecklistCard, ChecklistDay } from '@/lib/checklist/types';
 import { SHIFT_LABEL, type ShiftType } from '@/lib/checklist/types';
 import { STORES, type StoreId } from '@/lib/types';
 import ChecklistCardView from './ChecklistCardView';
+import ChecklistDateStrip from './ChecklistDateStrip';
 import UnderlineTabs from './UnderlineTabs';
 import WorkerPicker from './WorkerPicker';
 
@@ -24,7 +25,7 @@ const readPicked = (today: string): Picked => {
   }
 };
 
-// 체크리스트 화면의 상태만 담당한다. 직원은 오늘 내 담당 장만 보고, 운영진은 날짜를 넘겨 전 지점 현황을 본다. 항목 관리는 별도 페이지.
+// 체크리스트 화면의 상태만 담당한다. 직원은 자기 지점 장만, 운영진은 전 지점을 본다. 날짜 줄로 지난 날을 누구나 볼 수 있고 체크는 당일만 된다. 항목 관리는 별도 페이지.
 
 const storeLabel = (id: StoreId) => STORES.find((s) => s.id === id)?.label ?? id;
 
@@ -38,6 +39,7 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
   const [nudge, setNudge] = useState<StoreId | null>(null); // 이름을 고르지 않고 체크하려 한 지점
   const pickerRefs = useRef<Partial<Record<StoreId, HTMLElement | null>>>({});
   const today = day?.today;
+  const lastStore = useRef<StoreId | undefined>(undefined); // 카드가 없는 날로 넘어가도 날짜 줄이 사라지지 않게
 
   useEffect(() => {
     if (today) setPicked(readPicked(today));
@@ -103,7 +105,8 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
   if (error) return <p className="ta-error text-body">{error}</p>;
   if (!day) return <p className="text-body text-muted-foreground">불러오는 중</p>;
 
-  const store = askedStore && stores.includes(askedStore) ? askedStore : stores[0];
+  const store = (askedStore && stores.includes(askedStore) ? askedStore : stores[0]) ?? lastStore.current;
+  lastStore.current = store;
   const storeCards = day.cards.filter((c) => c.store === store);
   // 고른 조가 없으면 아직 제출하지 않은 첫 장(오픈 → 미들 → 마감), 다 제출했으면 마지막 장
   const card = storeCards.find((c) => c.shiftType === shift) ?? storeCards.find((c) => !c.submittedAt && !c.missed) ?? storeCards[storeCards.length - 1] ?? null;
@@ -123,27 +126,30 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
         </div>
       )}
       {
-        <div className="flex flex-wrap items-center gap-3">
-          <Link href="/garden/checklist/overview" className="min-h-11 content-center text-body text-muted-foreground hover:text-foreground">
-            현황 ›
-          </Link>
-          {day.editor && (
-            <div className="flex items-center gap-1">
-              <button type="button" className="flex h-10 w-8 items-center justify-center text-title leading-none text-muted-foreground hover:text-foreground disabled:opacity-30" aria-label="전날" onClick={() => setDate((d) => addDays(d, -1))}>
-                ‹
-              </button>
-              <span className="min-w-16 text-center text-body">{fmtMd(date)}</span>
-              <button type="button" className="flex h-10 w-8 items-center justify-center text-title leading-none text-muted-foreground hover:text-foreground disabled:opacity-30" aria-label="다음 날" disabled={date >= day.today} onClick={() => setDate((d) => addDays(d, 1))}>
-                ›
-              </button>
-            </div>
+        <div className="flex items-center gap-2">
+          {store && (
+            <ChecklistDateStrip
+              store={store}
+              shiftType={card?.shiftType ?? shift ?? 'open'}
+              today={day.today}
+              value={date}
+              live={card ? { date: card.date, pct: pctOf(card) } : null}
+              onChange={(d) => {
+                // 날짜를 넘겨도 보던 조가 유지되게 고정한다
+                if (card) setShift(card.shiftType);
+                setDate(d);
+              }}
+            />
           )}
+          <Link href="/garden/checklist/overview" className="min-h-11 shrink-0 content-center px-1 text-body text-muted-foreground hover:text-foreground">
+            기록
+          </Link>
           {day.canManageItems && (
             <Link
               href="/garden/checklist/items"
               aria-label="항목 관리"
               title="항목 관리"
-              className="ml-auto flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
+              className="flex h-11 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
             >
               <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="12" cy="12" r="3" />
@@ -155,7 +161,7 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
       }
 
         <>
-          {!day.editor && <p className="text-body text-muted-foreground">{fmtMd(date)}</p>}
+          {date !== day.today && <p className="text-body text-muted-foreground">{fmtMd(date)} 기록 · 지난 날은 보기만 됩니다. 체크는 당일에만 할 수 있습니다.</p>}
           {card && (
             <div className="grid grid-cols-3 gap-3">
               <div className="rounded-md bg-muted/40 p-3">
@@ -187,7 +193,7 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
           {!day.linked && !day.editor && day.deviceStores.length === 0 && (
             <p className="text-body text-amber-600">근무자 명부에 계정이 연결되어 있지 않습니다. 운영진에게 연결을 요청해 주세요.</p>
           )}
-          {(day.linked || day.deviceStores.length > 0) && day.cards.length === 0 && <p className="text-body text-muted-foreground">{day.assignment ? '오늘 맡은 체크리스트가 없습니다.' : '오늘 체크리스트가 없습니다.'}</p>}
+          {(day.linked || day.deviceStores.length > 0) && day.cards.length === 0 && <p className="text-body text-muted-foreground">{date !== day.today ? '이날 체크리스트가 없습니다.' : day.assignment ? '오늘 맡은 체크리스트가 없습니다.' : '오늘 체크리스트가 없습니다.'}</p>}
           {!day.linked && day.editor && day.cards.length === 0 && <p className="text-body text-muted-foreground">이날 체크리스트가 없습니다.</p>}
           {day.canAct &&
             day.deviceStores

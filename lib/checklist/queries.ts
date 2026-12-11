@@ -108,7 +108,8 @@ export async function loadDay(svc: SupabaseClient, date: string, actor: Checklis
       members.filter((m) => !m.linked).forEach((m) => unlinked.add(m.name));
       const onCrew = isDeviceFor(actor, store) || (CREW_ASSIGNMENT ? staffId != null && crew.memberIds.includes(staffId) : canTakeOver(actor, store));
       if (CREW_ASSIGNMENT && date === today && isEnabledStore(store) && !onCrew && !run?.submitted_at && canTakeOver(actor, store)) takeoverOptions.push({ store, shiftType });
-      if (!editor && !(onCrew && date === today)) continue;
+      // 직원: 오늘은 담당 장만, 지난 날은 자기 지점 장을 보기 전용으로(2026-12-11 대표 지시 — 날짜 줄은 모두에게, 체크는 당일만)
+      if (!editor && !(date === today ? onCrew : date < today && (isDeviceFor(actor, store) || canTakeOver(actor, store)))) continue;
       // 운영 시작 전 지난 날짜에 기록도 없으면 카드를 만들지 않는다
       const start = STORE_START[store];
       if (!run && date < today && (!start || date < start)) continue;

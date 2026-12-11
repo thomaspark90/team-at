@@ -177,7 +177,7 @@ export default function ChecklistCardView({
   const canSuggest = canAct && card.date === today; // 제출한 뒤에도 오늘은 제안할 수 있다
   const handoffTargets = card.members.filter((m) => m.id !== card.leadId && m.linked);
   return (
-    <section className="ta-panel">
+    <section>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 className="text-title">
           {storeLabel} {SHIFT_LABEL[card.shiftType]}
