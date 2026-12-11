@@ -4,12 +4,12 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { OverviewDay } from '@/lib/checklist/overview';
 import { SHIFT_LABEL, SHIFT_TYPES, type ShiftType } from '@/lib/checklist/types';
-import { addDays, dowOf, fmtMd, kstToday } from '@/lib/teaching/kst';
+import { addDays, fmtMd, kstToday } from '@/lib/teaching/kst';
 import { STORES, type StoreId } from '@/lib/types';
 import UnderlineTabs from './UnderlineTabs';
 
 // 체크리스트 현황(2026-12-11, 시안 B 채택) — 날짜 중심. 하루의 완수율을 먼저 보고, 날짜를 누르면 그날 항목이 나온다.
-// 주: 요일 막대 7개 / 월: 달력. 읽기 전용.
+// 주 · 월 모두 같은 달력 칸(주는 한 줄). 읽기 전용.
 
 type Mode = 'week' | 'month';
 const DOWS = ['월', '화', '수', '목', '금', '토', '일'];
@@ -149,30 +149,8 @@ export default function ChecklistOverview({ store }: { store: StoreId }) {
 
           <section className="ta-panel">
             {recorded.length === 0 && <p className="mb-3 text-body text-muted-foreground">이 기간에는 기록이 없습니다.</p>}
-            {mode === 'week' ? (
-              <div className="grid grid-cols-7 gap-1.5">
-                {days.map((d) => {
-                  const p = pctOf(rate(d));
-                  const on = selected?.date === d.date;
-                  return (
-                    <button
-                      key={d.date}
-                      type="button"
-                      disabled={p == null}
-                      onClick={() => setPicked(d.date)}
-                      className={`rounded-md bg-muted/40 py-2 text-center text-caption disabled:opacity-50 ${on ? 'ring-2 ring-foreground' : ''}`}
-                    >
-                      {dowOf(d.date)}
-                      <span className="block text-muted-foreground">{Number(d.date.slice(8, 10))}</span>
-                      <span className="mx-auto my-1.5 flex h-14 w-2.5 items-end overflow-hidden rounded-full bg-background">
-                        <span className={`block w-full ${p != null && p < 80 ? 'bg-amber-500' : 'bg-emerald-600'}`} style={{ height: `${p ?? 0}%` }} />
-                      </span>
-                      <span className={p == null ? 'text-muted-foreground' : p === 100 ? 'text-emerald-600' : ''}>{p == null ? '–' : `${p}%`}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            ) : (
+            {/* 주 · 월 모두 같은 달력 칸(요일 머리줄 + 날짜 · 완수율, 아래에서 차오르는 면) — 주는 한 줄(2026-12-11) */}
+            {(
               <div className="grid grid-cols-7 gap-1.5">
                 {DOWS.map((w) => (
                   <span key={w} className="text-center text-caption text-muted-foreground">
