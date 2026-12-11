@@ -33,7 +33,7 @@ export default function ChecklistHero<T extends string>({
   actions?: ReactNode;
 }) {
   return (
-    <section className="rounded-[22px] bg-muted/50 px-5 pb-5 pt-4">
+    <section className="rounded-surface bg-muted/50 px-5 pb-5 pt-4">
       <div className="flex items-center justify-between gap-3">
         <div role="tablist" aria-label="조" className="-ml-1 flex items-center gap-0.5">
           {shifts.map((s) => {

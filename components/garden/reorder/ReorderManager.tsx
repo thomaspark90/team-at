@@ -65,7 +65,7 @@ export default function ReorderManager() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-12">
       {error && <p className="ta-error text-body">{error}</p>}
       {undo && (
         <p className="text-body text-muted-foreground">

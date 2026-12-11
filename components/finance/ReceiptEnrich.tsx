@@ -95,15 +95,15 @@ export default function ReceiptEnrich() {
           onChange={(e) => { setFile(e.target.files?.[0] ?? null); setDone(null); setPreview(null); }}
           className="text-body text-foreground"
         />
-        <button onClick={analyze} disabled={!file || loading} className="ta-btn-primary">
+        <button onClick={analyze} disabled={!file || loading} className="ta-btn">
           {loading ? '업로드 중…' : '업로드'}
         </button>
       </div>
 
-      {error && <div className="text-body ta-tone-bad">⚠️ {error}</div>}
+      {error && <div className="ta-error text-body">⚠️ {error}</div>}
 
       {done && (
-        <div className="rounded-md bg-muted p-4 text-body">
+        <div className="rounded-md bg-tone-ok/45 px-4 py-3 text-body">
           <div className="mb-1 text-foreground">✓ 품목으로 나눔 완료</div>
           <div className="text-muted-foreground">
             카드 {done.matchedGroups}건을 품목으로 나눔 · 품목 {done.inserted}건 추가{done.duplicates ? ` · 중복 ${done.duplicates}건 건너뜀` : ''}
@@ -115,24 +115,24 @@ export default function ReceiptEnrich() {
 
       {preview && (
         <>
-          <div className="flex flex-wrap gap-3 text-body">
-            <span className="rounded-md border border-border px-3 py-1.5">전표 품목 <b>{preview.totalItems}</b></span>
-            <span className="rounded-md border border-border px-3 py-1.5">결제(승인) <b>{preview.groups}</b>건</span>
-            <span className="rounded-md border border-border px-3 py-1.5">
-              카드 매칭 <b className={preview.matched ? 'ta-tone-ok' : 'text-muted-foreground'}>{preview.matched}</b>건
+          <div className="flex flex-wrap gap-x-6 gap-y-1 text-body">
+            <span>전표 품목 <b>{preview.totalItems}</b></span>
+            <span>결제(승인) <b>{preview.groups}</b>건</span>
+            <span>
+              카드 매칭 <b className={preview.matched ? '' : 'text-muted-foreground'}>{preview.matched}</b>건
             </span>
           </div>
           {preview.matched === 0 && (
-            <div className="rounded-md bg-muted p-3 text-body text-muted-foreground">
+            <div className="text-body text-muted-foreground">
               매칭되는 카드 쿠팡 거래가 없어요. 같은 카드의 이용내역이 먼저 저장돼 있어야 하고, 승인번호(또는 날짜+금액)가 맞아야 해요.
             </div>
           )}
 
-          <div className="overflow-hidden rounded-md border border-border bg-background">
+          <div>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[720px] border-collapse text-body">
                 <thead>
-                  <tr className="text-caption uppercase tracking-[0.04em] text-muted-foreground">
+                  <tr className="border-b border-foreground text-caption uppercase tracking-[0.04em] text-muted-foreground">
                     <Th>결제일</Th><Th>승인</Th><Th>품목(판매자)</Th><Th right>금액</Th><Th>카드 매칭</Th>
                   </tr>
                 </thead>

@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { categoryOf, categoryTabs, groupBySection, unfinishedItems } from '@/lib/checklist/logic';
 import { type ChecklistCard, type ChecklistCategory, type ChecklistCheck, type ChecklistItem } from '@/lib/checklist/types';
 import { STORES } from '@/lib/types';
+import Dock from '@/components/ui/Dock';
 import CameraCapture from './CameraCapture';
 import CategoryTabs from './CategoryTabs';
 import Chevron from './Chevron';
@@ -297,7 +298,7 @@ export default function ChecklistCardView({
                           </span>
                           {item.detail && <span className="block text-caption text-muted-foreground">{item.detail}</span>}
                           {(isSkipped || check?.photoExpired) && (
-                            <span className="block text-caption ta-tone-warn">
+                            <span className="block w-fit text-caption ta-tone-warn">
                               {isSkipped && `못 함: ${check?.skipReason}`}
                               {isSkipped && check?.photoExpired && ' · '}
                               {check?.photoExpired && '사진 보관 기간 지남'}
@@ -320,7 +321,7 @@ export default function ChecklistCardView({
                       )}
                       {canSuggest &&
                         (suggested.includes(item.id) ? (
-                          <span className="flex min-h-12 shrink-0 items-center px-2 text-caption ta-tone-ok">의견 보냄</span>
+                          <span className="flex min-h-12 shrink-0 items-center px-2 text-caption"><span className="ta-tone-ok">의견 보냄</span></span>
                         ) : (
                           <div className="relative shrink-0">
                             <button
@@ -337,7 +338,7 @@ export default function ChecklistCardView({
                               </svg>
                             </button>
                             {menu === item.id && (
-                              <div className="absolute right-0 top-11 z-10 rounded-2xl bg-background p-1 ring-1 ring-border">
+                              <div className="absolute right-0 top-11 z-10 rounded-md bg-popover p-1 shadow-float">
                                 <button
                                   type="button"
                                   className="min-h-11 whitespace-nowrap px-4 text-body"
@@ -378,13 +379,19 @@ export default function ChecklistCardView({
             waitingFor={lead?.name ?? null}
             onSubmit={() => !needsWorker() && submit()}
             onClose={() => setConfirming(false)}
+            docked={hideTitle}
           />
-        ) : (
-          <>
-            <button type="button" className="ta-btn-primary mt-8 h-12 w-full rounded-2xl" onClick={() => setConfirming(true)} disabled={card.items.length === 0}>
+        ) : hideTitle ? (
+          // 2026-12-12 디자인 시스템 v2(D7): 카드 한 장을 볼 때 「체크리스트 완료」는 하단 고정 알약. 전체(여러 장) 보기는 장마다 테두리 알약
+          <Dock>
+            <button type="button" className="ta-fab" onClick={() => setConfirming(true)} disabled={card.items.length === 0}>
               체크리스트 완료 · {done} / {card.items.length}
             </button>
-          </>
+          </Dock>
+        ) : (
+          <button type="button" className="ta-btn mt-8 h-12 w-full" onClick={() => setConfirming(true)} disabled={card.items.length === 0}>
+            체크리스트 완료 · {done} / {card.items.length}
+          </button>
         ))}
       {editor && card.submittedAt && card.date === today && !card.closed && (
         <button type="button" className="mt-5 min-h-11 w-full text-body text-muted-foreground hover:text-foreground disabled:opacity-40" disabled={submitting} onClick={() => act('reopen', {})}>

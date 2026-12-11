@@ -65,7 +65,7 @@ export default function ChannelFeeInput({
   }
 
   return (
-    <div className="rounded-md bg-muted/40 p-6">
+    <div className="ta-panel">
       <h2 className="text-title text-foreground">
         채널수수료{storeLabel ? ` — ${storeLabel}` : ''} <span className="font-normal text-muted-foreground">(선택)</span>
       </h2>
@@ -100,7 +100,7 @@ export default function ChannelFeeInput({
           </button>
         )}
       </div>
-      {error && <div className="mt-2 text-body ta-tone-bad">⚠️ {error}</div>}
+      {error && <div className="ta-error mt-2 text-body">⚠️ {error}</div>}
     </div>
   );
 }

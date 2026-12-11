@@ -42,7 +42,7 @@ export default function MonthSidebar({
   return (
     <nav
       aria-label="월 선택"
-      className="max-h-[calc(100vh-2rem)] overflow-y-auto rounded-2xl border border-border bg-card p-2 [scrollbar-width:thin]"
+      className="max-h-[calc(100vh-2rem)] overflow-y-auto py-1 [scrollbar-width:thin]"
     >
       {years.map(([y, ms]) => {
         const opened = !!open[y];
@@ -52,7 +52,7 @@ export default function MonthSidebar({
           <div key={y}>
             {/* 연도 줄 — 라벨 클릭 = (지원 화면에서) 그 해 전체 선택, ›  클릭 = 접기/펼치기 */}
             <div
-              className={`flex w-full items-center justify-between rounded-lg text-caption uppercase tracking-[0.06em] transition-colors ${
+              className={`flex w-full items-center justify-between rounded-full text-caption uppercase tracking-[0.06em] transition-colors ${
                 yearSelected ? 'bg-foreground text-background' : 'text-muted-foreground'
               }`}
             >
@@ -64,7 +64,7 @@ export default function MonthSidebar({
                   } else setOpen((o) => ({ ...o, [y]: !opened }));
                 }}
                 title={yearSelectable ? `${y}년 전체 보기` : undefined}
-                className={`flex-1 rounded-lg px-2.5 py-1.5 text-left transition-colors ${
+                className={`flex-1 rounded-full px-2.5 py-1.5 text-left transition-colors ${
                   yearSelected ? 'font-medium' : 'hover:text-foreground'
                 }`}
               >
@@ -74,7 +74,7 @@ export default function MonthSidebar({
                 onClick={() => setOpen((o) => ({ ...o, [y]: !opened }))}
                 aria-expanded={opened}
                 aria-label={`${y}년 ${opened ? '접기' : '펼치기'}`}
-                className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition-colors hover:text-foreground"
+                className="flex items-center gap-1.5 rounded-full px-2.5 py-1.5 transition-colors hover:text-foreground"
               >
                 {!opened && yearBadge > 0 && <Badge n={yearBadge} />}
                 <span className={`text-caption transition-transform ${opened ? 'rotate-90' : ''}`}>›</span>
@@ -90,7 +90,7 @@ export default function MonthSidebar({
                       key={m}
                       onClick={() => onSelect(m)}
                       aria-pressed={selected}
-                      className={`flex items-center justify-between rounded-lg px-2.5 py-[7px] text-left text-body transition-colors ${
+                      className={`flex items-center justify-between rounded-full px-2.5 py-[7px] text-left text-body transition-colors ${
                         selected
                           ? 'bg-foreground font-medium text-background'
                           : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'

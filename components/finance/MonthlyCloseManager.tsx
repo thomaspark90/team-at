@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { wonNum as won, fmtYm } from '@/lib/finance/format';
 import { slotsForBanks, type SlotStatus } from '@/lib/finance/uploadSlots';
 import { useMonthCtx } from './MonthShell';
+import Dock from '@/components/ui/Dock';
 
 export interface MonthRow {
   ym: string;
@@ -195,11 +196,11 @@ export default function MonthlyCloseManager({
 
   return (
     <div className="flex flex-col gap-6">
-      {error && <div className="text-body ta-tone-bad">⚠️ {error}</div>}
+      {error && <div className="ta-error text-body">⚠️ {error}</div>}
 
       {/* 일괄 확정 툴바 — 확정 대기(미분류 0) 달을 골라 한 번에 */}
       {canConfirm && eligible.length > 0 && (
-        <div className="flex flex-wrap items-center gap-3 rounded-md border border-border bg-background px-3 py-2 text-body">
+        <div className="flex flex-wrap items-center gap-3 text-body">
           <label className="flex cursor-pointer items-center gap-2">
             <input
               type="checkbox"
@@ -208,22 +209,25 @@ export default function MonthlyCloseManager({
             />
             확정 대기 전체 선택 ({eligible.length}개월)
           </label>
-          <button
-            onClick={() => bulkConfirm()}
-            disabled={selected.size === 0 || !!bulkBusy?.includes('처리 중')}
-            className="ta-btn-primary text-body"
-          >
-            선택 {selected.size}개월 일괄 확정
-          </button>
+          {/* 2026-12-12 디자인 시스템 v2(D7): 화면의 주 행동 — 하단 고정 알약 */}
+          <Dock>
+            <button
+              onClick={() => bulkConfirm()}
+              disabled={selected.size === 0 || !!bulkBusy?.includes('처리 중')}
+              className="ta-fab"
+            >
+              선택 {selected.size}개월 일괄 확정
+            </button>
+          </Dock>
           {bulkBusy && <span className="text-muted-foreground">{bulkBusy}</span>}
         </div>
       )}
 
-      <div className="overflow-hidden rounded-md border border-border bg-background">
+      <div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[560px] border-collapse text-body">
             <thead>
-              <tr className="text-caption uppercase tracking-[0.04em] text-muted-foreground">
+              <tr className="border-b border-foreground text-caption uppercase tracking-[0.04em] text-muted-foreground">
                 {canConfirm && <th className="w-8 px-2 py-2" aria-label="선택" />}
                 <Th>월</Th>
                 <Th right>거래수</Th>
@@ -241,8 +245,8 @@ export default function MonthlyCloseManager({
                   <React.Fragment key={r.ym}>
                   <tr
                     id={`close-${r.ym}`}
-                    className={`border-t border-border hover:bg-accent ${
-                      r.ym === selYm ? 'bg-primary/10' : confirmed ? 'bg-muted' : ''
+                    className={`border-t border-border hover:bg-muted/40 ${
+                      r.ym === selYm ? 'bg-primary/10' : confirmed ? 'bg-muted/40' : ''
                     }`}
                   >
                     {canConfirm && (
@@ -315,7 +319,7 @@ export default function MonthlyCloseManager({
                           {r.unclassified > 0 ? '미분류 분류 ›' : '지점 지정 ›'}
                         </Link>
                       ) : canConfirm ? (
-                        <button onClick={() => requestConfirm(r.ym)} className="ta-btn-primary text-body">
+                        <button onClick={() => requestConfirm(r.ym)} className="ta-btn text-body">
                           확정
                         </button>
                       ) : (
@@ -366,7 +370,7 @@ export default function MonthlyCloseManager({
                               </ul>
                               {canConfirm && (
                                 <span className="flex items-center gap-2">
-                                  <button onClick={() => resnap(r.ym)} className="ta-btn-primary text-caption">
+                                  <button onClick={() => resnap(r.ym)} className="ta-btn text-caption">
                                     이 숫자로 재결산
                                   </button>
                                   <span className="text-muted-foreground">
@@ -395,7 +399,7 @@ export default function MonthlyCloseManager({
           onClick={() => setBulkGate(null)}
         >
           <div
-            className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl border border-border bg-card p-5 sm:max-w-[480px] sm:rounded-2xl"
+            className="max-h-[92vh] w-full overflow-y-auto rounded-t-sheet bg-background p-5 shadow-float sm:max-w-[480px] sm:rounded-sheet"
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="m-0 text-title font-medium">⚠ 자료가 덜 올라온 {bulkGate.length}개월은 보류했어요</h3>
@@ -405,7 +409,7 @@ export default function MonthlyCloseManager({
             </p>
             <ul className="mt-3 flex max-h-[300px] list-none flex-col gap-1.5 overflow-y-auto p-0">
               {bulkGate.map((g) => (
-                <li key={g.ym} className="rounded-lg border border-tone-warn bg-tone-warn/45 px-3 py-2 text-body">
+                <li key={g.ym} className="rounded-md bg-tone-warn/45 px-3 py-2 text-body">
                   <b>{fmtYm(g.ym)}</b> — {g.issues.join(' · ')}
                 </li>
               ))}
@@ -413,7 +417,7 @@ export default function MonthlyCloseManager({
             <div className="mt-4 flex gap-2">
               <button
                 onClick={() => setBulkGate(null)}
-                className="flex-[2] rounded-xl bg-foreground py-2.5 text-body font-medium text-background"
+                className="flex-[2] rounded-full bg-foreground py-2.5 text-body font-medium text-background"
               >
                 자료 마저 올리고 확정할게요
               </button>
@@ -423,7 +427,7 @@ export default function MonthlyCloseManager({
                   setBulkGate(null);
                   bulkConfirm(yms);
                 }}
-                className="flex-1 rounded-xl border border-border py-2.5 text-body text-muted-foreground hover:text-foreground"
+                className="flex-1 rounded-full py-2.5 text-body text-muted-foreground ring-1 ring-inset ring-foreground/20 hover:text-foreground"
               >
                 그래도 확정
               </button>
@@ -439,7 +443,7 @@ export default function MonthlyCloseManager({
           onClick={() => setGate(null)}
         >
           <div
-            className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl border border-border bg-card p-5 sm:max-w-[440px] sm:rounded-2xl"
+            className="max-h-[92vh] w-full overflow-y-auto rounded-t-sheet bg-background p-5 shadow-float sm:max-w-[440px] sm:rounded-sheet"
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="m-0 text-title font-medium">⚠ {fmtYm(gate.ym)} 자료가 아직 덜 올라왔어요</h3>
@@ -449,7 +453,7 @@ export default function MonthlyCloseManager({
             </p>
             <ul className="mt-3 flex list-none flex-col gap-1.5 p-0">
               {gate.issues.map((msg) => (
-                <li key={msg} className="rounded-lg border border-tone-warn bg-tone-warn/45 px-3 py-2 text-body">
+                <li key={msg} className="rounded-md bg-tone-warn/45 px-3 py-2 text-body">
                   {msg}
                 </li>
               ))}
@@ -457,7 +461,7 @@ export default function MonthlyCloseManager({
             <div className="mt-4 flex gap-2">
               <Link
                 href="/dashboard"
-                className="flex-[2] rounded-xl bg-foreground py-2.5 text-center text-body font-medium text-background"
+                className="flex-[2] rounded-full bg-foreground py-2.5 text-center text-body font-medium text-background"
               >
                 업로드 보드로 가기
               </Link>
@@ -467,7 +471,7 @@ export default function MonthlyCloseManager({
                   setGate(null);
                   act(ym, 'confirm');
                 }}
-                className="flex-1 rounded-xl border border-border py-2.5 text-body text-muted-foreground hover:text-foreground"
+                className="flex-1 rounded-full py-2.5 text-body text-muted-foreground ring-1 ring-inset ring-foreground/20 hover:text-foreground"
               >
                 그래도 확정
               </button>

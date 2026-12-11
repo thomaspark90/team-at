@@ -203,7 +203,7 @@ export default function CategoryManager({ initial }: { initial: ManagedCat[] }) 
       <p className="text-body text-muted-foreground">
         왼쪽 <b>손잡이(⠿)를 드래그</b>해 순서를 바꿔요. <b>이름을 클릭</b>하면 ⭐즐겨찾기로 지정돼 분류 드롭다운 맨 위 &ldquo;자주 쓰는&rdquo;에 떠요. <b>이름 변경</b>으로 계정 이름을 바꾸면 이전에 분류해둔 거래·손익에도 새 이름이 그대로 반영돼요. <b>복제</b>는 같은 설정(상위·과세·활성)으로 바로 아래에 새 항목을 만들어요 — 이름만 바꿔 쓰면 돼요. <b>활성</b>을 끄면 숨겨져요. <b>과세/면세</b>는 손익 계산 기준 — 과세 항목은 대시보드에서 공급가액(÷1.1)으로 순액 처리돼요(인건비·이자·수도·세금 등 면세는 그대로).
       </p>
-      {error && <div className="text-body ta-tone-bad">⚠️ {error}</div>}
+      {error && <div className="ta-error text-body">⚠️ {error}</div>}
 
       {GROUPS.map((group) => (
         <div key={group.title} className="flex flex-col gap-8">
@@ -217,7 +217,7 @@ export default function CategoryManager({ initial }: { initial: ManagedCat[] }) 
             return (
               <div key={type}>
                 <h3 className="mb-2 text-caption uppercase tracking-[0.06em] text-muted-foreground">{TYPE_LABEL[type]}</h3>
-                <div className="overflow-hidden rounded-md border border-border bg-background">
+                <div className="border-b border-border">
                   {list.map((c) => (
                     <div
                       key={c.id}
@@ -226,7 +226,7 @@ export default function CategoryManager({ initial }: { initial: ManagedCat[] }) 
                         if (overId !== c.id) setOverId(c.id);
                       }}
                       onDrop={() => reorder(type, c.id)}
-                      className={`flex flex-wrap items-center gap-[10px] px-[14px] py-[6px] ${overId === c.id ? 'border-t-2 border-foreground' : 'border-t border-border'} ${c.pinned ? 'bg-muted' : 'bg-background'} ${!c.active ? 'opacity-55' : dragId === c.id ? 'opacity-40' : ''}`}
+                      className={`flex flex-wrap items-center gap-[10px] px-[14px] py-[6px] ${overId === c.id ? 'border-t-2 border-foreground' : 'border-t border-border'} ${c.pinned ? 'bg-muted/50' : ''} ${!c.active ? 'opacity-55' : dragId === c.id ? 'opacity-40' : ''}`}
                     >
                       <span
                         draggable
@@ -278,7 +278,7 @@ export default function CategoryManager({ initial }: { initial: ManagedCat[] }) 
                       {isSystem(c.name) && (
                         <span
                           title="카드·영수증·분할·대체 정산에 쓰이는 계정이라 이름을 바꾸거나 지울 수 없어요"
-                          className="whitespace-nowrap rounded-md border border-border px-2 py-1 text-caption text-muted-foreground"
+                          className="whitespace-nowrap px-2 py-1 text-caption text-muted-foreground"
                         >
                           ⚙ 시스템 계정
                         </span>
@@ -291,7 +291,7 @@ export default function CategoryManager({ initial }: { initial: ManagedCat[] }) 
                           }}
                           disabled={busy === c.id}
                           title="이름을 바꿔요 — 이전에 이 계정으로 분류한 거래에도 새 이름이 그대로 반영돼요"
-                          className="whitespace-nowrap rounded-md border border-border px-3 py-1 text-caption text-muted-foreground hover:text-foreground"
+                          className="whitespace-nowrap rounded-full border border-border px-3 py-1 text-caption text-muted-foreground hover:text-foreground"
                         >
                           이름 변경
                         </button>
@@ -301,7 +301,7 @@ export default function CategoryManager({ initial }: { initial: ManagedCat[] }) 
                           onClick={() => patch(c.id, { vat_taxable: !c.vat_taxable })}
                           disabled={busy === c.id}
                           title="부가세 과세 여부 — 과세면 손익에서 공급가액(총액÷1.1)으로 순액 처리, 면세는 그대로"
-                          className={`whitespace-nowrap rounded-md border px-3 py-1 text-caption ${c.vat_taxable ? 'border-border text-foreground' : 'border-transparent bg-muted text-muted-foreground'}`}
+                          className={`whitespace-nowrap rounded-full border px-3 py-1 text-caption ${c.vat_taxable ? 'border-border text-foreground' : 'border-transparent bg-muted text-muted-foreground'}`}
                         >
                           {c.vat_taxable ? '과세' : '면세'}
                         </button>
@@ -316,7 +316,7 @@ export default function CategoryManager({ initial }: { initial: ManagedCat[] }) 
                               onClick={() => patch(c.id, { cost_nature: nextCostNature(c.cost_nature) })}
                               disabled={busy === c.id}
                               title="고정비/변동비 구분 — 지표 '고정비·변동비'와 손익분기(BEP)가 읽어요. 클릭: 미지정 → 고정 → 변동 → 미지정(상위 상속)"
-                              className={`whitespace-nowrap rounded-md border px-3 py-1 text-caption ${d.nature && !d.inherited ? 'border-border text-foreground' : 'border-transparent bg-muted text-muted-foreground'}`}
+                              className={`whitespace-nowrap rounded-full border px-3 py-1 text-caption ${d.nature && !d.inherited ? 'border-border text-foreground' : 'border-transparent bg-muted text-muted-foreground'}`}
                             >
                               {text}
                             </button>
@@ -325,7 +325,7 @@ export default function CategoryManager({ initial }: { initial: ManagedCat[] }) 
                       <button
                         onClick={() => patch(c.id, { active: !c.active })}
                         disabled={busy === c.id}
-                        className={`whitespace-nowrap rounded-md border px-3 py-1 text-caption ${c.active ? 'border-transparent bg-primary text-primary-foreground' : 'border-border text-muted-foreground'}`}
+                        className={`whitespace-nowrap rounded-full border px-3 py-1 text-caption ${c.active ? 'border-foreground text-foreground' : 'border-border text-muted-foreground'}`}
                       >
                         {c.active ? '활성' : '비활성'}
                       </button>
@@ -334,7 +334,7 @@ export default function CategoryManager({ initial }: { initial: ManagedCat[] }) 
                           onClick={() => duplicate(c)}
                           disabled={busy === c.id}
                           title="같은 설정(상위·과세·활성)으로 바로 아래에 새 항목을 만들어요 — 이름만 바꿔 쓰면 돼요"
-                          className="whitespace-nowrap rounded-md border border-border px-3 py-1 text-caption text-muted-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+                          className="whitespace-nowrap rounded-full border border-border px-3 py-1 text-caption text-muted-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           복제
                         </button>
@@ -343,13 +343,13 @@ export default function CategoryManager({ initial }: { initial: ManagedCat[] }) 
                         onClick={() => remove(c.id)}
                         disabled={busy === c.id || isSystem(c.name)}
                         title={isSystem(c.name) ? '시스템 계정은 삭제할 수 없어요' : undefined}
-                        className="whitespace-nowrap rounded-md border border-border px-3 py-1 text-caption text-muted-foreground hover:bg-tone-bad/70 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-muted-foreground"
+                        className="whitespace-nowrap rounded-full border border-border px-3 py-1 text-caption text-muted-foreground hover:bg-tone-bad/70 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-muted-foreground"
                       >
                         삭제
                       </button>
                     </div>
                   ))}
-                  <div className="flex gap-2 border-t border-border bg-muted px-[14px] py-[10px]">
+                  <div className="flex gap-2 border-t border-border px-[14px] py-[10px]">
                     <input
                       value={newName[type] || ''}
                       onChange={(e) => setNewName((m) => ({ ...m, [type]: e.target.value }))}

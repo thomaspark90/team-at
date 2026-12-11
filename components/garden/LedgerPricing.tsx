@@ -208,7 +208,7 @@ export function useLedgerPricing({
           )}
         </div>
         {rec.priceReview && (
-          <p className="text-caption" style={{ margin: 0, color: 'hsl(0 72% 45%)' }}>
+          <p className="rounded-md bg-tone-warn/45 px-3 py-2 text-caption text-foreground" style={{ margin: 0 }}>
             ⚠ 레시피 담당자가 재검토를 요청했어요 · {fmtDate(rec.priceReview.at)}
             {rec.priceReview.note ? ` · ${rec.priceReview.note}` : ''}
           </p>

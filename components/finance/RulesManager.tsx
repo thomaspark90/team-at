@@ -62,7 +62,7 @@ export default function RulesManager({ catNames }: { catNames: Record<number, st
     setBusy(null);
   }
 
-  if (error) return <p className="text-body ta-tone-bad">⚠️ {error}</p>;
+  if (error) return <p className="ta-error text-body">⚠️ {error}</p>;
   if (!rules) return <p className="text-body text-muted-foreground">불러오는 중…</p>;
 
   return (
@@ -78,10 +78,10 @@ export default function RulesManager({ catNames }: { catNames: Record<number, st
           {rules.length}개 규칙 — 분류 화면에서 계정을 고르면 자동 학습돼요. 삭제해도 이미 분류된 거래는 안 바뀝니다.
         </span>
       </div>
-      <div className="overflow-hidden rounded-md border border-border bg-background">
+      <div className="overflow-x-auto">
         <table className="w-full border-collapse text-body">
           <thead>
-            <tr className="text-caption uppercase tracking-[0.04em] text-muted-foreground">
+            <tr className="border-b border-foreground text-caption uppercase tracking-[0.04em] text-muted-foreground">
               <th className="px-3 py-2 text-left font-normal">가맹점 키</th>
               <th className="px-3 py-2 text-left font-normal">브랜드</th>
               <th className="px-3 py-2 text-left font-normal">계정</th>

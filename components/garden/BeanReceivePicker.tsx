@@ -77,7 +77,7 @@ export default function BeanReceivePicker({
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-0 sm:items-center sm:p-4"
     >
       <div
-        className="ta-card bg-background max-h-[92vh] w-full overflow-y-auto rounded-t-2xl sm:max-w-[420px] sm:rounded-md"
+        className="ta-card max-h-[92vh] w-full overflow-y-auto rounded-b-none sm:rounded-sheet sm:max-w-[420px]"
         onClick={(e) => e.stopPropagation()}
         style={{ display: 'flex', flexDirection: 'column', gap: 20 }}
       >

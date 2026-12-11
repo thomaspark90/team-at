@@ -148,7 +148,7 @@ export default async function CashflowPage({ searchParams }: { searchParams: { u
       close={{ href: "/finance", label: "업로드로 돌아가기" }}
     >
       {unit.store && unassignedCount > 0 && (
-        <div className="mb-5 rounded-md border border-tone-warn bg-tone-warn/30 px-4 py-3 text-body">
+        <div className="mb-5 rounded-md bg-tone-warn/45 px-4 py-3 text-body">
           ⚠️ 지점이 지정되지 않은 가든 통장 거래 {unassignedCount}건이 이 지점 요약에서 빠져 있어요. 분류
           화면에서 지점을 지정해 주세요.
         </div>

@@ -61,10 +61,10 @@ export default function DailyChart({ data }: { data: DailyPoint[] }) {
         <h3 className="m-0 text-body font-medium">
           {GRAN_LABEL[gran]} {name}
         </h3>
-        <div className="flex items-center gap-5">
-          <div className="flex items-center gap-4 text-body" role="radiogroup" aria-label="단위">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <div className="ta-seg" role="radiogroup" aria-label="단위">
             {(Object.keys(GRAN_LABEL) as Gran[]).map((g) => (
-              <button key={g} type="button" role="radio" aria-checked={gran === g} onClick={() => setGran(g)} className={`fc-txt ${gran === g ? 'on' : ''}`}>
+              <button key={g} type="button" role="radio" aria-checked={gran === g} onClick={() => setGran(g)} className={`ta-seg-item ${gran === g ? 'ta-seg-on' : ''}`}>
                 {GRAN_LABEL[g]}
               </button>
             ))}

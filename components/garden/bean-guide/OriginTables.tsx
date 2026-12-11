@@ -71,7 +71,7 @@ export default function OriginTables() {
   const [key, setKey] = useState(ORIGIN_GROUPS[0].key);
   return (
     <>
-      <div role="tablist" className="mb-4 flex flex-wrap gap-1">
+      <div role="tablist" className="ta-utabs mb-4">
         {ORIGIN_GROUPS.map((g) => (
           <button
             key={g.key}
@@ -79,7 +79,7 @@ export default function OriginTables() {
             role="tab"
             aria-selected={g.key === key}
             onClick={() => setKey(g.key)}
-            className={`rounded-md px-3 py-1.5 text-body ${g.key === key ? 'bg-accent font-medium' : 'text-muted-foreground hover:bg-accent'}`}
+            className={`ta-utab ${g.key === key ? 'ta-utab-on' : ''}`}
           >
             {g.label}
           </button>

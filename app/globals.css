@@ -317,7 +317,7 @@
    다크 팝업에서 잘 안 보인다. 전경색으로 올려 라이트/다크 모두에서 뚜렷하게(흰색·검정에 가깝게) */
 select optgroup {
   color: hsl(var(--foreground));
-  font-weight: 600;
+  font-weight: 500;
 }
 select option {
   color: hsl(var(--foreground));
@@ -541,10 +541,10 @@ body:has(.ta-fab) .ta-toasts {
 }
 .fc-need::before {
   content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 3px;
-  background: #f59e0b;
+  border-radius: 999px;
+  width: 8px;
+  height: 8px;
+  background: hsl(var(--tone-warn)); /* 2026-12-12 파스텔 상태색 */
   flex-shrink: 0;
 }
 button.fc-need {
@@ -613,38 +613,13 @@ button.fc-need:hover {
 .dark .fc-pick {
   box-shadow: 0 0 0 1px hsl(0 0% 100% / 0.06);
 }
-/* 발주 창 입력 폼 — 파인 상자 대신 아래쪽 옅은 음영 한 줄 */
-.fc-form .ta-input {
-  border: 0;
-  border-radius: 0;
-  padding-left: 0;
-  box-shadow: none;
-  background-color: transparent;
-  background-image: linear-gradient(to top, var(--fc-shade-strong), transparent 9px);
-  background-repeat: no-repeat;
-}
-.fc-form .ta-input:focus {
-  background-image: linear-gradient(to top, hsl(var(--foreground) / 0.3), transparent 9px);
-}
-.fc-form select.ta-input {
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"),
-    linear-gradient(to top, var(--fc-shade-strong), transparent 9px);
-  background-repeat: no-repeat, no-repeat;
-  background-position: right 6px center, 0 0;
-  background-size: 14px 14px, 100% 100%;
-}
-.fc-form .ta-seg {
-  box-shadow: none;
-  padding: 0;
-  gap: 14px;
-}
-.fc-form .ta-seg-item {
-  padding: 0;
-}
-.fc-form .ta-seg-on {
-  box-shadow: none;
-}
+/* 발주 창 입력 폼 — 2026-12-12 v2: .ta-input 자체가 밑줄이라 별도 규칙 없음 */
+
+
+
+
+
+
 
 /* 가든 — 이전 판매 리스트 한 줄(반응형) */
 .gs-row {
@@ -1157,7 +1132,7 @@ button.fc-need:hover {
 .fc-namebtn {
   height: 64px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 999px;
   background: hsl(var(--background));
   box-shadow: var(--fc-lift);
   color: inherit;

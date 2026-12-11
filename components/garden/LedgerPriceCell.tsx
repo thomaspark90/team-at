@@ -68,7 +68,7 @@ export default function LedgerPriceCell({
       <button
         onClick={start}
         title="눌러서 판매가 수정 (VAT 포함, 500원 단위)"
-        className="rounded-sm text-foreground hover:bg-muted"
+        className="rounded-md text-foreground"
         style={{ background: 'none', border: 'none', cursor: 'text', padding: '2px 4px', margin: '-2px -4px', font: 'inherit' }}
       >
         {label}
@@ -90,7 +90,7 @@ export default function LedgerPriceCell({
       }}
       onBlur={() => !busy && setEditing(false)}
       placeholder="예: 7000"
-      className="tabular rounded-sm border border-border bg-background text-body text-foreground"
+      className="ta-input tabular h-auto text-body"
       style={{ width: 84, padding: '2px 6px', textAlign: 'right' }}
     />
   );

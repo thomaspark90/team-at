@@ -195,7 +195,7 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
   return (
     <div className="space-y-5">
       {/* 설정 상자(2026-12-11 시안 C) — 체크 화면 머리 카드와 같은 연회색 상자. 위엔 조 알약과 +, 아래엔 조 · 파트 · 체크 기한 · 의견 네 칸. 칸을 누르면 상자 안에서 펼쳐진다(한 번에 하나) */}
-      <section className="rounded-[22px] bg-muted/50 px-5 pb-4 pt-4">
+      <section className="rounded-surface bg-muted/50 px-5 pb-4 pt-4">
         <div className="flex items-center justify-between gap-3">
         <PillTabs<ShiftType>
           ariaLabel="조"

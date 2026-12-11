@@ -217,7 +217,7 @@ export default function UploadPanel({
 
       {/* 저장 완료 배너 — 전 파일 합산 */}
       {done && (
-        <div className="rounded-md bg-muted p-4">
+        <div className="rounded-md bg-tone-ok/40 px-4 py-3">
           <div className="mb-1 text-foreground">✓ 저장 완료</div>
           <div className="text-body text-muted-foreground">
             {won(done.saved)}건 저장 (자동 분류 {won(done.autoClassified)}건) · 중복 {won(done.duplicates)}건 건너뜀
@@ -256,7 +256,7 @@ export default function UploadPanel({
               e.preventDefault();
               addFiles(e.dataTransfer.files);
             }}
-            className="flex flex-col gap-2 rounded-md border border-dashed border-border p-3"
+            className="flex flex-col gap-2 rounded-md border border-dashed border-foreground/25 p-3"
           >
             <input
               type="file"
@@ -297,13 +297,13 @@ export default function UploadPanel({
           </button>
         </div>
 
-        {error && <div className="text-body ta-tone-bad">⚠️ {error}</div>}
+        {error && <div className="ta-error text-body">⚠️ {error}</div>}
       </div>
 
       {/* 파일별 목록 — 선택 즉시 표시, 파싱·저장 진행 상태 겸용 */}
       {entries.length > 0 && (
-        <div className="overflow-hidden rounded-md border border-border bg-background">
-          <div className="flex items-center justify-between border-b border-border bg-muted/40 px-4 py-2 text-body text-muted-foreground">
+        <div>
+          <div className="flex items-center justify-between border-b border-foreground px-4 py-2 text-body text-muted-foreground">
             <span>{entries.length}개 파일 선택됨</span>
             {!loading && !saving && (
               <button onClick={() => setEntries([])} className="hover:text-foreground">
@@ -348,7 +348,7 @@ export default function UploadPanel({
                   <button
                     onClick={() => setEntries((es) => es.filter((_, j) => j !== i))}
                     aria-label="목록에서 제거"
-                    className="rounded px-1 text-muted-foreground hover:text-foreground"
+                    className="rounded-full px-1 text-muted-foreground hover:text-foreground"
                   >
                     ✕
                   </button>
@@ -363,13 +363,13 @@ export default function UploadPanel({
       {ready.length > 0 && !done && (
         <>
           {boundaryGaps.length > 0 && (
-            <p className="m-0 text-body ta-tone-bad">
+            <p className="m-0 rounded-md bg-tone-bad/40 px-4 py-3 text-body">
               ⚠ 파일 사이 잔액이 이어지지 않아요 — 그 사이 기간의 거래가 빠졌을 수 있어요: {boundaryGaps.join(', ')}.
               은행에서 빠진 기간을 다시 내려받아 함께 올려주세요.
             </p>
           )}
           {crossCount > 0 && (
-            <p className="m-0 text-body ta-tone-warn">
+            <p className="m-0 rounded-md bg-tone-warn/40 px-4 py-3 text-body">
               ⚠ 이 기간에 <b>다른 형식(PDF↔엑셀)</b>으로 올린 이력이 있어요. 형식이 다르면 중복이 걸러지지 않아
               같은 거래가 이중 저장될 수 있어요 — 같은 계좌 내역이면 저장 전에 업로드 이력을 확인하세요.
             </p>
@@ -390,18 +390,18 @@ export default function UploadPanel({
           )}
 
           {single?.preview && single.preview.fresh > 0 && (
-          <div className="overflow-hidden rounded-md border border-border bg-background">
+          <div>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[720px] border-collapse text-body">
                 <thead>
-                  <tr className="text-caption uppercase tracking-[0.04em] text-muted-foreground">
+                  <tr className="border-b border-foreground text-caption uppercase tracking-[0.04em] text-muted-foreground">
                     <Th>거래일시</Th><Th>채널</Th><Th>내용</Th>
                     <Th right>출금</Th><Th right>입금</Th><Th>정규화 키(학습용)</Th>
                   </tr>
                 </thead>
                 <tbody>
                   {single.preview.sample.map((t) => (
-                    <tr key={t.dedupHash} className="border-t border-border hover:bg-accent">
+                    <tr key={t.dedupHash} className="border-t border-border hover:bg-muted/40">
                       <Td mono>{t.txAt.replace('T', ' ')}</Td>
                       <Td>{t.channel}</Td>
                       <Td>{t.memo}</Td>
@@ -430,7 +430,7 @@ export default function UploadPanel({
               {saving ? '저장 중…' : `${entries.length > 1 ? `${ready.length}개 파일 · ` : ''}${won(agg.fresh)}건 저장하기`}
             </button>
           ) : (
-            <div className="rounded-md bg-muted p-4">
+            <div className="ta-panel">
               <div className="mb-1 text-foreground">✓ 이미 모두 저장된 거래예요</div>
               <div className="text-body text-muted-foreground">
                 올린 파일의 {won(agg.totalRows)}건은 전부 중복(이미 저장됨)이라 새로 저장할 게 없어요. 분류는{' '}
@@ -446,7 +446,7 @@ export default function UploadPanel({
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="min-w-[110px] flex-[1_1_auto] rounded-md bg-muted/40 px-4 py-3">
+    <div className="min-w-[110px] flex-[1_1_auto] py-1 pr-4">
       <div className="mb-1 text-caption uppercase tracking-[0.06em] text-muted-foreground">{label}</div>
       <div className="tabular text-title text-foreground">{value}</div>
     </div>
@@ -455,8 +455,8 @@ function Stat({ label, value }: { label: string; value: string }) {
 function Th({ children, right }: { children: React.ReactNode; right?: boolean }) {
   return <th className={`whitespace-nowrap px-3 py-2 font-normal ${right ? 'text-right' : 'text-left'}`}>{children}</th>;
 }
-function Td({ children, right, mono, muted, pos }: { children: React.ReactNode; right?: boolean; mono?: boolean; muted?: boolean; pos?: boolean }) {
+function Td({ children, right, mono, muted }: { children: React.ReactNode; right?: boolean; mono?: boolean; muted?: boolean; pos?: boolean }) {
   return (
-    <td className={`whitespace-nowrap px-3 py-2 text-body ${right ? 'text-right' : 'text-left'} ${mono ? 'tabular' : ''} ${muted ? 'text-muted-foreground' : pos ? 'ta-tone-ok' : 'text-foreground'}`}>{children}</td>
+    <td className={`whitespace-nowrap px-3 py-2 text-body ${right ? 'text-right' : 'text-left'} ${mono ? 'tabular' : ''} ${muted ? 'text-muted-foreground' : 'text-foreground'}`}>{children}</td>
   );
 }

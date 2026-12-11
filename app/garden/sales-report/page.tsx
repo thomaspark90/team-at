@@ -17,7 +17,7 @@ import GramLine from '@/components/garden/sales-report/charts/GramLine';
 import CompareLines from '@/components/garden/sales-report/charts/CompareLines';
 import RankBars from '@/components/garden/sales-report/charts/RankBars';
 import { buildChartData } from '@/components/garden/sales-report/chart-data';
-import Link from 'next/link';
+import SegmentControl from '@/components/nav/SegmentControl';
 import { md } from '@/components/garden/sales-report/format';
 import { fetchItemRows } from '@/lib/garden/menu-sales';
 import { buildGramTrend, buildHourItems, fetchHourRows } from '@/lib/garden/sales-hours';
@@ -120,9 +120,9 @@ export default async function GardenSalesReportPage({
           {store !== 'yangjae' && ' · 판교 상품 기록은 페이히어 업로드분까지'} · 진동벨 번호 행 제외
         </p>
       </div>
-      <div className="mt-8 divide-y divide-border">
+      <div className="mt-10 space-y-14">
         {now.total.qty === 0 && now.total.supply === 0 ? (
-          <section className="py-[54px]">
+          <section className="ta-panel">
             <p className="m-0 text-body text-muted-foreground">고른 기간에 판매 기록이 없어요. 기간을 바꿔 보세요.</p>
           </section>
         ) : (
@@ -142,17 +142,15 @@ export default async function GardenSalesReportPage({
             <ChartSection
               title={gran === 'month' ? '월별 추이' : gran === 'week' ? '주별 추이' : '일별 추이'}
               right={
-                <div className="flex items-center gap-4 text-body">
-                  <Link href={salesHref(q, { gran: 'day' })} className={`fc-txt ${gran === 'day' ? 'on' : ''}`}>
-                    일별
-                  </Link>
-                  <Link href={salesHref(q, { gran: 'week' })} className={`fc-txt ${gran === 'week' ? 'on' : ''}`}>
-                    주별
-                  </Link>
-                  <Link href={salesHref(q, { gran: 'month' })} className={`fc-txt ${gran === 'month' ? 'on' : ''}`}>
-                    월별
-                  </Link>
-                </div>
+                <SegmentControl
+                  ariaLabel="추이 단위"
+                  value={gran}
+                  items={[
+                    { id: 'day', label: '일별', href: salesHref(q, { gran: 'day' }) },
+                    { id: 'week', label: '주별', href: salesHref(q, { gran: 'week' }) },
+                    { id: 'month', label: '월별', href: salesHref(q, { gran: 'month' }) },
+                  ]}
+                />
               }
               table={<TrendTable trend={trend} q={q} />}
             >

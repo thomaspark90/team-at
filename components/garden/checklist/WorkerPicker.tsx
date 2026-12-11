@@ -22,7 +22,7 @@ const WorkerPicker = forwardRef<HTMLElement, {
     <button
       key={w.id}
       type="button"
-      className={`min-h-12 min-w-24 rounded-md px-4 text-body ${w.id === value ? 'bg-foreground text-background' : 'shadow-inset'}`}
+      className={`min-h-12 min-w-24 rounded-full px-4 text-body ${w.id === value ? 'bg-foreground text-background' : 'shadow-inset'}`}
       aria-pressed={w.id === value}
       onClick={() => {
         onChange(w.id);

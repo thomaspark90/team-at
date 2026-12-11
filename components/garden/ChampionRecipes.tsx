@@ -14,7 +14,7 @@ export default function ChampionRecipes() {
       />
 
       {CHAMPION_RECIPES.map((r, idx) => (
-        <div key={r.year} id={`champion-${r.year}`} className={`min-w-0 scroll-mt-28 ${idx === 0 ? 'pb-[54px]' : idx === CHAMPION_RECIPES.length - 1 ? 'fc-shade-t pt-[54px]' : 'fc-shade-t py-[54px]'}`} style={{ display: 'flex', flexDirection: 'column' }}>
+        <div key={r.year} id={`champion-${r.year}`} className={`ta-panel min-w-0 scroll-mt-28 ${idx > 0 ? 'mt-14' : ''}`} style={{ display: 'flex', flexDirection: 'column' }}>
           {/* 헤더 — 연도·대회·챔피언 */}
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
             <span className="text-title font-medium text-foreground">
@@ -84,7 +84,7 @@ export default function ChampionRecipes() {
 function SpecRow({ label, value }: { label: string; value: string | null }) {
   if (!value) return null;
   return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 12 }}>
+    <div className="text-caption" style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
       <span className="text-muted-foreground" style={{ flexShrink: 0 }}>{label}</span>
       <span className="tabular text-foreground" style={{ textAlign: 'right', minWidth: 0 }}>{value}</span>
     </div>

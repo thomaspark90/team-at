@@ -2,6 +2,7 @@
 
 import { groupBySection, unfinishedItems } from '@/lib/checklist/logic';
 import type { ChecklistCard } from '@/lib/checklist/types';
+import Dock from '@/components/ui/Dock';
 import { progressTone } from './progressTone';
 
 // 확정 단계(2026-12-11) — 체크는 누를 때마다 저장되고, [확정]을 누르면 여기서 진행 상황을 확인한 뒤 제출한다.
@@ -16,6 +17,7 @@ export default function ChecklistSummary({
   waitingFor,
   onSubmit,
   onClose,
+  docked = false,
 }: {
   card: ChecklistCard;
   canSubmit: boolean;
@@ -24,6 +26,7 @@ export default function ChecklistSummary({
   waitingFor: string | null; // 제출할 수 없을 때 제출하는 사람(책임자)
   onSubmit: () => void;
   onClose: () => void;
+  docked?: boolean; // 카드 한 장 보기 — 제출 · 계속 체크하기를 하단 고정 알약(Dock)으로(2026-12-12 디자인 시스템 v2 D7)
 }) {
   const checkOf = new Map(card.checks.map((c) => [c.itemId, c]));
   const remaining = unfinishedItems(card.items, card.checks);
@@ -35,10 +38,12 @@ export default function ChecklistSummary({
     if (c) byPerson.set(c.doneByName, (byPerson.get(c.doneByName) ?? 0) + 1);
   }
 
+  const submitLabel = submitting ? '제출하는 중' : remaining.length > 0 ? `${remaining.length}개 남기고 제출` : `${submitterName ? `${submitterName} 이름으로 ` : ''}${card.shiftName} 제출`;
+
   return (
     <div className="mt-8 space-y-2">
       {/* 머리 카드(ChecklistHero)와 같은 결 — 작은 라벨 + 값, 구역은 파스텔 진행 줄, 가로선 없음. 주황은 '남음' 숫자 한 곳에만 */}
-      <section className="rounded-[22px] bg-muted/50 p-5">
+      <section className="ta-surface">
         <h3 className="text-body">{card.shiftName} 진행 상황</h3>
         <dl className="mt-6 flex gap-6">
           <div>
@@ -105,18 +110,34 @@ export default function ChecklistSummary({
         </div>
       )}
 
-      <div className="flex flex-col gap-2 pt-6">
-        {canSubmit ? (
-          <button type="button" className="ta-btn-primary h-12 w-full rounded-2xl" onClick={onSubmit} disabled={submitting || card.items.length === 0}>
-            {submitting ? '제출하는 중' : remaining.length > 0 ? `${remaining.length}개 남기고 제출` : `${submitterName ? `${submitterName} 이름으로 ` : ''}${card.shiftName} 제출`}
+      {docked ? (
+        <>
+          {!canSubmit && <p className="pt-6 text-body text-muted-foreground">제출은 {waitingFor ?? '책임자'}님이 합니다</p>}
+          <Dock>
+            <button type="button" className="ta-fab-sub" onClick={onClose}>
+              계속 체크하기
+            </button>
+            {canSubmit && (
+              <button type="button" className="ta-fab" onClick={onSubmit} disabled={submitting || card.items.length === 0}>
+                {submitLabel}
+              </button>
+            )}
+          </Dock>
+        </>
+      ) : (
+        <div className="flex flex-col gap-2 pt-6">
+          {canSubmit ? (
+            <button type="button" className="ta-btn-primary h-12 w-full" onClick={onSubmit} disabled={submitting || card.items.length === 0}>
+              {submitLabel}
+            </button>
+          ) : (
+            <p className="text-body text-muted-foreground">제출은 {waitingFor ?? '책임자'}님이 합니다</p>
+          )}
+          <button type="button" className="ta-btn h-12 w-full" onClick={onClose}>
+            계속 체크하기
           </button>
-        ) : (
-          <p className="text-body text-muted-foreground">제출은 {waitingFor ?? '책임자'}님이 합니다</p>
-        )}
-        <button type="button" className="h-12 w-full rounded-2xl bg-muted/40 text-body" onClick={onClose}>
-          계속 체크하기
-        </button>
-      </div>
+        </div>
+      )}
     </div>
   );
 }

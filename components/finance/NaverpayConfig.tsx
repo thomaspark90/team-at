@@ -68,12 +68,12 @@ export default function NaverpayConfig() {
           onChange={(e) => setUrl(e.target.value)}
           spellCheck={false}
           placeholder={defaultUrl || 'https://pay.naver.com/pc/history?page=1'}
-          className="min-w-[260px] flex-1 rounded-xl border border-border bg-background px-3.5 py-2.5 font-mono text-body"
+          className="ta-input min-w-[260px] flex-1 font-mono"
         />
         <button
           onClick={() => save()}
           disabled={saving || !dirty}
-          className="rounded-xl bg-foreground px-4 py-2.5 text-body font-medium text-background disabled:opacity-50"
+          className="ta-btn-primary"
         >
           {saving ? '저장 중…' : '저장'}
         </button>
@@ -81,7 +81,7 @@ export default function NaverpayConfig() {
           <button
             onClick={() => save(defaultUrl)}
             disabled={saving}
-            className="rounded-xl border border-border px-3 py-2.5 text-body text-muted-foreground hover:text-foreground disabled:opacity-50"
+            className="ta-btn text-muted-foreground hover:text-foreground"
           >
             기본값 복원
           </button>
@@ -92,8 +92,8 @@ export default function NaverpayConfig() {
           마지막 변경 {new Date(updatedAt).toLocaleString('ko-KR')}
         </p>
       )}
-      {notice && <p className="mt-2 text-body" style={{ color: 'hsl(var(--number-colored))' }}>{notice}</p>}
-      {error && <p className="mt-2 text-body ta-tone-bad">{error}</p>}
+      {notice && <p className="mt-2 text-body"><span className="ta-tone-ok">{notice}</span></p>}
+      {error && <p className="ta-error mt-2 text-body">{error}</p>}
     </section>
   );
 }

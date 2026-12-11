@@ -68,15 +68,15 @@ export default function BackgroundPanel({ selected, onSelect }: Props) {
   return (
     <div className="space-y-3">
       {backgrounds.length === 0 && !uploading && (
-        <p className="text-body text-gray-400">아직 배경이 없습니다. + 버튼으로 업로드하세요.</p>
+        <p className="text-body text-muted-foreground">아직 배경이 없습니다. + 버튼으로 업로드하세요.</p>
       )}
       <div className="flex flex-wrap gap-2">
         {backgrounds.map((bg) => (
           <div key={bg.url} className="relative group">
             <button
               onClick={() => onSelect(bg.url)}
-              className={`w-16 h-16 rounded-lg overflow-hidden border-2 transition ${
-                selected === bg.url ? 'border-accent' : 'border-gray-200 hover:border-gray-400'
+              className={`w-16 h-16 rounded-md overflow-hidden ring-inset transition ${
+                selected === bg.url ? 'ring-2 ring-foreground' : 'ring-1 ring-foreground/15 hover:ring-foreground/40'
               }`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -94,7 +94,7 @@ export default function BackgroundPanel({ selected, onSelect }: Props) {
         <button
           onClick={() => fileRef.current?.click()}
           disabled={uploading}
-          className="w-16 h-16 rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center text-gray-400 hover:border-accent hover:text-accent transition text-title"
+          className="w-16 h-16 rounded-md border border-dashed border-foreground/25 flex items-center justify-center text-muted-foreground hover:border-foreground hover:text-foreground transition text-title"
         >
           {uploading ? <span className="text-caption">...</span> : '+'}
         </button>

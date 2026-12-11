@@ -27,11 +27,11 @@ export default function NametagManage() {
 
   return (
     <div className="space-y-14">
-      <section>
+      <section className="ta-panel">
         <h2 className="m-0 mb-4 text-title">프린트 요청</h2>
         <NametagPrintQueue requests={data.requests} onChange={load} />
       </section>
-      <section>
+      <section className="ta-panel">
         <h2 className="m-0 mb-4 text-title">메뉴 관리</h2>
         <NametagMenuEditor catalog={data.catalog} onCatalog={(catalog) => setData((d) => d && { ...d, catalog })} />
       </section>

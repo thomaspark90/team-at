@@ -52,7 +52,7 @@ export default function ItemSheet({
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true" aria-label={`${item.label} 설정`}>
       <button type="button" aria-label="닫기" className="absolute inset-0 bg-black/30" onClick={onClose} />
-      <div className="relative w-full max-w-[520px] rounded-t-[26px] bg-background px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-3 sm:mb-6 sm:rounded-[26px]">
+      <div className="relative w-full max-w-[520px] rounded-t-sheet bg-background shadow-float px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-3 sm:mb-6 sm:rounded-sheet">
         <div aria-hidden className="mx-auto mb-4 h-1 w-9 rounded-full bg-border" />
         <h3 className="text-body">{item.label}</h3>
         <p className="mt-0.5 text-caption text-muted-foreground">{summary}</p>

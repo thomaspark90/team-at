@@ -14,7 +14,7 @@ const C = {
   muted: 'hsl(var(--muted))',
   mutedFg: 'hsl(var(--muted-foreground))',
 };
-const ON_FILL = 'rgba(132, 204, 22, 0.16)';
+const ON_FILL = 'hsl(var(--tone-ok) / 0.55)'; // 2026-12-12 v2: 원시 연두 → 파스텔 tone-ok
 const OFF_FILL = 'hsl(var(--muted) / 0.5)';
 
 const n = (v: number) => Math.round(v).toLocaleString('ko-KR');
@@ -77,11 +77,11 @@ export default function StorePriceTable({
         </p>
       )}
       {inverted.length > 0 && (
-        <p className="text-caption" style={{ margin: '0 0 8px', color: 'hsl(0 72% 45%)' }}>
+        <p className="rounded-md bg-tone-warn/45 px-3 py-2 text-caption text-foreground" style={{ margin: '0 0 8px' }}>
           ⚠ 가격 역전 — 양재천 {inverted.map((p) => `${n(p)}원`).join(' · ')} 원두가 판교에서는 바로 아래 가격대 원두보다 싸져요.
         </p>
       )}
-      <div className="rounded-md border border-border" style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', minWidth: 0, maxWidth: 'max-content' }}>
+      <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', minWidth: 0, maxWidth: 'max-content' }}>
         <table className="tabular" style={{ borderCollapse: 'collapse', minWidth: 'max-content' }}>
           <thead>
             <tr>
@@ -101,7 +101,7 @@ export default function StorePriceTable({
                   <th className="text-body" style={{ ...cell, ...sticky, textAlign: 'left', fontWeight: hl ? 500 : 400 }}>
                     {hl && '▸ '}
                     {n(price)}
-                    {inverted.includes(price) && <span style={{ color: 'hsl(0 72% 45%)' }}> ⚠</span>}
+                    {inverted.includes(price) && <span> ⚠</span>}
                   </th>
                   {OFFSET_OPTIONS.map((d) => {
                     const active = cur === d;
@@ -147,7 +147,8 @@ const head: React.CSSProperties = {
   textAlign: 'center',
   fontWeight: 400,
   color: C.mutedFg,
-  backgroundColor: C.muted,
+  backgroundColor: 'hsl(var(--background))',
+  borderBottom: '1px solid hsl(var(--foreground))', // 2026-12-12 v2 표 머리: 면 대신 아래 진한 괘선
   whiteSpace: 'nowrap',
 };
 const cell: React.CSSProperties = {
@@ -158,4 +159,4 @@ const cell: React.CSSProperties = {
   whiteSpace: 'nowrap',
 };
 // 양재천 가격 열은 가로 스크롤 시 좌측 고정
-const sticky: React.CSSProperties = { position: 'sticky', left: 0, zIndex: 1, backgroundColor: C.muted, borderLeft: 'none' };
+const sticky: React.CSSProperties = { position: 'sticky', left: 0, zIndex: 1, backgroundColor: 'hsl(var(--background))', borderLeft: 'none' };

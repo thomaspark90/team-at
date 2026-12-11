@@ -119,7 +119,7 @@ export default function TeachingPushToggle({ compact = false }: { compact?: bool
         </>
       )}
       {(status === 'off' || status === 'busy') && (
-        <button className="ta-btn h-8" disabled={status === 'busy'} onClick={enable}>
+        <button className="ta-btn" disabled={status === 'busy'} onClick={enable}>
           {status === 'busy' ? '처리 중…' : '이 기기에서 알림 켜기'}
         </button>
       )}

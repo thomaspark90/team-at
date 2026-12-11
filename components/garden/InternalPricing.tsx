@@ -57,7 +57,7 @@ export default function InternalPricing({
             style={{ width: 120 }}
           />
           <span>원</span>
-          <button className="ta-btn" style={{ height: 36 }} disabled={busy || !changed} onClick={() => onBagPrice(n > 0 ? n : null)}>
+          <button className="ta-btn" disabled={busy || !changed} onClick={() => onBagPrice(n > 0 ? n : null)}>
             저장
           </button>
         </label>

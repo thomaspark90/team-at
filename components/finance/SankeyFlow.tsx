@@ -254,10 +254,13 @@ export default function SankeyFlow({
   return (
     <div className="flex flex-col gap-4">
       {/* 요약 카드 */}
+      {/* 2026-12-12 디자인 시스템 v2(D1): 맨 위 요약 하나만 옅은 면, 숫자는 검정 */}
       <div className="flex flex-wrap items-center gap-3">
-        <Card label="총 유입" value={won(d.totalRevenue)} color="hsl(var(--number-colored))" />
-        <Card label="총 유출" value={won(d.totalExpense)} color="hsl(var(--foreground))" />
-        <Card label="영업이익(순증감)" value={won(ebit)} color={ebit >= 0 ? 'hsl(var(--number-colored))' : 'hsl(var(--destructive))'} />
+        <div className="ta-surface flex flex-wrap gap-x-10 gap-y-4">
+          <Card label="총 유입" value={won(d.totalRevenue)} />
+          <Card label="총 유출" value={won(d.totalExpense)} />
+          <Card label="영업이익(순증감)" value={won(ebit)} />
+        </div>
         <div className="flex-1" />
         <select
           value={key}
@@ -368,11 +371,11 @@ export default function SankeyFlow({
   );
 }
 
-function Card({ label, value, color }: { label: string; value: string; color: string }) {
+function Card({ label, value }: { label: string; value: string }) {
   return (
-    <div className="ta-card min-w-[150px] p-[14px_18px]">
+    <div className="min-w-[150px]">
       <div className="mb-1.5 text-caption tracking-[0.02em] text-muted-foreground">{label}</div>
-      <div className="tabular text-display font-extrabold" style={{ color }}>
+      <div className="tabular text-display font-medium text-foreground">
         {value}
       </div>
     </div>

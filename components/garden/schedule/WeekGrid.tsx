@@ -60,7 +60,7 @@ export default function WeekGrid({
     <div className="min-w-0 flex-1 overflow-x-auto">
       <table className="w-full min-w-[880px] table-fixed border-collapse">
         <thead>
-          <tr>
+          <tr className="border-b border-foreground">
             <th className="w-[96px] px-3 py-2 text-left text-caption font-normal text-muted-foreground">이름</th>
             {week.days.map((d) => (
               <th key={d} className={`px-1 py-2 text-left text-caption font-normal tabular ${dowOf(d) === '월' ? 'text-muted-foreground/60' : 'text-muted-foreground'}`}>

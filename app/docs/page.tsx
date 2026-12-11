@@ -25,7 +25,7 @@ export default async function DocsPage() {
 
   return (
     <PageShell title="문서" subtitle="링크를 가진 사람만 열람할 수 있는 내부 공유 문서입니다. 링크가 새면 문서 버전을 올려 회수합니다.">
-      <div className="space-y-4">
+      <div className="space-y-10">
         {rows.map(({ doc, path }) => (
           <div key={doc.slug} className="ta-panel flex flex-wrap items-center justify-between gap-4">
             <div className="min-w-0">
@@ -40,7 +40,7 @@ export default async function DocsPage() {
                 </Link>
               </div>
             ) : (
-              <p className="m-0 text-body ta-tone-bad">DOCS_SHARE_SECRET 미설정 — 링크 발급 불가</p>
+              <p className="ta-error m-0 text-body">DOCS_SHARE_SECRET 미설정 — 링크 발급 불가</p>
             )}
           </div>
         ))}

@@ -162,8 +162,8 @@ function Overview({ o }: { o: OverviewData }) {
 
       {hasData ? (
         <>
-          {/* 요약 카드 */}
-          <div className="flex flex-wrap gap-3">
+          {/* 요약 카드 — 2026-12-12 디자인 시스템 v2(D1): 맨 위 요약은 옅은 면 하나 */}
+          <div className="ta-surface flex flex-wrap gap-x-8 gap-y-5">
             <SummaryCard label="총 유입" value={won(o.totalRevenue)} />
             <SummaryCard label="총 유출" value={won(o.totalExpense)} />
             <SummaryCard label="순증감 (현금)" value={won(o.surplus)} negative={o.surplus < 0} />
@@ -208,7 +208,7 @@ function Overview({ o }: { o: OverviewData }) {
           </div>
         </>
       ) : (
-        <div className="rounded-md bg-muted/40 p-6 text-body text-muted-foreground">
+        <div className="text-body text-muted-foreground">
           아직 거래가 없어요. 아래에서 은행 거래내역을 올리면 여기 현황이 채워져요.
         </div>
       )}
@@ -219,9 +219,9 @@ function Overview({ o }: { o: OverviewData }) {
 // 숫자는 검정, 음수만 destructive(2026-09-10, 규칙 '색은 상태에만') — 유입/유출은 라벨이 말해준다
 function SummaryCard({ label, value, negative = false }: { label: string; value: string; negative?: boolean }) {
   return (
-    <div className="ta-panel min-w-[160px] flex-[1_1_auto]">
+    <div className="min-w-[160px] flex-[1_1_auto]">
       <div className="mb-1.5 text-caption uppercase tracking-[0.04em] text-muted-foreground">{label}</div>
-      <div className={`tabular text-display ${negative ? 'ta-tone-bad' : 'text-foreground'}`}>{value}</div>
+      <div className="tabular text-display text-foreground">{negative ? <span className="ta-tone-bad">{value}</span> : value}</div>
     </div>
   );
 }
@@ -230,7 +230,7 @@ function TodoRow({ done, text, href, cta }: { done: boolean; text: string; href:
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-6 first:border-t-0 first:pt-0">
       <span className="flex items-center gap-2 text-body">
-        <span className={done ? 'ta-tone-ok' : 'text-muted-foreground'}>{done ? '✓' : '•'}</span>
+        <span className={done ? 'text-foreground' : 'text-muted-foreground'}>{done ? '✓' : '•'}</span>
         <span className={done ? 'text-muted-foreground' : 'text-foreground'}>{text}</span>
       </span>
       <Link href={href} className="ta-btn h-8 px-3 text-body">
@@ -250,7 +250,7 @@ function NoAccess({ email }: { email: string }) {
         <br />
         아래 계정으로 <b>대표에게 권한을 요청</b>하세요.
       </p>
-      <div className="mt-4 break-all rounded-md bg-muted px-3.5 py-2.5 font-mono text-body text-foreground">
+      <div className="mt-4 break-all rounded-md bg-muted/50 px-3.5 py-2.5 font-mono text-body text-foreground">
         {email}
       </div>
       <RequestAccessButton />

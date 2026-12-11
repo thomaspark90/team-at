@@ -29,6 +29,8 @@ const VIEWS: [View, string][] = [
 const OWNER: Account = { id: 'owner', kind: 'email', title: '대표', user: null, profile: null };
 const FIRST_W = 220;
 const LINE = '1px solid hsl(var(--border))';
+// 2026-12-12 디자인 시스템 v2 표 규칙: 머리 아래는 진한 괘선, 줄 사이는 옅은 선. 표를 감싼 면 · 그림자 없음
+const HEAD_LINE = '1px solid hsl(var(--foreground))';
 
 export default function PermissionMatrix({
   accounts,
@@ -137,9 +139,9 @@ export default function PermissionMatrix({
     <div>
       <div className="flex flex-wrap items-center gap-3" style={{ marginBottom: 14 }}>
         {showViews && (
-          <div className="inline-flex flex-wrap gap-1 ta-seg">
+          <div className="ta-seg">
             {VIEWS.map(([k, label]) => (
-              <button key={k} onClick={() => setView(k)} className={`ta-seg-item px-2.5 py-1 text-body transition-colors ${view === k ? 'ta-seg-on' : ''}`}>
+              <button key={k} onClick={() => setView(k)} className={`ta-seg-item ${view === k ? 'ta-seg-on' : ''}`}>
                 {label}
               </button>
             ))}
@@ -150,14 +152,14 @@ export default function PermissionMatrix({
         </span>
       </div>
 
-      <div className="rounded-lg shadow-soft-sm" style={{ overflow: 'auto', maxHeight: '76vh' }}>
+      <div style={{ overflow: 'auto', maxHeight: '76vh' }}>
         <table className="text-caption" style={{ borderCollapse: 'separate', borderSpacing: 0 }}>
           <thead>
             <tr>
               <th
                 rowSpan={3}
                 className="text-left font-normal text-muted-foreground"
-                style={{ ...sticky(0, 4), left: 0, minWidth: FIRST_W, padding: '0 14px 10px', verticalAlign: 'bottom', borderBottom: LINE, borderRight: LINE }}
+                style={{ ...sticky(0, 4), left: 0, minWidth: FIRST_W, padding: '0 14px 10px', verticalAlign: 'bottom', borderBottom: HEAD_LINE, borderRight: LINE }}
               >
                 인원 <span className="tabular">· {rows.length}</span>
               </th>
@@ -194,7 +196,7 @@ export default function PermissionMatrix({
                       key={c.id}
                       title={c.desc ? `${c.label} — ${c.desc}` : c.label}
                       className="font-normal text-foreground"
-                      style={{ ...sticky(56), width: 44, minWidth: 44, height: 132, padding: '0 0 10px', verticalAlign: 'bottom', borderBottom: LINE, borderLeft: i === 0 ? LINE : undefined }}
+                      style={{ ...sticky(56), width: 44, minWidth: 44, height: 132, padding: '0 0 10px', verticalAlign: 'bottom', borderBottom: HEAD_LINE, borderLeft: i === 0 ? LINE : undefined }}
                     >
                       <span style={{ writingMode: 'vertical-rl', whiteSpace: 'nowrap' }}>{c.label}</span>
                     </th>
@@ -222,8 +224,7 @@ export default function PermissionMatrix({
                         {a.rowName ?? (a.kind === 'email' && !owner ? a.title.split('@')[0] : a.title)}
                         {!owner && (a.user || a.profile) && (
                           <span
-                            className={`ml-2 rounded-full px-2 py-0.5 text-caption ${a.kind === 'email' ? 'bg-muted text-muted-foreground' : ''}`}
-                            style={a.kind === 'simple' ? { background: 'hsl(200 75% 90%)', color: 'hsl(205 65% 30%)' } : undefined}
+                            className={`ml-2 rounded-full px-2 py-0.5 text-caption ${a.kind === 'email' ? 'bg-muted text-muted-foreground' : 'bg-tone-info text-foreground'}`}
                           >
                             {a.kind === 'simple' ? '간편' : '이메일'}
                           </span>
@@ -259,7 +260,7 @@ export default function PermissionMatrix({
                                         ? `${c.label} — 이 계정에는 지정할 수 없어요`
                                         : c.label
                                 }
-                                className={clickable && !dim ? 'hover:bg-muted' : ''}
+                                className={clickable && !dim ? 'hover:bg-muted/40' : ''}
                                 style={{ width: 44, height: 46, background: 'none', border: 'none', cursor: clickable && !dim ? 'pointer' : 'default', opacity: busy ? 0.4 : 1 }}
                               >
                                 <Check state={state} dim={dim} />

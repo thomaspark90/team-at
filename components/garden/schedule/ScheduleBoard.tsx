@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import SegmentControl from '@/components/nav/SegmentControl';
+import UnderlineTabs from '@/components/garden/checklist/UnderlineTabs';
+import Dock from '@/components/ui/Dock';
 import { addDays, fmtMd, kstToday } from '@/lib/teaching/kst';
 import { effectiveActual, fmtSegment, weekStartOf } from '@/lib/schedule/time';
 import { warningsByCell, weekWarnings } from '@/lib/schedule/warnings';
@@ -191,7 +193,7 @@ export default function ScheduleBoard() {
   return (
     <div className="space-y-12">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <SegmentControl ariaLabel="지점" items={STORES.map((s) => ({ id: s.id, label: s.short }))} value={store} onSelect={(id) => setStore(id as StoreId)} />
+        <UnderlineTabs ariaLabel="지점" items={STORES.map((s) => ({ id: s.id, label: s.short }))} value={store} onSelect={(id) => setStore(id as StoreId)} />
         <div className="flex items-center gap-3 text-body">
           <button type="button" aria-label="지난주" className="ta-btn" onClick={() => setWeekStart(addDays(weekStart, -7))}>‹</button>
           <span className="tabular">{fmtMd(weekStart)} ~ {fmtMd(addDays(weekStart, 6))}</span>
@@ -205,13 +207,12 @@ export default function ScheduleBoard() {
               <button type="button" className="ta-btn" onClick={() => copyPrev()}>지난주 복사</button>
               <TemplateMenu store={store} weekStart={weekStart} hasPlan={planShifts.some((s) => s.store === store)} onApplied={(n) => { setNotice(n); setView('plan'); load(); }} />
               {week && <PatternMenu store={store} weekStart={weekStart} staff={week.staff} presets={week.presets} onApplied={(n) => { setNotice(n); setView('plan'); load(); }} />}
-              {week?.published ? (
-                <>
-                  {week.unpublishedChanges > 0 && <button type="button" className="ta-btn-primary" onClick={() => publish(true)}>다시 배포</button>}
-                  <button type="button" className="ta-btn" onClick={() => publish(false)}>배포 취소</button>
-                </>
-              ) : (
-                <button type="button" className="ta-btn-primary" onClick={() => publish(true)}>배포</button>
+              {week?.published && <button type="button" className="ta-btn" onClick={() => publish(false)}>배포 취소</button>}
+              {/* 2026-12-12 디자인 시스템 v2(D7): 화면의 주 행동(배포 · 다시 배포)은 하단 고정 알약 */}
+              {week && (!week.published || week.unpublishedChanges > 0) && (
+                <Dock>
+                  <button type="button" className="ta-fab" onClick={() => publish(true)}>{week.published ? '다시 배포' : '배포'}</button>
+                </Dock>
               )}
             </div>
           </>
@@ -258,7 +259,7 @@ export default function ScheduleBoard() {
         {editor && week && <LeaveExpiryNotice staff={week.staff} today={kstToday()} />}
         {error && <p className="m-0 text-body ta-tone-bad">{error}</p>}
         {showWarnings && warnings.length > 0 && (
-          <ul className="m-0 list-none space-y-1 p-0 text-caption ta-tone-warn">
+          <ul className="m-0 list-none space-y-1 rounded-md bg-tone-warn/40 px-4 py-3 text-caption">
             {warnings.map((w, i) => <li key={i}>{warnLine(w)}</li>)}
           </ul>
         )}

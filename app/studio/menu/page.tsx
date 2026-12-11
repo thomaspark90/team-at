@@ -48,7 +48,7 @@ export default function StudioMenuPage() {
       >
         {/* 왼쪽: 입력 */}
         <div className="flex min-w-0 flex-col gap-10">
-          <div className="rounded-md bg-muted/40 p-6">
+          <div className="ta-panel">
             <p className="ta-label">Date</p>
             <input
               type="text"
@@ -60,15 +60,15 @@ export default function StudioMenuPage() {
             <p className="mt-2 text-caption text-muted-foreground">배지에 표시될 날짜</p>
           </div>
 
-          <div className="rounded-md bg-muted/40 p-6">
+          <div className="ta-panel">
             <p className="ta-label">Menu</p>
             <MenuEditor story={story} onChange={setStory} />
           </div>
         </div>
 
-        {/* 오른쪽: 미리보기 + 다운로드 */}
+        {/* 오른쪽: 미리보기 + 다운로드(2026-12-12 디자인 시스템 v2: 다운로드 = 화면의 주 행동 → 하단 고정 Dock) */}
         <div className="sticky top-6 flex min-w-0 flex-col gap-10">
-          <div className="min-w-0 rounded-md bg-muted/40 p-6">
+          <div className="ta-panel min-w-0">
             <p className="ta-label">Preview</p>
             <div ref={previewBoxRef} className="w-full">
               <div

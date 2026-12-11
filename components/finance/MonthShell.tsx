@@ -130,7 +130,7 @@ export default function MonthShell({
               <button
                 onClick={() => scrollStrip(-1)}
                 aria-label="이전 달들 보기"
-                className="shrink-0 self-stretch rounded-lg px-2 text-title leading-none text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                className="shrink-0 self-stretch rounded-full px-2 text-title leading-none text-muted-foreground hover:bg-muted/60 hover:text-foreground"
               >
                 ‹
               </button>
@@ -148,7 +148,7 @@ export default function MonthShell({
                       ref={selected ? selectedRef : undefined}
                       onClick={() => setYm(m)}
                       aria-pressed={selected}
-                      className={`relative min-w-[132px] shrink-0 rounded-xl px-3 py-1.5 text-center transition-colors ${
+                      className={`relative min-w-[132px] shrink-0 rounded-full px-3 py-1.5 text-center transition-colors ${
                         selected ? 'bg-foreground text-background' : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
                       }`}
                     >
@@ -168,7 +168,7 @@ export default function MonthShell({
               <button
                 onClick={() => scrollStrip(1)}
                 aria-label="다음 달들 보기"
-                className="shrink-0 self-stretch rounded-lg px-2 text-title leading-none text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                className="shrink-0 self-stretch rounded-full px-2 text-title leading-none text-muted-foreground hover:bg-muted/60 hover:text-foreground"
               >
                 ›
               </button>

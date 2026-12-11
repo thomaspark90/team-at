@@ -76,8 +76,8 @@ export default function ItemChips({
         disabled={full}
         onClick={() => onToggle(it.key)}
         title={full ? `최대 ${max}개까지 볼 수 있어요` : undefined}
-        className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-full border px-3 py-1 text-caption transition-colors ${
-          on ? 'border-foreground text-foreground' : 'border-border text-muted-foreground hover:text-foreground'
+        className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-full px-3 py-1 text-caption ring-1 ring-inset transition-colors ${
+          on ? 'ring-foreground text-foreground' : 'ring-foreground/15 text-muted-foreground hover:text-foreground'
         } ${strong ? 'font-medium' : ''} ${full ? 'cursor-not-allowed opacity-40' : ''}`}
       >
         <span
@@ -85,7 +85,7 @@ export default function ItemChips({
           style={{
             width: 10,
             height: 10,
-            borderRadius: 3,
+            borderRadius: 999,
             display: 'inline-block',
             background: on ? colorOf(it.key) : 'transparent',
             border: on ? 'none' : '1px solid hsl(var(--border))',

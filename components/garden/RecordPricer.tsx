@@ -32,10 +32,10 @@ const PRICE_COL_W = 76; // 판매가 후보 칸 너비(px)
 const FALLBACK_BAND = { lo: 4, hi: 5.5 }; // 참고표 행에 권장 칸이 하나도 없을 때
 const EPS = 1e-9;
 // 권장 배수 강조 — 하단 참고표의 초록 칸과 같은 색 (재료비 행 기준, 2026-10-30)
-const HIGHLIGHT = 'rgba(132, 204, 22, 0.16)';
-// 선택 칸 강조 — 연두(라임). 투명도를 높여 뒤 텍스트 가독 유지. 라이트/다크 공통 리터럴.
-const SELECT_BORDER = 'rgba(132, 204, 22, 0.55)';
-const SELECT_FILL = 'rgba(132, 204, 22, 0.14)';
+// 2026-12-12 v2: 원시 연두 → 파스텔 tone-ok, 고른 칸은 진한 선(고른 것 = foreground)
+const HIGHLIGHT = 'hsl(var(--tone-ok) / 0.55)';
+const SELECT_BORDER = 'hsl(var(--foreground))';
+const SELECT_FILL = 'hsl(var(--tone-ok) / 0.85)';
 
 // 발주 기록 1건의 책정 UI — 기록 요약 + 판매가 후보 표(재료비율) + 확정 버튼
 export default function RecordPricer({
@@ -130,7 +130,7 @@ export default function RecordPricer({
       )}
 
       {/* 판매가 후보 표 (가로 스와이프) — 500원 단위 판매가 · 재료비율(평균 도징 기준 · ICE · HOT). 배수 줄은 2026-11-03 폐지 */}
-      <div ref={scrollerRef} className="rounded-md border border-border" style={{ overflowX: 'auto', fontSize: 12, WebkitOverflowScrolling: 'touch', minWidth: 0 }}>
+      <div ref={scrollerRef} className="text-caption" style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', minWidth: 0 }}>
         <div
           style={{
             display: 'grid',
@@ -222,9 +222,8 @@ function Cell({
     textAlign: label ? 'left' : 'center',
     borderTop: `1px solid ${C.border}`,
     borderLeft: label ? 'none' : `1px solid ${C.border}`,
-    backgroundColor: label ? C.muted : hi ? HIGHLIGHT : C.card,
+    backgroundColor: hi ? HIGHLIGHT : 'hsl(var(--background))',
     color: muted ? C.mutedFg : label ? C.mutedFg : C.fg,
-    fontSize: label || muted ? 11 : 13,
     whiteSpace: 'nowrap',
     cursor: onClick ? 'pointer' : 'default',
   };
@@ -236,19 +235,19 @@ function Cell({
   }
   if (selected) {
     // 세 칸의 바깥 테두리만 강조(투명 연두) 2px → 한 박스처럼, 모서리 라운드 + 옅은 채움
-    const B = `2px solid ${SELECT_BORDER}`;
+    const B = `1px solid ${SELECT_BORDER}`;
     style.backgroundColor = SELECT_FILL;
     style.borderLeft = B;
     style.borderRight = B;
     if (pos === 'top') {
       style.borderTop = B;
-      style.borderTopLeftRadius = 7;
-      style.borderTopRightRadius = 7;
+      style.borderTopLeftRadius = 12;
+      style.borderTopRightRadius = 12;
     }
     if (pos === 'bottom') {
       style.borderBottom = B;
-      style.borderBottomLeftRadius = 7;
-      style.borderBottomRightRadius = 7;
+      style.borderBottomLeftRadius = 12;
+      style.borderBottomRightRadius = 12;
     }
   }
   // 배수 선택이 이 화면의 핵심 동작이라 키보드로도 고를 수 있게 한다 (마우스 전용 div 방지)

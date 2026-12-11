@@ -212,14 +212,14 @@ export default function RawTable({
           type="date"
           value={query.from ?? ''}
           onChange={(e) => setRange(e.target.value || null, query.to ?? null)}
-          className="h-8 rounded-md border border-border bg-background px-2 outline-none focus:border-foreground/40"
+          className="ta-input h-8 text-caption"
         />
         <span className="text-muted-foreground">~</span>
         <input
           type="date"
           value={query.to ?? ''}
           onChange={(e) => setRange(query.from ?? null, e.target.value || null)}
-          className="h-8 rounded-md border border-border bg-background px-2 outline-none focus:border-foreground/40"
+          className="ta-input h-8 text-caption"
         />
         {(query.from || query.to) && (
           <button
@@ -233,11 +233,11 @@ export default function RawTable({
           value={qDraft}
           onChange={(e) => setQDraft(e.target.value)}
           placeholder="전체 검색"
-          className="ml-2 h-8 w-48 rounded-md border border-border bg-background px-2.5 text-body outline-none focus:border-foreground/40"
+          className="ta-input ml-2 h-8 w-48"
         />
         {/* 출금만·입금만 토글 — 값이 있는 행만 남긴다(해당 열 1원 이상 구간) */}
         {outCol >= 0 && inCol >= 0 && (
-          <div className="inline-flex gap-1 rounded-md border border-border p-0.5">
+          <div className="ta-seg">
             {(
               [
                 { key: 'all', label: '전체' },
@@ -248,9 +248,7 @@ export default function RawTable({
               <button
                 key={m.key}
                 onClick={() => setFlowMode(m.key)}
-                className={`rounded-sm px-2 py-0.5 text-caption transition-colors ${
-                  flowMode === m.key ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
-                }`}
+                className={`ta-seg-item h-8 px-3 text-caption ${flowMode === m.key ? 'ta-seg-on' : ''}`}
               >
                 {m.label}
               </button>
@@ -275,13 +273,13 @@ export default function RawTable({
       ) : (
         // 재조회 중엔 표를 흐리게 — 정렬·필터 응답이 몇 초 걸릴 때 '클릭이 안 먹었다'는 오해를 막는다
         <div
-          className={`max-h-[70vh] overflow-auto rounded-md border border-border transition-opacity ${
+          className={`max-h-[70vh] overflow-auto transition-opacity ${
             loading ? 'pointer-events-none opacity-40' : ''
           }`}
           aria-busy={loading}
         >
           <table className="w-max min-w-full border-collapse text-caption">
-            <thead className="sticky top-0 z-10 bg-card">
+            <thead className="sticky top-0 z-10 bg-background">
               <tr className="border-b border-border text-left text-muted-foreground">
                 <th className="whitespace-nowrap px-2 py-1.5 font-normal">행</th>
                 <th className="whitespace-nowrap px-2 py-1.5 font-normal">
@@ -315,7 +313,7 @@ export default function RawTable({
                 <th className="whitespace-nowrap px-2 py-1.5 font-normal">가공 결과</th>
               </tr>
               {/* 컬럼별 필터 — 문자 열은 포함 검색, 숫자 열은 금액 구간(최소~최대) */}
-              <tr className="border-b border-border bg-card">
+              <tr className="border-b border-foreground">
                 <th />
                 <th />
                 {columns.map((_, i) => (
@@ -378,7 +376,7 @@ export default function RawTable({
               {rows.map((r, idx) => {
                 const cells = payloadCells(r.payload, columns);
                 return (
-                  <tr key={r.id} className="border-b border-border/50 last:border-0 hover:bg-muted/30">
+                  <tr key={r.id} className="border-t border-border hover:bg-muted/40">
                     {/* 행 = 표시 순번(정렬 기준 1부터) — 원본 파일의 행 위치가 아니라 지금 보이는 순서다 */}
                     <td className="whitespace-nowrap px-2 py-1 tabular-nums text-muted-foreground">{idx + 1}</td>
                     <td className="whitespace-nowrap px-2 py-1 tabular-nums text-muted-foreground">
@@ -406,8 +404,8 @@ export default function RawTable({
             </tbody>
             {/* 소계 — 필터·기간 적용된 전체 행 기준(서버 집계). 스크롤해도 바닥에 고정 */}
             {totals && (
-              <tfoot className="sticky bottom-0 z-10 bg-card">
-                <tr className="border-t-2 border-border text-caption font-medium">
+              <tfoot className="sticky bottom-0 z-10 bg-background">
+                <tr className="border-t border-foreground text-caption font-medium">
                   <td colSpan={2} className="whitespace-nowrap px-2 py-2 text-muted-foreground">
                     소계 · {totals.count.toLocaleString('ko-KR')}행
                   </td>

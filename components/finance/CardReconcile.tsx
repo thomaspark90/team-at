@@ -95,7 +95,7 @@ export default function CardReconcile({ brand = 'garden' }: { brand?: Brand }) {
   return (
     <div className="flex flex-col gap-10">
       {saved && (
-        <div className="rounded-md bg-muted/40 p-4">
+        <div className="rounded-md bg-tone-ok/45 px-4 py-3">
           <div className="mb-1 text-foreground">✓ 저장 완료{saved.linked ? ' · 정산 연결됨' : ' · 미연결(결제 대기)'}</div>
           <div className="text-body text-muted-foreground">
             {won(saved.saved).replace('₩', '')}건 저장 · 중복 {saved.duplicates}건 건너뜀 · 카테고리는 직접 지정해요(학습된 가맹점은 미리 선택돼요) ·{' '}
@@ -122,18 +122,18 @@ export default function CardReconcile({ brand = 'garden' }: { brand?: Brand }) {
           />
         </div>
         <div>
-          <button onClick={analyze} disabled={!file || loading} className="ta-btn-primary">
+          <button onClick={analyze} disabled={!file || loading} className="ta-btn">
             {loading ? '업로드 중…' : '업로드'}
           </button>
         </div>
-        {error && <div className="text-body ta-tone-bad">⚠️ {error}</div>}
+        {error && <div className="ta-error text-body">⚠️ {error}</div>}
       </div>
 
       {/* 정산(B안): 스트립 + 내역 미리보기 */}
       {preview && (
-        <div className="overflow-hidden rounded-md border border-border bg-background">
+        <div className="ta-panel">
           {/* 정산 스트립 */}
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-border bg-muted p-4">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3 pb-4">
             <div>
               <div className="text-caption uppercase tracking-[0.04em] text-muted-foreground">
                 카드 사용합계 · {fmtYm(preview.usageYm)} · 신규 {preview.fresh}건
@@ -162,12 +162,12 @@ export default function CardReconcile({ brand = 'garden' }: { brand?: Brand }) {
             <div>
               {cand ? (
                 Math.abs(diff) < 1 ? (
-                  <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2.5 py-1 text-caption font-medium ta-tone-ok">✅ 일치 · 차액 ₩0</span>
+                  <span className="ta-tone-ok text-caption">✅ 일치 · 차액 ₩0</span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2.5 py-1 text-caption font-medium text-foreground">⚠️ 차액 {won(Math.abs(diff))}</span>
+                  <span className="ta-tone-warn text-caption">⚠️ 차액 {won(Math.abs(diff))}</span>
                 )
               ) : (
-                <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2.5 py-1 text-caption font-medium text-muted-foreground">🕗 미연결(결제 대기)</span>
+                <span className="text-caption text-muted-foreground">🕗 미연결(결제 대기)</span>
               )}
             </div>
             <span className="flex-1" />
@@ -176,7 +176,7 @@ export default function CardReconcile({ brand = 'garden' }: { brand?: Brand }) {
             </button>
           </div>
 
-          <div className="border-b border-border px-4 py-[10px] text-body text-muted-foreground">
+          <div className="pb-4 text-body text-muted-foreground">
             연결하면 아래 <b>{preview.fresh}건</b>이 지출 자료 분류에 편입되고, 통장의 카드결제 1건은 <b>손익 제외 › 카드대금정산</b>으로 잠겨요.
             {preview.duplicates > 0 && <> (이미 저장된 {preview.duplicates}건 제외)</>}
           </div>
@@ -184,7 +184,7 @@ export default function CardReconcile({ brand = 'garden' }: { brand?: Brand }) {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[680px] border-collapse text-body">
               <thead>
-                <tr className="text-caption uppercase tracking-[0.04em] text-muted-foreground">
+                <tr className="border-b border-foreground text-caption uppercase tracking-[0.04em] text-muted-foreground">
                   <Th>일자</Th><Th>가맹점(내용)</Th><Th right>금액</Th><Th>정규화 키(학습용)</Th>
                 </tr>
               </thead>
@@ -194,10 +194,10 @@ export default function CardReconcile({ brand = 'garden' }: { brand?: Brand }) {
                     <Td mono>{t.txAt.slice(0, 10)}</Td>
                     <Td>
                       {t.memo}
-                      {t.isInstallment && <span className="ml-1.5 rounded-sm bg-accent px-1.5 py-0.5 text-caption font-medium text-muted-foreground">할부</span>}
+                      {t.isInstallment && <span className="ml-1.5 text-caption text-muted-foreground">할부</span>}
                     </Td>
                     <Td right mono>
-                      {t.amountIn > 0 ? <span className="ta-tone-ok">+{won(t.amountIn).replace('₩', '')} 환불</span> : `-${won(t.amountOut).replace('₩', '')}`}
+                      {t.amountIn > 0 ? <span>+{won(t.amountIn).replace('₩', '')} 환불</span> : `-${won(t.amountOut).replace('₩', '')}`}
                     </Td>
                     <Td mono muted>{t.normalizedKey}</Td>
                   </tr>
@@ -206,7 +206,7 @@ export default function CardReconcile({ brand = 'garden' }: { brand?: Brand }) {
             </table>
           </div>
           {preview.fresh > preview.sample.length && (
-            <div className="border-t border-border px-4 py-[10px] text-caption text-muted-foreground">
+            <div className="border-t border-border px-3 py-2.5 text-caption text-muted-foreground">
               … 외 {preview.fresh - preview.sample.length}건 (미리보기 최대 300건, 저장은 전체)
             </div>
           )}

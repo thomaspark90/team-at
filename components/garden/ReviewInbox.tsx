@@ -51,8 +51,7 @@ const TABS = [
   { key: 'all', label: '전체' },
 ];
 
-// 이슈 뱃지 색 — 경고성 정보라 에러(#c0392b)보다 낮은 온도의 앰버 계열
-const ISSUE_COLOR = '#b45309';
+// 이슈 뱃지 — 2026-12-12 디자인 시스템 v2(D5): 앰버 글자색 대신 버터 파스텔 칸(ta-tone-warn)
 
 // 승인 후 게시까지의 유예 시간 — 서버(queue·cancel)와 단일 상수를 공유한다
 const GRACE_MS = REVIEW_POST_GRACE_MS;
@@ -219,19 +218,22 @@ export default function ReviewInbox() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-4" style={{ marginBottom: 32 }}>
-        {TABS.map((t) => (
-          <button
-            key={t.key}
-            onClick={() => { setTab(t.key); setCat('all'); }}
-            className={`text-body transition-colors ${
-              tab === t.key ? 'font-medium text-foreground' : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
-        <span aria-hidden className="h-3 w-px bg-border" />
+      {/* 2026-12-12 디자인 시스템 v2(D4): 상태 탭은 밑줄, 매장 거르기는 알약 */}
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3" style={{ marginBottom: 32 }}>
+        <div className="ta-utabs" role="tablist" aria-label="리뷰 상태">
+          {TABS.map((t) => (
+            <button
+              key={t.key}
+              role="tab"
+              aria-selected={tab === t.key}
+              onClick={() => { setTab(t.key); setCat('all'); }}
+              className={`ta-utab ${tab === t.key ? 'ta-utab-on' : ''}`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <div className="ta-seg" aria-label="매장">
         {STORE_FILTERS.map((s) => {
           const count =
             s.key === 'all' ? reviews.length : reviews.filter((r) => r.store_key === s.key).length;
@@ -239,29 +241,27 @@ export default function ReviewInbox() {
             <button
               key={s.key}
               onClick={() => setStore(s.key)}
-              className={`text-body transition-colors ${
-                store === s.key ? 'font-medium text-foreground' : 'text-muted-foreground hover:text-foreground'
-              }`}
+              className={`ta-seg-item ${store === s.key ? 'ta-seg-on' : ''}`}
             >
-              {s.label} {count > 0 && <span className="text-caption text-muted-foreground">{count}</span>}
+              {s.label}&nbsp;{count > 0 && <span className="text-caption text-muted-foreground">{count}</span>}
             </button>
           );
         })}
+        </div>
       </div>
 
       {error && <p className="ta-error text-body" style={{ marginBottom: 24 }}>{error}</p>}
 
       {/* 이슈 탭 — 아직 분류되지 않은 과거 리뷰가 있으면 백필 실행을 안내 */}
       {tab === 'issues' && !loading && unclassified > 0 && (
-        <div className="flex flex-wrap items-center gap-3 rounded-lg bg-muted/40 text-body" style={{ padding: '10px 12px', marginBottom: 24 }}>
-          <span className="text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-3 rounded-md bg-tone-warn/40 px-4 py-3 text-body" style={{ marginBottom: 24 }}>
+          <span>
             분류가 필요한 리뷰가 {unclassified}건 있습니다(미분류·카테고리 보완 포함). 실행하면 이슈 리뷰가 이 탭에 모입니다.
           </span>
           <button
             onClick={runClassify}
             disabled={classifying}
-            className="rounded-md bg-foreground text-background text-body disabled:opacity-40"
-            style={{ padding: '4px 12px' }}
+            className="ta-btn"
           >
             {classifying ? `분류 중… (남은 ${unclassified}건)` : '분류 실행'}
           </button>
@@ -270,7 +270,7 @@ export default function ReviewInbox() {
 
       {/* 이슈 탭 카테고리 필터 — 로드된 이슈 리뷰 기준 건수 표시 */}
       {tab === 'issues' && !loading && byStore.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2" style={{ marginBottom: 24 }}>
+        <div className="ta-seg" style={{ marginBottom: 24 }} aria-label="이슈 카테고리">
           {['all', ...ISSUE_CATEGORIES].map((c) => {
             const count = c === 'all' ? byStore.length : byStore.filter((r) => r.issue_categories?.includes(c)).length;
             if (c !== 'all' && count === 0) return null;
@@ -278,10 +278,7 @@ export default function ReviewInbox() {
               <button
                 key={c}
                 onClick={() => setCat(c)}
-                className={`rounded-full border text-caption transition-colors ${
-                  cat === c ? 'border-foreground font-medium text-foreground' : 'border-border text-muted-foreground hover:text-foreground'
-                }`}
-                style={{ padding: '3px 10px' }}
+                className={`ta-seg-item ${cat === c ? 'ta-seg-on' : ''}`}
               >
                 {c === 'all' ? '전체' : c} {count}
               </button>
@@ -297,13 +294,13 @@ export default function ReviewInbox() {
         </p>
       )}
 
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-8">
         {shown.map((r) => {
           const pending = ['new', 'drafted'].includes(r.status);
           const approved = r.status === 'approved';
           const hasVariants = !!r.draft_variants?.length;
           return (
-            <article key={r.id} className="rounded-lg bg-muted/40" style={{ padding: 16 }}>
+            <article key={r.id} className="border-t border-border pt-6">
               <div className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground" style={{ marginBottom: 8 }}>
                 <span className="font-medium text-foreground">{STORE_LABEL[r.store_key] ?? r.store_key}</span>
                 <span>{fmtDate(r.reviewed_at)}</span>
@@ -316,11 +313,8 @@ export default function ReviewInbox() {
 
               {/* 이슈 리뷰 표시 — 어느 탭에서든 뱃지·카테고리·지적 요약을 보여주고, 수동 정정을 허용한다 */}
               {r.issue && (
-                <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body" style={{ color: ISSUE_COLOR, margin: '0 0 6px' }}>
-                  <span
-                    className="rounded-sm font-medium"
-                    style={{ border: `1px solid ${ISSUE_COLOR}55`, padding: '1px 6px' }}
-                  >
+                <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body" style={{ margin: '0 0 6px' }}>
+                  <span className="ta-tone-warn font-medium">
                     이슈{r.issue_source === 'manual' ? ' · 수동' : ''}
                   </span>
                   {!!r.issue_categories?.length && (
@@ -369,8 +363,8 @@ export default function ReviewInbox() {
                       return (
                         <div
                           key={v.tone}
-                          className={`flex items-start gap-3 rounded-lg border bg-muted/20 transition-colors ${
-                            selected ? 'border-foreground' : 'border-border'
+                          className={`flex items-start gap-3 rounded-md ring-1 ring-inset transition-colors ${
+                            selected ? 'ring-foreground' : 'ring-foreground/15'
                           }`}
                           style={{ padding: '10px 12px' }}
                         >
@@ -415,8 +409,7 @@ export default function ReviewInbox() {
                     <button
                       onClick={() => act(r, 'approve')}
                       disabled={busy === r.id || !sel[r.id] || !(texts[r.id]?.[sel[r.id]!] ?? '').trim()}
-                      className="rounded-md bg-foreground text-background text-body disabled:opacity-40"
-                      style={{ padding: '6px 14px' }}
+                      className="ta-btn-primary"
                     >
                       확정
                     </button>
@@ -450,15 +443,14 @@ export default function ReviewInbox() {
                     onChange={(e) => setSingle((d) => ({ ...d, [r.id]: e.target.value }))}
                     rows={3}
                     placeholder="답글 초안"
-                    className="w-full rounded-md border border-border bg-background text-body"
-                    style={{ padding: 10, resize: 'vertical' }}
+                    className="ta-input w-full text-body"
+                    style={{ resize: 'vertical' }}
                   />
                   <div className="flex flex-wrap items-center gap-3" style={{ marginTop: 8 }}>
                     <button
                       onClick={() => act(r, 'approve')}
                       disabled={busy === r.id || !(single[r.id] ?? '').trim()}
-                      className="rounded-md bg-foreground text-background text-body disabled:opacity-40"
-                      style={{ padding: '6px 14px' }}
+                      className="ta-btn-primary"
                     >
                       확정
                     </button>
@@ -491,21 +483,21 @@ export default function ReviewInbox() {
                         return (
                           <div
                             key={v.tone}
-                            className={`flex items-start gap-3 rounded-lg ${
+                            className={`flex items-start gap-3 rounded-md ${
                               isSel
-                                ? 'bg-foreground text-background'
-                                : 'border border-border opacity-40'
+                                ? 'bg-tone-ok/50 text-foreground'
+                                : 'opacity-40 ring-1 ring-inset ring-foreground/15'
                             }`}
                             style={{ padding: '10px 12px' }}
                           >
                             <span
                               className={`flex shrink-0 items-center justify-center rounded-full border ${
-                                isSel ? 'border-background' : 'border-border'
+                                isSel ? 'border-foreground' : 'border-border'
                               }`}
                               style={{ width: 18, height: 18, marginTop: 3 }}
                             >
                               {isSel && (
-                                <span className="rounded-full bg-background" style={{ width: 10, height: 10 }} />
+                                <span className="rounded-full bg-foreground" style={{ width: 10, height: 10 }} />
                               )}
                             </span>
                             <div className="flex-1">
@@ -520,7 +512,7 @@ export default function ReviewInbox() {
                     </div>
                   ) : (
                     r.reply_text && (
-                      <p className="text-body rounded-md bg-foreground text-background whitespace-pre-wrap" style={{ padding: 10, margin: '0 0 8px' }}>
+                      <p className="text-body rounded-md bg-tone-ok/50 whitespace-pre-wrap" style={{ padding: '10px 14px', margin: '0 0 8px' }}>
                         {r.reply_text}
                       </p>
                     )
@@ -529,8 +521,7 @@ export default function ReviewInbox() {
                     <button
                       onClick={() => act(r, 'cancel')}
                       disabled={busy === r.id}
-                      className="rounded-md border border-border text-body text-muted-foreground hover:text-foreground disabled:opacity-40"
-                      style={{ padding: '6px 14px' }}
+                      className="ta-btn"
                     >
                       취소
                     </button>
@@ -544,7 +535,7 @@ export default function ReviewInbox() {
 
               {/* 종료 상태 — 게시 완료 등은 확정 답글만 표시 */}
               {!pending && !approved && r.reply_text && (
-                <p className="text-body rounded-md bg-muted/40 whitespace-pre-wrap" style={{ padding: 10, margin: 0 }}>
+                <p className="text-body whitespace-pre-wrap border-l border-foreground" style={{ padding: '2px 0 2px 14px', margin: 0 }}>
                   {r.reply_text}
                 </p>
               )}

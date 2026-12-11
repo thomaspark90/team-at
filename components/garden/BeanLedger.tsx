@@ -45,7 +45,7 @@ export default function BeanLedger({
       {/* 원두 발주 — 수령 창·발주 미리보기 창과 같은 가운데 창. 바깥을 눌러도 닫히지 않는다(입력 내용 보호) */}
       {open && canOrder && (
         <div role="dialog" aria-modal="true" aria-label="원두 발주" className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-0 sm:items-center sm:p-4">
-          <div className="ta-card bg-background max-h-[92vh] w-full overflow-y-auto rounded-t-2xl sm:max-w-[640px] sm:rounded-md">
+          <div className="ta-card max-h-[92vh] w-full overflow-y-auto rounded-b-none sm:rounded-sheet sm:max-w-[640px]">
             <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, marginBottom: 28 }}>
               <h2 className="text-title text-foreground" style={{ margin: 0 }}>
                 원두 발주

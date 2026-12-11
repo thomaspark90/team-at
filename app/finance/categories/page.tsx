@@ -42,18 +42,18 @@ export default async function CategoriesPage({
         <CloseLink href={searchParams.from?.startsWith('/finance/') ? searchParams.from : '/finance/classify'} label="재무로 돌아가기" />
       }
     >
-      <div className="flex flex-col gap-10">
-        <section>
+      <div className="flex flex-col gap-12">
+        <section className="ta-panel">
           <h2 className="mb-2 text-title tracking-[-0.3px] text-foreground">브랜드별 사용 은행</h2>
           <BrandBankSettings initial={(bankRows as BrandBankRow[]) ?? []} />
         </section>
 
-        <section>
+        <section className="ta-panel">
           <h2 className="mb-2 text-title tracking-[-0.3px] text-foreground">계정과목</h2>
           <CategoryManager initial={(data as ManagedCat[]) ?? []} />
         </section>
 
-        <section>
+        <section className="ta-panel">
           <h2 className="mb-2 text-title tracking-[-0.3px] text-foreground">학습된 분류 규칙</h2>
           <RulesManager
             catNames={Object.fromEntries(((data as ManagedCat[]) ?? []).map((c) => [c.id, c.name]))}

@@ -15,12 +15,13 @@ export default function MatrixCheck({ state, dim = false }: { state: MatrixCellS
         justifyContent: 'center',
         width: 18,
         height: 18,
-        borderRadius: 5,
+        // 2026-12-12 디자인 시스템 v2(D5): 켜짐 = 민트 파스텔 원 + 검은 ✓, 꺼짐 = 가는 테두리 빈 원
+        borderRadius: 999,
         fontSize: 12,
         lineHeight: 1,
-        border: on ? 'none' : '1.5px solid hsl(var(--muted-foreground) / 0.45)',
-        background: on ? 'hsl(var(--foreground))' : 'transparent',
-        color: 'hsl(var(--background))',
+        border: on ? 'none' : '1px solid hsl(var(--foreground) / 0.25)',
+        background: on ? 'hsl(var(--tone-ok))' : 'transparent',
+        color: 'hsl(var(--foreground))',
         opacity: state === 'locked' ? 0.35 : dim ? 0.3 : 1,
       }}
     >

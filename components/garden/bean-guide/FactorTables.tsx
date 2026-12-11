@@ -5,7 +5,7 @@ import { MoreDetails } from './MoreDetails';
 // 각 목록에서 먼저 보여줄 개수. 데이터 순서가 곧 우선순위다.
 const SHOWN = 4;
 
-const th = 'px-3 py-1.5 text-left text-caption font-normal text-muted-foreground first:pl-0';
+const th = 'px-3 py-1.5 text-left text-caption font-normal text-muted-foreground first:pl-0 border-b border-foreground';
 const td = 'border-t border-border px-3 py-1.5 align-top text-body first:pl-0';
 
 export function AltitudeChain() {

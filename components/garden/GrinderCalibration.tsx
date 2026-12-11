@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Chevron from '@/components/garden/checklist/Chevron';
 import type { StoreId } from '@/lib/types';
 import { STORES } from '@/lib/types';
 import type { GrinderProfiles } from '@/lib/grinder-calibration';
@@ -79,7 +80,7 @@ export default function GrinderCalibration({
         style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, marginBottom: open ? 12 : 0 }}
       >
         <span className="text-foreground">그라인더 캘리브레이션 <span className="text-muted-foreground">EK43 지점 연동</span></span>
-        <span className={`fc-txt ${open ? 'on' : ''}`}>{open ? '접기' : '열기 ›'}</span>
+        <Chevron open={open} className="text-muted-foreground" />
       </button>
 
       {open && (
@@ -89,7 +90,7 @@ export default function GrinderCalibration({
               언스페셜티 컴퍼스
             </a>
             에서 각 지점 EK43을 측정해 다이얼별 <span className="tabular">평균 입자(µm)</span>를 지점마다{' '}
-            <strong>2개 이상</strong> 등록하세요. 측정 원본(분포도 캡처)은{' '}
+            <strong className="font-medium">2개 이상</strong> 등록하세요. 측정 원본(분포도 캡처)은{' '}
             <a href="/garden/calibration" className="underline hover:text-foreground">분쇄도 측정</a>
             에 올려두면 산식 고도화에 쓰입니다. 두 지점 모두 채워지면 레시피 분쇄도에 같은 메쉬가 되는 상대
             지점 다이얼이 자동 표시됩니다. (측정은 같은 원두로, 굵기 구간을 벌려서 — 예: 6.0과 8.0)
@@ -148,14 +149,13 @@ export default function GrinderCalibration({
                   ))}
 
                   <div style={{ display: 'flex', gap: 8 }}>
-                    <button onClick={() => addRow(s.id)} className="ta-btn" style={{ height: 30, paddingLeft: 12, paddingRight: 12, fontSize: 12 }}>
+                    <button onClick={() => addRow(s.id)} className="ta-btn">
                       + 측정점
                     </button>
                     <button
                       onClick={() => save(s.id)}
                       disabled={saving !== null}
-                      className="ta-btn-primary"
-                      style={{ height: 30, paddingLeft: 12, paddingRight: 12, fontSize: 12 }}
+                      className="ta-btn"
                     >
                       {saving === s.id ? '저장 중…' : '저장'}
                     </button>
@@ -175,9 +175,9 @@ export default function GrinderCalibration({
           {ready ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <span className="text-caption text-muted-foreground">다이얼 대응 미리보기 (양재천 → 판교, 같은 메쉬 기준)</span>
-              <div className="rounded-md border border-border" style={{ display: 'grid', gridTemplateColumns: `repeat(${SAMPLE_DIALS.length}, 1fr)`, textAlign: 'center' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: `repeat(${SAMPLE_DIALS.length}, 1fr)`, textAlign: 'center' }}>
                 {SAMPLE_DIALS.map((d) => (
-                  <div key={`y${d}`} className="tabular text-body text-muted-foreground" style={{ padding: '6px 4px', borderBottom: '1px solid hsl(var(--border))' }}>
+                  <div key={`y${d}`} className="tabular text-body text-muted-foreground" style={{ padding: '6px 4px', borderBottom: '1px solid hsl(var(--foreground))' }}>
                     {d.toFixed(1)}
                   </div>
                 ))}

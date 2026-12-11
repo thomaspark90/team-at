@@ -84,7 +84,7 @@ export default function ClosePnlSummary({ rows, unitId }: { rows: PnlSummaryRow[
       </p>
       {/* xl 이상(표가 다 들어가는 폭)에선 overflow를 풀어 ⓘ·미분해 팝오버가 잘리지 않게 —
           overflow-x-auto 컨테이너는 overflow-y도 auto가 돼 하단 행 팝오버가 안에서 잘린다 */}
-      <div className="overflow-x-auto rounded-md border border-border xl:overflow-visible">
+      <div className="overflow-x-auto xl:overflow-visible">
         <table className="w-full min-w-[1280px] border-collapse text-body">
           <thead>
             {/* 그룹 헤더 — 매출 축과 지출 축이 시각적으로 섞여 보인다는 지적(2026-08-21 대표)에
@@ -102,7 +102,7 @@ export default function ClosePnlSummary({ rows, unitId }: { rows: PnlSummaryRow[
                 통장 (손익 밖)
               </th>
             </tr>
-            <tr className="border-b border-border text-muted-foreground">
+            <tr className="border-b border-foreground text-caption text-muted-foreground">
               <th className="whitespace-nowrap px-3 py-2 text-left font-normal">월</th>
               <th className="whitespace-nowrap border-l-2 border-l-border px-3 py-2 text-right font-normal">
                 <Link href={grainLink('revenue')} className="hover:text-foreground">POS 매출</Link>
@@ -152,7 +152,7 @@ export default function ClosePnlSummary({ rows, unitId }: { rows: PnlSummaryRow[
                   className="relative inline-block text-left font-normal"
                   summaryClassName="cursor-pointer list-none whitespace-nowrap hover:text-foreground [&::-webkit-details-marker]:hidden"
                   summary="은행 잔고 ⓘ"
-                  panelClassName="absolute right-0 z-10 mt-1 w-[360px] whitespace-normal rounded-md border border-border bg-background p-3 text-caption font-normal leading-relaxed shadow-md"
+                  panelClassName="absolute right-0 z-10 mt-1 w-[360px] whitespace-normal rounded-md bg-popover p-3 text-caption font-normal leading-relaxed shadow-float"
                 >
                     <div className="mb-1.5 font-medium text-foreground">은행 잔고와 손익이 다른 이유</div>
                     <p className="m-0 mb-2 text-muted-foreground">
@@ -256,7 +256,7 @@ export default function ClosePnlSummary({ rows, unitId }: { rows: PnlSummaryRow[
                       <Popover
                         summaryClassName="cursor-pointer list-none underline decoration-dotted underline-offset-2 transition-colors hover:text-foreground [&::-webkit-details-marker]:hidden"
                         summary={won(r.pendingExpense)}
-                        panelClassName="absolute right-0 z-10 mt-1 w-[300px] rounded-md border border-border bg-background p-3 text-left shadow-md"
+                        panelClassName="absolute right-0 z-10 mt-1 w-[300px] rounded-md bg-popover p-3 text-left shadow-float"
                       >
                           <div className="mb-2 text-caption font-medium text-foreground">{r.ym} 미분해·미분류 구성</div>
                           <dl className="m-0 space-y-1.5 text-caption">
@@ -333,27 +333,28 @@ export default function ClosePnlSummary({ rows, unitId }: { rows: PnlSummaryRow[
                     )}
                   </td>
                   <td
-                    className={`whitespace-nowrap border-l-2 border-l-border px-3 py-1.5 text-right font-medium tabular-nums ${
-                      profit < 0 ? 'ta-tone-bad' : ''
-                    }`}
+                    className={`whitespace-nowrap border-l-2 border-l-border px-3 py-1.5 text-right font-medium tabular-nums`}
                     title={noPos ? 'POS 매출 미업로드 — 통장 실입금 − 지출로 임시 계산한 값이에요' : undefined}
                   >
                     {/* 누르면 아래에 그 달 관리손익 요약(부가세·수수료 제외) 드릴다운.
-                        순익(양수)은 초록 배경 + 흰 글자 배지로 강조(2026-08-23 대표 지시) — 적자는 기존 빨간 글자 유지. */}
+                        순익(양수)은 초록 배경 + 흰 글자 배지로 강조(2026-08-23 대표 지시) — 적자는 기존 빨간 글자 유지.
+                        2026-12-12 디자인 시스템 v2(D5 파스텔): 흑자 = 민트 알약, 적자 = 복숭아 알약, 글자는 검정. */}
                     <button
                       type="button"
                       onClick={() => toggle(r.ym)}
                       className={`cursor-pointer tabular-nums underline decoration-dotted underline-offset-2 transition-colors ${
                         profit > 0
-                          ? 'rounded-[10px] bg-positive px-2 py-0.5 text-white decoration-white/60 hover:opacity-90'
-                          : 'hover:opacity-70'
+                          ? 'rounded-full bg-tone-ok px-2 py-0.5 text-foreground decoration-foreground/40 hover:opacity-90'
+                          : profit < 0
+                            ? 'rounded-full bg-tone-bad px-2 py-0.5 text-foreground decoration-foreground/40 hover:opacity-90'
+                            : 'hover:opacity-70'
                       }`}
                       title="누르면 이 달 관리손익 요약(부가세·수수료 제외)이 펼쳐져요"
                       aria-expanded={expanded.has(r.ym)}
                     >
-                      <span className={`mr-1 text-caption ${profit > 0 ? 'text-white/70' : 'text-muted-foreground'}`}>{expanded.has(r.ym) ? '▾' : '▸'}</span>
+                      <span className={`mr-1 text-caption ${profit !== 0 ? 'text-foreground/60' : 'text-muted-foreground'}`}>{expanded.has(r.ym) ? '▾' : '▸'}</span>
                       {profit < 0 ? `−${won(-profit)}` : won(profit)}
-                      {noPos && <span className={`ml-0.5 ${profit > 0 ? 'text-white/70' : 'text-muted-foreground'}`}>†</span>}
+                      {noPos && <span className={`ml-0.5 ${profit !== 0 ? 'text-foreground/60' : 'text-muted-foreground'}`}>†</span>}
                     </button>
                     {/* 이익률 병기 — 지출 구성 %들과 합이 100%로 닫힌다(2026-08-21 대표 요청).
                         지출% 합 = 지출÷매출, 이익률 = 손익÷매출 이라 둘을 더하면 항상 100%. */}
@@ -379,7 +380,7 @@ export default function ClosePnlSummary({ rows, unitId }: { rows: PnlSummaryRow[
                       const delta = balanceDelta(r);
                       return delta == null ? null : (
                         <div
-                          className={`text-caption ${delta >= 0 ? 'ta-tone-ok' : 'ta-tone-bad'}`}
+                          className="text-caption text-muted-foreground"
                           title="전월 말 잔고 대비 증감 — 회수 시차·손익 밖 입출금 때문에 손익과는 달라요(잔고 ⓘ 참고)"
                         >
                           전월대비 {delta >= 0 ? '+' : '−'}{Math.abs(delta).toLocaleString()}

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 // − / + 스테퍼 — 필터커피 설정 창을 태블릿 '바로 수정' 탭(RecipeQuickEdit)과 같은 조작으로 맞춘다 (2026-11-18 대표 지시).
 // 그리기만 한다. 값 계산은 stepValue, 범위는 lib/garden/recipe-quick-edit.ts 의 QUICK_FIELDS 를 같이 쓴다.
 
-const btnCls = 'rounded-md bg-background text-title shadow-soft-sm active:shadow-inset disabled:opacity-30 disabled:shadow-none';
+const btnCls = 'rounded-full bg-background text-title ring-1 ring-inset ring-foreground/15 transition-colors active:bg-foreground/5 disabled:opacity-30';
 const btnStyle: React.CSSProperties = { width: 40, height: 40, border: 'none', cursor: 'pointer', fontFamily: 'inherit', lineHeight: 1, flexShrink: 0 };
 
 /** 한 걸음 옮긴 값. 비어 있으면 fallback 부터. 범위 밖 구 기록 값은 그 값까지는 허용한다 */

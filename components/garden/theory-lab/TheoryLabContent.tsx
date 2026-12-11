@@ -52,7 +52,7 @@ export default function TheoryLabContent() {
 
       <div className="space-y-16 pb-10 sm:space-y-24 sm:pb-20">
         {/* ── 기존 섹션 1~4 (/garden/theory 와 동일) ── */}
-        <section>
+        <section className="ta-panel">
           <Heading>배전도별 추출 양상</Heading>
           <Lead>측정값이 아닌 모식도라 눈금이 없습니다. 항목별 근거는 아래 표에 있습니다.</Lead>
           <RoastFlavorCharts />
@@ -61,7 +61,7 @@ export default function TheoryLabContent() {
           </Note>
         </section>
 
-        <section>
+        <section className="ta-panel">
           <Heading>측정된 추출 양상</Heading>
           <div className="grid gap-x-8 gap-y-6 md:grid-cols-2">
             <figure className="m-0 min-w-0">
@@ -83,7 +83,7 @@ export default function TheoryLabContent() {
           </div>
         </section>
 
-        <section>
+        <section className="ta-panel">
           <Heading>비율별 수율 및 TDS</Heading>
           <Lead>
             1:1에서 1:3 잔 고형물의 약 70%가 나옵니다.
@@ -93,13 +93,13 @@ export default function TheoryLabContent() {
           <Note>수율은 원두에서 녹아 나온 비율, TDS(총용존고형물)는 음료에 녹아 있는 고형물의 비율, 회수는 1:3 잔 대비 비율입니다. 원두 1종의 측정값이므로 목표치로 쓰지 마세요.<TheoryCite ids={['schmieder']} /></Note>
         </section>
 
-        <section>
+        <section className="ta-panel">
           <Heading>요소별 추출 과정 및 요약</Heading>
           <AttributeTable />
         </section>
 
         {/* ── 신규 섹션 ── */}
-        <section>
+        <section className="ta-panel">
           <Heading tag="new">분쇄·온도는 곡선의 위치만 옮긴다</Heading>
           <Lead>
             같은 논문에서 분쇄와 온도만 바꿔 다시 적합한 농도 곡선입니다. 세 선이 거의 겹칩니다.<TheoryCite ids={['schmieder']} /> 곡선의 모양을 바꾼 변수는 유량뿐이었습니다.
@@ -121,7 +121,7 @@ export default function TheoryLabContent() {
           </Note>
         </section>
 
-        <section>
+        <section className="ta-panel">
           <Heading tag="new">분쇄 설정 → 샷 시간과 수율</Heading>
           <Lead>
             곱게 갈수록 시간은 직선으로 늘지만, 수율은 오르다 꺾이고 샷 간 편차가 약 3배 커집니다.<LabCite ids={['cameron']} />
@@ -137,11 +137,11 @@ export default function TheoryLabContent() {
             </figure>
           </div>
           <Note>
-            EK43 커피 버 · 20 g → 40 g · 92 °C · <b>6 bar</b> · 5반복 · 논문 그림에서 읽은 값(±1 s, ±0.1 %p). 9 bar에서는 고운 쪽이 막혀 압력을 낮춤. 설정 숫자는 그 그라인더에서만 유효. Decent 유량 제어·Hedrick 8단계 스윕에서는 고운 쪽 하락이 약하거나 없었음 — 봉우리는 법칙이 아니라 퍽 준비·압력·그라인더에 따라 움직이는 조건부 현상.<LabCite ids={['cameron', 'ribes', 'mckeon']} />
+            EK43 커피 버 · 20 g → 40 g · 92 °C · <b className="font-medium">6 bar</b> · 5반복 · 논문 그림에서 읽은 값(±1 s, ±0.1 %p). 9 bar에서는 고운 쪽이 막혀 압력을 낮춤. 설정 숫자는 그 그라인더에서만 유효. Decent 유량 제어·Hedrick 8단계 스윕에서는 고운 쪽 하락이 약하거나 없었음 — 봉우리는 법칙이 아니라 퍽 준비·압력·그라인더에 따라 움직이는 조건부 현상.<LabCite ids={['cameron', 'ribes', 'mckeon']} />
           </Note>
         </section>
 
-        <section>
+        <section className="ta-panel">
           <Heading tag="new">분쇄 3단계 → 산미와 떫은맛</Heading>
           <Lead>
             훈련 패널이 유의하게 구분한 것은 산미와 떫은맛 둘뿐입니다. 쓴맛·단맛·바디는 같은 방향이었지만 유의하지 않았습니다.<LabCite ids={['khu']} />
@@ -162,10 +162,10 @@ export default function TheoryLabContent() {
           </Note>
         </section>
 
-        <section>
+        <section className="ta-panel">
           <Heading tag="drip">수율–농도 맛 방향 지도</Heading>
           <Lead>
-            훈련 패널이 농도(TDS)와 수율을 독립적으로 바꿔 그린 지도입니다.<LabCite ids={['batali']} /> 산미·쓴맛·떫은맛을 더 크게 움직인 축은 수율이 아니라 <b>농도</b>였습니다. 에스프레소로 같은 실험을 한 연구는 없습니다.
+            훈련 패널이 농도(TDS)와 수율을 독립적으로 바꿔 그린 지도입니다.<LabCite ids={['batali']} /> 산미·쓴맛·떫은맛을 더 크게 움직인 축은 수율이 아니라 <b className="font-medium">농도</b>였습니다. 에스프레소로 같은 실험을 한 연구는 없습니다.
           </Lead>
           <div className="grid gap-x-8 gap-y-6 md:grid-cols-[3fr_2fr] md:items-start">
             <figure className="m-0 min-w-0">
@@ -184,7 +184,7 @@ export default function TheoryLabContent() {
           </Note>
         </section>
 
-        <section>
+        <section className="ta-panel">
           <Heading tag="new">온도 → 수율</Heading>
           <Lead>매장에서 굴절계로 잰 세 자료입니다. 기울기는 대략 °C당 0.1 %p. 기기와 원두가 달라 한 선으로 잇지 않았습니다.</Lead>
           <TemperatureCharts />
@@ -193,18 +193,18 @@ export default function TheoryLabContent() {
           </Note>
         </section>
 
-        <section>
+        <section className="ta-panel">
           <Heading tag="new">현장 조정 규칙 — 전제 조건과 근거</Heading>
           <Lead>
-            조정 순서: <b>비율 → 분쇄 → 도징(±0.5 g) → 온도(실측 가능할 때만)</b>. 규칙 충돌의 대부분은 "한 번에 한 변수만" 바꾸는 어법과, 도징을 바꾼 뒤 분쇄·시간을 다시 잡는 챔피언 어법의 차이에서 나옵니다.
+            조정 순서: <b className="font-medium">비율 → 분쇄 → 도징(±0.5 g) → 온도(실측 가능할 때만)</b>. 규칙 충돌의 대부분은 "한 번에 한 변수만" 바꾸는 어법과, 도징을 바꾼 뒤 분쇄·시간을 다시 잡는 챔피언 어법의 차이에서 나옵니다.
           </Lead>
           <RulesTable />
-          <div className="ta-prose mt-4 rounded-[10px] bg-accent px-4 py-3 text-body">
+          <div className="ta-prose mt-4 border-l border-foreground py-1 pl-4 text-body">
             압력계 판별식(Hedrick): 압력이 낮고 샷이 빠르면서 시다 → 곱게. 압력이 이미 꽉 차고 느린데 시다 → 굵게 또는 비율을 늘린다.<LabCite ids={['hedrick']} />
           </div>
         </section>
 
-        <details id="theory-sources" className="group">
+        <details id="theory-sources" className="ta-panel group">
           <summary className="flex w-fit cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
             <h2 className="m-0 text-title">출처</h2>
             <span className="text-caption text-muted-foreground">{THEORY_SOURCES.length + LAB_SOURCES.length}건</span>

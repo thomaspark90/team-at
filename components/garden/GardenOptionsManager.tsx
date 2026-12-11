@@ -241,8 +241,7 @@ function RoasteryList({
         <button
           onClick={add}
           disabled={busy || input.trim() === ''}
-          className="ta-btn-primary"
-          style={{ height: 36, paddingLeft: 14, paddingRight: 14 }}
+          className="ta-btn"
         >
           추가
         </button>
@@ -253,7 +252,7 @@ function RoasteryList({
         </p>
       ) : (
         // 항목 박스의 보더 제거 — 카톡방 인풋이 자체 보더를 가져 3겹이 됐었다. 가는 구분선 행으로 (2026-08-08)
-        <div className="divide-y divide-border/60">
+        <div className="divide-y divide-border">
           {items.map((v) => (
             <div
               key={v}
@@ -383,15 +382,15 @@ function RoomInput({
         <button
           onClick={commit}
           disabled={busy || saving || !dirty}
-          className="ta-btn-primary"
-          style={{ height: 28, paddingLeft: 10, paddingRight: 10, fontSize: 12, flexShrink: 0, opacity: dirty ? 1 : 0.4 }}
+          className="ta-btn"
+          style={{ height: 32, paddingLeft: 12, paddingRight: 12, fontSize: 12, flexShrink: 0, opacity: dirty ? 1 : 0.4 }}
         >
           {saving ? '저장 중…' : '저장'}
         </button>
       </label>
       {!dirty && sharedWith.length > 0 && (
-        <p className="text-caption" style={{ margin: 0, marginLeft: 78, color: 'hsl(38 92% 40%)' }}>
-          ⚠ {sharedWith.join(', ')}와 같은 카톡방을 쓰고 있어요 — 복붙 실수가 아니라면 무시해도 됩니다.
+        <p className="text-caption" style={{ margin: 0, marginLeft: 78 }}>
+          <span className="ta-tone-warn">⚠ {sharedWith.join(', ')}와 같은 카톡방을 쓰고 있어요</span> — 복붙 실수가 아니라면 무시해도 됩니다.
         </p>
       )}
     </div>

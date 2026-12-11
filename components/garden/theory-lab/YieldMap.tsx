@@ -66,7 +66,7 @@ export function YieldMap() {
   );
 }
 
-const th = 'px-3 py-1.5 text-left text-caption font-normal tracking-[0.04em] text-muted-foreground';
+const th = 'px-3 py-1.5 text-left text-caption font-normal tracking-[0.04em] text-muted-foreground border-b border-foreground';
 const td = 'border-t border-border px-3 py-1.5 align-top text-body';
 
 export function BataliAxisTable() {

@@ -109,10 +109,10 @@ export default async function PrepHoursPage({
       : b;
 
   const trendTable = (list: TrendRow[], firstLabel: string, showHours: boolean, label: (b: string) => string) => (
-    <div className="overflow-auto rounded-md border border-border">
+    <div className="overflow-auto">
       <table className="w-max min-w-full border-collapse text-body">
-        <thead className="sticky top-0 z-10 bg-card">
-          <tr className="border-b border-border text-muted-foreground">
+        <thead className="sticky top-0 z-10 bg-background">
+          <tr className="border-b border-foreground text-caption text-muted-foreground">
             <th className="whitespace-nowrap px-3 py-2 text-left font-normal">{firstLabel}</th>
             <th className="whitespace-nowrap px-3 py-2 text-right font-normal">영업일</th>
             <th className="whitespace-nowrap px-3 py-2 text-right font-normal">판매 건수</th>
@@ -125,7 +125,7 @@ export default async function PrepHoursPage({
         </thead>
         <tbody>
           {list.map((t) => (
-            <tr key={t.bucket} className="border-b border-border/50 last:border-0">
+            <tr key={t.bucket} className="border-t border-border">
               <td className="whitespace-nowrap px-3 py-1.5 tabular-nums">{label(t.bucket)}</td>
               <td className="whitespace-nowrap px-3 py-1.5 text-right tabular-nums text-muted-foreground">{t.days}</td>
               <td className="whitespace-nowrap px-3 py-1.5 text-right font-medium tabular-nums">{n0(t.qty)}</td>
@@ -168,7 +168,7 @@ export default async function PrepHoursPage({
       close={{ href: `/finance/prep/menu?unit=${unit.id}`, label: '전처리4 메뉴별 판매로 돌아가기' }}
     >
       {rows.length === 0 ? (
-        <div className="rounded-md border border-border bg-muted/40 px-4 py-6 text-body text-muted-foreground">
+        <div className="py-6 text-body text-muted-foreground">
           이 기간에 시간대 자료가 없어요. 시간대 행은 <b>토스 POS 매출리포트</b>에서만 만들어지고
           (판교·스탭밀 페이히어 리포트엔 시각 컬럼이 없어요), 2026-08-26 이전에 올린 파일은 아직 비어 있을 수
           있어요 — 회계 → 자료 입력에서 해당 월 리포트를 다시 올리면 채워집니다.
@@ -183,29 +183,25 @@ export default async function PrepHoursPage({
               grain={grain}
               span={span.key}
             />
-            <div className="flex overflow-hidden rounded-md border border-border">
+            <div className="ta-seg">
               {SPANS.map((s) => (
                 <Link
                   key={s.key}
                   href={href({ span: s.key })}
                   aria-current={s.key === span.key ? 'page' : undefined}
-                  className={`px-3 py-1.5 text-body transition-colors ${
-                    s.key === span.key ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'
-                  }`}
+                  className={`ta-seg-item ${s.key === span.key ? 'ta-seg-on' : ''}`}
                 >
                   {s.label}
                 </Link>
               ))}
             </div>
-            <div className="flex overflow-hidden rounded-md border border-border">
+            <div className="ta-seg">
               {GRAINS.map((g) => (
                 <Link
                   key={g.key}
                   href={href({ grain: g.key })}
                   aria-current={g.key === grain ? 'page' : undefined}
-                  className={`px-3 py-1.5 text-body transition-colors ${
-                    g.key === grain ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'
-                  }`}
+                  className={`ta-seg-item ${g.key === grain ? 'ta-seg-on' : ''}`}
                 >
                   {g.label}
                 </Link>
@@ -213,7 +209,7 @@ export default async function PrepHoursPage({
             </div>
           </div>
 
-          <div className="mb-6 flex flex-wrap gap-x-8 gap-y-2 rounded-md bg-muted/40 px-4 py-3 text-body">
+          <div className="ta-surface mb-6 flex flex-wrap gap-x-8 gap-y-2 text-body">
             <span>
               판매 건수 <b className="tabular-nums">{n0(totals.qty)}</b>
               <span className="text-muted-foreground">
@@ -242,10 +238,10 @@ export default async function PrepHoursPage({
           </div>
 
           <h2 className="mb-2 text-title font-medium">매출 비중</h2>
-          <div className="mb-3 overflow-auto rounded-md border border-border">
+          <div className="mb-3 overflow-auto">
             <table className="w-max min-w-full border-collapse text-body">
-              <thead className="sticky top-0 z-10 bg-card">
-                <tr className="border-b border-border text-muted-foreground">
+              <thead className="sticky top-0 z-10 bg-background">
+                <tr className="border-b border-foreground text-caption text-muted-foreground">
                   <th className="whitespace-nowrap px-3 py-2 text-left font-normal">단위</th>
                   <th className="whitespace-nowrap px-3 py-2 text-right font-normal">구간 수</th>
                   <th className="whitespace-nowrap px-3 py-2 text-right font-normal">판매 건수</th>
@@ -257,7 +253,7 @@ export default async function PrepHoursPage({
               </thead>
               <tbody>
                 {share.averages.map((a) => (
-                  <tr key={a.grain} className="border-b border-border/50 last:border-0">
+                  <tr key={a.grain} className="border-t border-border">
                     <td className="whitespace-nowrap px-3 py-1.5">{a.label}</td>
                     <td className="whitespace-nowrap px-3 py-1.5 text-right tabular-nums text-muted-foreground">
                       {a.buckets}
@@ -288,10 +284,10 @@ export default async function PrepHoursPage({
             표의 전 상품 합 — 전처리3 POS 매출(정본)과 일치해요.
           </p>
 
-          <div className="mb-2 overflow-auto rounded-md border border-border">
+          <div className="mb-2 overflow-auto">
             <table className="w-max min-w-full border-collapse text-body">
-              <thead className="sticky top-0 z-10 bg-card">
-                <tr className="border-b border-border text-muted-foreground">
+              <thead className="sticky top-0 z-10 bg-background">
+                <tr className="border-b border-foreground text-caption text-muted-foreground">
                   <th className="whitespace-nowrap px-3 py-2 text-left font-normal">구간</th>
                   <th className="whitespace-nowrap px-3 py-2 text-right font-normal">영업일</th>
                   <th className="whitespace-nowrap px-3 py-2 text-right font-normal">판매 건수</th>
@@ -322,7 +318,7 @@ export default async function PrepHoursPage({
                   <td className="px-3 py-1.5" />
                 </tr>
                 {shareRows.map((r) => (
-                  <tr key={r.bucket} className="border-b border-border/50 last:border-0">
+                  <tr key={r.bucket} className="border-t border-border">
                     <td className="whitespace-nowrap px-3 py-1.5 tabular-nums">{bucketLabel(r.bucket)}</td>
                     <td className="whitespace-nowrap px-3 py-1.5 text-right tabular-nums text-muted-foreground">
                       {r.days}
@@ -352,11 +348,11 @@ export default async function PrepHoursPage({
           </p>
 
           <h2 className="mb-2 text-title font-medium">구간 × 상품 비중</h2>
-          <div className="mb-2 overflow-auto rounded-md border border-border">
+          <div className="mb-2 overflow-auto">
             <table className="w-max min-w-full border-collapse text-body">
-              <thead className="sticky top-0 z-10 bg-card">
-                <tr className="border-b border-border text-muted-foreground">
-                  <th className="sticky left-0 z-20 whitespace-nowrap bg-card px-3 py-2 text-left font-normal">기간</th>
+              <thead className="sticky top-0 z-10 bg-background">
+                <tr className="border-b border-foreground text-caption text-muted-foreground">
+                  <th className="sticky left-0 z-20 whitespace-nowrap bg-background px-3 py-2 text-left font-normal">기간</th>
                   <th className="whitespace-nowrap px-3 py-2 text-right font-normal">매장 전체</th>
                   {grid.columns.map((c) => (
                     <th
@@ -377,7 +373,7 @@ export default async function PrepHoursPage({
                 {[grid.totalRow, ...gridRows].map((r, i) => (
                   <tr
                     key={r.bucket}
-                    className={`border-b border-border/50 last:border-0 ${i === 0 ? 'border-b-border bg-muted/40' : ''}`}
+                    className={`border-t border-border ${i === 0 ? 'border-b-border bg-muted/40' : ''}`}
                   >
                     <td
                       className={`sticky left-0 z-10 whitespace-nowrap px-3 py-1.5 tabular-nums ${
@@ -421,10 +417,10 @@ export default async function PrepHoursPage({
           </p>
 
           <h2 className="mb-2 text-title font-medium">시간대별</h2>
-          <div className="mb-2 overflow-auto rounded-md border border-border">
+          <div className="mb-2 overflow-auto">
             <table className="w-max min-w-full border-collapse text-body">
-              <thead className="sticky top-0 z-10 bg-card">
-                <tr className="border-b border-border text-muted-foreground">
+              <thead className="sticky top-0 z-10 bg-background">
+                <tr className="border-b border-foreground text-caption text-muted-foreground">
                   <th className="whitespace-nowrap px-3 py-2 text-left font-normal">시간</th>
                   <th className="whitespace-nowrap px-3 py-2 text-right font-normal">판매 건수</th>
                   <th className="whitespace-nowrap px-3 py-2 text-right font-normal">하루 평균</th>
@@ -438,7 +434,7 @@ export default async function PrepHoursPage({
               </thead>
               <tbody>
                 {hours.map((h) => (
-                  <tr key={h.hour} className="border-b border-border/50 last:border-0">
+                  <tr key={h.hour} className="border-t border-border">
                     <td className="whitespace-nowrap px-3 py-1.5 tabular-nums">{hourLabel(h.hour)}</td>
                     <td className="whitespace-nowrap px-3 py-1.5 text-right font-medium tabular-nums">{n0(h.qty)}</td>
                     <td className="whitespace-nowrap px-3 py-1.5 text-right tabular-nums text-muted-foreground">

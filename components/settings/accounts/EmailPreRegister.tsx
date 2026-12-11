@@ -77,7 +77,7 @@ export default function EmailPreRegister({
   };
 
   return (
-    <div>
+    <div className="ta-panel">
       <p className="ta-label" style={{ marginBottom: 4 }}>
         이메일 계정 추가 (사전 등록)
       </p>
@@ -129,8 +129,8 @@ export default function EmailPreRegister({
                 <span className="break-all text-body text-foreground">{email}</span>
                 <button
                   onClick={() => removeAllowed(email)}
-                  className="text-muted-foreground hover:text-foreground"
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, flexShrink: 0 }}
+                  className="text-caption text-muted-foreground hover:text-foreground"
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', flexShrink: 0 }}
                 >
                   허용 해제
                 </button>

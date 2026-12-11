@@ -72,14 +72,14 @@ export function AccountsView({ ctl, hub = false, excludeIds }: { ctl: AccountsCt
     </select>
   );
   const storeToggles = (selected: StoreId[], onToggle: (id: StoreId) => void) => (
-    <div className="inline-flex gap-1 ta-seg">
+    <div className="ta-seg">
       {STORES.map((s) => (
         <button
           key={s.id}
           type="button"
           disabled={busy}
           onClick={() => onToggle(s.id)}
-          className={`ta-seg-item px-2.5 py-1 text-body transition-colors ${selected.includes(s.id) ? 'ta-seg-on' : ''}`}
+          className={`ta-seg-item ${selected.includes(s.id) ? 'ta-seg-on' : ''}`}
         >
           {s.short}
         </button>
@@ -108,7 +108,7 @@ export function AccountsView({ ctl, hub = false, excludeIds }: { ctl: AccountsCt
       </div>
 
       {/* 간편 계정 발급 — 기본 권한은 SIMPLE_ACCOUNT_TABS, 발급 후 표에서 넓힌다 */}
-      <div>
+      <div className="ta-panel">
         <p className="ta-label">간편 계정 발급</p>
         <div className="flex flex-wrap items-end gap-3">
           <label className="block">
@@ -130,7 +130,7 @@ export function AccountsView({ ctl, hub = false, excludeIds }: { ctl: AccountsCt
       </div>
 
       {issued && (
-        <div className="space-y-1 rounded-md bg-muted/40 px-4 py-3 text-body">
+        <div className="space-y-1 rounded-md bg-tone-ok/45 px-4 py-3 text-body">
           <p>
             <b>{issued.name}</b>의 임시 비밀번호 <span className="tabular text-display">{issued.pin}</span>
           </p>
@@ -142,7 +142,7 @@ export function AccountsView({ ctl, hub = false, excludeIds }: { ctl: AccountsCt
       )}
 
       {pending.length > 0 && (
-        <div className="space-y-3">
+        <div className="ta-panel space-y-3">
           <p className="ta-label">
             가입 신청 대기 <span className="tabular">{pending.length}명</span> — 역할·지점을 지정해 승인하면 바로 로그인할 수 있고, 이메일을 적었으면 승인 안내 메일이 가요
           </p>
@@ -150,7 +150,7 @@ export function AccountsView({ ctl, hub = false, excludeIds }: { ctl: AccountsCt
             {pending.map((r) => {
               const d = draftOf(r);
               return (
-                <li key={r.user_id} className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md px-4 py-3 text-body" style={{ background: 'hsl(43 100% 95%)' }}>
+                <li key={r.user_id} className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md bg-tone-warn/40 px-4 py-3 text-body">
                   <span className="font-medium">{r.display_name}</span>
                   <span className="text-caption text-muted-foreground">
                     {new Date(r.created_at).toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' })} 신청
@@ -158,7 +158,7 @@ export function AccountsView({ ctl, hub = false, excludeIds }: { ctl: AccountsCt
                   <span className="text-caption text-muted-foreground">{r.contact_email ?? '이메일 미기재'}</span>
                   {roleSelect(d.role, (v) => setDraft(r, { role: v }))}
                   {storeToggles(d.stores, (id) => setDraft(r, { stores: flip(d.stores, id) }))}
-                  <button className="ta-btn-primary h-8" disabled={busy || d.stores.length === 0} onClick={() => approve(r)}>
+                  <button className="ta-btn h-8" disabled={busy || d.stores.length === 0} onClick={() => approve(r)}>
                     승인
                   </button>
                   <button className="text-caption text-muted-foreground underline underline-offset-2" disabled={busy} onClick={() => reject(r)}>
@@ -171,12 +171,12 @@ export function AccountsView({ ctl, hub = false, excludeIds }: { ctl: AccountsCt
         </div>
       )}
 
-      <div>
+      <div className="ta-panel">
         <div className="flex flex-wrap items-center justify-between gap-3" style={{ marginBottom: 14 }}>
           <p className="ta-label" style={{ margin: 0 }}>
             계정 목록{accounts && <span className="tabular"> · {hub ? shown.length : accounts.length}</span>}
           </p>
-          <div className="inline-flex gap-1 ta-seg">
+          <div className="ta-seg">
             {(
               [
                 ['all', '전체'],
@@ -184,7 +184,7 @@ export function AccountsView({ ctl, hub = false, excludeIds }: { ctl: AccountsCt
                 ['email', '이메일'],
               ] as [Filter, string][]
             ).map(([k, label]) => (
-              <button key={k} onClick={() => setFilter(k)} className={`ta-seg-item px-2.5 py-1 text-body transition-colors ${filter === k ? 'ta-seg-on' : ''}`}>
+              <button key={k} onClick={() => setFilter(k)} className={`ta-seg-item ${filter === k ? 'ta-seg-on' : ''}`}>
                 {label}
               </button>
             ))}

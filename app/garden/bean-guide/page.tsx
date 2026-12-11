@@ -36,20 +36,20 @@ export default function GardenBeanGuidePage() {
       </header>
       <SectionNav />
       <div className="space-y-16 pb-10 sm:space-y-24 sm:pb-20">
-        <section id="bean-origin" className="scroll-mt-28">
+        <section id="bean-origin" className="ta-panel scroll-mt-28">
           <Heading>원산지별 떼루아</Heading>
           <Lead>국가를 누르면 지역별 내용이 펼쳐집니다. 풍미는 측정값이 아니라 자주 묘사되는 표현이고, ‘—’는 신뢰할 값을 찾지 못한 칸입니다.</Lead>
           <OriginTables />
           <Note>국가 요약은 조사한 지역 값을 묶은 대략적인 범위입니다. 근거 A는 법령·공공 기관·논문, B는 수입사·로스터·업계지, C는 출처 미표기 자료 또는 검색 요약입니다.</Note>
         </section>
 
-        <section id="bean-farm" className="scroll-mt-28">
+        <section id="bean-farm" className="ta-panel scroll-mt-28">
           <Heading>유명 농장</Heading>
           <Lead>대회 성적과 가격은 해당 연도의 한 랏 기록이며, 농장의 순위가 아닙니다. ‘—’는 확인하지 못한 값입니다.</Lead>
           <FarmList />
         </section>
 
-        <section id="bean-name" className="scroll-mt-28">
+        <section id="bean-name" className="ta-panel scroll-mt-28">
           <Heading>커피 이름 읽는 법</Heading>
           <Lead>이름의 순서는 법으로 정해진 형식이 아니라 로스터의 관행입니다.</Lead>
           <NameAnatomy />
@@ -67,14 +67,14 @@ export default function GardenBeanGuidePage() {
           </div>
         </section>
 
-        <section id="bean-variety" className="scroll-mt-28">
+        <section id="bean-variety" className="ta-panel scroll-mt-28">
           <Heading>품종</Heading>
           <Lead>평가는 World Coffee Research 카탈로그의 잠재력과 재배 특성이며 실제 컵의 맛이 아닙니다. 같은 품종도 산지와 가공에 따라 달라, 품종별 풍미는 적지 않았습니다.</Lead>
           <VarietyGuide />
           <Note>품질 잠재력은 높은 고도에서 재배했을 때의 평가입니다. 평가가 없는 품종은 카탈로그에서 확인하지 못해 비워 두었습니다.</Note>
         </section>
 
-        <section id="bean-process" className="scroll-mt-28">
+        <section id="bean-process" className="ta-panel scroll-mt-28">
           <Heading>가공 방식</Heading>
           <Lead>이름이 같아도 시간과 온도는 생산자마다 다릅니다. 표의 숫자는 표준이 아니라 사례로 읽어주세요.</Lead>
           <ProcessTables />
@@ -94,7 +94,7 @@ export default function GardenBeanGuidePage() {
           </div>
         </section>
 
-        <section id="bean-altitude" className="scroll-mt-28">
+        <section id="bean-altitude" className="ta-panel scroll-mt-28">
           <Heading>고도와 기타 요소</Heading>
           <Lead>고도 자체보다 서늘한 기온이 핵심으로 보입니다. 아래 흐름은 경향이며, 전체 과정을 한 연구에서 인과로 증명한 사례는 찾지 못했습니다.</Lead>
           <AltitudeChain />
@@ -139,7 +139,7 @@ export default function GardenBeanGuidePage() {
           <Note>일반적인 뜻을 짧게 풀어 쓴 설명이며 별도 출처를 달지 않았습니다. 수치 근거는 각 표의 출처를 따릅니다.</Note>
         </FoldedSection>
 
-        <details id="bean-sources" className="group">
+        <details id="bean-sources" className="ta-panel group">
           <summary className="flex w-fit cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
             <h2 className="m-0 text-title">출처</h2>
             <span className="text-caption text-muted-foreground">{BEAN_SOURCES.length}건</span>

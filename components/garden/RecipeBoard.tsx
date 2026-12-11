@@ -914,7 +914,8 @@ function BoardCard({
   };
   return (
     <div
-      className={`rounded-md bg-background ${floating ? '' : 'shadow-soft'}`}
+      // 2026-12-12 디자인 시스템 v2: 어두운 배경 위에 뜬 카드 = 시트(rounded-sheet + shadow-float), 화면 전체 보기 = 가는 테두리만
+      className={floating ? 'rounded-sheet bg-background shadow-float' : 'rounded-surface bg-background ring-1 ring-inset ring-border'}
       style={{
         flex: 1,
         display: 'flex',
@@ -922,8 +923,6 @@ function BoardCard({
         minWidth: 0,
         minHeight: 0,
         overflow: 'hidden',
-        // shadow-soft 의 절반(오프셋·번짐·불투명도 ½) — 어두운 배경 위 흰 빛 번짐이 너무 세서 (2026-11-01)
-        boxShadow: floating ? '3px 3px 8px hsl(45 8% 78% / 0.21), -3px -3px 8px hsl(0 0% 100% / 0.45)' : undefined,
       }}
     >
       {/* 헤더(N2 상단, 2026-10-31) — 노트 색은 얇은 띠 하나로만, 아래 흰 바탕에 원두명. 스크롤해도 고정 */}
@@ -941,7 +940,7 @@ function BoardCard({
           {noActions ? null : archived && confirmArchive ? (
             <span className="text-caption" style={{ display: 'flex', gap: 10, flexShrink: 0, whiteSpace: 'nowrap' }}>
               <span className="ta-tone-bad">레시피를 완전히 지울까요?</span>
-              <button onClick={stop(() => onDeleteRecord?.())} className="ta-tone-bad underline" style={plainBtn}>
+              <button onClick={stop(() => onDeleteRecord?.())} className="text-foreground underline" style={plainBtn}>
                 삭제
               </button>
               <button onClick={stop(() => setConfirmArchive(false))} className="text-muted-foreground hover:text-foreground" style={plainBtn}>
@@ -1159,7 +1158,7 @@ function EvalCard({
   const currentCount = feedback.filter((f) => f.recipeVersion === recipe.updatedAt).length;
   return (
     <div
-      className={`rounded-md bg-background ${floating ? '' : 'shadow-soft'}`}
+      className={floating ? 'rounded-sheet bg-background shadow-float' : 'rounded-surface bg-background ring-1 ring-inset ring-border'}
       style={{
         flex: 1,
         display: 'flex',
@@ -1167,11 +1166,10 @@ function EvalCard({
         minWidth: 0,
         minHeight: 0,
         overflow: 'hidden',
-        boxShadow: floating ? '3px 3px 8px hsl(45 8% 78% / 0.21), -3px -3px 8px hsl(0 0% 100% / 0.45)' : undefined,
       }}
     >
       <div className="border-b border-border" style={{ flexShrink: 0, margin: '24px 24px 0', display: 'flex', alignItems: 'baseline', gap: 20 }}>
-        <span className="tabular text-body font-medium text-foreground" style={{ padding: '0 0 10px', whiteSpace: 'nowrap', boxShadow: '0 2px 0 hsl(var(--foreground))' }}>
+        <span className="tabular text-body font-medium text-foreground" style={{ padding: '0 0 10px', marginBottom: -1, whiteSpace: 'nowrap', borderBottom: '1px solid hsl(var(--foreground))' }}>
           {isNew ? '레시피 설정' : mode === 'eval' ? '추출 평가' : `의견 ${currentCount} · 레시피 수정`}
         </span>
         <span className="text-caption text-muted-foreground" style={{ marginLeft: 'auto', whiteSpace: 'nowrap' }}>
@@ -1225,8 +1223,7 @@ function Stat({ label, value, warn = false }: { label: string; value: string | n
     <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
       <div
         className={warn ? 'text-body ta-tone-warn ' : 'text-display'}
-        // 보드 큰 숫자는 display(34px)보다 한 단계 작게 28px — 2026-10-31 대표 지정(폰트 램프 예외, 보드 전용)
-        style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: 1.1, ...(warn ? {} : { fontSize: 34 }) }}
+        style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: 1.1 }}
       >
         {value ?? '—'}
       </div>

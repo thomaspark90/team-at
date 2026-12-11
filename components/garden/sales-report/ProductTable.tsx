@@ -10,7 +10,7 @@ export default function ProductTable({ report, showDivision }: { report: PeriodR
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] border-collapse text-body">
           <thead>
-            <tr className="text-caption text-muted-foreground">
+            <tr className="border-b border-foreground text-caption text-muted-foreground">
               <th className="w-10 py-2 text-left font-normal">순위</th>
               <th className="py-2 text-left font-normal">상품</th>
               <th className="py-2 text-left font-normal">{showDivision ? '대분류 · 상품군' : '상품군'}</th>

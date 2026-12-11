@@ -128,7 +128,7 @@ export default function HourlyStrip({
       <div className="overflow-x-auto">
         <table className="w-full min-w-[1120px] table-fixed border-collapse">
           <thead>
-            <tr>
+            <tr className="border-b border-foreground">
               <th className="w-[72px]" />
               {HOURS.map((h) => (
                 <th key={h} className="px-1 pb-1 text-left text-caption font-normal tabular text-muted-foreground">{h}</th>

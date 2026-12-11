@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { BalanceBreakdown, PayBasis, TransferExtraction, TransferRequestRow } from '@/lib/finance/transfer';
 import { breakdownBalance } from '@/lib/finance/transfer';
+import Dock from '@/components/ui/Dock';
 
 interface Props {
   role: string | null; // finance 역할 — 완료 처리는 admin/classifier 만
@@ -395,35 +396,35 @@ export default function TransferPanel({ role, email, mode }: Props) {
   }
 
   const inputCls =
-    'w-full rounded-lg border border-border bg-background px-3 py-2 text-body text-foreground outline-none focus:border-foreground/40';
+    'ta-input w-full';
   const labelCls = 'text-caption text-muted-foreground';
 
   const card = (r: TransferRequestRow) => {
     const account = [r.bank, r.account_no].filter(Boolean).join(' ');
     const mine = r.requester_email === email;
     return (
-      <div key={r.id} className="rounded-xl bg-muted/40 p-4">
+      <div key={r.id} className="border-t border-border pt-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <span className="flex items-baseline gap-2 text-title font-medium">
             {r.vendor_name}
             {r.brand && (
               <span
-                className={`rounded px-1.5 py-0.5 text-caption font-normal ${
-                  r.brand === 'staffmeal' ? 'bg-tone-ok/50 ta-tone-ok' : 'bg-foreground/10 text-foreground'
+                className={`rounded-full px-2 py-0.5 text-caption font-normal ${
+                  r.brand === 'staffmeal' ? 'ta-tone-ok' : 'bg-foreground/10 text-foreground'
                 }`}
               >
                 {BRAND_LABEL[r.brand]}
               </span>
             )}
             <span
-              className={`rounded px-1.5 py-0.5 text-caption font-normal ${
-                r.status === 'pending' ? 'bg-tone-warn/60 ta-tone-warn' : 'bg-foreground/10 text-muted-foreground'
+              className={`rounded-full px-2 py-0.5 text-caption font-normal ${
+                r.status === 'pending' ? 'ta-tone-warn' : 'bg-foreground/10 text-muted-foreground'
               }`}
             >
               {r.status === 'pending' ? '대기' : '완료'}
             </span>
           </span>
-          <span className="flex items-baseline gap-1.5 text-title font-medium" style={{ color: 'hsl(var(--number-colored))' }}>
+          <span className="tabular flex items-baseline gap-1.5 text-title font-medium">
             {won(Number(r.amount))}
             <button
               onClick={() => copy(String(Math.round(Number(r.amount))), `amt${r.id}`)}
@@ -441,7 +442,7 @@ export default function TransferPanel({ role, email, mode }: Props) {
               {r.account_holder && <span className="text-muted-foreground">({r.account_holder})</span>}
               <button
                 onClick={() => copy(r.account_no ?? '', `acc${r.id}`)}
-                className="rounded border border-border px-1.5 py-0.5 text-caption text-muted-foreground hover:text-foreground"
+                className="rounded-full px-2.5 py-0.5 text-caption text-muted-foreground ring-1 ring-inset ring-foreground/20 hover:text-foreground"
               >
                 {copied === `acc${r.id}` ? '복사됨 ✓' : '계좌 복사'}
               </button>
@@ -461,7 +462,7 @@ export default function TransferPanel({ role, email, mode }: Props) {
 
         <div className="mt-3 flex flex-wrap gap-2 text-body">
           {r.image_path && (
-            <button onClick={() => setImageViewId(r.id)} className="rounded-lg border border-border px-3 py-1.5 text-muted-foreground hover:text-foreground">
+            <button onClick={() => setImageViewId(r.id)} className="ta-btn h-9 px-4 text-muted-foreground hover:text-foreground">
               원본 사진
             </button>
           )}
@@ -469,7 +470,7 @@ export default function TransferPanel({ role, email, mode }: Props) {
             <button
               onClick={() => mark(r.id, 'done')}
               disabled={busyId === r.id}
-              className="rounded-lg bg-foreground px-3 py-1.5 font-medium text-background disabled:opacity-60"
+              className="ta-btn-primary h-9 px-4"
             >
               이체 완료
             </button>
@@ -478,7 +479,7 @@ export default function TransferPanel({ role, email, mode }: Props) {
             <button
               onClick={() => mark(r.id, 'undo')}
               disabled={busyId === r.id}
-              className="rounded-lg border border-border px-3 py-1.5 text-muted-foreground hover:text-foreground disabled:opacity-60"
+              className="ta-btn h-9 px-4 text-muted-foreground hover:text-foreground"
             >
               완료 취소
             </button>
@@ -487,7 +488,7 @@ export default function TransferPanel({ role, email, mode }: Props) {
             <button
               onClick={() => remove(r.id)}
               disabled={busyId === r.id}
-              className="rounded-lg border border-border px-3 py-1.5 text-muted-foreground hover:bg-tone-bad/70 hover:text-foreground disabled:opacity-60"
+              className="ta-btn h-9 px-4 text-muted-foreground hover:bg-tone-bad/70 hover:text-foreground"
             >
               삭제
             </button>
@@ -510,7 +511,7 @@ export default function TransferPanel({ role, email, mode }: Props) {
     <div className="flex flex-col">
       {/* ---------- 업로드 (대시보드 전용) ---------- */}
       {isDashboard && (
-        <section className="pb-[54px]">
+        <section className="pb-14">
           <h2 className="m-0 text-title font-medium">송금 요청</h2>
           <p className="mt-1 text-body text-muted-foreground">
             거래명세서·영수증 사진을 올리면 거래처, 금액, 입금 계좌를 자동으로 읽어요. <b>여러 장을 한 번에</b> 올리면
@@ -524,28 +525,27 @@ export default function TransferPanel({ role, email, mode }: Props) {
             className="hidden"
             onChange={(e) => onPickFiles(Array.from(e.target.files ?? []))}
           />
-          <button
-            onClick={() => fileInput.current?.click()}
-            disabled={parsing}
-            className="mt-8 w-full rounded-xl border border-dashed border-border bg-background py-6 text-body text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground disabled:opacity-60 sm:w-auto sm:px-10"
-          >
-            {parsing ? `인식 중…${batchTotal > 1 ? ` (${batchTotal}장)` : ''}` : '📷 사진 촬영 / 여러 장 선택'}
-          </button>
-          {notice && <p className="mt-3 text-body" style={{ color: 'hsl(var(--number-colored))' }}>{notice}</p>}
+          {/* 2026-12-12 디자인 시스템 v2(D7): 사진 올리기 = 이 화면의 주 행동 → 하단 고정 알약 */}
+          <Dock>
+            <button onClick={() => fileInput.current?.click()} disabled={parsing} className="ta-fab">
+              {parsing ? `인식 중…${batchTotal > 1 ? ` (${batchTotal}장)` : ''}` : '📷 사진 촬영 / 여러 장 선택'}
+            </button>
+          </Dock>
+          {notice && <p className="mt-3 text-body"><span className="ta-tone-ok">{notice}</span></p>}
           {error && !draft && <p className="mt-3 text-body ta-tone-bad">{error}</p>}
           {notifyPrompt && (
-            <div className="mt-6 flex flex-wrap items-center gap-2 rounded-xl bg-muted/40 p-3 text-body">
+            <div className="mt-6 flex flex-wrap items-center gap-2 text-body">
               <span>🔔 내가 올린 송금이 <b>이체 완료되면 알림</b>으로 바로 알려드려요.</span>
               <span className="hidden flex-1 sm:block" />
               <button
                 onClick={goToNotify}
-                className="rounded-lg bg-foreground px-3 py-1.5 text-body font-medium text-background"
+                className="ta-btn h-9 px-4"
               >
                 알림 켜러 가기 ↓
               </button>
               <button
                 onClick={dismissNotify}
-                className="rounded-lg border border-border px-3 py-1.5 text-body text-muted-foreground hover:text-foreground"
+                className="h-9 rounded-full px-3 text-body text-muted-foreground hover:text-foreground"
               >
                 다음에
               </button>
@@ -558,7 +558,7 @@ export default function TransferPanel({ role, email, mode }: Props) {
       {draft && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-6" onClick={closeDraft}>
           <div
-            className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl border border-border bg-card p-5 sm:max-w-[520px] sm:rounded-2xl"
+            className="max-h-[92vh] w-full overflow-y-auto rounded-t-sheet bg-background p-5 shadow-float sm:max-w-[520px] sm:rounded-sheet"
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="m-0 text-title font-medium">
@@ -577,10 +577,10 @@ export default function TransferPanel({ role, email, mode }: Props) {
             {previewUrl && (
               <div className="relative mt-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={previewUrl} alt="영수증 미리보기" className="max-h-[180px] w-full rounded-lg border border-border object-contain" />
+                <img src={previewUrl} alt="영수증 미리보기" className="max-h-[180px] w-full rounded-md bg-muted/40 object-contain" />
                 <button
                   onClick={rotateManually}
-                  className="absolute bottom-2 right-2 rounded-lg border border-border bg-card/90 px-2.5 py-1 text-body text-muted-foreground hover:text-foreground"
+                  className="absolute bottom-2 right-2 rounded-full bg-background/90 px-3 py-1 text-body text-muted-foreground shadow-float hover:text-foreground"
                   title="사진이 눕어 보이면 눌러서 돌리세요"
                 >
                   ↻ 90°
@@ -600,12 +600,10 @@ export default function TransferPanel({ role, email, mode }: Props) {
                       type="button"
                       onClick={() => setDraft({ ...draft, brand: b })}
                       aria-pressed={draft.brand === b}
-                      className={`rounded-lg border py-2.5 text-body transition-colors ${
+                      className={`h-10 rounded-full text-body transition-colors ${
                         draft.brand === b
-                          ? b === 'staffmeal'
-                            ? 'border-tone-ok bg-tone-ok font-medium text-foreground'
-                            : 'border-foreground bg-foreground font-medium text-background'
-                          : 'border-border bg-background text-muted-foreground hover:text-foreground'
+                          ? 'text-foreground ring-1 ring-inset ring-foreground'
+                          : 'text-muted-foreground ring-1 ring-inset ring-foreground/15 hover:text-foreground'
                       }`}
                     >
                       {BRAND_LABEL[b]}
@@ -628,7 +626,7 @@ export default function TransferPanel({ role, email, mode }: Props) {
               {/* 미수금 — 이번 발주만/미수만/합계 중 무엇을 보낼지 고른다.
                   명세서마다 총잔액에 이번 발주가 포함되기도 하고 아니기도 해서 계산식을 함께 보여준다 */}
               {breakdown && breakdown.options.length > 1 && (
-                <div className="col-span-2 -mt-1 flex flex-col gap-1.5 rounded-lg bg-muted/40 px-3 py-2.5">
+                <div className="col-span-2 -mt-1 flex flex-col gap-1.5">
                   <span className="text-caption font-medium">지급 기준</span>
                   <div className="flex flex-wrap gap-1.5">
                     {breakdown.options.map((o) => {
@@ -640,8 +638,8 @@ export default function TransferPanel({ role, email, mode }: Props) {
                             setPayBasis(o.key);
                             setDraft({ ...draft, amount: String(o.amount) });
                           }}
-                          className={`rounded-md border px-2.5 py-1 text-body transition-colors ${
-                            on ? 'border-foreground bg-foreground text-background' : 'border-border text-muted-foreground hover:text-foreground'
+                          className={`h-9 rounded-full px-3.5 text-body transition-colors ${
+                            on ? 'text-foreground ring-1 ring-inset ring-foreground' : 'text-muted-foreground hover:text-foreground'
                           }`}
                         >
                           {o.label} {won(o.amount)}
@@ -650,11 +648,8 @@ export default function TransferPanel({ role, email, mode }: Props) {
                     })}
                   </div>
                   {breakdown.note && (
-                    <span
-                      className="text-caption"
-                      style={{ color: breakdown.totalIncludesCurrent === null ? 'hsl(0 72% 45%)' : undefined }}
-                    >
-                      {breakdown.note}
+                    <span className="text-caption">
+                      <span className={breakdown.totalIncludesCurrent === null ? 'ta-tone-bad' : undefined}>{breakdown.note}</span>
                     </span>
                   )}
                 </div>
@@ -666,11 +661,8 @@ export default function TransferPanel({ role, email, mode }: Props) {
               )}
               {/* 우리 항목에 없는 금액 — 담당자에게 알림도 나가지만 올린 사람도 바로 보게 한다 */}
               {otherAmounts.length > 0 && (
-                <div
-                  className="col-span-2 -mt-1 flex flex-col gap-1 rounded-lg border px-3 py-2.5"
-                  style={{ borderColor: 'hsl(0 72% 45% / 0.4)' }}
-                >
-                  <span className="text-body font-medium" style={{ color: 'hsl(0 72% 45%)' }}>
+                <div className="col-span-2 -mt-1 flex flex-col gap-1 rounded-md bg-tone-bad/45 px-4 py-3">
+                  <span className="text-body font-medium">
                     명세서에 확인이 필요한 금액이 있어요
                   </span>
                   <div className="flex flex-wrap gap-x-3 gap-y-1">
@@ -718,14 +710,14 @@ export default function TransferPanel({ role, email, mode }: Props) {
               <button
                 onClick={batchTotal > 1 ? advanceNext : closeDraft}
                 disabled={submitting}
-                className="flex-1 rounded-xl border border-border py-2.5 text-body text-muted-foreground hover:text-foreground disabled:opacity-60"
+                className="ta-btn flex-1 text-muted-foreground hover:text-foreground"
               >
                 {batchTotal > 1 ? '이 장 건너뛰기' : '취소'}
               </button>
               <button
                 onClick={submit}
                 disabled={submitting}
-                className="flex-[2] rounded-xl bg-foreground py-2.5 text-body font-medium text-background disabled:opacity-60"
+                className="ta-btn-primary flex-[2]"
               >
                 {submitting ? '등록 중…' : pendingParsed.length ? '등록 · 다음 장 ›' : '확인 — 송금 대기에 등록'}
               </button>
@@ -735,7 +727,7 @@ export default function TransferPanel({ role, email, mode }: Props) {
       )}
 
       {/* ---------- 리스트 ---------- */}
-      <section className={isDashboard ? 'border-t border-border pt-[54px]' : undefined}>
+      <section className={isDashboard ? 'ta-panel' : undefined}>
         <div className="flex items-center justify-between">
           <h2 className="m-0 text-title font-medium">{isDashboard ? '송금 현황' : '송금 내역'}</h2>
           {isDashboard ? (
@@ -743,12 +735,12 @@ export default function TransferPanel({ role, email, mode }: Props) {
               전체 내역 ›
             </Link>
           ) : (
-            <div className="flex gap-1 rounded-lg border border-border p-0.5 text-body">
+            <div className="ta-seg">
               {(['all', 'pending', 'done'] as const).map((t) => (
                 <button
                   key={t}
                   onClick={() => setFilter(t)}
-                  className={`rounded-md px-3 py-1 ${filter === t ? 'bg-foreground text-background' : 'text-muted-foreground'}`}
+                  className={`ta-seg-item ${filter === t ? 'ta-seg-on' : ''}`}
                 >
                   {t === 'all' ? '전체' : t === 'pending' ? '대기' : '완료'}
                 </button>
@@ -765,9 +757,9 @@ export default function TransferPanel({ role, email, mode }: Props) {
         <div className="mt-8 flex flex-col gap-6">
           {loadingList && <p className="text-body text-muted-foreground">불러오는 중…</p>}
           {!loadingList && listError && (
-            <div className="rounded-xl border border-tone-warn bg-tone-warn/45 p-3 text-body">
+            <div className="rounded-md bg-tone-warn/45 px-4 py-3 text-body">
               <p className="m-0">{listError}</p>
-              <button onClick={loadList} className="mt-2 rounded border border-border px-2 py-1 text-body text-muted-foreground hover:text-foreground">
+              <button onClick={loadList} className="ta-btn mt-2 h-9 px-4 text-muted-foreground hover:text-foreground">
                 다시 시도
               </button>
             </div>
@@ -781,8 +773,8 @@ export default function TransferPanel({ role, email, mode }: Props) {
           {isDashboard
             ? visible.map(card)
             : months.map(([ym, list]) => (
-                <div key={ym} className="flex flex-col gap-6">
-                  <div className="mt-4 flex items-baseline justify-between border-b border-border pb-1.5 first:mt-0">
+                <div key={ym} className="ta-panel mt-4 flex flex-col gap-6 first:mt-0">
+                  <div className="flex items-baseline justify-between">
                     <h3 className="m-0 text-title font-medium">{fmtYm(ym)}</h3>
                     <span className="text-caption text-muted-foreground">{monthSummary(list)}</span>
                   </div>
@@ -799,7 +791,7 @@ export default function TransferPanel({ role, email, mode }: Props) {
           <img
             src={`/api/finance/transfer/image/${imageViewId}`}
             alt="영수증 원본"
-            className="max-h-[90vh] max-w-full rounded-lg"
+            className="max-h-[90vh] max-w-full rounded-md"
             onClick={(e) => e.stopPropagation()}
           />
         </div>

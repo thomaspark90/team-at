@@ -39,12 +39,12 @@ const dialKey = (dial: number) => (Math.round(dial * 10) / 10).toFixed(1);
 function ChartTooltip({ active, payload, label }: any) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-md border border-border bg-background px-2.5 py-1.5 text-caption">
+    <div className="rounded-md bg-popover px-2.5 py-1.5 text-caption shadow-float">
       <div className="mb-1 text-muted-foreground">{Number(label).toLocaleString()}µm 부근</div>
       {payload.map((p: any) => (
         <div key={p.dataKey} className="flex items-center justify-between gap-3 tabular text-foreground">
           <span className="flex items-center gap-1.5 text-muted-foreground">
-            <span className="h-2 w-2 shrink-0 rounded-[2px]" style={{ background: p.stroke }} aria-hidden />
+            <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: p.stroke }} aria-hidden />
             {p.name}
           </span>
           <span>{Number(p.value).toFixed(1)}%</span>
@@ -56,12 +56,10 @@ function ChartTooltip({ active, payload, label }: any) {
 
 function Stat({ value, label, tone }: { value: string; label: string; tone?: 'ok' | 'warn' }) {
   return (
-    <div className="rounded-md bg-muted/40 p-6" style={{ flex: 1, minWidth: 220 }}>
-      <div
-        className="tabular text-display font-medium"
-        style={{ color: tone === 'warn' ? 'hsl(0 72% 45%)' : 'hsl(var(--foreground))' }}
-      >
-        {value}
+    <div style={{ flex: 1, minWidth: 220 }}>
+      {/* 2026-12-12 디자인 시스템 v2(D5): 빨간 글자 대신 숫자 아래 복숭아 파스텔 칸 */}
+      <div className="tabular text-display font-medium">
+        {tone === 'warn' ? <span className="ta-tone-bad">{value}</span> : value}
       </div>
       <div className="text-body text-muted-foreground" style={{ marginTop: 6 }}>{label}</div>
     </div>
@@ -132,10 +130,10 @@ export default function GrindCalibrationReportLive() {
   const missing = STORES.filter((s) => storeShots(s.id) === 0);
 
   return (
-    // 카드 해체(2026-08-08) — 주요 섹션 경계는 가로 구분선으로만
-    <div className="divide-y divide-border">
+    // 카드 해체(2026-08-08) → 2026-12-12 디자인 시스템 v2: 섹션 경계는 위 괘선(ta-panel) + 간격
+    <div className="space-y-14">
       {/* 현행 상태 요약 */}
-      <div className="pb-[54px]" style={{ display: 'flex', columnGap: 12, rowGap: 24, flexWrap: 'wrap' }}>
+      <div className="ta-surface" style={{ display: 'flex', columnGap: 12, rowGap: 24, flexWrap: 'wrap' }}>
         <Stat
           value={meanOffset != null ? `${meanOffset > 0 ? '+' : ''}${Math.round(meanOffset)}µm` : '—'}
           label={
@@ -162,7 +160,7 @@ export default function GrindCalibrationReportLive() {
 
       {/* 데이터 없는 지점 안내 */}
       {missing.length > 0 && (
-        <p className="py-[54px] text-body text-muted-foreground" style={{ margin: 0 }}>
+        <p className="ta-panel text-body text-muted-foreground" style={{ margin: 0 }}>
           {missing.map((s) => s.label).join(' · ')}
           {missing.length === 1 ? '은(는)' : '은'} 최근 얼라인 이후 측정이 아직 없어요 — 프로토콜(다이얼
           6·8·10 × 각 3샷) 측정을 올리면 이 리포트가 자동으로 채워집니다. (얼라인:{' '}
@@ -172,7 +170,7 @@ export default function GrindCalibrationReportLive() {
 
       {/* 공통 다이얼별 분포 비교 */}
       {shared.length > 0 && (
-        <div className="py-[54px]" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(330px, 1fr))', columnGap: 12, rowGap: 24 }}>
+        <div className="ta-panel" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(330px, 1fr))', columnGap: 12, rowGap: 24 }}>
           {shared.map((g) => {
             const curveShots = {
               yangjae: g.yangjae.filter((s: Shot) => s.std > 0),
@@ -182,7 +180,7 @@ export default function GrindCalibrationReportLive() {
             const my = avg(g.yangjae);
             const mp = avg(g.pangyo);
             return (
-              <div key={g.dial} className="min-w-0 rounded-md bg-muted/40 p-6">
+              <div key={g.dial} className="min-w-0">
                 <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
                   <span className="text-title font-medium text-foreground">다이얼 {g.dial}</span>
                   <span className="tabular text-caption text-muted-foreground">
@@ -220,15 +218,15 @@ export default function GrindCalibrationReportLive() {
 
       {/* 현행 원자료 */}
       {current.length > 0 && (
-        <div className="min-w-0 pt-[54px]" style={{ overflowX: 'auto' }}>
+        <div className="min-w-0 ta-panel" style={{ overflowX: 'auto' }}>
           <p className="text-title font-medium text-foreground" style={{ marginTop: 0, marginBottom: 20 }}>
             현행 측정 원자료 — 최근 얼라인 이후 {current.length}샷
           </p>
           <table className="tabular text-body" style={{ borderCollapse: 'collapse', minWidth: 620, width: '100%', maxWidth: 860 }}>
             <thead>
-              <tr className="text-muted-foreground">
+              <tr className="border-b border-foreground text-muted-foreground">
                 {['날짜', '지점', '원두', '다이얼', '평균(µm)', 'σ'].map((h) => (
-                  <th key={h} className="font-medium" style={{ textAlign: h === '원두' ? 'left' : 'right', padding: '4px 10px', borderBottom: '1px solid hsl(var(--border))' }}>
+                  <th key={h} className="font-medium" style={{ textAlign: h === '원두' ? 'left' : 'right', padding: '4px 10px' }}>
                     {h}
                   </th>
                 ))}

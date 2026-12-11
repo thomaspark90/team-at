@@ -33,8 +33,8 @@ export default function PairPicker({ options, isMobile, onPick }: { options: Pai
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="bg-background text-body"
-        style={{ height: 36, padding: '0 14px', border: 0, borderRadius: 999, boxShadow: 'var(--fc-lift)', color: 'inherit', fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' }}
+        className="rounded-full bg-background text-body ring-1 ring-inset ring-foreground/15 hover:ring-foreground/60"
+        style={{ height: 40, padding: '0 16px', border: 0, color: 'inherit', fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' }}
       >
         ＋ 함께 내리기
       </button>
@@ -43,7 +43,7 @@ export default function PairPicker({ options, isMobile, onPick }: { options: Pai
           {/* 바깥을 누르면 닫힌다 */}
           <div onClick={() => setOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 60 }} />
           <div
-            className="bg-background"
+            className="rounded-md bg-popover shadow-float"
             style={{
               position: 'absolute',
               zIndex: 61,
@@ -52,8 +52,6 @@ export default function PairPicker({ options, isMobile, onPick }: { options: Pai
               maxHeight: '70dvh',
               overflowY: 'auto',
               padding: 8,
-              borderRadius: 12,
-              boxShadow: 'var(--fc-lift-strong), 0 0 0 1px var(--fc-line)',
             }}
           >
             <div className="text-caption text-muted-foreground" style={{ padding: '8px 10px 6px' }}>
@@ -65,7 +63,7 @@ export default function PairPicker({ options, isMobile, onPick }: { options: Pai
                 <span className="text-body font-medium" style={{ flex: 1, minWidth: 0, lineHeight: 1.3, wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
                   {o.bean}
                   {o.practice && (
-                    <span className="text-caption text-muted-foreground" style={{ marginLeft: 8, fontWeight: 400 }}>
+                    <span className="text-caption font-normal text-muted-foreground" style={{ marginLeft: 8 }}>
                       연습
                     </span>
                   )}
@@ -78,8 +76,8 @@ export default function PairPicker({ options, isMobile, onPick }: { options: Pai
                       setOpen(false);
                       onPick(o.beanKey, t);
                     }}
-                    className="text-body font-medium"
-                    style={{ flexShrink: 0, width: 64, height: 44, border: 0, borderRadius: 10, background: BREW_TINT[t].bg, color: BREW_TINT[t].fg, fontFamily: 'inherit', cursor: 'pointer' }}
+                    className="rounded-full text-body font-medium"
+                    style={{ flexShrink: 0, width: 64, height: 44, border: 0, background: BREW_TINT[t].bg, color: BREW_TINT[t].fg, fontFamily: 'inherit', cursor: 'pointer' }}
                   >
                     {t.toUpperCase()}
                   </button>

@@ -72,12 +72,12 @@ export default function UploadHistory({ uploads }: { uploads: UploadRow[] }) {
 
   return (
     <div className="flex flex-col gap-6">
-      {error && <div className="text-body ta-tone-bad">⚠️ {error}</div>}
-      <div className="overflow-hidden rounded-md border border-border bg-background">
+      {error && <div className="ta-error text-body">⚠️ {error}</div>}
+      <div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] border-collapse text-body">
             <thead>
-              <tr className="text-caption uppercase tracking-[0.04em] text-muted-foreground">
+              <tr className="border-b border-foreground text-caption uppercase tracking-[0.04em] text-muted-foreground">
                 <Th>브랜드</Th>
                 <Th>구분</Th>
                 <Th>업로드</Th>
@@ -90,7 +90,7 @@ export default function UploadHistory({ uploads }: { uploads: UploadRow[] }) {
             </thead>
             <tbody>
               {uploads.map((u) => (
-                <tr key={u.id} className="border-t border-border hover:bg-accent">
+                <tr key={u.id} className="border-t border-border hover:bg-muted/40">
                   <Td muted={u.brand !== 'staffmeal'}>{u.brand === 'staffmeal' ? '스탭밀' : '가든'}</Td>
                   <Td>{kind(u)}{u.id < 0 && <span className="ml-1.5 text-caption text-muted-foreground">(이전 방식)</span>}</Td>
                   <Td mono muted={u.id < 0}>{u.id < 0 ? '기록 없음' : fmt(u.uploaded_at)}</Td>
@@ -108,7 +108,7 @@ export default function UploadHistory({ uploads }: { uploads: UploadRow[] }) {
                     <button
                       onClick={() => del(u)}
                       disabled={busy === u.id}
-                      className="ta-btn h-7 px-3 text-body ta-tone-bad"
+                      className="ta-btn h-7 px-3 text-body hover:bg-tone-bad/70"
                     >
                       {busy === u.id ? '삭제 중…' : '삭제'}
                     </button>

@@ -59,9 +59,9 @@ function Row({ r, waiting, open, isMobile, onPick }: { r: BoardBeanRow; waiting:
           <span className="text-title font-medium" style={{ lineHeight: 1.3, wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
             {r.bean}
           </span>
-          {/* 영문명 — 캡션(12px)보다 조금 작게: 대표 지시(2026-12-02), 폰트 램프 예외 */}
+          {/* 영문명 — 작게(2026-12-02 대표 지시). 2026-12-12 디자인 시스템 v2: 램프 예외 폐지 → 캡션 12 */}
           {r.beanEn && (
-            <span className="text-muted-foreground" style={{ fontSize: 12, lineHeight: 1.35, letterSpacing: '0.01em', overflowWrap: 'anywhere' }}>
+            <span className="text-caption text-muted-foreground" style={{ lineHeight: 1.35, letterSpacing: '0.01em', overflowWrap: 'anywhere' }}>
               {r.beanEn}
             </span>
           )}
@@ -77,11 +77,9 @@ function Row({ r, waiting, open, isMobile, onPick }: { r: BoardBeanRow; waiting:
             로스팅 {md(r.roast.date)}
             {r.roast.estimated && ' 추정'}
             {/* 로스팅 후 지난 날수 — 표기(D+N)와 색 모두 필터커피 화면의 D+ 와 같다(2026-11-26 대표 지시: +N → D+N) */}
-            <span
-              className={`${isMobile ? 'text-caption' : 'text-body'} font-medium ${restTextClass[restStage(r.roast.days)]}`}
-              style={{ display: 'inline-block', minWidth: isMobile ? 0 : 50, marginLeft: isMobile ? 6 : 8, textAlign: 'right' }}
-            >
-              D+{r.roast.days}
+            {/* 2026-12-12 v2: 색은 글자가 아닌 파스텔 칸(tone span) — 칸이 글자 폭만 덮게 자리 폭은 바깥 span 이 잡는다 */}
+            <span style={{ display: 'inline-block', minWidth: isMobile ? 0 : 50, marginLeft: isMobile ? 6 : 8, textAlign: 'right' }}>
+              <span className={`${isMobile ? 'text-caption' : 'text-body'} font-medium ${restTextClass[restStage(r.roast.days)]}`}>D+{r.roast.days}</span>
             </span>
           </span>
         )}

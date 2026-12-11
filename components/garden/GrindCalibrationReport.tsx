@@ -26,12 +26,12 @@ const TICKS = [200, 300, 450, 650, 950, 1400, 2000];
 function ChartTooltip({ active, payload, label }: any) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-md border border-border bg-background px-2.5 py-1.5 text-caption">
+    <div className="rounded-md bg-popover px-2.5 py-1.5 text-caption shadow-float">
       <div className="mb-1 text-muted-foreground">{Number(label).toLocaleString()}µm 부근</div>
       {payload.map((p: any) => (
         <div key={p.dataKey} className="flex items-center justify-between gap-3 tabular text-foreground">
           <span className="flex items-center gap-1.5 text-muted-foreground">
-            <span className="h-2 w-2 shrink-0 rounded-[2px]" style={{ background: p.stroke }} aria-hidden />
+            <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: p.stroke }} aria-hidden />
             {p.name}
           </span>
           <span>{Number(p.value).toFixed(1)}%</span>
@@ -43,7 +43,7 @@ function ChartTooltip({ active, payload, label }: any) {
 
 function Stat({ value, label }: { value: string; label: string }) {
   return (
-    <div className="rounded-md bg-muted/40 p-6" style={{ flex: 1, minWidth: 220 }}>
+    <div style={{ flex: 1, minWidth: 220 }}>
       <div className="tabular text-display font-medium text-foreground">{value}</div>
       <div className="text-body text-muted-foreground" style={{ marginTop: 6 }}>{label}</div>
     </div>
@@ -56,7 +56,7 @@ function RoastChart({ roast, label }: { roast: RoastKey; label: string }) {
   const my = shotMean(SHOTS.yangjae[roast]);
   const mp = shotMean(SHOTS.pangyo[roast]);
   return (
-    <div className="min-w-0 rounded-md bg-muted/40 p-6">
+    <div className="min-w-0">
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
         <span className="text-title font-medium text-foreground">{label}</span>
         <span className="tabular text-caption text-muted-foreground">
@@ -129,33 +129,33 @@ function Dumbbell() {
 
 export default function GrindCalibrationReport() {
   return (
-    // 카드 해체(2026-08-08) — 주요 섹션 경계는 가로 구분선으로만
-    <div className="divide-y divide-border">
+    // 카드 해체(2026-08-08) → 2026-12-12 디자인 시스템 v2: 섹션 경계는 위 괘선(ta-panel) + 간격
+    <div className="space-y-14">
       {/* 인트로 */}
-      <div className="pb-[54px]" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <p className="text-title font-medium text-foreground" style={{ margin: 0 }}>
           같은 EK43, 같은 다이얼인데 왜 커피가 다를까?
         </p>
         <p className="text-body text-muted-foreground" style={{ margin: 0, lineHeight: 1.75, maxWidth: 880 }}>
-          2026-07-16, 두 지점의 EK43을 <strong>같은 원두(배전도 3종)·같은 다이얼 6.5</strong>로 맞추고
+          2026-07-16, 두 지점의 EK43을 <strong className="font-medium">같은 원두(배전도 3종)·같은 다이얼 6.5</strong>로 맞추고
           언스페셜티 컴퍼스로 분쇄 입자를 측정했습니다(배전도당 3회 촬영 × 2지점 = 18샷).
-          결론: <strong>판교점 EK43은 같은 숫자에서 약 20% 가늘게 갈립니다.</strong> 버 마모·정렬·제로포인트가
+          결론: <strong className="font-medium">판교점 EK43은 같은 숫자에서 약 20% 가늘게 갈립니다.</strong> 버 마모·정렬·제로포인트가
           장비마다 달라서 생기는 개체차로, 다이얼 숫자를 그대로 옮기면 안 되는 이유입니다.
         </p>
       </div>
 
       {/* 핵심 숫자 */}
-      <div className="py-[54px]" style={{ display: 'flex', columnGap: 12, rowGap: 24, flexWrap: 'wrap' }}>
+      <div className="ta-panel" style={{ display: 'flex', columnGap: 12, rowGap: 24, flexWrap: 'wrap' }}>
         <Stat value="-187µm" label="같은 다이얼 6.5에서 판교가 더 가늘게 (915→729µm)" />
         <Stat value="약 -20%" label="판교/양재천 평균 입자 크기 비율 0.80 — 3개 배전도 모두 동일 방향" />
         <Stat value="+1.6~2.1" label="판교에서 굵혀야 할 다이얼(잠정) — 다이얼 8.0 실측 후 확정" />
       </div>
 
       {/* 분포 비교 차트 3종 */}
-      <div className="py-[54px]" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      <div className="ta-panel" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
         <p className="text-body text-muted-foreground" style={{ margin: 0, maxWidth: 880 }}>
           아래 곡선은 컴퍼스의 부피 분포(파란 막대)와 같은 스케일로, 각 지점 3샷의 평균·표준편차로
-          재구성한 근사 분포입니다. 오른쪽 = 굵은 입자. <strong>판교(아쿠아)가 배전도와 무관하게 통째로
+          재구성한 근사 분포입니다. 오른쪽 = 굵은 입자. <strong className="font-medium">판교(아쿠아)가 배전도와 무관하게 통째로
           왼쪽(가는 쪽)으로 밀려 있는 것</strong>이 이번 측정의 핵심입니다.
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(330px, 1fr))', columnGap: 12, rowGap: 24 }}>
@@ -166,24 +166,24 @@ export default function GrindCalibrationReport() {
       </div>
 
       {/* 덤벨 요약 */}
-      <div className="py-[54px]">
+      <div className="ta-panel">
         <Dumbbell />
       </div>
 
       {/* 해석 가이드 */}
-      <div className="py-[54px]" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div className="ta-panel" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <p className="text-title font-medium text-foreground" style={{ margin: 0 }}>이 결과를 매장에서 어떻게 쓰나요?</p>
         <ul className="text-body text-muted-foreground" style={{ margin: 0, paddingLeft: 18, lineHeight: 1.85, maxWidth: 920 }}>
           <li>
-            <strong>레시피의 다이얼 숫자를 지점 간 그대로 복사하지 마세요.</strong> 양재천 기준 6.5 레시피를
+            <strong className="font-medium">레시피의 다이얼 숫자를 지점 간 그대로 복사하지 마세요.</strong> 양재천 기준 6.5 레시피를
             판교에서 6.5로 갈면 훨씬 가늘어져 과추출(쓴맛·떫은맛) 방향으로 밀립니다.
           </li>
           <li>
-            잠정 가이드: <strong>판교에서는 양재천 다이얼보다 +1.6~2.1 굵게.</strong> 정확한 다이얼 대응표는 판교
+            잠정 가이드: <strong className="font-medium">판교에서는 양재천 다이얼보다 +1.6~2.1 굵게.</strong> 정확한 다이얼 대응표는 판교
             다이얼 8.0 측정까지 마치면 레시피 대시보드에 자동 표시될 예정입니다.
           </li>
           <li>
-            배전도가 달라도 <strong>평균 굵기는 거의 같게 갈립니다</strong>(890~929µm). 다이얼을 배전도마다
+            배전도가 달라도 <strong className="font-medium">평균 굵기는 거의 같게 갈립니다</strong>(890~929µm). 다이얼을 배전도마다
             바꿀 필요는 없고, 맛 조정은 레시피(비율·시간)로 하는 게 맞습니다.
           </li>
           <li>
@@ -194,15 +194,15 @@ export default function GrindCalibrationReport() {
       </div>
 
       {/* 측정값 표 (접근성 겸 원자료) */}
-      <div className="min-w-0 pt-[54px]" style={{ overflowX: 'auto' }}>
+      <div className="min-w-0 ta-panel" style={{ overflowX: 'auto' }}>
         <p className="text-title font-medium text-foreground" style={{ marginTop: 0, marginBottom: 20 }}>
           측정 원자료 — EK43 다이얼 6.5, 샷 = 컴퍼스 촬영 1회
         </p>
         <table className="tabular text-body" style={{ borderCollapse: 'collapse', minWidth: 560, width: '100%', maxWidth: 760 }}>
           <thead>
-            <tr className="text-muted-foreground">
+            <tr className="border-b border-foreground text-muted-foreground">
               {['배전도', '샷', '양재천 평균(µm)', '양재천 σ', '판교 평균(µm)', '판교 σ'].map((h) => (
-                <th key={h} className="font-medium" style={{ textAlign: 'right', padding: '4px 10px', borderBottom: '1px solid hsl(var(--border))' }}>{h}</th>
+                <th key={h} className="font-medium" style={{ textAlign: 'right', padding: '4px 10px' }}>{h}</th>
               ))}
             </tr>
           </thead>

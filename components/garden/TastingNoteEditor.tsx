@@ -26,7 +26,7 @@ export default function TastingNoteEditor({ value, onChange }: { value: string; 
           {notes.map((n) => (
             <span
               key={n}
-              className="rounded-full bg-background text-body text-foreground shadow-soft-sm"
+              className="rounded-full bg-background text-body text-foreground ring-1 ring-inset ring-foreground/15"
               style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 32, padding: '0 6px 0 12px' }}
             >
               {n}

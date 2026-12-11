@@ -33,9 +33,10 @@ export default async function TransferManagePage() {
   const isNotifyRecipient = recipients.includes((user.email ?? '').toLowerCase());
 
   return (
-    <PageShell nav={<AccountingNav role={role} scoped={!!brandScope} />} divide>
+    <PageShell nav={<AccountingNav role={role} scoped={!!brandScope} />}>
+      <div className="space-y-14">
       {(role === 'admin' || isNotifyRecipient) && (
-        <div className="pb-[54px]">
+        <div>
           <div className={`grid gap-x-4 gap-y-8 ${role === 'admin' && isNotifyRecipient ? 'sm:grid-cols-2' : ''}`}>
             {role === 'admin' && <NotifyRecipients initial={recipientList} />}
             {isNotifyRecipient && <NotifySettings />}
@@ -43,12 +44,13 @@ export default async function TransferManagePage() {
         </div>
       )}
       {['admin', 'classifier'].includes(role ?? '') && (
-        <div className="py-[54px]">
+        <div className="ta-panel">
           <VendorBook />
         </div>
       )}
-      <div className="pt-[54px]">
+      <div className="ta-panel">
         <TransferPanel role={role} email={user.email ?? ''} mode="history" />
+      </div>
       </div>
     </PageShell>
   );

@@ -107,7 +107,7 @@ export default function CashflowReconTable({ recon, unitId }: { recon: CashflowR
   return (
     <div>
       {warnings.length > 0 && (
-        <ul className="mb-5 flex list-none flex-col gap-1 rounded-md border border-border bg-card/40 p-3 text-caption text-muted-foreground">
+        <ul className="mb-5 flex list-none flex-col gap-1 rounded-md bg-tone-warn/45 px-4 py-3 text-caption text-muted-foreground">
           {warnings.map((w, i) => (
             <li key={`${w.bucket}-${i}`}>
               <b className="tabular-nums text-foreground">{w.bucket}</b> — {w.message}
@@ -116,11 +116,11 @@ export default function CashflowReconTable({ recon, unitId }: { recon: CashflowR
         </ul>
       )}
 
-      <div className="overflow-auto rounded-md border border-border">
+      <div className="overflow-auto">
         <table className="w-max min-w-full border-collapse text-body">
-          <thead className="sticky top-0 z-10 bg-card">
+          <thead className="sticky top-0 z-10 bg-background">
             <tr className="border-b border-border/50 text-caption uppercase tracking-[0.04em] text-muted-foreground">
-              <th className="sticky left-0 z-20 bg-card px-3 py-1.5" />
+              <th className="sticky left-0 z-20 bg-background px-3 py-1.5" />
               {groups.map((g) => (
                 <th key={g.label} colSpan={g.cols.length} className="border-l-2 border-l-border px-3 py-1.5 text-left font-normal">
                   {g.href ? (
@@ -133,8 +133,8 @@ export default function CashflowReconTable({ recon, unitId }: { recon: CashflowR
                 </th>
               ))}
             </tr>
-            <tr className="border-b border-border text-muted-foreground">
-              <th className="sticky left-0 z-20 whitespace-nowrap bg-card px-3 py-2 text-left font-normal">월</th>
+            <tr className="border-b border-foreground text-caption text-muted-foreground">
+              <th className="sticky left-0 z-20 whitespace-nowrap bg-background px-3 py-2 text-left font-normal">월</th>
               {groups.flatMap((g) =>
                 g.cols.map((c, i) => (
                   <th
@@ -177,7 +177,7 @@ export default function CashflowReconTable({ recon, unitId }: { recon: CashflowR
                           key={c.key}
                           className={`whitespace-nowrap px-3 py-1.5 text-right tabular-nums ${
                             i === 0 ? 'border-l-2 border-l-border' : ''
-                          } ${c.muted ? 'text-muted-foreground' : ''} ${signed && v! > 0 ? 'ta-tone-ok' : ''}`}
+                          } ${c.muted ? 'text-muted-foreground' : ''}`}
                         >
                           {signed && v! > 0 ? `+${display}` : display}
                         </td>

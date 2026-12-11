@@ -116,7 +116,7 @@ function SlotTrainees({
             type="button"
             disabled={busy}
             onClick={() => toggle(p.userId)}
-            className={`rounded-md px-2 py-0.5 text-caption shadow-soft-sm transition-colors ${on ? 'bg-primary text-primary-foreground' : 'bg-background text-muted-foreground hover:text-foreground'}`}
+            className={`rounded-full px-2.5 py-0.5 text-caption ring-1 ring-inset transition-colors ${on ? 'ring-foreground text-foreground' : 'ring-foreground/15 text-muted-foreground hover:text-foreground'}`}
           >
             {p.name}
           </button>
@@ -225,7 +225,7 @@ function SlotCommentRow({
   }
 
   return (
-    <div className="space-y-3 rounded-md bg-muted/40 p-3">
+    <div className="space-y-3 border-l border-foreground py-1 pl-4">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-caption">
         <span className="text-body text-foreground">{trainee.name}</span>
         <span className="flex items-center gap-1">
@@ -234,7 +234,7 @@ function SlotCommentRow({
               key={l.value}
               type="button"
               onClick={() => setLevel(level === l.value ? null : l.value)}
-              className={`rounded-md border px-2 py-0.5 ${level === l.value ? 'border-foreground bg-primary text-primary-foreground' : 'border-border text-muted-foreground'}`}
+              className={`rounded-full px-2.5 py-0.5 ring-1 ring-inset ${level === l.value ? 'ring-foreground text-foreground' : 'ring-foreground/15 text-muted-foreground hover:text-foreground'}`}
             >
               {l.label}
             </button>
@@ -260,7 +260,7 @@ function SlotCommentRow({
                     return n;
                   })
                 }
-                className={`rounded-md border px-2 py-0.5 text-caption ${on ? 'border-foreground bg-primary text-primary-foreground' : 'border-border text-muted-foreground'}`}
+                className={`rounded-full px-2.5 py-0.5 text-caption ring-1 ring-inset ${on ? 'ring-foreground text-foreground' : 'ring-foreground/15 text-muted-foreground hover:text-foreground'}`}
               >
                 {topicLabel(k)}
               </button>
@@ -281,10 +281,10 @@ function SlotCommentRow({
         onChange={(e) => setComment(e.target.value)}
       />
       <div className="flex flex-wrap items-center gap-3">
-        <button className="ta-btn-primary h-8" disabled={busy} onClick={save}>
+        <button className="ta-btn-primary" disabled={busy} onClick={save}>
           {busy ? '저장 중…' : '저장'}
         </button>
-        <button className="ta-btn h-8" disabled={busy} onClick={() => setEditing(false)}>
+        <button className="ta-btn" disabled={busy} onClick={() => setEditing(false)}>
           취소
         </button>
         {existing && (

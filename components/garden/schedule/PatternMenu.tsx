@@ -76,7 +76,7 @@ export default function PatternMenu({ store, weekStart, staff, presets, onApplie
             <div className="mt-4 min-h-0 overflow-auto">
               <table className="w-full min-w-[700px] border-collapse">
                 <thead>
-                  <tr className="text-left text-caption text-muted-foreground">
+                  <tr className="border-b border-foreground text-left text-caption text-muted-foreground">
                     <th className="px-2 py-1 font-normal">이름</th>
                     {DOW.map((d) => <th key={d} className="px-1 py-1 font-normal">{d}</th>)}
                   </tr>

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { DocBlock, InternalDoc } from '@/lib/docs/types';
 
 // 내부 문서 본문 렌더러 — 서버 컴포넌트(훅 없음). /docs 미리보기와 /d/[token] 공유 화면이 함께 쓴다.
-// 폰트는 4단계 램프(caption/body/title/display)만, 면은 .ta-panel(Surface, not border).
+// 폰트는 4단계 램프(caption/body/title/display)만, 섹션은 .ta-panel(위 진한 괘선), 표는 v2 표 규칙(머리 아래 진한 선 · 줄 사이 옅은 선).
 
 // 문장 안 **굵게** → <strong>
 function inline(text: string): ReactNode[] {
@@ -36,7 +36,7 @@ function Block({ b }: { b: DocBlock }) {
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-body">
             <thead>
-              <tr className="border-b border-border">
+              <tr className="border-b border-foreground">
                 {b.head.map((h) => (
                   <th key={h} className="whitespace-nowrap py-2 pr-6 text-caption font-normal text-muted-foreground">
                     {h}
@@ -46,7 +46,7 @@ function Block({ b }: { b: DocBlock }) {
             </thead>
             <tbody>
               {b.rows.map((r, i) => (
-                <tr key={i} className="border-b border-border/60 align-top">
+                <tr key={i} className="border-t border-border align-top first:border-t-0">
                   {r.map((c, j) => (
                     <td key={j} className={`py-3 pr-6 leading-relaxed ${j === 0 ? 'whitespace-nowrap font-medium' : ''}`}>
                       {inline(c)}
@@ -63,7 +63,7 @@ function Block({ b }: { b: DocBlock }) {
 
 export default function DocArticle({ doc }: { doc: InternalDoc }) {
   return (
-    <article className="space-y-8">
+    <article className="space-y-12">
       {/* 목차 — 섹션이 많아 바로 이동 */}
       <nav className="ta-panel">
         <span className="ta-label">목차</span>

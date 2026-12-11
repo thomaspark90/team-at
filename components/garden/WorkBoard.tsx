@@ -8,6 +8,7 @@ import BeanReceiveDialog from './BeanReceiveDialog';
 import BeanReceivePicker from './BeanReceivePicker';
 import type { ReceiveTarget } from '@/lib/garden/receive';
 import GrinderUpkeep from './GrinderUpkeep';
+import Dock from '@/components/ui/Dock';
 
 // 작업 보드 — 브랜드별로 나뉜다. 가든(scope='garden')은 발주·리뷰·투두(+맨 아래 그라인더 관리 표),
 // 스탭밀(scope='staffmeal')은 메뉴 스토리·송금. 카드마다 흐름의 현재 단계를 표시하고,
@@ -55,16 +56,14 @@ function Steps({ steps }: { steps: BoardCard['steps'] }) {
 function Card({ card, onReceive }: { card: BoardCard; onReceive: (c: BoardCard) => void }) {
   const t = typeOf(card.type);
   return (
+    // 2026-12-12 디자인 시스템 v2(D1·D3): 테두리 상자 없이 위 옅은 선 하나. 내 카드는 아래 「나」 표시로 구분
     <div
-      className="fc-lift"
+      className="fc-shade-t"
       style={{
-        padding: '14px 16px',
+        padding: '14px 0 0',
         display: 'flex',
         flexDirection: 'column',
         gap: 8,
-        // 내 카드만 얇은 아웃라인(레이아웃 영향 없음) — 보더 대신 그림자로 면을 만드는 소프트 UI 규칙
-        outline: card.mine ? '1px solid hsl(var(--foreground))' : undefined,
-        outlineOffset: -1,
       }}
     >
       <span className="text-caption text-muted-foreground" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
@@ -92,15 +91,7 @@ function Card({ card, onReceive }: { card: BoardCard; onReceive: (c: BoardCard) 
           {card.meta.map((m, i) => (
             <span
               key={i}
-              className="text-caption"
-              style={{
-                color:
-                  m.tone === 'late'
-                    ? 'hsl(0 72% 45%)'
-                    : m.tone === 'ok'
-                      ? 'hsl(var(--number-colored))'
-                      : 'hsl(var(--muted-foreground))',
-              }}
+              className={`text-caption ${m.tone === 'late' ? 'ta-tone-bad' : m.tone === 'ok' ? 'ta-tone-ok' : 'text-muted-foreground'}`}
             >
               {m.text}
             </span>
@@ -145,7 +136,7 @@ function Card({ card, onReceive }: { card: BoardCard; onReceive: (c: BoardCard) 
             <button
               type="button"
               onClick={() => onReceive(card)}
-              className={card.mine ? 'ta-btn-primary' : 'ta-btn'}
+              className="ta-btn"
               style={{ height: 28, paddingLeft: 10, paddingRight: 10, fontSize: 12, display: 'inline-flex', alignItems: 'center' }}
             >
               {card.actionLabel}
@@ -154,7 +145,7 @@ function Card({ card, onReceive }: { card: BoardCard; onReceive: (c: BoardCard) 
         ) : card.column !== 'done' && (
           <Link
             href={card.href}
-            className={card.mine ? 'ta-btn-primary' : 'ta-btn'}
+            className="ta-btn"
             style={{ height: 28, paddingLeft: 10, paddingRight: 10, fontSize: 12, display: 'inline-flex', alignItems: 'center' }}
           >
             {card.actionLabel}
@@ -259,18 +250,20 @@ export default function WorkBoard({ scope = 'garden', aside }: { scope?: BoardSc
               네임택 프린트
             </Link>
           )}
-          {/* 원두 수령 — 지점 선택 → 받은 봉투 촬영 → 영문명 확정 → 원두카드 요청 (수령 담당만 보인다) */}
+          {/* 원두 수령 — 지점 선택 → 받은 봉투 촬영 → 영문명 확정 → 원두카드 요청 (수령 담당만 보인다)
+              2026-12-12 디자인 시스템 v2(D7): 홈의 주 행동 — 하단 고정 알약 */}
           {canReceive && (
-            <button
-              type="button"
-              onClick={() => setPickerOpen(true)}
-              className="ta-btn-primary"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
-              title="지점 선택 → 받은 봉투 촬영 → 영문명 확정 → 원두카드 요청"
-            >
-              원두 수령
-              {receiveTargets.length > 0 && <span className="tabular" style={{ opacity: 0.7 }}>{receiveTargets.length}</span>}
-            </button>
+            <Dock>
+              <button
+                type="button"
+                onClick={() => setPickerOpen(true)}
+                className="ta-fab"
+                title="지점 선택 → 받은 봉투 촬영 → 영문명 확정 → 원두카드 요청"
+              >
+                원두 수령
+                {receiveTargets.length > 0 && <span className="tabular" style={{ opacity: 0.7 }}>{receiveTargets.length}</span>}
+              </button>
+            </Dock>
           )}
         </div>
         {mineCards.length === 0 ? (
@@ -279,11 +272,10 @@ export default function WorkBoard({ scope = 'garden', aside }: { scope?: BoardSc
           </p>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            {mineCards.map((c, i) => (
-              // 한 줄 = 할 일 이름 + 아래 작은 설명, 오른쪽에 글자 버튼. 줄 사이는 옅은 음영
+            {mineCards.map((c) => (
+              // 한 줄 = 할 일 이름 + 아래 작은 설명, 오른쪽에 글자 버튼. 줄 사이는 여백(2026-12-12 디자인 시스템 v2 D3)
               <div
                 key={c.id}
-                className={i > 0 ? 'fc-shade-t' : ''}
                 style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '16px 0' }}
               >
                 <span className="min-w-0" style={{ flex: 1 }}>
@@ -318,7 +310,7 @@ export default function WorkBoard({ scope = 'garden', aside }: { scope?: BoardSc
       </div>
 
       {/* 팀 전체 — 접힌 한 줄. 펼치면 필터 + 3열 보드 */}
-      <div className="fc-shade-t" style={{ display: 'flex', flexDirection: 'column', gap: teamOpen ? 24 : 0, paddingTop: 18 }}>
+      <div className="ta-panel" style={{ display: 'flex', flexDirection: 'column', gap: teamOpen ? 24 : 0, paddingTop: 18 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
         <span className="text-body text-muted-foreground">팀 전체</span>
         <span className="text-caption text-muted-foreground tabular">

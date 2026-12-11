@@ -29,10 +29,10 @@ export default function SchedulePrintPage() {
       <h1 className="m-0 text-title">가든서비스 {label} 근무표 · {fmtMd(weekStart)} ~ {fmtMd(addDays(weekStart, 6))}</h1>
       <table className="mt-4 w-full border-collapse text-body">
         <thead>
-          <tr className="text-left text-caption text-muted-foreground">
-            <th className="border-b border-border px-2 py-1 font-normal">이름</th>
+          <tr className="border-b border-foreground text-left text-caption text-muted-foreground">
+            <th className="border-b border-foreground px-2 py-1 font-normal">이름</th>
             {week.days.map((d) => <th key={d} className="border-b border-border px-2 py-1 font-normal tabular">{fmtMd(d)}</th>)}
-            <th className="border-b border-border px-2 py-1 text-right font-normal">주간</th>
+            <th className="border-b border-foreground px-2 py-1 text-right font-normal">주간</th>
           </tr>
         </thead>
         <tbody>

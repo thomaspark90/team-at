@@ -45,7 +45,7 @@ export default function ItemForm({
     <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true" aria-label={title}>
       <button type="button" aria-label="닫기" className="absolute inset-0 bg-black/30" onClick={onCancel} />
       <form
-        className="relative w-full max-w-[520px] rounded-t-[26px] bg-background px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-3 sm:mb-6 sm:rounded-[26px]"
+        className="relative w-full max-w-[520px] rounded-t-sheet bg-background shadow-float px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-3 sm:mb-6 sm:rounded-sheet"
         onSubmit={(e) => {
           e.preventDefault();
           save();

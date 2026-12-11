@@ -157,21 +157,19 @@ export default async function PrepRevenuePage({
       close={{ href: `/finance/prep/expense-detail?unit=${unit.id}&grain=${grain}`, label: '전처리2 지출 세분화로 돌아가기' }}
     >
       {unit.store && unassigned.count > 0 && (
-        <div className="mb-5 rounded-md border border-tone-warn bg-tone-warn/30 px-4 py-3 text-body">
+        <div className="mb-5 rounded-md bg-tone-warn/45 px-4 py-3 text-body">
           ⚠️ 가든 공용(지점 미지정) 거래 {unassigned.count}건이 이 지점 운영 기간({unassigned.sinceYm}~)에
           있어요 — 지정 전까지 어느 지점 표에도 안 잡혀요. 분류 화면에서 지점을 지정해 주세요.
         </div>
       )}
       <div className="mb-4 flex items-center gap-3">
-        <div className="flex overflow-hidden rounded-md border border-border">
+        <div className="ta-seg">
           {GRAINS.map((g) => (
             <Link
               key={g.key}
               href={`/finance/prep/revenue?unit=${unit.id}&grain=${g.key}`}
               aria-current={g.key === grain ? 'page' : undefined}
-              className={`px-3 py-1.5 text-body transition-colors ${
-                g.key === grain ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'
-              }`}
+              className={`ta-seg-item ${g.key === grain ? 'ta-seg-on' : ''}`}
             >
               {g.label}
             </Link>
@@ -186,7 +184,7 @@ export default async function PrepRevenuePage({
       </div>
 
       {warnings.length > 0 && (
-        <ul className="mb-5 flex list-none flex-col gap-1 rounded-md border border-border bg-card/40 p-3 text-caption text-muted-foreground">
+        <ul className="mb-5 flex list-none flex-col gap-1 text-caption text-muted-foreground">
           {warnings
             .filter((w) => buckets.includes(w.bucket))
             .map((w) => (
@@ -197,11 +195,11 @@ export default async function PrepRevenuePage({
         </ul>
       )}
 
-      <div className="overflow-auto rounded-md border border-border">
+      <div className="overflow-auto">
         <table className="w-max min-w-full border-collapse text-body">
-          <thead className="sticky top-0 z-10 bg-card">
-            <tr className="border-b border-border text-muted-foreground">
-              <th className="sticky left-0 z-20 whitespace-nowrap bg-card px-3 py-2 text-left font-normal">기간</th>
+          <thead className="sticky top-0 z-10 bg-background">
+            <tr className="border-b border-foreground text-caption text-muted-foreground">
+              <th className="sticky left-0 z-20 whitespace-nowrap bg-background px-3 py-2 text-left font-normal">기간</th>
               {columns.map((c) => (
                 <th
                   key={c.key}
@@ -218,7 +216,7 @@ export default async function PrepRevenuePage({
           </thead>
           <tbody>
             {buckets.map((b) => (
-              <tr key={b} className="border-b border-border/50 last:border-0">
+              <tr key={b} className="border-t border-border">
                 <td
                   className="sticky left-0 z-10 whitespace-nowrap bg-background px-3 py-1.5 tabular-nums"
                   title={warnByBucket.get(b)}

@@ -142,8 +142,8 @@ export function useKakaoOrder(enabled = true) {
         onClick={() => open(rec)}
         // pending·sent 는 서버가 중복 등록을 막지만, 눌러도 변화가 없어 혼란만 주므로 비활성화
         disabled={sending === rec.id || status === 'pending' || status === 'sent'}
-        className={status === 'sent' ? 'text-muted-foreground' : 'text-foreground hover:text-foreground'}
-        style={{ background: 'none', border: 'none', cursor: status === 'sent' ? 'default' : 'pointer', fontSize: 12, flexShrink: 0, padding: 0 }}
+        className={`text-caption ${status === 'sent' ? 'text-muted-foreground' : 'text-foreground hover:text-foreground'}`}
+        style={{ background: 'none', border: 'none', cursor: status === 'sent' ? 'default' : 'pointer', flexShrink: 0, padding: 0 }}
         title={
           status === 'failed'
             ? `전송 실패 — ${errors[rec.id] ?? '원인 미상'}\n눌러서 다시 보내기`
@@ -166,7 +166,7 @@ export function useKakaoOrder(enabled = true) {
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-0 sm:items-center sm:p-4"
     >
       <div
-        className="ta-card bg-background max-h-[92vh] w-full overflow-y-auto rounded-t-2xl sm:max-w-[420px] sm:rounded-md"
+        className="ta-card max-h-[92vh] w-full overflow-y-auto rounded-b-none sm:rounded-sheet sm:max-w-[420px]"
         onClick={(e) => e.stopPropagation()}
         style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
       >
@@ -187,8 +187,8 @@ export function useKakaoOrder(enabled = true) {
           value={preview.message}
           onChange={(e) => setPreview((p) => (p ? { ...p, message: e.target.value } : p))}
           rows={7}
-          className="ta-input"
-          style={{ width: '100%', minWidth: 0, height: 'auto', padding: 10, fontSize: 12, lineHeight: 1.6, resize: 'vertical', fontFamily: 'inherit' }}
+          className="ta-input text-caption"
+          style={{ width: '100%', minWidth: 0, height: 'auto', padding: 10, lineHeight: 1.6, resize: 'vertical', fontFamily: 'inherit' }}
         />
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
           {/* 이미 직접 발주한 건 — 카톡 없이 완료로만 바꾼다. 전송 버튼과 떨어뜨려 왼쪽에 둔다 */}
@@ -196,19 +196,19 @@ export function useKakaoOrder(enabled = true) {
             onClick={markManual}
             disabled={sending != null}
             className="ta-btn"
-            style={{ height: 34, paddingLeft: 14, paddingRight: 14, marginRight: 'auto' }}
+            style={{ paddingLeft: 14, paddingRight: 14, marginRight: 'auto' }}
             title="카톡을 보내지 않고 발주 완료로 바꿉니다"
           >
             직접 발주 완료
           </button>
-          <button onClick={() => setPreview(null)} className="ta-btn" style={{ height: 34, paddingLeft: 14, paddingRight: 14 }}>
+          <button onClick={() => setPreview(null)} className="ta-btn" style={{ paddingLeft: 14, paddingRight: 14 }}>
             취소
           </button>
           <button
             onClick={confirm}
             disabled={sending != null || !preview.message.trim()}
             className="ta-btn-primary"
-            style={{ height: 34, paddingLeft: 14, paddingRight: 14 }}
+            style={{ paddingLeft: 14, paddingRight: 14 }}
           >
             {sending ? '전송 중…' : '전송'}
           </button>

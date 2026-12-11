@@ -45,7 +45,7 @@ export default function MemberManager({ initial }: { initial: Member[] }) {
 
   return (
     <div className="flex flex-col gap-12">
-      {error && <div className="text-body ta-tone-bad">⚠️ {error}</div>}
+      {error && <div className="ta-error text-body">⚠️ {error}</div>}
 
       <Section title={`승인 대기 (${pending.length})`} empty="대기 중인 요청이 없어요.">
         {pending.map((m) => (
@@ -76,7 +76,7 @@ function Section({
   return (
     <div>
       <h2 className="mb-[10px] text-caption uppercase tracking-[0.06em] text-muted-foreground">{title}</h2>
-      <div className="overflow-hidden rounded-md border border-border bg-background">
+      <div className="border-t border-foreground">
         {isEmpty ? (
           <div className="px-5 py-[18px] text-body text-muted-foreground">{empty}</div>
         ) : (
@@ -100,7 +100,7 @@ function Row({
 }) {
   return (
     <div
-      className={`flex flex-wrap items-center gap-4 border-t border-border px-5 py-6 first:border-t-0 hover:bg-accent ${highlight ? 'bg-muted' : ''}`}
+      className={`flex flex-wrap items-center gap-4 border-t border-border px-5 py-6 first:border-t-0 hover:bg-muted/40 ${highlight ? 'bg-muted/40' : ''}`}
     >
       <div className="min-w-0 flex-[1_1_200px]">
         <div className="break-all text-body text-foreground">{m.email}</div>

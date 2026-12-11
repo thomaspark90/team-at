@@ -40,7 +40,7 @@ const RULES: { rule: string; verdict: Verdict; verdictNote?: string; basis: Reac
     verdict: 'cond',
     basis: (
       <>
-        <b>추출량 고정 + 분쇄 유지</b>일 때만. 도징↓ = 비율↑ = 수율↑ → 산미↓. Hoffmann 18→17 g(42 g 유지) 시연<LabCite ids={['hoffmann']} /> · Cameron 모델 16 g 27.4% vs 24 g 21.7%<LabCite ids={['cameron']} />
+        <b className="font-medium">추출량 고정 + 분쇄 유지</b>일 때만. 도징↓ = 비율↑ = 수율↑ → 산미↓. Hoffmann 18→17 g(42 g 유지) 시연<LabCite ids={['hoffmann']} /> · Cameron 모델 16 g 27.4% vs 24 g 21.7%<LabCite ids={['cameron']} />
       </>
     ),
     against: (
@@ -56,7 +56,7 @@ const RULES: { rule: string; verdict: Verdict; verdictNote?: string; basis: Reac
     basis: <>곱게: 샷이 빠르고 압력이 낮을 때만. Hoffmann 기본값<LabCite ids={['hoffmann']} /></>,
     against: (
       <>
-        Hedrick: 압력이 이미 9 bar이고 느린데 시면 <b>이미 너무 곱다 → 굵게 또는 비율↑</b><LabCite ids={['hedrick']} />. 온도↑: 방현영 "온도 올려 더 뽑는 건 성분과 무관"<LabCite ids={['bang']} /> · 권혁수 "대부분 온도 문제 아님"<LabCite ids={['kwon']} /> · 드립 온도 무효과<LabCite ids={['batali']} /> · 삼각검사 비구별<LabCite ids={['klotz']} />
+        Hedrick: 압력이 이미 9 bar이고 느린데 시면 <b className="font-medium">이미 너무 곱다 → 굵게 또는 비율↑</b><LabCite ids={['hedrick']} />. 온도↑: 방현영 "온도 올려 더 뽑는 건 성분과 무관"<LabCite ids={['bang']} /> · 권혁수 "대부분 온도 문제 아님"<LabCite ids={['kwon']} /> · 드립 온도 무효과<LabCite ids={['batali']} /> · 삼각검사 비구별<LabCite ids={['klotz']} />
       </>
     ),
   },
@@ -68,11 +68,11 @@ const RULES: { rule: string; verdict: Verdict; verdictNote?: string; basis: Reac
         지지 발언을 찾지 못함. 수율(%)은 도징↓일수록 오름 — Cameron·Hendon·Hoffmann·커피찾는남자 22 g/34 g 17.8% &lt; 20 g/41 g 18.9%<LabCite ids={['cameron', 'hoffmann', 'explorer']} />
       </>
     ),
-    against: <>같은 추출량에서 도징↑는 <b>농도</b>(TDS)↑. "수율"을 농도·바디의 뜻으로 쓰는 어법이면 성립 — 용어를 바로잡을 것</>,
+    against: <>같은 추출량에서 도징↑는 <b className="font-medium">농도</b>(TDS)↑. "수율"을 농도·바디의 뜻으로 쓰는 어법이면 성립 — 용어를 바로잡을 것</>,
   },
 ];
 
-const th = 'px-3 py-1.5 text-left text-caption font-normal tracking-[0.04em] text-muted-foreground';
+const th = 'px-3 py-1.5 text-left text-caption font-normal tracking-[0.04em] text-muted-foreground border-b border-foreground';
 const td = 'border-t border-border px-3 py-2 align-top text-body';
 
 export default function RulesTable() {

@@ -179,7 +179,7 @@ export default function WeatherStrip({ compact = false, alignEnd = false }: { co
             {today && <span className="inline-flex items-center gap-1.5">오늘 {brief(today)}</span>}
             {next && <span className="inline-flex items-center gap-1.5">· 내일 {brief(next)}</span>}
             {pmToday != null && pmToday >= PM25_BAD && (
-              <span className="ta-tone-warn">· 미세 {pmToday >= PM25_VERY_BAD ? '매우 나쁨' : '나쁨'} {Math.round(pmToday)}</span>
+              <span>· <span className="ta-tone-warn">미세 {pmToday >= PM25_VERY_BAD ? '매우 나쁨' : '나쁨'} {Math.round(pmToday)}</span></span>
             )}
           </>
         )}
@@ -417,8 +417,8 @@ export default function WeatherStrip({ compact = false, alignEnd = false }: { co
                 )}
                 {pm != null && pm >= PM25_BAD && (
                   <span
-                    className="tabular text-caption font-medium"
-                    style={{ whiteSpace: 'nowrap', color: pm >= PM25_VERY_BAD ? 'hsl(var(--destructive))' : 'hsl(25 85% 45%)' }}
+                    className={`tabular text-caption ${pm >= PM25_VERY_BAD ? 'ta-tone-bad' : 'ta-tone-warn'}`}
+                    style={{ whiteSpace: 'nowrap' }}
                     title="영업시간(11–20시) 최대 PM2.5"
                   >
                     미세 {pm >= PM25_VERY_BAD ? '매우 나쁨' : '나쁨'} {Math.round(pm)}

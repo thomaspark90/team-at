@@ -25,18 +25,6 @@ const PRESETS = [
   { id: 'custom', label: '직접 입력' },
 ];
 
-const segBtn = (active: boolean): React.CSSProperties => ({
-  height: 32,
-  paddingLeft: 12,
-  paddingRight: 12,
-  fontSize: 12,
-  cursor: 'pointer',
-  borderRadius: 6,
-  border: '1px solid hsl(var(--border))',
-  background: active ? 'hsl(var(--foreground))' : 'transparent',
-  color: active ? 'hsl(var(--background))' : 'hsl(var(--muted-foreground))',
-});
-
 const chip: React.CSSProperties = {
   padding: '3px 10px',
   display: 'inline-flex',
@@ -148,7 +136,7 @@ function NotificationCenter({ recipients }: { recipients: RecipientRow[] | null 
           </span>
         )}
         {emails.filter(isExternal).map((email) => (
-          <span key={email} className="rounded-full border border-border text-caption text-foreground" style={chip}>
+          <span key={email} className="rounded-full text-caption text-foreground ring-1 ring-inset ring-foreground/15" style={chip}>
             {email.split('@')[0]}
             <button
               onClick={() => onRemove(email)}
@@ -198,9 +186,9 @@ function NotificationCenter({ recipients }: { recipients: RecipientRow[] | null 
       <div>
         <p className="text-title font-medium text-foreground" style={{ margin: 0 }}>알림</p>
         <p className="text-body text-muted-foreground" style={{ margin: '2px 0 0' }}>
-          아래 <strong>내 수신 채널</strong>에서 내가 받을 방법을 켭니다. 각 알림을 누가 받을지는{' '}
+          아래 <strong className="font-medium">내 수신 채널</strong>에서 내가 받을 방법을 켭니다. 각 알림을 누가 받을지는{' '}
           <Link href="/garden/schedule/staff?g=duty" className="underline underline-offset-2">스케줄 › 직원 명부</Link>의 「업무 지정」에서 지정하고,
-          로그인 계정이 없는 외부 이메일만 아래 <strong>외부 이메일 담당자</strong>에서 넣습니다. 담당자로 지정돼도 본인이
+          로그인 계정이 없는 외부 이메일만 아래 <strong className="font-medium">외부 이메일 담당자</strong>에서 넣습니다. 담당자로 지정돼도 본인이
           푸시를 켜야 기기 알림이 옵니다.
         </p>
       </div>
@@ -227,7 +215,7 @@ function NotificationCenter({ recipients }: { recipients: RecipientRow[] | null 
         담당자를 지정하지 않으면 요청류·이슈 리뷰·측정 업로드 알림은 원두 알림
         수신자 전체에게 발송됩니다. 레시피 등록·수정만 담당자 지정 시에 발송됩니다(옵트인).
       </p>
-      {error && <p className="text-body" style={{ margin: 0, color: 'hsl(0 72% 45%)' }}>{error}</p>}
+      {error && <p className="ta-error text-body" style={{ margin: 0 }}>{error}</p>}
     </div>
   );
 }
@@ -311,22 +299,22 @@ function RequestForms() {
       </div>
 
       <div style={{ display: 'flex', gap: 8 }}>
-        <button onClick={() => switchKind('grind')} style={segBtn(kind === 'grind')}>분쇄도 측정</button>
-        <button onClick={() => switchKind('beancard')} style={segBtn(kind === 'beancard')}>원두카드 제작</button>
+        <button onClick={() => switchKind('grind')} className={`ta-seg-item ${kind === 'grind' ? 'ta-seg-on' : ''}`}>분쇄도 측정</button>
+        <button onClick={() => switchKind('beancard')} className={`ta-seg-item ${kind === 'beancard' ? 'ta-seg-on' : ''}`}>원두카드 제작</button>
       </div>
 
       {kind === 'grind' ? (
         <>
           <div style={{ display: 'flex', gap: 8 }}>
             {STORES.map((s) => (
-              <button key={s.id} onClick={() => toggleStore(s.id)} style={segBtn(stores.includes(s.id))}>
+              <button key={s.id} onClick={() => toggleStore(s.id)} className={`ta-seg-item ${stores.includes(s.id) ? 'ta-seg-on' : ''}`}>
                 {s.label}
               </button>
             ))}
           </div>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {PRESETS.map((p) => (
-              <button key={p.id} onClick={() => setPreset(p.id)} style={segBtn(preset === p.id)}>
+              <button key={p.id} onClick={() => setPreset(p.id)} className={`ta-seg-item ${preset === p.id ? 'ta-seg-on' : ''}`}>
                 {p.label}
               </button>
             ))}
@@ -364,7 +352,7 @@ function RequestForms() {
           <span className="text-caption text-muted-foreground">담당자 (선택 안 하면 전체 발송)</span>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {staff.map((email) => (
-              <button key={email} onClick={() => toggleStaff(email)} style={segBtn(picked.includes(email))}>
+              <button key={email} onClick={() => toggleStaff(email)} className={`ta-seg-item ${picked.includes(email) ? 'ta-seg-on' : ''}`}>
                 {email.split('@')[0]}
               </button>
             ))}
@@ -372,7 +360,7 @@ function RequestForms() {
         </div>
       )}
 
-      <button onClick={send} disabled={!canSend} className="ta-btn-primary" style={{ height: 36, opacity: canSend ? 1 : 0.5 }}>
+      <button onClick={send} disabled={!canSend} className="ta-btn-primary self-start">
         {sending ? '발송 중…' : '요청 보내기'}
       </button>
       {result && <p className="text-body text-muted-foreground" style={{ margin: 0 }}>{result}</p>}
@@ -392,20 +380,20 @@ export default function GardenSettings() {
   }, []);
 
   return (
-    // 카드 해체(2026-08-08) — 주요 섹션 경계는 가로 구분선으로만
-    <div className="divide-y divide-border">
-      <div className="pb-[54px]">
+    // 카드 해체(2026-08-08) → 2026-12-12 디자인 시스템 v2: 섹션 경계는 위 괘선(ta-panel) + 간격
+    <div className="space-y-14">
+      <div>
         <NotificationCenter recipients={recipients} />
       </div>
-      <div className="py-[54px]">
+      <div className="ta-panel">
         <RequestForms />
       </div>
       {/* 필터 원두 발주의 스탭이름·로스팅사 드롭다운 명단 */}
-      <div className="py-[54px]">
+      <div className="ta-panel">
         <GardenOptionsManager />
       </div>
       {/* 투두는 공용 컴포넌트(components/TodoList) — 스탭밀 설정과 공유 */}
-      <div className="pt-[54px]">
+      <div className="ta-panel">
         <TodoList
           api="/api/garden-todos"
           title="필터커피 투두리스트"

@@ -62,14 +62,14 @@ export default function ItemRow({
                     {s.shippingFee == null ? '배송비 미확인' : `배송비 ${won(s.shippingFee)}`}
                   </p>
                 </div>
-                <div className="flex gap-1" role="group" aria-label={`${s.name} 상태`}>
+                <div className="ta-seg" role="group" aria-label={`${s.name} 상태`}>
                   {STATUSES.map((st) => (
                     <button
                       key={st}
                       type="button"
                       title={SELLER_STATUS_LABEL[st]}
                       aria-pressed={s.status === st}
-                      className={`ta-btn ${s.status === st ? 'font-medium text-foreground' : 'text-muted-foreground'}`}
+                      className={`ta-seg-item ${s.status === st ? 'ta-seg-on' : ''}`}
                       onClick={() => s.status !== st && onSeller(s.name, { status: st })}
                     >
                       {STATUS_SHORT[st]}

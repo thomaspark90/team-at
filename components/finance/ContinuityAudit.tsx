@@ -66,15 +66,15 @@ export default function ContinuityAudit({ brand }: { brand: Brand }) {
         끊긴 곳 = 그 사이 기간의 거래가 빠졌다는 신호예요(예: 파일 하나를 안 올림). 끊긴 지점을 누르면 그 달로 이동해요.
       </p>
 
-      <button onClick={run} disabled={loading} className="ta-btn-primary text-body">
+      <button onClick={run} disabled={loading} className="ta-btn">
         {loading ? '검사 중…' : results ? '다시 검사' : '전체 기간 검사'}
       </button>
-      {error && <p className="mt-4 text-body ta-tone-bad">⚠ {error}</p>}
+      {error && <p className="ta-error mt-4 text-body">⚠ {error}</p>}
 
       {results && (
         <div className="mt-8 flex flex-col gap-6">
           {results.map((r) => (
-            <div key={r.bank} className="rounded-md bg-muted/40 p-3">
+            <div key={r.bank} className="ta-panel">
               <div className="text-body font-medium">
                 {r.label}
                 <span className="ml-2 font-normal text-muted-foreground">
@@ -96,7 +96,7 @@ export default function ContinuityAudit({ brand }: { brand: Brand }) {
                     <li key={i}>
                       <button
                         onClick={() => goMonth(b.from)}
-                        className="w-full rounded-lg border border-tone-warn bg-tone-warn/45 px-3 py-2 text-left text-body transition-colors hover:border-foreground"
+                        className="w-full rounded-md bg-tone-warn/45 px-4 py-3 text-left text-body transition-colors hover:bg-tone-warn/70"
                       >
                         ⚠ <b>{b.from} → {b.to}</b> 사이 누락 의심 — 예상 잔액 {won(b.expected)} vs 실제{' '}
                         {won(b.actual)} (차이 {won(b.actual - b.expected)})

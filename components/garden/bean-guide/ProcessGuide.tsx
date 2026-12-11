@@ -1,7 +1,7 @@
 import { HONEY_LEVELS, PROCESS_GROUPS, PROCESS_RULES } from '@/lib/garden/bean-guide/processes';
 import BeanCite from './BeanCite';
 
-const th = 'px-3 py-1.5 text-left text-caption font-normal text-muted-foreground first:pl-0';
+const th = 'px-3 py-1.5 text-left text-caption font-normal text-muted-foreground first:pl-0 border-b border-foreground';
 const td = 'border-t border-border px-3 py-2 align-top text-body first:pl-0';
 
 export function ProcessTables() {

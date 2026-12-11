@@ -73,7 +73,7 @@ export default function LeavePanel({ staff, onWeekChanged }: { staff: Staff[]; o
 
       <table className="mt-4 w-full border-collapse">
         <thead>
-          <tr className="text-left text-caption text-muted-foreground">
+          <tr className="border-b border-foreground text-left text-caption text-muted-foreground">
             <th className="px-3 py-2 font-normal">이름</th>
             <th className="px-3 py-2 font-normal">총 연차(개)</th>
             <th className="px-3 py-2 font-normal">잔여 연차(개)</th>

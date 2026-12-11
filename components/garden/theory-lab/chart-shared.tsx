@@ -18,7 +18,7 @@ export function ValueTip({ active, payload, label, heading, digits = 1, unit = '
   const rows = payload.filter((r) => typeof r.value === 'number');
   if (!rows.length) return null;
   return (
-    <div className="rounded-md border border-border bg-background px-2.5 py-1.5 text-caption">
+    <div className="rounded-md bg-popover px-2.5 py-1.5 text-caption shadow-float">
       <div className="text-muted-foreground">{heading(label)}</div>
       {rows.map((r) => (
         <div key={String(r.dataKey)} className="mt-0.5 flex items-center gap-1.5">

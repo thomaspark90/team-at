@@ -56,7 +56,7 @@ function ScatterTip({ active, payload }: any) {
   const p: (Pt & { store?: string; stale?: boolean }) | undefined = payload?.[0]?.payload;
   if (!active || !p) return null;
   return (
-    <div className="rounded-md border border-border bg-background px-2.5 py-1.5 text-body">
+    <div className="rounded-md bg-popover px-2.5 py-1.5 text-body shadow-float">
       <div className="text-muted-foreground">
         {p.label} · {p.date}
         {p.stale ? ' · 얼라인 이전' : ''}
@@ -71,12 +71,12 @@ function ScatterTip({ active, payload }: any) {
 function CurveTip({ active, payload, label }: any) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-md border border-border bg-background px-2.5 py-1.5 text-body">
+    <div className="rounded-md bg-popover px-2.5 py-1.5 text-body shadow-float">
       <div className="mb-1 text-muted-foreground">{Number(label).toLocaleString()}µm 부근</div>
       {payload.map((p: any) => (
         <div key={p.dataKey} className="flex items-center justify-between gap-3 tabular text-foreground">
           <span className="flex items-center gap-1.5 text-muted-foreground">
-            <span className="h-2 w-2 shrink-0 rounded-[2px]" style={{ background: p.stroke }} aria-hidden />
+            <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: p.stroke }} aria-hidden />
             {p.name}
           </span>
           <span>{Number(p.value).toFixed(1)}%</span>
@@ -262,10 +262,10 @@ export default function GrindCalibrationCharts() {
   const bothApplied = calibrationReady(profiles, 'yangjae', 'pangyo');
 
   return (
-    // 카드 해체(2026-08-08) — 주요 섹션 경계는 가로 구분선으로만
-    <div className="divide-y divide-border">
+    // 카드 해체(2026-08-08) → 2026-12-12 디자인 시스템 v2: 섹션 경계는 위 괘선(ta-panel) + 간격
+    <div className="space-y-14">
       {/* 요약 통계 */}
-      <div className="pb-[54px]" style={{ display: 'flex', columnGap: 12, rowGap: 24, flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', columnGap: 12, rowGap: 24, flexWrap: 'wrap' }}>
         {STORES.map((s) => {
           const fit = fits[s.id];
           const last = latestAlignmentDate(alignments, s.id);
@@ -277,9 +277,9 @@ export default function GrindCalibrationCharts() {
             Math.abs(fit.a - profileFit.a) < 1 &&
             Math.abs(dialToMicron(fit, 8) - dialToMicron(profileFit, 8)) < 1;
           return (
-            <div key={s.id} className="rounded-md bg-muted/40 p-6" style={{ flex: 1, minWidth: 220 }}>
+            <div key={s.id} style={{ flex: 1, minWidth: 220 }}>
               <div className="text-caption text-muted-foreground" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span className="h-2 w-2 shrink-0 rounded-[2px]" style={{ background: C[s.id] }} aria-hidden />
+                <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: C[s.id] }} aria-hidden />
                 {s.label} · 얼라인 {last ?? '기록 없음'}
               </div>
               {/* '기울기(µm/다이얼)' 통계 용어는 화면에서 제거(2026-08-08 대표 지시 — 물리적
@@ -295,7 +295,7 @@ export default function GrindCalibrationCharts() {
               {fit && (
                 <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                   {upToDate ? (
-                    <span className="tabular text-caption" style={{ color: 'hsl(150 60% 35%)' }}>
+                    <span className="ta-tone-ok tabular text-caption">
                       레시피 메쉬 기준에 적용됨{profile?.updatedAt ? ` · ${profile.updatedAt.slice(5, 10).replace('-', '.')}` : ''}
                     </span>
                   ) : (
@@ -313,7 +313,7 @@ export default function GrindCalibrationCharts() {
             </div>
           );
         })}
-        <div className="rounded-md bg-muted/40 p-6" style={{ flex: 1, minWidth: 220 }}>
+        <div style={{ flex: 1, minWidth: 220 }}>
           <div className="text-caption text-muted-foreground">두 지점 오프셋 (같은 다이얼, 판교−양재천)</div>
           <div className="tabular text-display text-foreground" style={{ marginTop: 4 }}>
             {meanOffset != null ? `${meanOffset > 0 ? '+' : ''}${Math.round(meanOffset)}µm` : '—'}
@@ -326,15 +326,15 @@ export default function GrindCalibrationCharts() {
               : '두 지점이 같은 다이얼을 측정하면 계산됩니다'}
           </div>
           {bothApplied && (
-            <div className="tabular text-caption" style={{ marginTop: 8, color: 'hsl(150 60% 35%)' }}>
-              두 지점 메쉬 기준 적용됨 — 레시피의 판교 다이얼이 실측 확정값으로 표시됩니다
+            <div className="tabular text-caption" style={{ marginTop: 8 }}>
+              <span className="ta-tone-ok">두 지점 메쉬 기준 적용됨</span> — 레시피의 판교 다이얼이 실측 확정값으로 표시됩니다
             </div>
           )}
         </div>
       </div>
 
       {/* 다이얼 → µm 산점도 + 피팅 */}
-      <div className="min-w-0 py-[54px]">
+      <div className="min-w-0 ta-panel">
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
           <span className="text-title font-medium text-foreground">다이얼 → 입자 크기 — 측정 전체</span>
           <button onClick={() => refresh(true)} className="text-caption text-muted-foreground hover:text-foreground" style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>
@@ -383,15 +383,15 @@ export default function GrindCalibrationCharts() {
 
       {/* 다이얼별 비교 표 */}
       {dialRows.length > 0 && (
-        <div className="min-w-0 py-[54px]" style={{ overflowX: 'auto' }}>
+        <div className="min-w-0 ta-panel" style={{ overflowX: 'auto' }}>
           <p className="text-title font-medium text-foreground" style={{ marginTop: 0, marginBottom: 20 }}>
             다이얼별 지점 비교
           </p>
           <table className="tabular text-body" style={{ borderCollapse: 'collapse', minWidth: 480, width: '100%', maxWidth: 680 }}>
             <thead>
-              <tr className="text-muted-foreground">
+              <tr className="border-b border-foreground text-muted-foreground">
                 {['다이얼', '양재천 평균(µm)', '판교 평균(µm)', '오프셋(판교−양재천)', '판정'].map((h) => (
-                  <th key={h} className="font-medium" style={{ textAlign: 'right', padding: '4px 10px', borderBottom: '1px solid hsl(var(--border))' }}>{h}</th>
+                  <th key={h} className="font-medium" style={{ textAlign: 'right', padding: '4px 10px' }}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -440,9 +440,9 @@ export default function GrindCalibrationCharts() {
 
       {/* 다이얼별 분포 비교 (σ가 있는 현행 측정이 두 지점 모두 있을 때) */}
       {distCharts.length > 0 && (
-        <div className="pt-[54px]" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(330px, 1fr))', columnGap: 12, rowGap: 24 }}>
+        <div className="ta-panel" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(330px, 1fr))', columnGap: 12, rowGap: 24 }}>
           {distCharts.map(({ dial, data }) => (
-            <div key={dial} className="min-w-0 rounded-md bg-muted/40 p-6">
+            <div key={dial} className="min-w-0">
               <span className="text-body font-medium text-foreground">다이얼 {dial.toFixed(1)} 분포 비교</span>
               <div style={{ width: '100%', height: 220 }}>
                 <ResponsiveContainer>

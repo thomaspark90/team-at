@@ -168,7 +168,7 @@ export default function StaffManager() {
       <div className={`overflow-x-auto ${g === 'basic' || g === 'work' ? '' : 'hidden'}`}>
         <table className={`w-full border-collapse ${g === 'work' ? 'min-w-[1380px]' : 'min-w-[1180px]'}`}>
           <thead>
-            <tr className="text-left text-caption text-muted-foreground">
+            <tr className="border-b border-foreground text-left text-caption text-muted-foreground">
               <th className="px-3 py-2 font-normal">이름</th>
               <th className={`${hb} px-3 py-2 font-normal`}>기본 지점</th>
               <th className={`${hb} px-3 py-2 font-normal`}>근무 지점</th>

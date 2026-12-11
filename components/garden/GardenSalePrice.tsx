@@ -212,9 +212,10 @@ export default function GardenSalePrice() {
         </p>
       )}
 
-      <div className="divide-y divide-border">
+      {/* 2026-12-12 디자인 시스템 v2: 묶음 사이 옅은 선(divide-y) → 묶음 위 진한 괘선(ta-panel) */}
+      <div>
       {/* 판매가 미책정 — 발주 담당이 저장한 기록 중 책정 대기 건 */}
-      <div className="min-w-0 pb-[54px]">
+      <div className="ta-panel min-w-0">
         <p className="ta-label">판매가 미책정</p>
         {!loaded ? (
           <p className="text-body text-muted-foreground" style={{ margin: 0 }}>불러오는 중…</p>
@@ -263,8 +264,8 @@ export default function GardenSalePrice() {
                     <button
                       onClick={() => setDismissed(rec, false)}
                       disabled={busyId === rec.id}
-                      className="text-muted-foreground hover:text-foreground"
-                      style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, flexShrink: 0 }}
+                      className="text-caption text-muted-foreground hover:text-foreground"
+                      style={{ background: 'none', border: 'none', cursor: 'pointer', flexShrink: 0 }}
                     >
                       다시 보이기
                     </button>
@@ -278,14 +279,14 @@ export default function GardenSalePrice() {
 
       {/* 책정 완료 — 판매가 확인·공유·재책정 */}
       {pricedGroups.length > 0 && (
-        <div className="min-w-0 pt-[54px]">
+        <div className="ta-panel mt-14 min-w-0">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
             <p className="ta-label">책정 완료</p>
             {latestPriced && (
               <button
                 onClick={() => sharePurchase(latestPriced)}
-                className="text-muted-foreground hover:text-foreground"
-                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, flexShrink: 0 }}
+                className="text-caption text-muted-foreground hover:text-foreground"
+                style={{ background: 'none', border: 'none', cursor: 'pointer', flexShrink: 0 }}
                 title={`최근 책정 판매가 공유 — ${latestPriced.bean} (카톡방 공지용)`}
               >
                 {copiedId === latestPriced.id ? '링크 복사됨 ✓' : sharingId === latestPriced.id ? '…' : '공유'}
@@ -318,8 +319,8 @@ export default function GardenSalePrice() {
                             setOpenId(openId === rec.id ? null : rec.id);
                             setError('');
                           }}
-                          className="text-muted-foreground hover:text-foreground"
-                          style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, flexShrink: 0 }}
+                          className="text-caption text-muted-foreground hover:text-foreground"
+                          style={{ background: 'none', border: 'none', cursor: 'pointer', flexShrink: 0 }}
                         >
                           {openId === rec.id ? '접기' : '변경'}
                         </button>
@@ -327,8 +328,8 @@ export default function GardenSalePrice() {
                         {group.length > 1 && confirmDeleteId !== rec.id && (
                           <button
                             onClick={() => setConfirmDeleteId(rec.id)}
-                            className="text-muted-foreground hover:text-foreground"
-                            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, flexShrink: 0 }}
+                            className="text-caption text-muted-foreground hover:text-foreground"
+                            style={{ background: 'none', border: 'none', cursor: 'pointer', flexShrink: 0 }}
                             title="이 발주 기록 삭제"
                           >
                             삭제
@@ -343,7 +344,8 @@ export default function GardenSalePrice() {
                           <button
                             onClick={() => deleteRecord(rec)}
                             disabled={busyId === rec.id}
-                            style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: 'hsl(0 72% 45%)', fontFamily: 'inherit', fontSize: 'inherit' }}
+                            className="text-foreground underline"
+                            style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, fontFamily: 'inherit', fontSize: 'inherit' }}
                           >
                             {busyId === rec.id ? '삭제 중…' : '삭제'}
                           </button>
@@ -357,7 +359,7 @@ export default function GardenSalePrice() {
                         </p>
                       )}
                       {rec.priceReview && (
-                        <p className="text-caption" style={{ margin: '4px 0 0', color: 'hsl(0 72% 45%)' }}>
+                        <p className="rounded-md bg-tone-warn/45 px-3 py-2 text-caption text-foreground" style={{ margin: '4px 0 0' }}>
                           ⚠ 레시피 담당자가 재검토를 요청했어요 · {fmtDate(rec.priceReview.at)}
                           {rec.priceReview.note ? ` · ${rec.priceReview.note}` : ''}
                         </p>
@@ -387,7 +389,7 @@ export default function GardenSalePrice() {
       )}
 
       {/* 참고표 — 재료비 구간별 권장 재료비율 (고가 원두는 재료비율을 높여 판매가를 누른다) */}
-      <div className="min-w-0 pt-[54px]">
+      <div className="ta-panel mt-14 min-w-0">
         <PriceBandGuide onChange={setBandCells} />
       </div>
       {kakao.modal}

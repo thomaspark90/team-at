@@ -97,13 +97,13 @@ export default function OriginalsHistory({ rows }: { rows: OriginalRow[] }) {
 
   return (
     <div className="flex flex-col gap-6">
-      {error && <div className="text-body ta-tone-bad">⚠️ {error}</div>}
+      {error && <div className="ta-error text-body">⚠️ {error}</div>}
       {notice && <div className="text-body text-muted-foreground">✓ {notice}</div>}
-      <div className="overflow-hidden rounded-md border border-border bg-background">
+      <div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[880px] border-collapse text-body">
             <thead>
-              <tr className="text-caption uppercase tracking-[0.04em] text-muted-foreground">
+              <tr className="border-b border-foreground text-caption uppercase tracking-[0.04em] text-muted-foreground">
                 <Th>구분</Th>
                 <Th>파일명</Th>
                 <Th>자료월</Th>
@@ -118,7 +118,7 @@ export default function OriginalsHistory({ rows }: { rows: OriginalRow[] }) {
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.id} className="border-t border-border hover:bg-accent">
+                <tr key={r.id} className="border-t border-border hover:bg-muted/40">
                   <Td>
                     {areaLabel(r.area)}
                     {r.note && <span className="ml-1.5 text-caption text-muted-foreground">({r.note})</span>}
@@ -146,7 +146,7 @@ export default function OriginalsHistory({ rows }: { rows: OriginalRow[] }) {
                     )}
                   </Td>
                   <Td right>
-                    <button onClick={() => remove(r)} disabled={busy === r.id} className="ta-btn h-7 px-3 text-body ta-tone-bad">
+                    <button onClick={() => remove(r)} disabled={busy === r.id} className="ta-btn h-7 px-3 text-body hover:bg-tone-bad/70">
                       삭제
                     </button>
                   </Td>

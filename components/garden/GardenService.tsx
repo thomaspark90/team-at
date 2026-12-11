@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { DripRecipe, GardenOptions, PricingSettings, PurchaseRecord, StoreId } from '@/lib/types';
 import { currentCost, currentDoseG, currentRange, dosesForBean } from '@/lib/garden/brew-cost';
+import Dock from '@/components/ui/Dock';
 import { DEFAULT_SETTINGS, computePricing, normalize } from '@/lib/pricing';
 import { fmtDate } from '@/lib/garden/format';
 import { useKakaoOrder } from './KakaoOrder';
@@ -474,7 +475,7 @@ export default function GardenService({
               {embedded ? (
                 <>
                   {/* 창 모드 — 결과는 요약 면 하나, 저장 버튼은 오른쪽 아래 */}
-                  <div className="fc-lift tabular" style={{ display: 'flex', gap: '14px 32px', flexWrap: 'wrap', padding: '16px 18px' }}>
+                  <div className="ta-surface tabular" style={{ display: 'flex', gap: '14px 32px', flexWrap: 'wrap', padding: '16px 18px' }}>
                     <span className="text-caption text-muted-foreground">
                       <span className="text-title text-foreground" style={{ display: 'block' }}>{won(result.costPerCup)}</span>
                       잔당 재료비 (VAT 포함)
@@ -523,13 +524,12 @@ export default function GardenService({
                   : '저장하면 발주 기록으로 남고, 판매가 책정은 필터커피의 원두 줄을 펼쳐서 담당자가 진행해요'}
               </p>
 
-              <button
-                onClick={savePurchase}
-                disabled={saving}
-                className="ta-btn-primary w-full mt-1"
-              >
-                {saving ? '저장 중…' : `${bean.trim() ? bean.trim() + ' ' : ''}원두 저장하기`}
-              </button>
+              {/* 2026-12-12 디자인 시스템 v2(D7): 발주 화면의 주 행동 — 하단 고정 알약 */}
+              <Dock>
+                <button onClick={savePurchase} disabled={saving} className="ta-fab">
+                  {saving ? '저장 중…' : `${bean.trim() ? bean.trim() + ' ' : ''}원두 저장하기`}
+                </button>
+              </Dock>
 
                 </>
               )}

@@ -118,8 +118,8 @@ export default function BrewFeedbackReview() {
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
         {groups.map((g) => (
-          <section key={g.key} className="min-w-0" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <div className="border-b border-border" style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', paddingBottom: 8 }}>
+          <section key={g.key} className="ta-panel min-w-0" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
               <span className="text-body font-medium">{g.bean}</span>
               <span className="text-caption text-muted-foreground">
                 {g.brewType.toUpperCase()} · {STORES.find((s) => s.id === g.store)?.short ?? g.store}

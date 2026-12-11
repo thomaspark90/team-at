@@ -27,16 +27,18 @@ export default function TrendPeriod({
   const later = shiftRangeByMonths(range, STEP, first, last);
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-body">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <span className="text-caption text-muted-foreground">추이 기간</span>
-        {quick.map((r) => (
-          <Link key={r.key} href={trendHref(r.range)} scroll={false} className={`fc-txt ${own && r.range.from === range.from && r.range.to === range.to ? 'on' : ''}`}>
-            {r.label}
+        <div className="ta-seg" role="group" aria-label="추이 기간">
+          {quick.map((r) => (
+            <Link key={r.key} href={trendHref(r.range)} scroll={false} className={`ta-seg-item ${own && r.range.from === range.from && r.range.to === range.to ? 'ta-seg-on' : ''}`}>
+              {r.label}
+            </Link>
+          ))}
+          <Link href={salesHref(q, { tfrom: undefined, tto: undefined })} scroll={false} className={`ta-seg-item ${own ? '' : 'ta-seg-on'}`}>
+            위 기간과 같게
           </Link>
-        ))}
-        <Link href={salesHref(q, { tfrom: undefined, tto: undefined })} scroll={false} className={`fc-txt ${own ? '' : 'on'}`}>
-          위 기간과 같게
-        </Link>
+        </div>
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         {earlier ? (

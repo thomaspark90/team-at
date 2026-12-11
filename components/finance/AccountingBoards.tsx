@@ -39,7 +39,8 @@ export default function AccountingBoards({
     <>
       {!fixedBrand && (
         <div className="px-3 py-2">
-          <div className="flex items-center gap-1 px-1 py-1">
+          <div className="flex flex-wrap items-center gap-1 px-1 py-1">
+            <div className="ta-seg">
             {BRANDS.map((b) => {
               const on = brand === b.id;
               return (
@@ -47,21 +48,20 @@ export default function AccountingBoards({
                   key={b.id}
                   onClick={() => setBrand(b.id)}
                   aria-pressed={on}
-                  className={`rounded-lg px-3 py-1 text-body transition-colors ${
-                    on ? 'bg-foreground font-medium text-background' : 'text-muted-foreground hover:text-foreground'
-                  }`}
+                  className={`ta-seg-item ${on ? 'ta-seg-on' : ''}`}
                 >
                   {b.label}
                 </button>
               );
             })}
+            </div>
             <span className="ml-2 text-caption text-muted-foreground">브랜드별로 회계가 분리돼요 — 올린 자료는 선택된 브랜드로 들어가요</span>
           </div>
         </div>
       )}
 
-      <div className={mode === 'status' ? 'divide-y divide-border' : undefined}>
-        <div className={mode === 'status' ? 'pb-[54px]' : undefined}>
+      <div className={mode === 'status' ? 'space-y-14' : undefined}>
+        <div>
           <MonthlyUploadBoard
             ym={ym}
             brand={brand}
@@ -72,7 +72,7 @@ export default function AccountingBoards({
           />
         </div>
         {mode === 'status' && (
-          <div className="pt-[54px]">
+          <div className="ta-panel">
             <ClassifyBoard ym={ym} />
           </div>
         )}

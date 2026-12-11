@@ -60,18 +60,6 @@ export default function GrinderAlignmentLog() {
   const history = events.slice().sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
   const visible = showAll ? history : history.slice(0, 4);
 
-  const segBtn = (active: boolean): React.CSSProperties => ({
-    height: 34,
-    paddingLeft: 12,
-    paddingRight: 12,
-    fontSize: 12,
-    cursor: 'pointer',
-    borderRadius: 6,
-    border: '1px solid hsl(var(--border))',
-    background: active ? 'hsl(var(--foreground))' : 'transparent',
-    color: active ? 'hsl(var(--background))' : 'hsl(var(--muted-foreground))',
-  });
-
   return (
     // 카드 해체(2026-08-08) — 페이지 최상위 섹션은 박스 없이
     <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
@@ -81,12 +69,13 @@ export default function GrinderAlignmentLog() {
       </div>
 
       {/* 지점별 마지막 얼라인 날짜 */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', columnGap: 8, rowGap: 16 }}>
+      {/* 2026-12-12 디자인 시스템 v2(D1): 화면 맨 위 요약 — 면 하나 */}
+      <div className="ta-surface" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', columnGap: 8, rowGap: 16 }}>
         {STORES.map((s) => {
           const last = latestAlignmentDate(events, s.id);
           const checked = latestInspectionDate(events, s.id);
           return (
-            <div key={s.id} className="bg-muted/40" style={{ borderRadius: 6, padding: '10px 14px' }}>
+            <div key={s.id}>
               <div className="text-caption text-muted-foreground">{s.label} 마지막 얼라인먼트</div>
               <div className="tabular text-title text-foreground" style={{ marginTop: 2 }}>
                 {last ?? '기록 없음'}
@@ -104,18 +93,18 @@ export default function GrinderAlignmentLog() {
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         <div style={{ display: 'flex', gap: 6 }}>
           {STORES.map((s) => (
-            <button key={s.id} onClick={() => setStore(s.id)} style={segBtn(store === s.id)}>
+            <button key={s.id} onClick={() => setStore(s.id)} className={`ta-seg-item ${store === s.id ? 'ta-seg-on' : ''}`}>
               {s.short}
             </button>
           ))}
         </div>
         <div style={{ display: 'flex', gap: 6 }}>
-          <button onClick={() => setKind('align')} style={segBtn(kind === 'align')} title="버 정렬·제로포인트 등 물리적 조정">
+          <button onClick={() => setKind('align')} className={`ta-seg-item ${kind === 'align' ? 'ta-seg-on' : ''}`} title="버 정렬·제로포인트 등 물리적 조정">
             재정렬
           </button>
           <button
             onClick={() => setKind('check')}
-            style={segBtn(kind === 'check')}
+            className={`ta-seg-item ${kind === 'check' ? 'ta-seg-on' : ''}`}
             title={`정기 점검 결과 이상 없음 — ${ALIGN_REMINDER_MONTHS}개월 리마인더만 리셋됩니다`}
           >
             점검 · 이상 없음
@@ -130,7 +119,7 @@ export default function GrinderAlignmentLog() {
           className="ta-input"
           style={{ flex: 1, minWidth: 220 }}
         />
-        <button onClick={save} disabled={saving} className="ta-btn-primary" style={{ height: 34, paddingLeft: 14, paddingRight: 14, fontSize: 12, opacity: saving ? 0.5 : 1 }}>
+        <button onClick={save} disabled={saving} className="ta-btn">
           {saving ? '저장 중…' : kind === 'check' ? '점검 기록' : '얼라인 기록'}
         </button>
       </div>
@@ -146,7 +135,7 @@ export default function GrinderAlignmentLog() {
                 {STORES.find((s) => s.id === e.store)?.label ?? e.store}
               </span>
               {e.kind === 'check' && (
-                <span className="text-caption text-muted-foreground" style={{ border: '1px solid hsl(var(--border))', borderRadius: 4, padding: '1px 6px' }}>
+                <span className="rounded-full px-2 text-caption text-muted-foreground ring-1 ring-inset ring-foreground/15">
                   점검
                 </span>
               )}

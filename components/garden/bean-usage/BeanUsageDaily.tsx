@@ -42,7 +42,7 @@ function ChartTooltip({ active, payload, label, fmt }: any) {
   if (!active || !payload?.length) return null;
   const row = payload[0]?.payload;
   return (
-    <div className="rounded-md border border-border bg-background px-2.5 py-1.5 text-caption shadow-none">
+    <div className="rounded-md bg-popover px-2.5 py-1.5 text-caption shadow-float">
       <div className="mb-1 text-muted-foreground">
         {label}
         {row?.holiday ? ' · 휴일' : ''}
@@ -52,7 +52,7 @@ function ChartTooltip({ active, payload, label, fmt }: any) {
       {payload.map((p: any) => (
         <div key={p.dataKey} className="flex items-center justify-between gap-3 tabular text-foreground">
           <span className="flex items-center gap-1.5 text-muted-foreground">
-            <span className="h-2 w-2 shrink-0 rounded-[2px]" style={{ background: p.color || p.fill }} aria-hidden />
+            <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: p.color || p.fill }} aria-hidden />
             {p.name}
           </span>
           <span>{p.value == null ? '—' : fmt(p.value, p.name)}</span>
@@ -64,8 +64,8 @@ function ChartTooltip({ active, payload, label, fmt }: any) {
 
 function Section({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   return (
-    <section className="pb-[54px] pt-[54px] first:pt-0 last:pb-0">
-      <div className="px-1.5 pb-3">
+    <section className="ta-panel">
+      <div className="pb-3">
         <h3 className="m-0 text-title text-foreground">{title}</h3>
         {subtitle && <p className="mt-0.5 text-caption text-muted-foreground">{subtitle}</p>}
       </div>
@@ -94,13 +94,13 @@ export default function BeanUsageDaily() {
   const stores = data[win];
 
   const toggle = (
-    <div className="inline-flex gap-1 ta-seg">
+    <div className="ta-seg">
       {BEAN_DAILY_WINDOWS.map((w) => (
         <button
           key={w}
           type="button"
           onClick={() => setWin(w)}
-          className={`ta-seg-item px-3 py-1 text-body transition-colors ${win === w ? 'ta-seg-on' : ''}`}
+          className={`ta-seg-item ${win === w ? 'ta-seg-on' : ''}`}
         >
           최근 {w}일
         </button>
@@ -175,7 +175,7 @@ function StoreBlock({ report: s }: { report: BeanDailyReport }) {
     });
 
   return (
-    <div>
+    <div className="space-y-14">
       <Section
         title={`원두 사용량 · ${STORE_LABEL[s.store] ?? s.store}`}
         subtitle={`${md(s.from)}~${md(s.to)} · 영업일 ${open.length}일 하루 평균 ${kg(avg)} · 음영=휴일(토·일·공휴일) ${holidays}일${closed ? ` · 휴무 ${closed}일` : ''} · 막대=원두별 kg(1샷 ${s.doseG}g·로스 ${Math.round(s.lossRate * 100)}% 포함)`}
@@ -228,7 +228,7 @@ function BandTable({ report: s, beanNames }: { report: BeanDailyReport; beanName
     <div className="overflow-x-auto">
       <table className="w-full min-w-[560px] border-collapse text-body">
         <thead>
-          <tr className="text-caption text-muted-foreground">
+          <tr className="border-b border-foreground text-caption text-muted-foreground">
             <th className="py-2 text-left font-normal">조건</th>
             <th className="py-2 text-right font-normal">일수</th>
             {beanNames.map((n) => (

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Dock from '@/components/ui/Dock';
 
 // 간편 계정 비밀번호 변경 — 현재 6자리 + 새 6자리(확인). 첫 로그인이면 안내 문구가 바뀐다.
 export default function PinChangeForm() {
@@ -84,9 +85,12 @@ export default function PinChangeForm() {
           {pinInput(confirm, setConfirm, '한 번 더')}
         </label>
         {error && <p className="ta-error text-body">{error}</p>}
-        <button className="ta-btn-primary w-full" disabled={busy || current.length !== 6 || next.length !== 6 || confirm.length !== 6} onClick={submit}>
-          {busy ? '변경 중…' : '변경하기'}
-        </button>
+        {/* 2026-12-12 디자인 시스템 v2(D7): 화면의 주 행동 — 하단 고정 검은 알약 */}
+        <Dock>
+          <button className="ta-fab" disabled={busy || current.length !== 6 || next.length !== 6 || confirm.length !== 6} onClick={submit}>
+            {busy ? '변경 중…' : '변경하기'}
+          </button>
+        </Dock>
       </div>
     </div>
   );

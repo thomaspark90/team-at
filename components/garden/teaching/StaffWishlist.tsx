@@ -6,6 +6,7 @@ import { TEACHING_CATEGORIES } from '@/lib/teaching/topics';
 import { fmtMd, fmtRange } from '@/lib/teaching/kst';
 import { STORES } from '@/lib/types';
 import { api, type TeachingMe } from './types';
+import Dock from '@/components/ui/Dock';
 import TeachingPushToggle from './TeachingPushToggle';
 
 // 스탭 위시리스트 — 배우고 싶은 주제를 체크하고, 자유 서술을 남긴다. 언제든 고칠 수 있다.
@@ -160,9 +161,12 @@ export default function StaffWishlist({ me, onChange }: { me: TeachingMe; onChan
       </section>
 
       <div className="flex flex-wrap items-center gap-4">
-        <button className="ta-btn-primary" disabled={busy || !dirty} onClick={save}>
-          {busy ? '저장 중…' : '저장'}
-        </button>
+        {/* 2026-12-12 디자인 시스템 v2(D7): 화면의 주 행동(저장)은 하단 고정 알약 */}
+        <Dock>
+          <button className="ta-fab" disabled={busy || !dirty} onClick={save}>
+            {busy ? '저장 중…' : '저장'}
+          </button>
+        </Dock>
         {saved && !dirty && <span className="text-body ta-tone-ok">저장했어요</span>}
         {error && <span className="ta-error text-body">{error}</span>}
         {me.profile?.simpleLogin && (

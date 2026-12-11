@@ -72,20 +72,20 @@ export default function ClassifyBoard({ ym }: { ym: string }) {
         미분류가 0이 되면 월 확정을 할 수 있어요.
       </p>
 
-      <div className="mt-8 grid gap-x-2 gap-y-4 sm:grid-cols-3">
+      <div className="mt-8 grid gap-x-6 sm:grid-cols-3">
         {TILES.map((t) => {
           const s = status?.sources[t.key];
           // 자료 없음 → 중립, 미분류 있음 → 할 일(점선), 모두 분류 → 완료(✓)
           if (!status) {
             return (
-              <div key={t.key} className="rounded-xl bg-muted/40 px-3.5 py-2.5 text-body text-muted-foreground">
+              <div key={t.key} className="border-t border-border py-3 text-body text-muted-foreground">
                 {t.label} <span className="text-caption">— 확인 중…</span>
               </div>
             );
           }
           if (!s || s.total === 0) {
             return (
-              <div key={t.key} className="rounded-xl bg-muted/40 px-3.5 py-2.5 opacity-50">
+              <div key={t.key} className="border-t border-border py-3 opacity-50">
                 <span className="text-body">{t.label}</span>
                 <span className="ml-2 text-caption text-muted-foreground">자료 없음</span>
               </div>
@@ -93,7 +93,7 @@ export default function ClassifyBoard({ ym }: { ym: string }) {
           }
           if (s.unclassified === 0) {
             return (
-              <div key={t.key} className="flex items-center justify-between gap-2 rounded-xl bg-muted/40 px-3.5 py-2.5 opacity-70">
+              <div key={t.key} className="flex items-center justify-between gap-2 border-t border-border py-3 opacity-70">
                 <span className="flex items-center gap-2 text-body">
                   <span className="ta-tone-ok">✓</span>
                   <span className="text-muted-foreground line-through">{t.label}</span>
@@ -112,11 +112,11 @@ export default function ClassifyBoard({ ym }: { ym: string }) {
             <Link
               key={t.key}
               href={`/finance/classify?ym=${ym}&source=${t.key}&unclassified=1`}
-              className="flex items-center justify-between gap-2 rounded-xl border border-dashed border-border bg-background px-3.5 py-2.5 transition-colors hover:border-foreground/40"
+              className="flex items-center justify-between gap-2 border-t border-border py-3 transition-colors hover:bg-muted/40"
             >
               <span className="text-body font-medium">{t.label}</span>
               <span className="text-right text-caption">
-                <span className="font-medium ta-tone-warn">미분류 {s.unclassified}건</span>
+                <span className="ta-tone-warn">미분류 {s.unclassified}건</span>
                 <span className="block text-caption text-muted-foreground">{detail}</span>
               </span>
             </Link>
@@ -126,7 +126,7 @@ export default function ClassifyBoard({ ym }: { ym: string }) {
 
       {/* 마지막 단계 — 월 확정 */}
       {status && (
-        <div className={`mt-6 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted/40 px-3.5 py-2.5 ${confirmed ? 'opacity-70' : ''}`}>
+        <div className={`mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-foreground pt-4 ${confirmed ? 'opacity-70' : ''}`}>
           <span className="flex items-center gap-2 text-body">
             <span className={confirmed ? 'ta-tone-ok' : 'text-muted-foreground'}>{confirmed ? '✓' : '•'}</span>
             <span className={confirmed ? 'text-muted-foreground line-through' : ''}>
@@ -142,7 +142,7 @@ export default function ClassifyBoard({ ym }: { ym: string }) {
           {!confirmed && totalRows > 0 && (
             <Link
               href={allClassified ? '/finance/close' : `/finance/classify?ym=${ym}&unclassified=1`}
-              className={`rounded-lg px-3 py-1.5 text-body font-medium ${allClassified ? 'bg-foreground text-background' : 'border border-border text-muted-foreground hover:text-foreground'}`}
+              className={allClassified ? 'ta-btn-primary' : 'ta-btn'}
             >
               {allClassified ? '월 확정하러 가기 ›' : '분류하러 가기 ›'}
             </Link>
@@ -150,7 +150,7 @@ export default function ClassifyBoard({ ym }: { ym: string }) {
         </div>
       )}
 
-      {error && <p className="mt-6 text-body ta-tone-bad">{error}</p>}
+      {error && <p className="ta-error mt-6 text-body">{error}</p>}
     </section>
   );
 }

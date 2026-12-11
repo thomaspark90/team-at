@@ -148,7 +148,7 @@ export default function BeanReceiveDialog({
   };
 
   const nameBox = (label: string, value: string) => (
-    <div className="rounded-md bg-muted/40" style={{ padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 2 }}>
+    <div style={{ padding: '2px 0', display: 'flex', flexDirection: 'column', gap: 2 }}>
       <span className="text-caption text-muted-foreground">{label}</span>
       <span className="text-body font-medium text-foreground" style={{ wordBreak: 'break-word' }}>{value}</span>
     </div>
@@ -163,7 +163,7 @@ export default function BeanReceiveDialog({
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-0 sm:items-center sm:p-4"
     >
       <div
-        className="ta-card bg-background max-h-[92vh] w-full overflow-y-auto rounded-t-2xl sm:max-w-[420px] sm:rounded-md"
+        className="ta-card max-h-[92vh] w-full overflow-y-auto rounded-b-none sm:rounded-sheet sm:max-w-[420px]"
         onClick={(e) => e.stopPropagation()}
         style={{ display: 'flex', flexDirection: 'column', gap: 20 }}
       >
@@ -203,8 +203,8 @@ export default function BeanReceiveDialog({
                   style={{ flex: 1, minWidth: 0 }}
                 />
                 <label
-                  className="ta-btn"
-                  style={{ height: 'auto', paddingLeft: 10, paddingRight: 10, fontSize: 12, flexShrink: 0, cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }}
+                  className="ta-btn text-caption"
+                  style={{ height: 'auto', paddingLeft: 10, paddingRight: 10, flexShrink: 0, cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }}
                   title="봉투 라벨을 찍으면 인쇄된 영문 표기를 읽어 채워요"
                 >
                   {scanning ? '인식 중…' : '📷 봉투 촬영'}

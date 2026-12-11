@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useRefresh } from '@/components/Refresh';
 import { createClient } from '@/lib/supabase/client';
 import { wonNum as won, fmtYm as fmtYmLabel } from '@/lib/finance/format';
+import Dock from '@/components/ui/Dock';
 import SplitModal, { type SplitTarget, type SplitRuleSuggestion } from './SplitModal';
 import { useMonthCtx } from './MonthShell';
 import { storeLabel, bankSourceLabel, brandLabel, type Brand, type Store } from '@/lib/finance/types';
@@ -970,9 +971,7 @@ export default function ClassifyPanel({
             setMisangOnly(false);
             setBasisOnly(false);
           }}
-          className={`rounded-md border px-3 py-[7px] text-body font-medium ${
-            unclOnly ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:text-foreground'
-          }`}
+          className={`ta-seg-item ${unclOnly ? 'ta-seg-on' : ''}`}
         >
           미분류만
         </button>
@@ -984,9 +983,7 @@ export default function ClassifyPanel({
               setUnclOnly(false);
               setBasisOnly(false);
             }}
-            className={`rounded-md border px-3 py-[7px] text-body font-medium ${
-              misangOnly ? 'border-tone-warn bg-tone-warn/45 ta-tone-warn' : 'border-border text-muted-foreground hover:text-foreground'
-            }`}
+            className={`ta-seg-item ${misangOnly ? 'bg-tone-warn/45 text-foreground' : ''}`}
           >
             미상 {misangCount}건
           </button>
@@ -1001,9 +998,7 @@ export default function ClassifyPanel({
               setMisangOnly(false);
             }}
             title="배송지를 읽지 못해 기본값(가든)으로 들어온 쿠팡·네이버페이 거래 — 선택해서 브랜드·지점 이동으로 귀속을 확정해요"
-            className={`rounded-md border px-3 py-[7px] text-body font-medium ${
-              basisOnly ? 'border-tone-bad bg-tone-bad/60 ta-tone-bad' : 'border-border text-muted-foreground hover:text-foreground'
-            }`}
+            className={`ta-seg-item ${basisOnly ? 'bg-tone-bad/60 text-foreground' : ''}`}
           >
             귀속 미확정 {basisCount}건
           </button>
@@ -1017,7 +1012,7 @@ export default function ClassifyPanel({
         {search.trim() && selectableIds.length > 0 && (
           <button
             onClick={toggleAllFiltered}
-            className="whitespace-nowrap text-body text-primary underline underline-offset-2"
+            className="whitespace-nowrap text-body text-foreground underline underline-offset-2"
           >
             {allFilteredSelected ? '검색결과 선택 해제' : `검색결과 ${selectableIds.length}건 전체 선택`}
           </button>
@@ -1026,7 +1021,7 @@ export default function ClassifyPanel({
           <button
             onClick={() => setCatFilter({})}
             title="필터 해제"
-            className="inline-flex items-center gap-1.5 rounded-full border border-primary bg-primary/10 px-3 py-1 text-body font-medium text-primary"
+            className="ta-btn h-9 gap-1.5 px-4"
           >
             {catFilterLabel}만 보기
             <span className="text-title leading-none">×</span>
@@ -1036,7 +1031,7 @@ export default function ClassifyPanel({
           <button
             onClick={() => setSrcFilter('all')}
             title="필터 해제"
-            className="inline-flex items-center gap-1.5 rounded-full border border-primary bg-primary/10 px-3 py-1 text-body font-medium text-primary"
+            className="ta-btn h-9 gap-1.5 px-4"
           >
             {srcFilter === 'card'
               ? '💳 카드만 보기'
@@ -1050,13 +1045,13 @@ export default function ClassifyPanel({
         )}
         {lockedBrand && (
           // 브랜드 스코프 멤버 — 서버·RLS에서 이미 해당 브랜드만 내려옴
-          <span className="inline-flex items-center rounded-full border border-border bg-muted px-3 py-1 text-body text-muted-foreground">
+          <span className="text-body text-muted-foreground">
             {lockedBrand === 'staffmeal' ? '스탭밀 담당' : '가든서비스 담당'} · 해당 브랜드 거래만 표시
           </span>
         )}
         {fixedUnit && (
           // 단위 고정 뷰(내비 2단) — 브랜드·지점 탭 대신 단위 안내 칩
-          <span className="inline-flex items-center rounded-full border border-border bg-muted px-3 py-1 text-body text-muted-foreground">
+          <span className="text-body text-muted-foreground">
             {fixedUnit.brand === 'personal'
               ? '개인 지출만 표시 — 손익 제외(사업장 손익에 안 잡힘). 채널·월별로 확인하세요'
               : fixedUnit.brand === 'staffmeal'
@@ -1127,19 +1122,22 @@ export default function ClassifyPanel({
           </div>
         </div>
         {AI_ENABLED && (
-          <button onClick={fetchAI} disabled={aiLoading || unclassified === 0} className="ta-btn-primary text-body">
+          <button onClick={fetchAI} disabled={aiLoading || unclassified === 0} className="ta-btn text-body">
             {aiLoading ? 'AI 분석 중…' : 'AI 추천 분류'}
           </button>
         )}
         {AI_ENABLED && hasSug && confidentKeys.size > 0 && (
-          <button onClick={applyConfident} disabled={aiApplying} className="ta-btn-primary text-body">
+          <button onClick={applyConfident} disabled={aiApplying} className="ta-btn text-body">
             {aiApplying ? '적용 중…' : `확신 항목 저장 (${confidentKeys.size}그룹)`}
           </button>
         )}
+        {/* 2026-12-12 디자인 시스템 v2(D7): 화면의 주 행동 — 학습 추천 적용은 하단 고정 알약 */}
         {ruleKeys.size > 0 && (
-          <button onClick={applyRules} disabled={aiApplying} className="ta-btn-primary text-body">
-            {aiApplying ? '적용 중…' : `학습 추천 적용 (${ruleKeys.size}그룹)`}
-          </button>
+          <Dock>
+            <button onClick={applyRules} disabled={aiApplying} className="ta-fab">
+              {aiApplying ? '적용 중…' : `학습 추천 적용 (${ruleKeys.size}그룹)`}
+            </button>
+          </Dock>
         )}
         {lastApply && (
           <button
@@ -1160,11 +1158,11 @@ export default function ClassifyPanel({
           전체 초기화
         </button>
       </div>
-      {error && <div className="text-body ta-tone-bad">⚠️ {error}</div>}
+      {error && <div className="ta-error text-body">⚠️ {error}</div>}
 
       {/* 다중 선택 일괄 분류 바 */}
       {selCount > 0 && (
-        <div className="flex flex-wrap items-center gap-3 rounded-md border border-primary bg-primary/5 px-4 py-3">
+        <div className="flex flex-wrap items-center gap-3 rounded-md bg-muted/50 px-4 py-3">
           <span className="text-body font-medium text-foreground">{selCount}건 선택됨</span>
           <select
             value={bulkCat}
@@ -1197,7 +1195,7 @@ export default function ClassifyPanel({
             선택 해제
           </button>
           {/* 브랜드·지점 이동 — 잘못 귀속된 거래를 소급 재분류하는 도구 */}
-          <div className="flex w-full flex-wrap items-center gap-2 border-t border-primary/20 pt-3">
+          <div className="flex w-full flex-wrap items-center gap-2 border-t border-border pt-3">
             <span className="text-body text-muted-foreground">브랜드·지점 이동:</span>
             <select
               value={moveBrand}
@@ -1224,7 +1222,7 @@ export default function ClassifyPanel({
               <option value="selected">선택한 건만</option>
               <option value="key">같은 가맹점 전체 소급</option>
             </select>
-            <button onClick={moveBrandStore} disabled={!moveBrand || moving} className="ta-btn-primary text-body">
+            <button onClick={moveBrandStore} disabled={!moveBrand || moving} className="ta-btn text-body">
               {moving ? '이동 중…' : '이동'}
             </button>
             {moveScope === 'key' && (
@@ -1233,13 +1231,13 @@ export default function ClassifyPanel({
           </div>
         </div>
       )}
-      {moveNotice && <p className="text-body" style={{ color: 'hsl(var(--number-colored))' }}>{moveNotice}</p>}
+      {moveNotice && <p className="text-body">{moveNotice}</p>}
 
-      <div className="overflow-hidden rounded-md border border-border bg-background">
+      <div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[940px] border-collapse text-body">
             <thead>
-              <tr className="text-caption uppercase tracking-[0.04em] text-muted-foreground">
+              <tr className="border-b border-foreground text-caption uppercase tracking-[0.04em] text-muted-foreground">
                 <th className="w-[36px] px-3 py-2 text-left">
                   <input type="checkbox" checked={allSelected} onChange={toggleAll} title="현재 페이지 전체 선택" aria-label="현재 페이지 전체 선택" />
                 </th>
@@ -1305,12 +1303,12 @@ export default function ClassifyPanel({
                     <Td mono>{time ?? ''}</Td>
                     <Td right mono>
                       {tx.amount_in > 0
-                        ? <span className="ta-tone-ok">+{won(tx.amount_in)}</span>
+                        ? `+${won(tx.amount_in)}`
                         : `-${won(tx.amount_out)}`}
                     </Td>
                     <td className="px-3 py-2 align-middle">
                       <div className="flex max-w-[380px] items-center gap-1.5">
-                        {tx.source === 'naverpay' && <span title="네이버페이 결제내역" className="shrink-0 rounded bg-positive/10 px-1.5 py-0.5 text-caption font-medium ta-tone-ok">N</span>}
+                        {tx.source === 'naverpay' && <span title="네이버페이 결제내역" className="shrink-0 rounded bg-accent px-1.5 py-0.5 text-caption font-medium text-muted-foreground">N</span>}
                         <span
                           title="출처(은행 통장 거래는 접두어 없음)·브랜드·지점 — 이 거래가 귀속된 회계 단위"
                           className="shrink-0 rounded bg-accent px-1.5 py-0.5 text-caption font-medium text-muted-foreground"
@@ -1327,7 +1325,7 @@ export default function ClassifyPanel({
                         {tx.brand_basis === 'default' && (
                           <span
                             title="귀속 미확정 — 배송지를 읽지 못해 기본값(가든)으로 들어온 거래예요. 선택해서 '브랜드·지점 이동'으로 실제 귀속을 확정해 주세요"
-                            className="shrink-0 rounded bg-tone-bad/60 px-1.5 py-0.5 text-caption font-medium ta-tone-bad"
+                            className="shrink-0 rounded bg-tone-bad/60 px-1.5 py-0.5 text-caption font-medium text-foreground"
                           >
                             귀속?
                           </span>
@@ -1335,7 +1333,7 @@ export default function ClassifyPanel({
                         {tx.brand_basis === 'default' && merchantHintMap.has(tx.normalized_key) && (
                           <span
                             title="가맹점 이력 힌트 — 이 가맹점의 확정된 과거 거래(배송지 판정·사용자 확정)가 전부 한 브랜드였어요. 선택해서 '브랜드·지점 이동'으로 확정해 주세요"
-                            className="shrink-0 rounded bg-tone-warn/45 px-1.5 py-0.5 text-caption font-medium ta-tone-warn"
+                            className="shrink-0 rounded bg-tone-warn/45 px-1.5 py-0.5 text-caption font-medium text-foreground"
                           >
                             과거 {merchantHintMap.get(tx.normalized_key)!.count}건 모두{' '}
                             {brandLabel(merchantHintMap.get(tx.normalized_key)!.brand)}
@@ -1347,13 +1345,13 @@ export default function ClassifyPanel({
                             title="가맹점명·학습 규칙 기반 지점 제안 — 클릭하면 이 건만 지정돼요"
                             onClick={() => quickAssignStore(tx, storeSug)}
                             disabled={busy === tx.id}
-                            className="shrink-0 rounded bg-tone-warn/45 px-1.5 py-0.5 text-caption font-medium ta-tone-warn hover:bg-tone-warn"
+                            className="shrink-0 rounded-full bg-tone-warn/45 px-2 py-0.5 text-caption font-medium text-foreground hover:bg-tone-warn"
                           >
                             제안: {storeLabel(storeSug)}
                           </button>
                         )}
                         {tx.split_parent_id != null && (
-                          <span title="건별 분할로 생긴 행" className="shrink-0 rounded bg-primary/10 px-1.5 py-0.5 text-caption font-medium text-primary">🔀</span>
+                          <span title="건별 분할로 생긴 행" className="shrink-0 rounded bg-accent px-1.5 py-0.5 text-caption font-medium text-muted-foreground">🔀</span>
                         )}
                         <span className="line-clamp-2 min-w-0 break-all" title={tx.memo}>
                           {tx.memo || <span className="text-muted-foreground">(빈 내용)</span>}
@@ -1429,8 +1427,8 @@ export default function ClassifyPanel({
                             title={`${sug.reason ? `${sug.reason} — ` : ''}눌러서 이 계정으로 확정해요 (${tx.amount_in > 0 ? '이 달 같은 가맹점의 미분류 입금도 함께 확정' : '같은 가맹점 전파·규칙 학습'})`}
                             className={`whitespace-nowrap rounded-full border px-2 py-0.5 text-caption font-medium ${
                               sug.confidence >= CONF
-                                ? 'border-primary/40 bg-primary/10 text-primary'
-                                : 'border-tone-warn bg-tone-warn/45 ta-tone-warn hover:border-foreground'
+                                ? 'border-foreground text-foreground'
+                                : 'border-transparent bg-tone-warn/45 text-foreground hover:border-foreground'
                             }`}
                           >
                             {sug.confidence >= CONF ? '추천' : '⚠️ 확인'} · {catName(sug.categoryId)} 적용
@@ -1440,7 +1438,7 @@ export default function ClassifyPanel({
                           <button
                             onClick={() => classify(tx, ruleSug)}
                             title="학습된 추천 — 눌러서 확정"
-                            className="whitespace-nowrap rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 text-caption font-medium text-primary"
+                            className="whitespace-nowrap rounded-full border border-foreground px-2 py-0.5 text-caption font-medium text-foreground"
                           >
                             학습 · {catName(ruleSug)} 적용
                           </button>
@@ -1462,7 +1460,7 @@ export default function ClassifyPanel({
                             title="한 지점 매입으로 잡힌 공동구매를 브랜드·지점별 금액으로 나눠요"
                             className={`whitespace-nowrap rounded-full border px-2 py-0.5 text-caption font-medium ${
                               splitRuleFor(tx)
-                                ? 'border-primary/40 bg-primary/10 text-primary'
+                                ? 'border-foreground text-foreground'
                                 : 'border-border text-muted-foreground hover:text-foreground'
                             }`}
                           >
@@ -1502,7 +1500,7 @@ export default function ClassifyPanel({
                   <button
                     onClick={() => setPage(p)}
                     className={`min-w-[30px] ta-seg-item px-2 py-1 tabular-nums ${
-                      p === curPage ? 'bg-primary font-medium text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+                      p === curPage ? 'ta-seg-on' : 'text-muted-foreground hover:text-foreground'
                     }`}
                   >
                     {p}

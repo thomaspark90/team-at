@@ -124,7 +124,7 @@ export default function StaffRoster({ me, onChange }: { me: TeachingMe; onChange
             type="button"
             disabled={busy}
             onClick={() => onToggle(s.id)}
-            className={`rounded-md border px-2 py-0.5 text-caption ${on ? 'border-foreground' : 'border-border text-muted-foreground'}`}
+            className={`rounded-full px-2.5 py-0.5 text-caption ring-1 ring-inset ${on ? 'ring-foreground text-foreground' : 'ring-foreground/15 text-muted-foreground hover:text-foreground'}`}
           >
             {s.short}
           </button>
@@ -138,12 +138,12 @@ export default function StaffRoster({ me, onChange }: { me: TeachingMe; onChange
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-4">
           <h2 className="text-title">지점 근무자</h2>
-          <div className="flex ta-seg">
+          <div className="ta-utabs">
             {STORES.map((s) => (
               <button
                 key={s.id}
                 onClick={() => setStore(s.id)}
-                className={`ta-seg-item px-3 py-1 text-body ${store === s.id ? 'ta-seg-on' : ''}`}
+                className={`ta-utab ${store === s.id ? 'ta-utab-on' : ''}`}
               >
                 {s.label}
               </button>
@@ -151,7 +151,7 @@ export default function StaffRoster({ me, onChange }: { me: TeachingMe; onChange
           </div>
         </div>
         <button
-          className={adding ? 'ta-btn' : 'ta-btn-primary'}
+          className="ta-btn"
           onClick={() => {
             setAdding((v) => !v);
             setNewStores([store]);
@@ -166,7 +166,7 @@ export default function StaffRoster({ me, onChange }: { me: TeachingMe; onChange
       </p>
 
       {adding && (
-        <div className="flex flex-wrap items-end gap-3 rounded-md bg-muted/40 p-4">
+        <div className="flex flex-wrap items-end gap-3 border-l border-foreground py-1 pl-4">
           <label className="block">
             <span className="ta-label">이름</span>
             <input className="ta-input" list="staff-roster-candidates" value={newName} maxLength={12} placeholder="홍길동" onChange={(e) => setNewName(e.target.value)} />
@@ -249,7 +249,7 @@ export default function StaffRoster({ me, onChange }: { me: TeachingMe; onChange
                 )}
 
                 {editing && draft && (
-                  <div className="space-y-5 rounded-md bg-muted/40 p-4">
+                  <div className="space-y-5 border-l border-foreground py-1 pl-4">
                     <div className="flex flex-wrap items-end gap-3">
                       <label className="block">
                         <span className="ta-label">이름</span>
@@ -287,7 +287,7 @@ export default function StaffRoster({ me, onChange }: { me: TeachingMe; onChange
                                               key={n}
                                               type="button"
                                               onClick={() => setPriority(t.key, pr === n ? null : n)}
-                                              className={`h-6 w-6 rounded-full border text-caption ${pr === n ? 'border-foreground bg-primary text-primary-foreground' : 'border-border text-muted-foreground'}`}
+                                              className={`h-6 w-6 rounded-full text-caption ring-1 ring-inset ${pr === n ? 'bg-primary text-primary-foreground ring-primary' : 'ring-foreground/15 text-muted-foreground'}`}
                                             >
                                               {n}
                                             </button>

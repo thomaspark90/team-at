@@ -1,6 +1,7 @@
 'use client';
 
 import { upload } from '@vercel/blob/client';
+import Dock from '@/components/ui/Dock';
 import Image from 'next/image';
 import { useEffect, useMemo, useState } from 'react';
 import type { StoreId } from '@/lib/types';
@@ -334,32 +335,21 @@ export default function GrindMeasurementUpload() {
     return Array.from(map.entries()).sort((a, b) => b[0].localeCompare(a[0]));
   }, [items]);
 
-  const segBtn = (active: boolean): React.CSSProperties => ({
-    height: 34,
-    paddingLeft: 12,
-    paddingRight: 12,
-    fontSize: 12,
-    cursor: 'pointer',
-    borderRadius: 6,
-    border: '1px solid hsl(var(--border))',
-    background: active ? 'hsl(var(--foreground))' : 'transparent',
-    color: active ? 'hsl(var(--background))' : 'hsl(var(--muted-foreground))',
-  });
-
+  // 2026-12-12 디자인 시스템 v2(D4): 지점 · 배전도 고르기는 알약(ta-seg)
   return (
     // 카드 해체(2026-08-08) — 입력 폼·목록 섹션 경계는 가로 구분선으로만
-    <div className="divide-y divide-border">
-      <div className="pb-[54px]" style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+    <div className="space-y-14">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
         <p className="text-body text-muted-foreground" style={{ margin: 0 }}>
           <a href={COMPASS_URL} target="_blank" rel="noreferrer" className="underline hover:text-foreground">
             언스페셜티 컴퍼스
           </a>
           에서 측정한 결과 화면을 캡처해 올려주세요. 원두·다이얼이 같아야 지점 간 비교가 됩니다.{' '}
-          <strong>평균 µm은 직접 입력해야 차트·메쉬 기준 계산에 반영됩니다</strong> — 이미지는 기록용으로만
+          <strong className="font-medium">평균 µm은 직접 입력해야 차트·메쉬 기준 계산에 반영됩니다</strong> — 이미지는 기록용으로만
           저장돼요.
         </p>
         <p className="text-body text-foreground" style={{ margin: 0 }}>
-          이번 프로토콜 (2026-08-07 판교 재얼라인 이후): <strong>에티오피아 싱글 × 다이얼 6 / 8 / 10 × 각 3샷</strong>
+          이번 프로토콜 (2026-08-07 판교 재얼라인 이후): <strong className="font-medium">에티오피아 싱글 × 다이얼 6 / 8 / 10 × 각 3샷</strong>
           (샷마다 촬영 각도 조금씩 회전, 이전 촬영 스펙과 동일) × 두 지점. 샷 1장 = 기록 1건으로 올려주세요.
         </p>
 
@@ -378,8 +368,8 @@ export default function GrindMeasurementUpload() {
                   return (
                     <span
                       key={d}
-                      className={`tabular rounded-md border px-2 py-0.5 text-caption ${
-                        done ? 'border-foreground text-foreground' : 'border-border text-muted-foreground'
+                      className={`tabular rounded-full px-2.5 py-0.5 text-caption ${
+                        done ? 'bg-tone-ok/70 text-foreground' : 'text-muted-foreground ring-1 ring-inset ring-foreground/15'
                       }`}
                     >
                       {d} · {Math.min(n, SHOTS_PER_DIAL)}/{SHOTS_PER_DIAL}
@@ -396,7 +386,7 @@ export default function GrindMeasurementUpload() {
         {/* 지점 */}
         <div style={{ display: 'flex', gap: 8 }}>
           {STORES.map((s) => (
-            <button key={s.id} onClick={() => set('store', s.id)} style={segBtn(draft.store === s.id)}>
+            <button key={s.id} onClick={() => set('store', s.id)} className={`ta-seg-item ${draft.store === s.id ? 'ta-seg-on' : ''}`}>
               {s.label}
             </button>
           ))}
@@ -413,7 +403,7 @@ export default function GrindMeasurementUpload() {
           />
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {ROAST_LEVELS.map((r) => (
-              <button key={r.id} onClick={() => set('roast', r.id)} style={segBtn(draft.roast === r.id)}>
+              <button key={r.id} onClick={() => set('roast', r.id)} className={`ta-seg-item ${draft.roast === r.id ? 'ta-seg-on' : ''}`}>
                 {r.label}
               </button>
             ))}
@@ -448,7 +438,7 @@ export default function GrindMeasurementUpload() {
 
         {/* 이미지 선택 */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <label className="ta-btn" style={{ height: 34, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', paddingLeft: 12, paddingRight: 12, fontSize: 12, cursor: 'pointer', width: 'fit-content' }}>
+          <label className="ta-btn" style={{ cursor: 'pointer', width: 'fit-content' }}>
             + 컴퍼스 결과 이미지 선택 — 수치 자동 인식 {files.length > 0 && `(${files.length}장)`}
             <input
               type="file"
@@ -467,15 +457,8 @@ export default function GrindMeasurementUpload() {
           </label>
           {(scanning || scanNote) && (
             <p
-              className="text-body"
-              style={{
-                margin: 0,
-                color: scanning
-                  ? 'hsl(var(--muted-foreground))'
-                  : scanNote?.startsWith('✓')
-                    ? 'hsl(150 60% 35%)'
-                    : 'hsl(25 85% 45%)',
-              }}
+              className={`text-body ${scanning ? 'text-muted-foreground' : scanNote?.startsWith('✓') ? 'ta-tone-ok' : 'ta-tone-warn'}`}
+              style={{ margin: 0 }}
             >
               {scanning ? '⏳ 이미지에서 수치 인식 중…' : scanNote}
             </p>
@@ -487,7 +470,7 @@ export default function GrindMeasurementUpload() {
                 <div key={src} style={{ position: 'relative' }}>
                   {/* 로컬 미리보기(blob: URL)라 next/image 최적화 대상이 아님 */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={src} alt={`선택한 이미지 ${i + 1}`} style={{ height: 72, borderRadius: 6, border: '1px solid hsl(var(--border))', display: 'block' }} />
+                  <img src={src} alt={`선택한 이미지 ${i + 1}`} style={{ height: 72, borderRadius: 12, border: '1px solid hsl(var(--border))', display: 'block' }} />
                   <button
                     onClick={() => setFiles((fs) => fs.filter((_, j) => j !== i))}
                     title="이 이미지 빼기"
@@ -518,11 +501,11 @@ export default function GrindMeasurementUpload() {
           )}
         </div>
 
-        {error && <p className="text-body" style={{ margin: 0, color: 'hsl(0 72% 45%)' }}>{error}</p>}
+        {error && <p className="ta-error text-body" style={{ margin: 0 }}>{error}</p>}
 
         {/* 비활성 사유 안내 — 버튼이 왜 안 눌리는지 화면이 말해준다(2026-08-08 대표 문의) */}
         {!canSave && !saving && (
-          <p className="text-body" style={{ margin: 0, color: 'hsl(25 85% 45%)' }}>
+          <p className="ta-tone-warn text-body" style={{ margin: 0 }}>
             저장하려면{' '}
             {[
               draft.bean.trim() === '' ? '원두명' : null,
@@ -535,9 +518,12 @@ export default function GrindMeasurementUpload() {
           </p>
         )}
 
-        <button onClick={save} disabled={!canSave || saving} className="ta-btn-primary" style={{ height: 38, fontSize: 12, opacity: !canSave || saving ? 0.5 : 1 }}>
-          {saving ? '저장 중…' : '측정 기록 저장'}
-        </button>
+        {/* 2026-12-12 디자인 시스템 v2(D7): 화면의 주 행동(측정 기록 저장)은 하단 고정 알약 */}
+        <Dock>
+          <button onClick={save} disabled={!canSave || saving} className="ta-fab">
+            {saving ? '저장 중…' : '측정 기록 저장'}
+          </button>
+        </Dock>
 
         {/* 이미지는 백그라운드로 올라간다 — 저장 버튼을 막지 않는다(2026-08-08 대표 지적) */}
         {bgUpload && (
@@ -546,7 +532,7 @@ export default function GrindMeasurementUpload() {
           </p>
         )}
         {bgError && (
-          <p className="text-body" style={{ margin: 0, color: 'hsl(0 72% 45%)' }}>
+          <p className="ta-error text-body" style={{ margin: 0 }}>
             {bgError}
           </p>
         )}
@@ -554,15 +540,15 @@ export default function GrindMeasurementUpload() {
 
       {/* 측정 목록 — 날짜별 그룹, 날짜 안에서 두 지점 모두 있으면 비교 가능 표시 */}
       {days.length === 0 ? (
-        <p className="pt-[54px] text-body text-muted-foreground">아직 업로드된 측정 기록이 없어요. 프로토콜: 에티오피아 싱글 × 다이얼 6 / 8 / 10 × 각 3샷 × 두 지점.</p>
+        <p className="ta-panel text-body text-muted-foreground">아직 업로드된 측정 기록이 없어요. 프로토콜: 에티오피아 싱글 × 다이얼 6 / 8 / 10 × 각 3샷 × 두 지점.</p>
       ) : (
-        <div className="pt-[54px]" style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
+        <div className="ta-panel" style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
           {days.map(([date, list]) => {
             const storesCovered = new Set(list.map((m) => m.store));
             const beanNames = Array.from(new Set(list.map((m) => m.bean.trim())));
             const roasts = Array.from(new Set(list.map((m) => m.roast)));
             return (
-              <div key={date} className="rounded-md bg-muted/40 p-6" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+              <div key={date} className="border-t border-border pt-5 first:border-t-0 first:pt-0" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
                   <span className="tabular text-title font-medium text-foreground">{date.replaceAll('-', '.')}</span>
                   <span className="text-caption text-muted-foreground">
@@ -570,7 +556,7 @@ export default function GrindMeasurementUpload() {
                     {roasts.length === 1 && ` (${roastLabel(roasts[0])})`}
                   </span>
                   <span className="tabular text-caption text-muted-foreground">{list.length}샷</span>
-                  <span className="tabular text-caption" style={{ color: storesCovered.size === 2 ? 'hsl(150 60% 35%)' : 'hsl(var(--muted-foreground))' }}>
+                  <span className={`tabular text-caption ${storesCovered.size === 2 ? 'ta-tone-ok' : 'text-muted-foreground'}`}>
                     {storesCovered.size === 2 ? '두 지점 측정 완료 — 비교 가능' : `${storeLabel(Array.from(storesCovered)[0])}만 측정됨`}
                   </span>
                 </div>
@@ -594,7 +580,7 @@ export default function GrindMeasurementUpload() {
                           // 잘못 올린 장만 × 로 이 이미지만 제거(측정 수치는 유지) — 클릭하면 원본 열람
                           <div key={u} style={{ position: 'relative' }}>
                             <a href={u} target="_blank" rel="noreferrer" title={`샷 ${i + 1} — 새 탭에서 열기`}>
-                              <Image src={u} alt={`${m.bean.trim()} 측정 이미지 ${i + 1}`} width={96} height={58} style={{ height: 58, width: 'auto', borderRadius: 4, border: '1px solid hsl(var(--border))' }} unoptimized />
+                              <Image src={u} alt={`${m.bean.trim()} 측정 이미지 ${i + 1}`} width={96} height={58} style={{ height: 58, width: 'auto', borderRadius: 12, border: '1px solid hsl(var(--border))' }} unoptimized />
                             </a>
                             <button
                               onClick={() => removeImage(m.id, u)}
@@ -610,7 +596,7 @@ export default function GrindMeasurementUpload() {
                                 borderRadius: 9,
                                 border: '1px solid hsl(var(--border))',
                                 background: 'hsl(var(--background))',
-                                color: 'hsl(0 72% 45%)',
+                                color: 'hsl(var(--muted-foreground))',
                                 fontSize: 12,
                                 lineHeight: 1,
                                 cursor: 'pointer',

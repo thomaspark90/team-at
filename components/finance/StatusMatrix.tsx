@@ -84,7 +84,7 @@ export default function StatusMatrix({
     : 0;
 
   return (
-    <details open className="rounded-2xl bg-card p-5">
+    <details open className="ta-panel">
       <summary className="cursor-pointer select-none list-none text-title font-medium [&::-webkit-details-marker]:hidden">
         {brandLabel(brand)} · 전체 자료 현황
         {data && (
@@ -98,19 +98,19 @@ export default function StatusMatrix({
         연·월 × 자료 종류의 미입력 현황이에요. 칸을 누르면 그 달로 이동해요.{' '}
         <span className="text-body">
           <span className="ta-tone-ok">✓ 완료</span> · <span className="ta-tone-warn">◐ 일부만</span> ·{' '}
-          <span className="rounded bg-tone-warn/60 px-1 ta-tone-warn">자료 업로드 필요 = 미입력</span>
+          <span className="rounded-full bg-tone-warn/60 px-2 text-foreground">자료 업로드 필요 = 미입력</span>
         </span>
       </p>
 
-      {error && <p className="text-body ta-tone-bad">⚠ {error}</p>}
+      {error && <p className="ta-error text-body">⚠ {error}</p>}
       {!data && !error && <p className="text-body text-muted-foreground">불러오는 중…</p>}
 
       {data && (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] border-collapse text-body">
             <thead>
-              <tr className="text-caption uppercase tracking-[0.04em] text-muted-foreground">
-                <th className="sticky left-0 bg-card px-2 py-2 text-left font-normal">
+              <tr className="border-b border-foreground text-caption uppercase tracking-[0.04em] text-muted-foreground">
+                <th className="sticky left-0 bg-background px-2 py-2 text-left font-normal">
                   <button
                     onClick={() => setDesc((d) => !d)}
                     className="inline-flex items-center gap-1 uppercase tracking-[0.04em] hover:text-foreground"
@@ -186,7 +186,7 @@ export default function StatusMatrix({
     if (!data) return null; // 호출 지점에서 data 확인 후 들어오지만 타입 좁힘용
     return (
                 <tr key={r.ym} className="border-t border-border">
-                  <td className="sticky left-0 whitespace-nowrap bg-card px-2 py-1.5 text-body text-muted-foreground">
+                  <td className="sticky left-0 whitespace-nowrap bg-background px-2 py-1.5 text-body text-muted-foreground">
                     {fmtYm(r.ym)}
                   </td>
                   {data.slots.map((s) => (
@@ -200,12 +200,12 @@ export default function StatusMatrix({
                     {r.uncl > 0 ? (
                       <Link
                         href={`/finance/classify?ym=${r.ym}&brand=${brand}&unclassified=1`}
-                        className="inline-block min-w-[52px] rounded bg-tone-warn/60 px-1.5 py-0.5 text-caption font-medium ta-tone-warn hover:bg-tone-warn"
+                        className="inline-block min-w-[52px] rounded-full bg-tone-warn/60 px-1.5 py-0.5 text-caption font-medium text-foreground hover:bg-tone-warn"
                       >
                         {r.uncl.toLocaleString('ko-KR')}건
                       </Link>
                     ) : r.hasData ? (
-                      <span className="ta-tone-ok">✓</span>
+                      <span className="text-foreground">✓</span>
                     ) : (
                       <span className="text-muted-foreground/50">—</span>
                     )}
@@ -213,11 +213,11 @@ export default function StatusMatrix({
                   {/* 월 확정 */}
                   <td className="px-1 py-1 text-center">
                     {r.confirmed ? (
-                      <span className="ta-tone-ok">✓</span>
+                      <span className="text-foreground">✓</span>
                     ) : r.hasData ? (
                       <Link
                         href={`/finance/close?unit=${unitId ?? (brand === 'staffmeal' ? 'staffmeal' : 'yangjae')}`}
-                        className="inline-block rounded bg-tone-warn/60 px-1.5 py-0.5 text-caption ta-tone-warn hover:bg-tone-warn"
+                        className="inline-block rounded-full bg-tone-warn/60 px-2 py-0.5 text-caption text-foreground hover:bg-tone-warn"
                       >
                         미확정
                       </Link>
@@ -234,7 +234,7 @@ function Cell({ state, onClick }: { state: SlotState; onClick: () => void }) {
   if (state === 'full') {
     return (
       <td className="px-1 py-1 text-center">
-        <button onClick={onClick} className="ta-tone-ok hover:opacity-70" aria-label="완료 — 그 달로 이동">
+        <button onClick={onClick} className="text-foreground hover:opacity-70" aria-label="완료 — 그 달로 이동">
           ✓
         </button>
       </td>
@@ -243,7 +243,7 @@ function Cell({ state, onClick }: { state: SlotState; onClick: () => void }) {
   if (state === 'partial') {
     return (
       <td className="px-1 py-1 text-center">
-        <button onClick={onClick} className="ta-tone-warn hover:opacity-70" aria-label="일부만 입력 — 그 달로 이동">
+        <button onClick={onClick} className="text-foreground hover:opacity-70" aria-label="일부만 입력 — 그 달로 이동">
           ◐
         </button>
       </td>
@@ -254,7 +254,7 @@ function Cell({ state, onClick }: { state: SlotState; onClick: () => void }) {
       <button
         onClick={onClick}
         aria-label="미입력 — 그 달로 이동"
-        className="w-full min-w-[52px] whitespace-nowrap rounded bg-tone-warn/60 px-1.5 py-0.5 text-caption ta-tone-warn transition-colors hover:bg-tone-warn"
+        className="w-full min-w-[52px] whitespace-nowrap rounded-full bg-tone-warn/60 px-1.5 py-0.5 text-caption text-foreground transition-colors hover:bg-tone-warn"
       >
         자료 업로드 필요
       </button>

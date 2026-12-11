@@ -19,7 +19,7 @@ const fmtYm = (ym: string) => `${ym.split('-')[0]}년 ${Number(ym.split('-')[1])
 
 const SIG: Record<Signal, { cls: string; label: string }> = {
   good: { cls: 'ta-tone-ok', label: '양호' },
-  warn: { cls: 'ta-tone-warn ', label: '주의' },
+  warn: { cls: 'ta-tone-warn', label: '주의' },
   bad: { cls: 'ta-tone-bad', label: '높음' },
 };
 
@@ -134,12 +134,13 @@ async function PnlBody({
   return (
     <>
       {/* 업로드 — 월 선택은 왼쪽 연·월 사이드바(MonthShell, 좁은 화면은 상단 스트립)가 한다. 같은 일을 하던 월 알약 줄은 제거(2026-09-10) */}
-      <div className="mb-10 flex justify-end">
+      <div className="mb-10 flex justify-end empty:hidden">
         <PnlUpload />
       </div>
 
       {/* 지표 카드 */}
-      <div className="mb-10 grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-4">
+      {/* 2026-12-12 디자인 시스템 v2(D1): 화면 맨 위 요약 — 지표 4칸을 옅은 면 하나로 */}
+      <div className="ta-surface mb-10 grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-4">
         <Metric label="식자재 원가율" value={pct(p.metrics.foodCostRate)} sub={`전체 재료율 ${pct(p.metrics.materialRate)}`} sig={foodSig} uncertain={uncertain} />
         <Metric label="인건비율" value={pct(p.metrics.laborRate)} sub="매출 대비" sig={laborSig} uncertain={uncertain} />
         <Metric label="Prime Cost" value={pct(p.metrics.primeCost)} sub="식자재+인건비" sig={primeSig} uncertain={uncertain} />
@@ -147,7 +148,7 @@ async function PnlBody({
       </div>
 
       {p.unclassified > 0 && (
-        <div className="mb-10 flex flex-wrap items-center justify-between gap-2 rounded-md border border-tone-warn bg-tone-warn/30 px-4 py-3 text-body">
+        <div className="mb-10 flex flex-wrap items-center justify-between gap-2 rounded-md bg-tone-warn/45 px-4 py-3 text-body">
           <span className="text-foreground">
             ⚠️ 이 달 <b>미분류 지출 {won(p.unclassified)}</b>이 손익에 잡혀 있어요. 분류하면 지표가 정확해져요.
           </span>
@@ -158,7 +159,7 @@ async function PnlBody({
       )}
 
       {p.cardLump > 0 && (
-        <div className="mb-10 flex flex-wrap items-center justify-between gap-2 rounded-md border border-tone-warn bg-tone-warn/30 px-4 py-3 text-body">
+        <div className="mb-10 flex flex-wrap items-center justify-between gap-2 rounded-md bg-tone-warn/45 px-4 py-3 text-body">
           <span className="text-foreground">
             ⚠️ 카드 명세가 연결되지 않은 <b>카드대금 {won(p.cardLump)}</b>을 '카드 지출(미분해)'로 잡았어요.
             신한카드 이용내역을 올려 정산 연결하면 재료비·판관비로 분해돼요.
@@ -173,7 +174,7 @@ async function PnlBody({
       )}
 
       {store && unassignedOut > 0 && (
-        <div className="mb-10 flex flex-wrap items-center justify-between gap-2 rounded-md border border-tone-warn bg-tone-warn/30 px-4 py-3 text-body">
+        <div className="mb-10 flex flex-wrap items-center justify-between gap-2 rounded-md bg-tone-warn/45 px-4 py-3 text-body">
           <span className="text-foreground">
             ⚠️ 지점이 지정되지 않은 가든 지출 <b>{won(unassignedOut)}</b>이 이 지점 손익에서 빠져 있어요.
             분류 화면에서 지점을 지정하거나 건별 분할로 나눠주세요.
@@ -187,7 +188,7 @@ async function PnlBody({
       {/* 보정값 미입력 경고 — 관리손익 설계(2026-07-05)의 필수 보정 2가지가 빠지면 지표가 왜곡된다.
           수수료 미입력 → 추정률 사용(순매출 부정확), 기말재고 미입력 → 매입 전액이 재료비(이익 과소, 특히 초도발주 달). */}
       {(channelFee == null || !invBrand.some((i) => i.ym === selectedYm)) && (
-        <div className="mb-10 flex flex-wrap items-center justify-between gap-2 rounded-md border border-tone-warn bg-tone-warn/30 px-4 py-3 text-body">
+        <div className="mb-10 flex flex-wrap items-center justify-between gap-2 rounded-md bg-tone-warn/45 px-4 py-3 text-body">
           <span className="text-foreground">
             ⚠️ 이 달{' '}
             {channelFee == null && <b>채널 수수료가 미입력</b>}
@@ -205,7 +206,7 @@ async function PnlBody({
 
       <div className="grid gap-x-5 gap-y-10 lg:grid-cols-[1fr_320px]">
         {/* 손익계산서 */}
-        <div className="rounded-md bg-muted/40 p-6">
+        <div className="ta-panel">
           <h2 className="mb-4 text-title text-foreground">손익계산서 · {fmtYm(selectedYm)}</h2>
           <table className="w-full border-collapse text-body">
             <tbody>
@@ -277,7 +278,7 @@ async function PnlBody({
             지점 필을 선택 중이어도 여기서 그대로 입력하면 가든서비스 전체 값이 바뀐다(지점별 입력 아님). */}
         <div id="pnl-inputs" className="flex flex-col gap-10">
           {store && (
-            <div className="rounded-md bg-muted/40 p-4 text-body text-muted-foreground">
+            <div className="text-body text-muted-foreground">
               지점 뷰의 재료비·수수료는 {storeLabel(store)} 매출비율({pct(storeRatio)})로 안분한 근사치예요.
               아래 입력은 가든서비스 전체 기준이에요.
             </div>
@@ -300,7 +301,7 @@ async function PnlBody({
             initial={store ? (myFees.length > 0 ? myFees.reduce((s, f) => s + f.amount, 0) : null) : (p.channelFee.estimated ? null : p.channelFee.amount)}
             estimate={Math.round((store ? brandSupply : p.sales.supply) * CHANNEL_FEE_RATE)}
           />
-          <div className="rounded-md bg-muted/40 p-6">
+          <div className="ta-panel">
             <h2 className="mb-3 text-title text-foreground">매출 구성</h2>
             <table className="w-full border-collapse text-body">
               <tbody>
@@ -336,13 +337,13 @@ function Metric({
   // 미분류가 크면 지표(재료율·인건비율…)가 실제보다 좋게 보이는 착시 → 확신 신호(양호) 대신 '잠정'으로 낮춤
   const showSig = sig && !uncertain;
   return (
-    <div className="ta-panel">
+    <div>
       <div className="text-caption uppercase tracking-[0.06em] text-muted-foreground">{label}</div>
       {/* 숫자는 검정 — 상태는 아래 점 하나로만(2026-09-10, 규칙 '색은 상태에만') */}
       <div className="mt-1 text-display tabular text-foreground">{value}</div>
       <div className="mt-0.5 flex items-center gap-1.5 text-caption text-muted-foreground">
-        {showSig && <span className={sig.cls}>● {sig.label}</span>}
-        {uncertain && <span className="ta-tone-warn ">● 미분류 있어 잠정</span>}
+        {showSig && <span className={sig.cls}>{sig.label}</span>}
+        {uncertain && <span className="ta-tone-warn">미분류 있어 잠정</span>}
         {sub && <span>{sub}</span>}
       </div>
     </div>
@@ -369,14 +370,14 @@ function Row({
   sub?: string;
 }) {
   return (
-    <tr className={bold ? 'border-t-2 border-border' : 'border-t border-border'}>
+    <tr className={bold ? 'border-t border-foreground' : 'border-t border-border'}>
       <td className={`py-2 ${big ? 'text-title' : ''} ${bold ? 'font-medium text-foreground' : muted ? 'text-muted-foreground' : 'text-foreground'}`}>
         {label}
         {sub && <span className="ml-2 text-caption font-normal text-muted-foreground">{sub}</span>}
       </td>
       <td className="py-2 text-right text-caption tabular text-muted-foreground">{rate != null ? pct(rate) : ''}</td>
-      <td className={`py-2 text-right tabular ${big ? 'text-title' : ''} ${bold ? 'font-medium text-foreground' : warn ? 'ta-tone-warn ' : 'text-foreground'}`}>
-        {won(amount)}
+      <td className={`py-2 text-right tabular ${big ? 'text-title' : ''} ${bold ? 'font-medium text-foreground' : 'text-foreground'}`}>
+        {warn && !bold ? <span className="ta-tone-warn">{won(amount)}</span> : won(amount)}
       </td>
     </tr>
   );

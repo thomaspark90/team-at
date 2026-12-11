@@ -117,8 +117,8 @@ export default function BrewScreen({
           </span>
         )}
         <span
-          className="bg-primary text-body font-medium text-primary-foreground"
-          style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', height: 36, padding: '0 16px', borderRadius: 999, whiteSpace: 'nowrap' }}
+          className="rounded-full bg-primary text-body font-medium text-primary-foreground"
+          style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', height: 36, padding: '0 16px', whiteSpace: 'nowrap' }}
           title="추출하는 사람"
         >
           {honorific(staff)}

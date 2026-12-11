@@ -40,15 +40,12 @@ export default function MenuEditor({ story, onChange }: Props) {
   return (
     <div className="flex flex-col gap-8">
       {/* 모드 탭 */}
-      <div className="flex gap-1 ta-seg">
+      <div className="ta-seg">
         {(['fixed', 'manual'] as const).map((mode) => (
           <button
             key={mode}
             onClick={() => setMode(mode)}
-            className={`ta-seg-item flex-1 py-2 text-body transition-colors ${
-              story.inputMode === mode
-                ? 'ta-seg-on' : ''
-            }`}
+            className={`ta-seg-item ${story.inputMode === mode ? 'ta-seg-on' : ''}`}
           >
             {mode === 'fixed' ? '카테고리 고정' : '직접 입력'}
           </button>

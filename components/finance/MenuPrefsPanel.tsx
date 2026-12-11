@@ -135,10 +135,10 @@ export default function MenuPrefsPanel({
   }
 
   return (
-    <div className="mt-3 rounded-md border border-border">
+    <div className="mt-3 border-t border-border">
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center justify-between px-4 py-2.5 text-left text-body text-muted-foreground transition-colors hover:text-foreground"
+        className="flex min-h-10 w-full items-center justify-between py-2.5 text-left text-body text-muted-foreground transition-colors hover:text-foreground"
       >
         <span>
           표 설정 — 노출 항목·순서 {`(노출 ${visible.size} / 전체 ${ordered.length})`}
@@ -146,14 +146,14 @@ export default function MenuPrefsPanel({
         <span>{open ? '▴' : '▾'}</span>
       </button>
       {open && (
-        <div className="border-t border-border px-4 py-3">
+        <div className="pb-3">
           <p className="m-0 mb-3 text-caption text-muted-foreground">
             체크한 상품만 표에 나와요 — 새로 생긴 상품은 여기서 체크해야 보여요. 켜면 노출 목록 맨 아래로 올라오고, 끄면 미노출 목록 맨 위로 내려가요(합계에는 그대로
             들어가요). ⠿를 잡고 끌어 순서를 바꿔요 — 위가 표의 왼쪽이에요. <b>병합</b>은 POS에서 표기가 갈라진
             같은 메뉴를 한 열로 합쳐 보여줘요 — 원본 데이터는 그대로고 언제든 해제돼요. 이 설정은 이 매장을 보는 모두에게 적용돼요.
           </p>
           {mergeTarget && (
-            <div className="mb-2 flex flex-wrap items-center gap-2 rounded-md border border-border bg-muted/40 px-3 py-2 text-caption">
+            <div className="mb-2 flex flex-wrap items-center gap-2 rounded-md bg-muted/40 px-3 py-2 text-caption">
               <span>
                 <b className="text-foreground">‘{mergeTarget}’</b>에 합칠 메뉴를 목록에서 클릭하세요
                 {mergePick.size > 0 && ` — ${mergePick.size}개 선택됨`}
@@ -226,7 +226,7 @@ export default function MenuPrefsPanel({
                         e.stopPropagation();
                         unmerge(p);
                       }}
-                      className="shrink-0 rounded border border-border px-1.5 text-caption text-muted-foreground hover:text-foreground"
+                      className="shrink-0 rounded-full px-2 text-caption text-muted-foreground hover:text-foreground"
                     >
                       병합 해제
                     </button>
@@ -236,7 +236,7 @@ export default function MenuPrefsPanel({
                         e.stopPropagation();
                         startMerge(p);
                       }}
-                      className="shrink-0 rounded border border-border px-1.5 text-caption text-muted-foreground hover:text-foreground"
+                      className="shrink-0 rounded-full px-2 text-caption text-muted-foreground hover:text-foreground"
                       title="다른 표기의 같은 메뉴를 이 이름으로 합치기"
                     >
                       병합

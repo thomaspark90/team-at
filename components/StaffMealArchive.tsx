@@ -85,12 +85,12 @@ export default function StaffMealArchive({ initial }: { initial: StaffMealRecord
         ) : (
           <div className="flex flex-col gap-8">
             {records.map((rec) => (
-              <div key={rec.id} className="rounded-lg bg-muted/40 p-3.5">
+              <div key={rec.id}>
                 <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                   <span className="flex items-baseline gap-2">
                     <span className="tabular text-title font-medium">{rec.date}</span>
                     {(dupCounts.get(dupKey(rec)) ?? 0) > 1 && (
-                      <span className="rounded-full border border-border px-2 py-0.5 text-caption text-muted-foreground">
+                      <span className="rounded-full bg-muted px-2 py-0.5 text-caption text-muted-foreground">
                         {latestIds.has(rec.id) ? '최신' : '이전 버전'}
                       </span>
                     )}
@@ -133,7 +133,7 @@ export default function StaffMealArchive({ initial }: { initial: StaffMealRecord
             {ranked.map(([name, count]) => (
               <span
                 key={name}
-                className="rounded-full border border-border px-2.5 py-1 text-caption"
+                className="rounded-full bg-muted/60 px-2.5 py-1 text-caption"
               >
                 <span className="text-foreground">{name}</span>{' '}
                 <span className="tabular text-muted-foreground">{count}회</span>

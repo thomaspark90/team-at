@@ -1,7 +1,7 @@
 import { MENU_NAMES, NAME_ANATOMY, NAME_TERMS, READING_STEPS, type MenuName } from '@/lib/garden/bean-guide/names';
 import BeanCite from './BeanCite';
 
-const th = 'px-2 py-1.5 text-left text-caption font-normal text-muted-foreground first:pl-0';
+const th = 'px-2 py-1.5 text-left text-caption font-normal text-muted-foreground first:pl-0 border-b border-foreground';
 const td = 'border-t border-border px-2 py-1.5 align-top text-caption first:pl-0';
 
 // 괄호 값은 이름에 없고 자료에서 확인한 내용이라 흐리게 보여준다.

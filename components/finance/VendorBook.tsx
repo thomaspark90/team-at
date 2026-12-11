@@ -92,21 +92,21 @@ export default function VendorBook() {
   );
 
   const inputCls =
-    'w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-body text-foreground outline-none focus:border-foreground/40';
+    'ta-input w-full';
 
   const editRow = (
-    <div className="rounded-xl border border-border bg-background p-3">
-      <div className="grid grid-cols-2 gap-2">
+    <div className="border-t border-foreground pt-3">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-2">
         <input className={`${inputCls} col-span-2`} placeholder="거래처명" value={draft?.vendor_name ?? ''} onChange={(e) => setDraft({ ...(draft ?? EMPTY), vendor_name: e.target.value })} />
         <input className={inputCls} placeholder="은행 (예: 농협)" value={draft?.bank ?? ''} onChange={(e) => setDraft({ ...(draft ?? EMPTY), bank: e.target.value })} />
         <input className={inputCls} placeholder="예금주" value={draft?.account_holder ?? ''} onChange={(e) => setDraft({ ...(draft ?? EMPTY), account_holder: e.target.value })} />
         <input className={`${inputCls} col-span-2`} placeholder="계좌번호" value={draft?.account_no ?? ''} onChange={(e) => setDraft({ ...(draft ?? EMPTY), account_no: e.target.value })} />
       </div>
-      <div className="mt-2 flex gap-2">
-        <button onClick={() => setDraft(null)} className="flex-1 rounded-lg border border-border py-1.5 text-body text-muted-foreground hover:text-foreground">
+      <div className="mt-4 flex gap-2">
+        <button onClick={() => setDraft(null)} className="ta-btn flex-1">
           취소
         </button>
-        <button onClick={save} disabled={busy} className="flex-[2] rounded-lg bg-foreground py-1.5 text-body font-medium text-background disabled:opacity-60">
+        <button onClick={save} disabled={busy} className="ta-btn-primary flex-[2]">
           {busy ? '저장 중…' : '저장'}
         </button>
       </div>
@@ -136,7 +136,7 @@ export default function VendorBook() {
             />
             <button
               onClick={() => setDraft({ ...EMPTY })}
-              className="whitespace-nowrap rounded-lg border border-border px-3 py-1.5 text-body text-muted-foreground hover:text-foreground"
+              className="ta-btn"
             >
               + 추가
             </button>
@@ -155,7 +155,7 @@ export default function VendorBook() {
             draft?.id === v.id ? (
               <div key={v.id}>{editRow}</div>
             ) : (
-              <div key={v.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted/40 px-3 py-2.5">
+              <div key={v.id} className="flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
                   <p className="m-0 text-body font-medium">{v.vendor_name}</p>
                   <p className="m-0 mt-0.5 text-body text-muted-foreground">
@@ -180,11 +180,11 @@ export default function VendorBook() {
                         account_holder: v.account_holder ?? '',
                       })
                     }
-                    className="rounded-lg border border-border px-2.5 py-1 text-muted-foreground hover:text-foreground"
+                    className="min-h-10 rounded-full px-3 text-muted-foreground hover:text-foreground"
                   >
                     수정
                   </button>
-                  <button onClick={() => remove(v)} disabled={busy} className="rounded-lg border border-border px-2.5 py-1 text-muted-foreground hover:bg-tone-bad/70 hover:text-foreground disabled:opacity-60">
+                  <button onClick={() => remove(v)} disabled={busy} className="min-h-10 rounded-full px-3 text-muted-foreground hover:bg-tone-bad/70 hover:text-foreground disabled:opacity-60">
                     삭제
                   </button>
                 </div>
@@ -192,7 +192,7 @@ export default function VendorBook() {
             )
           )}
 
-          {error && <p className="text-body ta-tone-bad">{error}</p>}
+          {error && <p className="ta-error text-body">{error}</p>}
         </div>
       )}
     </section>

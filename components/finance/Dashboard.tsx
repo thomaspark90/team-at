@@ -113,12 +113,12 @@ function ChartTooltip({ active, payload, label, fmt, share, shareSkip }: any) {
   const skip: string[] = shareSkip ?? [];
   const total = share ? payload.reduce((s: number, p: any) => s + (skip.includes(p.name) ? 0 : Number(p.value) || 0), 0) : 0;
   return (
-    <div className="rounded-md border border-border bg-background px-2.5 py-1.5 text-caption shadow-none">
+    <div className="rounded-md bg-popover px-2.5 py-1.5 text-caption shadow-float">
       <div className="mb-1 text-muted-foreground">{label}</div>
       {payload.map((p: any) => (
         <div key={p.dataKey} className="flex items-center justify-between gap-3 tabular text-foreground">
           <span className="flex items-center gap-1.5 text-muted-foreground">
-            {share && <span className="h-2 w-2 shrink-0 rounded-[2px]" style={{ background: p.color || p.fill }} aria-hidden />}
+            {share && <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: p.color || p.fill }} aria-hidden />}
             {p.name}
           </span>
           <span className="flex items-baseline gap-2">
@@ -778,13 +778,13 @@ export default function Dashboard({
               value={markerDraft}
               onChange={(e) => setMarkerDraft(e.target.value)}
               maxLength={40}
-              className="w-[220px] rounded-md border border-border bg-background px-2 py-1 text-foreground"
+              className="ta-input h-8 w-[220px] text-caption"
               placeholder="가든서비스 대여금"
             />
-            <button onClick={saveMarker} className="rounded-md bg-primary px-2.5 py-1 text-primary-foreground">
+            <button onClick={saveMarker} className="rounded-full bg-primary px-3 py-1 text-primary-foreground">
               저장
             </button>
-            <button onClick={() => setMarkerEdit(null)} className="rounded-md border border-border px-2.5 py-1 text-muted-foreground">
+            <button onClick={() => setMarkerEdit(null)} className="rounded-full px-3 py-1 text-muted-foreground ring-1 ring-inset ring-foreground/20 hover:text-foreground">
               취소
             </button>
             <span className="text-muted-foreground">비우고 저장하면 기본 문구로 돌아가요</span>
@@ -886,13 +886,13 @@ export default function Dashboard({
             </span>
             <button
               onClick={() => setPickedMenus(menuSeries.names.slice(0, 5))}
-              className="rounded-md border border-border px-2 py-0.5 text-muted-foreground transition-colors hover:text-foreground"
+              className="rounded-full px-3 py-0.5 text-muted-foreground ring-1 ring-inset ring-foreground/20 transition-colors hover:text-foreground"
             >
               상위 5개만
             </button>
             <button
               onClick={() => setPickedMenus([])}
-              className="rounded-md border border-border px-2 py-0.5 text-muted-foreground transition-colors hover:text-foreground"
+              className="rounded-full px-3 py-0.5 text-muted-foreground ring-1 ring-inset ring-foreground/20 transition-colors hover:text-foreground"
             >
               모두 끄기
             </button>
@@ -912,8 +912,8 @@ export default function Dashboard({
                         onClick={() => toggleMenu(n, activeMenus)}
                         aria-pressed={on}
                         title={`${n} · 총 ${Math.round(menuSeries.total.get(n) ?? 0).toLocaleString()}개`}
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-caption transition-colors ${
-                          on ? 'border-foreground/30 bg-muted text-foreground' : 'border-border text-muted-foreground hover:text-foreground'
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-caption transition-colors ${
+                          on ? 'text-foreground ring-1 ring-inset ring-foreground' : 'text-muted-foreground ring-1 ring-inset ring-foreground/10 hover:text-foreground'
                         }`}
                       >
                         <span
@@ -1133,7 +1133,7 @@ export default function Dashboard({
           <ul className="flex flex-col gap-1.5">
             {breakdown.map((b) => (
               <li key={b.name} className="flex items-center gap-2 text-caption">
-                <span className="h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ background: b.color }} aria-hidden />
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: b.color }} aria-hidden />
                 <span className="min-w-0 flex-1 truncate text-foreground" title={b.name}>{b.name}</span>
                 <span className="tabular shrink-0 text-caption text-muted-foreground">{won(b.value)}</span>
                 <span className="tabular w-[46px] shrink-0 text-right font-medium text-foreground">{b.pct.toFixed(1)}%</span>
@@ -1185,7 +1185,7 @@ export default function Dashboard({
           <ul className="flex flex-col gap-1.5">
             {natureBreakdown.map((b) => (
               <li key={b.name} className="flex items-center gap-2 text-caption">
-                <span className="h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ background: b.color }} aria-hidden />
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: b.color }} aria-hidden />
                 <span className="min-w-0 flex-1 truncate text-foreground" title={b.name}>{b.name}</span>
                 <span className="tabular shrink-0 text-caption text-muted-foreground">{won(b.value)}</span>
                 <span className="tabular w-[46px] shrink-0 text-right font-medium text-foreground">{b.pct.toFixed(1)}%</span>
@@ -1516,7 +1516,7 @@ export default function Dashboard({
         if (entries.length === 0) return null;
         const bl = (b: string) => (b === 'staffmeal' ? '스탭밀' : b === 'garden' ? '가든서비스' : b);
         return (
-          <div className="-mt-2 rounded-md bg-muted/40 px-4 py-3 text-body">
+          <div className="-mt-2 text-body">
             <span className="font-medium">브랜드 간 대여 순잔액</span>
             <span className="ml-3 tabular-nums text-muted-foreground">
               {entries.map(([b, v]) => `${bl(b)} 장부 ${v > 0 ? '순대여 +' : '순차입 −'}${Math.abs(v).toLocaleString()}원`).join(' · ')}
@@ -1585,10 +1585,10 @@ function delta(cur: number, prevV: number | null | undefined): string | null {
 
 function Stat({ label, value, delta }: { label: string; value: string; delta: string | null }) {
   return (
-    <div className="min-w-[150px] flex-[1_1_auto] rounded-md bg-muted/40 p-[14px_18px]">
+    <div className="min-w-[150px] flex-[1_1_auto] py-[14px]">
       <div className="mb-[5px] text-caption text-muted-foreground">{label}</div>
       <div className="tabular text-display text-foreground">{value}</div>
-      {delta && <div className={`mt-[3px] text-caption ${delta.startsWith('▲') ? 'ta-tone-ok' : 'text-muted-foreground'}`}>전기 {delta}</div>}
+      {delta && <div className={`mt-[3px] text-caption ${'text-muted-foreground'}`}>전기 {delta}</div>}
     </div>
   );
 }
@@ -1702,7 +1702,7 @@ function ChartCard({
                 type="button"
                 onClick={() => setFull(false)}
                 title="닫기 (Esc)"
-                className="rounded-md border border-border px-2.5 py-1 text-caption text-muted-foreground transition-colors hover:text-foreground"
+                className="px-1 text-caption text-muted-foreground transition-colors hover:text-foreground"
               >
                 닫기 ✕
               </button>

@@ -85,7 +85,7 @@ export default function NametagPrintQueue({ requests, onChange }: { requests: Na
           {finishing === r.id && (
             <div className="space-y-3 pt-3">
               <p className="m-0 text-caption text-muted-foreground">인쇄물을 어떻게 전달할까요? 요청자에게 함께 알립니다.</p>
-              <div className="flex flex-wrap gap-x-6 gap-y-2">
+              <div className="ta-seg">
                 {DELIVERY_OPTIONS.map((o) => (
                   <button key={o.id} type="button" className={choice(delivery === o.id)} aria-pressed={delivery === o.id} onClick={() => setDelivery(o.id)}>
                     {o.label}

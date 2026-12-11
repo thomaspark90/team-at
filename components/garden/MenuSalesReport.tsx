@@ -59,8 +59,8 @@ export default function MenuSalesReport({ americano, menus }: { americano: Ameri
   return (
     <>
       {hasAme && (
-        // 카드 해체(2026-08-08) — 페이지 최상위 섹션은 박스 없이 가로 구분선+py-[54px]로 구획(§6.1)
-        <section className="py-[54px]">
+        // 카드 해체(2026-08-08) → 2026-12-12 디자인 시스템 v2: 페이지 최상위 섹션은 위 괘선(ta-panel)으로 구획
+        <section className="ta-panel">
           <h2 className="m-0 text-title font-medium">아메리카노 — 아이스/핫 · 원두별 추이</h2>
           <p className="mt-1 text-body text-muted-foreground">
             오픈 이후 전체 {americano.buckets.length}{unit}, 판매 건수 기준(원두: 스테이=메인 블렌드, 라이트=시즈널). 금액은 공급가액.
@@ -82,7 +82,7 @@ export default function MenuSalesReport({ americano, menus }: { americano: Ameri
               const supply = c.s ? c.s.totalSupply : americano.totalSupply;
               const share = americano.totalQty ? Math.round((qty / americano.totalQty) * 100) : 0;
               return (
-                <div key={c.label} className="rounded-2xl bg-muted/40 p-5">
+                <div key={c.label}>
                   <p className="m-0 text-body text-muted-foreground">
                     {c.label} {c.s && <span className="text-caption">({share}%)</span>}
                   </p>
@@ -118,8 +118,8 @@ export default function MenuSalesReport({ americano, menus }: { americano: Ameri
       )}
 
       {hasMenus && (
-        // 카드 해체(2026-08-08) — 페이지 최상위 섹션은 박스 없이 가로 구분선+py-[54px]로 구획(§6.1)
-        <section className="py-[54px]">
+        // 카드 해체(2026-08-08) → 2026-12-12 디자인 시스템 v2: 페이지 최상위 섹션은 위 괘선(ta-panel)으로 구획
+        <section className="ta-panel">
           <h2 className="m-0 text-title font-medium">메뉴별 판매 추이 — 상위 {menus.menus.length}개</h2>
           <p className="mt-1 text-body text-muted-foreground">
             오픈 이후 전체 {menus.buckets.length}{granUnitLabel(menus.gran)} 판매 건수 상위 메뉴. 라인에 마우스를 올리면 기간·건수가 보여요.

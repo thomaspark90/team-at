@@ -110,7 +110,7 @@ export default function ChecklistOverview({ store }: { store: StoreId }) {
   return (
     <div className="space-y-5">
       {/* 머리 카드 — 설정 화면 상자와 같은 짜임(2026-12-11): 맨 위에 조 알약과 오른쪽 「주 · 월」, 아래에 작은 라벨 + 값과 완수율 숫자 */}
-      <section className="rounded-[22px] bg-muted/50 px-5 pb-5 pt-4">
+      <section className="rounded-surface bg-muted/50 px-5 pb-5 pt-4">
         <div className="flex items-center justify-between gap-3">
           <PillTabs<ShiftType> ariaLabel="조" items={shifts.map((s) => ({ id: s.key, label: s.name }))} value={shiftType} onSelect={(id) => (setShiftType(id), setPicked(null))} />
           <div role="tablist" aria-label="기간" className="flex shrink-0 text-body">

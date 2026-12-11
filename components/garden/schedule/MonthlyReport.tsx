@@ -50,7 +50,7 @@ export default function MonthlyReport() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] border-collapse">
               <thead>
-                <tr className="text-left text-caption text-muted-foreground">
+                <tr className="border-b border-foreground text-left text-caption text-muted-foreground">
                   <th className="px-3 py-2 font-normal">이름</th>
                   <th className="px-3 py-2 font-normal">형태</th>
                   <th className="px-3 py-2 text-right font-normal">계획(시간)</th>

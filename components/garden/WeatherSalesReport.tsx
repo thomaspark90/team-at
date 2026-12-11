@@ -113,7 +113,7 @@ function EffectRow({ e }: { e: BandEffect }) {
 
 function SeriesCard({ s }: { s: Series }) {
   return (
-    <section className="py-[54px]">
+    <section className="ta-panel">
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
         <h3 className="m-0 text-title font-medium">{s.label}</h3>
         {s.result && (
@@ -182,24 +182,20 @@ export default function WeatherSalesReport() {
 
   if (error) {
     return (
-      <div className="rounded-md bg-muted/40 p-5">
-        <p className="m-0 text-body text-muted-foreground">{error}</p>
-      </div>
+      <p className="ta-error m-0 text-body">{error}</p>
     );
   }
   if (!data) {
     return (
-      <div className="rounded-md p-5" style={{ background: 'hsl(var(--muted) / 0.4)' }}>
-        <p className="m-0 text-body text-muted-foreground">POS 전 기간 × 과거 날씨를 계산하는 중…</p>
-      </div>
+      <p className="m-0 text-body text-muted-foreground">POS 전 기간 × 과거 날씨를 계산하는 중…</p>
     );
   }
 
   return (
-    // 카드 해체(2026-08-08) — 주요 섹션 경계는 가로 구분선으로만
-    <div className="divide-y divide-border">
+    // 카드 해체(2026-08-08) → 2026-12-12 디자인 시스템 v2: 섹션 경계는 위 괘선(ta-panel) + 간격
+    <div className="space-y-14">
       {/* 커버리지 */}
-      <section className="pb-[54px]">
+      <section>
         <p className="ta-label">데이터 커버리지</p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {data.coverage.map((c) => (
@@ -209,10 +205,10 @@ export default function WeatherSalesReport() {
                 {c.from} ~ {c.to} · 영업일 {c.days}일
               </span>
               {c.sparseMonths.length > 0 && (
-                <span className="text-caption" style={{ color: 'hsl(var(--destructive))' }}>
+                <>
                   {' '}
-                  누락 의심: {c.sparseMonths.join(', ')}
-                </span>
+                  <span className="ta-tone-warn text-caption">누락 의심: {c.sparseMonths.join(', ')}</span>
+                </>
               )}
             </p>
           ))}
@@ -235,7 +231,7 @@ export default function WeatherSalesReport() {
             )}
           </p>
           {Date.parse(KR_HOLIDAYS_UNTIL) - Date.now() < 60 * 86400_000 && (
-            <p className="m-0 mt-1 text-caption" style={{ color: 'hsl(var(--destructive))' }}>
+            <p className="m-0 mt-1 rounded-md bg-tone-warn/40 px-4 py-3 text-caption">
               공휴일 목록이 {KR_HOLIDAYS_UNTIL}까지만 등록돼 있어요 — lib/garden/krHolidays.ts 연장 필요 (공휴일 통제·휴일
               강조가 그 이후 날짜엔 빠집니다)
             </p>
@@ -245,7 +241,7 @@ export default function WeatherSalesReport() {
 
       {/* 월별 계절 곡선 · 계절 팩터 — 발주 계획의 기준선. 구 캐시엔 없어서 '다시 계산' 후 표시됨 */}
       {data.seasonalFactors && data.monthly && (
-        <section className="py-[54px]">
+        <section className="ta-panel">
           <p className="ta-label">월별 계절 팩터 (1.0 = 연평균 일매출)</p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 36, overflowX: 'auto' }}>
             {Object.entries(data.seasonalFactors)
@@ -267,7 +263,7 @@ export default function WeatherSalesReport() {
 
       {/* 판교 커피 메뉴 후보 — 페이히어는 카테고리=메뉴명이라 잔수 분석엔 메뉴 선별이 필요 */}
       {data.categories.pangyo && (
-        <section className="pt-[54px]">
+        <section className="ta-panel">
           <p className="ta-label">판교 카테고리(메뉴) 상위 — 커피 메뉴 선별용</p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 14px' }}>
             {data.categories.pangyo.map((c) => (

@@ -44,9 +44,9 @@ export default function HourLines({ data, note }: { data: HourItems; note?: stri
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <div className="flex items-center gap-4 text-body" role="radiogroup" aria-label="요일 묶음">
+        <div className="ta-seg" role="radiogroup" aria-label="요일 묶음">
           {(Object.keys(MODE_LABEL) as Mode[]).map((m) => (
-            <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => changeMode(m)} className={`fc-txt ${mode === m ? 'on' : ''}`}>
+            <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => changeMode(m)} className={`ta-seg-item ${mode === m ? 'ta-seg-on' : ''}`}>
               {MODE_LABEL[m]}
             </button>
           ))}

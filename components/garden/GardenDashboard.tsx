@@ -856,7 +856,7 @@ export default function GardenDashboard({
             </span>
             {SHOW_STOCK_CHIPS && (
             <span style={{ display: 'flex', alignItems: 'baseline', gap: 6, flexShrink: 0, flexWrap: 'wrap' }}>
-              {/* 지점별 재고량 칩 — 누르면 100~0% 선택. 20% 이하 주의색(amber, §1 상태색 토큰) */}
+              {/* 지점별 재고량 칩 — 누르면 100~0% 선택. 20% 이하 주의 — 파스텔 칸(2026-12-12 디자인 시스템 v2 D5) */}
               {STORES.map((s) => {
                 const pct = stockOfBean(g.beanKey, s.id);
                 const low = pct <= 20;
@@ -868,11 +868,11 @@ export default function GardenDashboard({
                         <button
                           key={lv}
                           onClick={() => setStock(g.beanKey, g.bean, s.id, lv)}
-                          className={`rounded-sm border text-caption tabular ${
+                          className={`rounded-full border text-caption tabular ${
                             lv === pct
                               ? 'border-foreground text-foreground'
                               : lv <= 20
-                              ? 'border-tone-warn ta-tone-warn '
+                              ? 'border-transparent bg-tone-warn/60 text-foreground'
                               : 'border-border text-muted-foreground hover:text-foreground'
                           }`}
                           style={{ ...ghostBtn, padding: '1px 5px' }}
@@ -896,8 +896,8 @@ export default function GardenDashboard({
                   <button
                     key={s.id}
                     onClick={() => setStockPicker({ beanKey: g.beanKey, store: s.id })}
-                    className={`rounded-sm border text-caption tabular ${
-                      low ? 'border-tone-warn ta-tone-warn ' : 'border-border text-foreground hover:bg-accent'
+                    className={`rounded-full border text-caption tabular ${
+                      low ? 'border-transparent bg-tone-warn/60 text-foreground' : 'border-border text-foreground hover:bg-accent'
                     }`}
                     style={{ ...ghostBtn, padding: '1px 8px' }}
                     title={`${s.label} 재고량 변경`}
@@ -959,7 +959,7 @@ export default function GardenDashboard({
           {latest && (latest.recipeReview || latest.chosenPrice != null) && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               {latest.recipeReview && (
-                <p className="text-caption" style={{ margin: 0, color: 'hsl(0 72% 45%)' }}>
+                <p className="text-caption ta-tone-bad" style={{ margin: 0 }}>
                   ⚠ 원두카드 담당자가 레시피 재검토를 요청했어요 · {fmtDate(latest.recipeReview.at)}
                   {latest.recipeReview.note ? ` · ${latest.recipeReview.note}` : ''}
                 </p>

@@ -29,7 +29,7 @@ import { toast } from '@/components/Toast';
 // 의견 목록을 숨기며 값을 안 바꿔도 저장할 수 있다.
 
 const RECENT_MAX = 5;
-const stepBtn = 'rounded-md bg-background text-title shadow-soft-sm active:shadow-inset disabled:opacity-30 disabled:shadow-none';
+const stepBtn = 'rounded-full bg-background text-title ring-1 ring-inset ring-foreground/15 transition-colors active:bg-foreground/5 disabled:opacity-30';
 const stepStyle: React.CSSProperties = { width: 44, height: 44, border: 'none', cursor: 'pointer', fontFamily: 'inherit', lineHeight: 1, flexShrink: 0 };
 
 export default function RecipeQuickEdit({
@@ -229,8 +229,7 @@ export default function RecipeQuickEdit({
                             key={a.key}
                             onClick={() => setDraft((d) => ({ ...d, ...a.patch }))}
                             aria-pressed={on}
-                            className={`ta-btn tabular ${on ? 'text-muted-foreground' : ''}`}
-                            style={on ? { boxShadow: 'var(--shadow-inset)' } : undefined}
+                            className={`ta-btn tabular ${on ? 'bg-muted/50 text-muted-foreground ring-transparent' : ''}`}
                           >
                             {on ? `${a.label.replace(' 적용', '')} 적용됨 ✓` : a.label}
                           </button>

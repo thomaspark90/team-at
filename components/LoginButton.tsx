@@ -22,7 +22,7 @@ export default function LoginButton() {
     <button
       onClick={signIn}
       disabled={loading}
-      className="w-full rounded-md bg-primary px-4 py-3 text-body text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+      className="ta-btn-primary h-12 w-full"
     >
       {loading ? '이동 중…' : 'Google 계정으로 계속하기'}
     </button>

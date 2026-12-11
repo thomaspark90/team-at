@@ -30,13 +30,13 @@ export default function AccountInfo({
       {p && (
         <>
           <span className="text-caption text-muted-foreground">역할</span>
-          <div className="inline-flex flex-wrap gap-1 ta-seg" style={{ justifySelf: 'start' }}>
+          <div className="ta-seg" style={{ justifySelf: 'start' }}>
             {roles.map((r) => (
               <button
                 key={r.key}
                 disabled={busy}
                 onClick={() => r.key !== p.role && onRole(r.key)}
-                className={`ta-seg-item px-2.5 py-1 text-body transition-colors ${p.role === r.key ? 'ta-seg-on' : ''}`}
+                className={`ta-seg-item ${p.role === r.key ? 'ta-seg-on' : ''}`}
               >
                 {r.label}
                 {r.canManage ? ' · 운영' : ''}
@@ -44,13 +44,13 @@ export default function AccountInfo({
             ))}
           </div>
           <span className="text-caption text-muted-foreground">지점</span>
-          <div className="inline-flex gap-1 ta-seg" style={{ justifySelf: 'start' }}>
+          <div className="ta-seg" style={{ justifySelf: 'start' }}>
             {STORES.map((s) => (
               <button
                 key={s.id}
                 disabled={busy}
                 onClick={() => onStore(s.id)}
-                className={`ta-seg-item px-2.5 py-1 text-body transition-colors ${p.stores.includes(s.id) ? 'ta-seg-on' : ''}`}
+                className={`ta-seg-item ${p.stores.includes(s.id) ? 'ta-seg-on' : ''}`}
               >
                 {s.short}
               </button>
@@ -67,7 +67,7 @@ export default function AccountInfo({
             {p.roster_only ? '로그인 열기 (비밀번호 발급)' : '비밀번호 초기화'}
           </button>
         )}
-        <button className="text-caption underline underline-offset-2" style={{ color: 'hsl(0 72% 45%)' }} disabled={busy} onClick={onDelete}>
+        <button className="rounded-full px-1 text-caption underline underline-offset-2 hover:bg-tone-bad/70" disabled={busy} onClick={onDelete}>
           계정 삭제
         </button>
       </div>

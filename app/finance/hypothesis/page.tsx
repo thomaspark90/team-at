@@ -27,10 +27,11 @@ import FinanceNav from '@/components/finance/FinanceNav';
 // 데이터가 바뀌어도 그대로 남아 거짓말이 된다.
 
 const BADGE: Record<Verdict, string> = {
-  confirmed: 'bg-foreground text-background',
-  refuted: 'bg-tone-bad/60 ta-tone-bad border border-tone-bad',
-  mixed: 'bg-muted text-foreground border border-border',
-  insufficient: 'bg-muted/50 text-muted-foreground border border-border',
+  // 2026-12-12 디자인 시스템 v2(D5): 테두리 없는 파스텔 알약 + 검은 글자
+  confirmed: 'bg-tone-ok text-foreground',
+  refuted: 'bg-tone-bad text-foreground',
+  mixed: 'bg-tone-warn text-foreground',
+  insufficient: 'bg-muted text-muted-foreground',
 };
 
 export default async function HypothesisPage({ searchParams }: { searchParams: { unit?: string } }) {
@@ -153,13 +154,13 @@ export default async function HypothesisPage({ searchParams }: { searchParams: {
       }
     >
       {cards.length === 0 ? (
-        <div className="rounded-md border border-border bg-muted/40 px-4 py-6 text-body text-muted-foreground">
+        <div className="py-6 text-body text-muted-foreground">
           이 단위에는 아직 검증할 자료가 없어요. 가든 지점은 <Link href="/garden/weather" className="underline">날씨 분석</Link>을
           한 번 열어 계산을 돌리면 카드가 생겨요.
         </div>
       ) : (
         <>
-          <div className="mb-6 flex flex-wrap gap-x-6 gap-y-2 rounded-md bg-muted/40 px-4 py-3 text-body">
+          <div className="ta-surface mb-12 flex flex-wrap gap-x-6 gap-y-2 text-body">
             {(['refuted', 'confirmed', 'mixed', 'insufficient'] as Verdict[])
               .filter((v) => counts[v])
               .map((v) => (
@@ -170,16 +171,16 @@ export default async function HypothesisPage({ searchParams }: { searchParams: {
             <span className="text-muted-foreground">체감이 데이터와 어긋난 게 {counts.refuted ?? 0}건이에요.</span>
           </div>
 
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-12">
             {cards.map((c) => (
-              <section key={c.id} className="rounded-md border border-border p-5">
+              <section key={c.id} className="ta-panel">
                 <div className="mb-2 flex flex-wrap items-center gap-3">
                   <span className={`rounded-full px-2.5 py-0.5 text-caption ${BADGE[c.verdict]}`}>{VERDICT_LABEL[c.verdict]}</span>
                   <h2 className="m-0 text-title font-medium">“{c.claim}”</h2>
                   <span className="text-caption text-muted-foreground">{c.origin}</span>
                 </div>
                 <p className="m-0 mb-4 text-body">{c.headline}</p>
-                <div className="mb-4 overflow-hidden rounded-md border border-border">
+                <div className="mb-4">
                   <table className="w-full border-collapse text-body">
                     <tbody>
                       {c.numbers.map((n) => (

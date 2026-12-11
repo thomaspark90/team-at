@@ -71,10 +71,10 @@ export default function IncentiveSim({
   const rowsDesc = [...rows].reverse(); // 표는 최신 월 위로(결산 표와 같은 방향)
 
   const inputCls =
-    'w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-right text-body tabular-nums focus:outline-none focus:ring-1 focus:ring-foreground/30';
+    'ta-input w-full text-right tabular-nums';
 
   return (
-    <section className="rounded-md border border-border p-5">
+    <section className="ta-panel">
       <div className="mb-1 flex flex-wrap items-baseline gap-x-3">
         <h2 className="m-0 text-title font-medium">인센 시뮬레이션</h2>
         <span className="text-caption text-muted-foreground">
@@ -127,7 +127,7 @@ export default function IncentiveSim({
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] border-collapse text-body">
           <thead>
-            <tr className="border-b border-border text-muted-foreground">
+            <tr className="border-b border-foreground text-caption text-muted-foreground">
               <th className="whitespace-nowrap px-3 py-2 text-left font-normal">월</th>
               <th className="whitespace-nowrap px-3 py-2 text-right font-normal">월 손익(EBIT)</th>
               <th className="whitespace-nowrap px-3 py-2 text-right font-medium text-foreground">
@@ -147,15 +147,13 @@ export default function IncentiveSim({
                   {r.ebit < 0 ? `−${won(-r.ebit)}` : won(r.ebit)}
                 </td>
                 <td
-                  className={`whitespace-nowrap px-3 py-1.5 text-right font-medium tabular-nums ${
-                    r.base < 0 ? 'ta-tone-bad' : ''
-                  }`}
+                  className={`whitespace-nowrap px-3 py-1.5 text-right font-medium tabular-nums`}
                 >
                   {r.base < 0 ? `−${won(-r.base)}` : won(r.base)}
                 </td>
                 <td
                   className={`whitespace-nowrap px-3 py-1.5 text-right tabular-nums ${
-                    r.cum < 0 ? 'ta-tone-bad' : 'text-muted-foreground'
+                    'text-muted-foreground'
                   }`}
                 >
                   {r.cum < 0 ? `−${won(-r.cum)}` : won(r.cum)}
@@ -167,7 +165,7 @@ export default function IncentiveSim({
             ))}
           </tbody>
           <tfoot>
-            <tr className="border-t border-border text-body">
+            <tr className="border-t border-foreground text-body">
               <td className="px-3 py-2 font-medium">합계</td>
               <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">
                 {ebitTotal < 0 ? `−${won(-ebitTotal)}` : won(ebitTotal)}

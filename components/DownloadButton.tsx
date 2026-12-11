@@ -2,6 +2,7 @@
 
 import { RefObject, useState } from 'react';
 import type { StoryData } from '@/lib/types';
+import Dock from '@/components/ui/Dock';
 
 interface Props {
   previewRef: RefObject<HTMLDivElement | null>;
@@ -51,12 +52,11 @@ export default function DownloadButton({ previewRef, story }: Props) {
   };
 
   return (
-    <button
-      onClick={handleDownload}
-      disabled={loading}
-      className="ta-btn-primary tabular h-12 w-full text-body"
-    >
-      {loading ? '이미지 생성 중...' : 'PNG 다운로드  ↓  1080 × 1920'}
-    </button>
+    // 2026-12-12 디자인 시스템 v2(D7): 스탭밀 메뉴 화면의 주 행동 — 하단 고정 검은 알약
+    <Dock>
+      <button onClick={handleDownload} disabled={loading} className="ta-fab tabular">
+        {loading ? '이미지 생성 중...' : 'PNG 다운로드  ↓  1080 × 1920'}
+      </button>
+    </Dock>
   );
 }
