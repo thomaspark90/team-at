@@ -141,13 +141,24 @@ export function categoryTabs<C extends { id: number; name: string }>(
     .filter((t) => t.total > 0);
 }
 
-/** 구역별로 묶기 — 항목 순서를 유지한다. */
-export function groupBySection<T extends { section: string }>(items: T[]): { section: string; items: T[] }[] {
+/** 시각 순 — 「07:00」 이른 것부터, 시각이 없는 것은 맨 아래. 같은 시각 · 둘 다 없음은 원래 순서 그대로(안정 정렬). */
+export function byDueTime<T extends { dueTime?: string | null }>(items: T[]): T[] {
+  return items
+    .map((it, i) => ({ it, i }))
+    .sort((a, b) => (a.it.dueTime ?? '99').localeCompare(b.it.dueTime ?? '99') || a.i - b.i)
+    .map((x) => x.it);
+}
+
+/** 구역(카테고리)별로 묶기 — 묶음 순서는 항목 순서를 따르고, 묶음 안은 시각 순(2026-12-11). */
+export function groupBySection<T extends { section: string; dueTime?: string | null }>(items: T[]): { section: string; items: T[] }[] {
   const out: { section: string; items: T[] }[] = [];
   for (const it of items) {
     const last = out[out.length - 1];
     if (last && last.section === it.section) last.items.push(it);
     else out.push({ section: it.section, items: [it] });
   }
-  return out;
+  return out.map((g) => ({ ...g, items: byDueTime(g.items) }));
 }
+
+/** 업무 시각 형식 — 10분 단위 「HH:M0」 */
+export const isDueTime = (v: unknown): v is string => typeof v === 'string' && /^([01][0-9]|2[0-3]):[0-5]0$/.test(v);

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { categoryOf, groupBySection } from '@/lib/checklist/logic';
-import { insertAtSectionEnd, moveItem, moveSectionTo, renameSection, renumber, type DropTarget } from '@/lib/checklist/ordering';
+import { insertAtSectionEnd, moveSectionTo, renameSection, renumber, type DropTarget } from '@/lib/checklist/ordering';
 import type { ChecklistCategory, ChecklistItem, ChecklistShift, ShiftType } from '@/lib/checklist/types';
 import type { StoreId } from '@/lib/types';
 import CategoryManager from './CategoryManager';
@@ -13,6 +13,7 @@ import ItemSheet from './ItemSheet';
 import PillTabs from './PillTabs';
 import ShiftManager from './ShiftManager';
 import SuggestionInbox from './SuggestionInbox';
+import TimeSelect from './TimeSelect';
 import { useRowDrag } from './useRowDrag';
 
 // 항목 관리 — 추가·삭제·끌어서 순서 바꾸기·구역 이동·사진 필수·보관/꺼내기. 저장은 바꿀 때마다 바로.
@@ -186,7 +187,6 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
     return true;
   };
 
-  const { dragId, over, handleProps } = useRowDrag((id: number, drop: DropTarget) => void saveOrder(moveItem(shown, id, drop)));
   // 묶음(카테고리)도 손잡이로 끌어서 옮긴다 — 대상은 data-group-index
   const groupDrag = useRowDrag((from: number, drop: DropTarget) => void saveOrder(moveSectionTo(shown, from, drop)), 'groupIndex');
 
@@ -305,21 +305,11 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
           </div>
           <ul className="mt-1">
             {g.items.map((item) => {
-              const index = shown.findIndex((i) => i.id === item.id);
-              const marker = over?.targetId === item.id && dragId !== item.id ? over.place : null;
               return (
-                <li key={item.id} data-row-id={item.id} className={`relative py-1 ${dragId === item.id ? 'opacity-40' : ''}`}>
-                  {marker && <span aria-hidden className={`absolute inset-x-0 h-0.5 bg-foreground ${marker === 'before' ? 'top-0' : 'bottom-0'}`} />}
+                <li key={item.id} className="py-1">
                     <div className="flex items-center gap-x-3">
-                      <button
-                        type="button"
-                        aria-label={`${item.label} 끌어서 옮기기`}
-                        title="끌어서 옮기기"
-                        className="flex h-10 w-8 shrink-0 cursor-grab touch-none select-none items-center justify-center text-title text-muted-foreground active:cursor-grabbing"
-                        {...handleProps(item.id)}
-                      >
-                        ≡
-                      </button>
+                      {/* 맨 왼쪽은 시각 — 끌어서 옮기기는 카테고리만(2026-12-11). 카테고리 안은 시각 순으로 놓인다 */}
+                      <TimeSelect label={`${item.label} 시간`} value={item.dueTime} onChange={(v) => void patch(item.id, { dueTime: v })} className="h-10 w-11 shrink-0 text-caption" />
                       <div className="min-w-0 flex-1">
                         <p className="text-body">
                           {item.label}

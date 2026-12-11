@@ -9,7 +9,7 @@ import { type ChecklistCard, type ChecklistCategory, type ChecklistCheck, type C
 
 // 조회·쓰기 공용 — 조 구성은 lib/checklist/crew 가 근무표·수정값에서 매번 계산한다(스케줄을 고치면 바로 반영).
 
-const ITEM_COLS = 'id, store, shift_type, section, label, detail, frequency, weekday, month_week, photo_required, active, origin, sort_order, category_id';
+const ITEM_COLS = 'id, store, shift_type, section, label, detail, frequency, weekday, month_week, photo_required, active, origin, sort_order, category_id, due_time';
 const CHECK_COLS = 'id, run_id, item_id, status, skip_reason, photo_path, photo_taken_at, photo_deleted_at, done_by_name, done_at';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -27,6 +27,7 @@ export const toItem = (r: any): ChecklistItem => ({
   active: r.active,
   origin: r.origin,
   sortOrder: r.sort_order,
+  dueTime: r.due_time ?? null,
   categoryId: r.category_id == null ? null : Number(r.category_id),
 });
 

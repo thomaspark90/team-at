@@ -33,6 +33,7 @@ export interface ChecklistItem {
   active: boolean;
   origin: 'sheet' | 'proposal' | 'app';
   sortOrder: number;
+  dueTime?: string | null; // 하는 시각 「07:00」 — 10분 단위, 없어도 된다. 카테고리 안에서 이 순서로 보인다(없으면 맨 아래)
   categoryId?: number | null; // 카테고리(2026-12-11) — 비었거나 지워졌으면 그 지점의 첫 카테고리로 본다
 }
 

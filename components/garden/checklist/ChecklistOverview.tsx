@@ -5,7 +5,7 @@ import type { OverviewDay } from '@/lib/checklist/overview';
 import type { ShiftType } from '@/lib/checklist/types';
 import { addDays, fmtMd, kstToday } from '@/lib/teaching/kst';
 import { STORES, type StoreId } from '@/lib/types';
-import UnderlineTabs from './UnderlineTabs';
+import PillTabs from './PillTabs';
 
 // 체크리스트 현황(2026-12-11, 시안 B 채택) — 날짜 중심. 하루의 완수율을 먼저 보고, 날짜를 누르면 그날 항목이 나온다.
 // 주 · 월 모두 같은 달력 칸(주는 한 줄). 읽기 전용.
@@ -109,12 +109,30 @@ export default function ChecklistOverview({ store }: { store: StoreId }) {
 
   return (
     <div className="space-y-5">
-      {/* 머리 카드 — 체크 화면(ChecklistHero)과 같은 짜임: 작은 라벨 + 값, 오른쪽 아래 완수율 숫자(2026-12-11 두 화면 맞춤) */}
-      <section className="rounded-[22px] bg-muted/50 p-5">
-        <h2 className="text-body">
-          {STORES.find((s) => s.id === store)?.label} {shiftName} <span className="text-muted-foreground">· {periodLabel}</span>
-        </h2>
-        <div className="mt-9 flex items-end justify-between gap-4">
+      {/* 머리 카드 — 설정 화면 상자와 같은 짜임(2026-12-11): 맨 위에 조 알약과 오른쪽 「주 · 월」, 아래에 작은 라벨 + 값과 완수율 숫자 */}
+      <section className="rounded-[22px] bg-muted/50 px-5 pb-5 pt-4">
+        <div className="flex items-center justify-between gap-3">
+          <PillTabs<ShiftType> ariaLabel="조" items={shifts.map((s) => ({ id: s.key, label: s.name }))} value={shiftType} onSelect={(id) => (setShiftType(id), setPicked(null))} />
+          <div role="tablist" aria-label="기간" className="flex shrink-0 text-body">
+            {(['week', 'month'] as Mode[]).map((id) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={mode === id}
+                className={`h-10 w-8 ${mode === id ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                onClick={() => {
+                  setMode(id);
+                  setAnchor(today);
+                  setPicked(null);
+                }}
+              >
+                {id === 'week' ? '주' : '월'}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="mt-6 flex items-end justify-between gap-4">
           <dl className="flex min-w-0 gap-6">
             <div className="shrink-0">
               <dt className="text-caption text-muted-foreground">전부 한 날</dt>
@@ -133,23 +151,6 @@ export default function ChecklistOverview({ store }: { store: StoreId }) {
           </p>
         </div>
       </section>
-      {/* 조 · 기간 — 밑줄 탭 한 줄, 아래 가는 선 하나(시안 A) */}
-      <div className="flex flex-wrap gap-x-8 border-b border-border [&_.fc-index-tab]:-mb-px">
-        <UnderlineTabs ariaLabel="조" items={shifts.map((s) => ({ id: s.key, label: s.name }))} value={shiftType} onSelect={(id) => (setShiftType(id), setPicked(null))} />
-        <UnderlineTabs
-          ariaLabel="기간"
-          items={[
-            { id: 'week' as Mode, label: '주' },
-            { id: 'month' as Mode, label: '월' },
-          ]}
-          value={mode}
-          onSelect={(id) => {
-            setMode(id);
-            setAnchor(today);
-            setPicked(null);
-          }}
-        />
-      </div>
       <div className="flex items-center justify-center gap-2">
         <button type="button" className="flex h-10 w-8 items-center justify-center text-title leading-none text-muted-foreground hover:text-foreground disabled:opacity-30" aria-label="이전" onClick={() => move(-1)}>
           ‹
@@ -220,6 +221,7 @@ export default function ChecklistOverview({ store }: { store: StoreId }) {
                   .sort((a, b) => Number(a.done) - Number(b.done))
                   .map((i) => (
                     <li key={i.id} className="flex min-h-14 items-center gap-3 py-2">
+                      {selected.items?.some((x) => x.dueTime) && <span className="w-10 shrink-0 text-caption tabular-nums text-muted-foreground">{i.dueTime ?? ''}</span>}
                       <span
                         aria-hidden
                         className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-caption ${i.done ? 'bg-emerald-600 text-background' : 'ring-1 ring-inset ring-muted-foreground/40'}`}

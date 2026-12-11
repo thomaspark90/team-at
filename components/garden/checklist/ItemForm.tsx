@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { ChecklistItem } from '@/lib/checklist/types';
+import TimeSelect from './TimeSelect';
 
 // 카테고리 · 업무 입력 — 아래 시트(2026-12-11 시안 C1). 새 카테고리(오른쪽 위 +) · 업무 추가(카테고리 머리의 +) · 업무 수정(⋯)이 같이 쓴다.
 // 작은 회색 라벨 아래 밑줄 입력, 오른쪽 아래 글자 「취소」 「저장」. 바깥을 눌러도 닫힌다.
@@ -21,12 +22,13 @@ export default function ItemForm({
   item?: ChecklistItem;
   defaultSection?: string;
   sections: string[];
-  onSave: (body: { section: string; label: string; detail: string; photoRequired?: boolean }) => Promise<boolean>;
+  onSave: (body: { section: string; label: string; detail: string; dueTime: string | null; photoRequired?: boolean }) => Promise<boolean>;
   onCancel: () => void;
 }) {
   const [section, setSection] = useState(item?.section ?? defaultSection);
   const [label, setLabel] = useState(item?.label ?? '');
   const [detail, setDetail] = useState(item?.detail ?? '');
+  const [dueTime, setDueTime] = useState<string | null>(item?.dueTime ?? null);
   const [photoRequired, setPhotoRequired] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -35,7 +37,7 @@ export default function ItemForm({
 
   const save = async () => {
     setSaving(true);
-    await onSave({ section, label, detail, ...(item ? {} : { photoRequired }) });
+    await onSave({ section, label, detail, dueTime, ...(item ? {} : { photoRequired }) });
     setSaving(false);
   };
 
@@ -63,6 +65,10 @@ export default function ItemForm({
         <label className="mt-3 block">
           <span className="block text-caption text-muted-foreground">{fresh ? '첫 업무' : '업무'}</span>
           <input className={FIELD} value={label} onChange={(e) => setLabel(e.target.value)} placeholder="업무" maxLength={120} autoFocus={!fresh} />
+        </label>
+        <label className="mt-3 block">
+          <span className="block text-caption text-muted-foreground">시간 (선택 · 10분 단위)</span>
+          <TimeSelect label="시간" value={dueTime} onChange={setDueTime} className={`${FIELD} text-body`} />
         </label>
         <label className="mt-3 block">
           <span className="block text-caption text-muted-foreground">세부 설명 (선택)</span>

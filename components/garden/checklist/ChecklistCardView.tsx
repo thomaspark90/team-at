@@ -62,6 +62,7 @@ export default function ChecklistCardView({
   // 고른 탭이 없거나 사라졌으면(항목이 다 빠진 카테고리) 첫 탭
   const activeTab = tabs.find((t) => t.id === category)?.id ?? tabs[0]?.id ?? null;
   const visibleItems = activeTab == null ? card.items : card.items.filter((i) => categoryOf(i, categories) === activeTab);
+  const timed = card.items.some((i) => i.dueTime);
   const swipe = useSwipe((dir) => {
     const at = tabs.findIndex((t) => t.id === activeTab);
     const next = tabs[at + (dir === 'next' ? 1 : -1)];
@@ -276,6 +277,8 @@ export default function ChecklistCardView({
                         aria-pressed={!!check}
                         className="flex min-h-12 min-w-0 flex-1 items-start gap-3 py-2 text-left disabled:cursor-default"
                       >
+                        {/* 하는 시각 — 맨 왼쪽(2026-12-11). 시각이 있는 업무가 하나라도 있을 때만 자리를 잡는다 */}
+                        {timed && <span className="mt-1 w-10 shrink-0 text-caption tabular-nums text-muted-foreground">{item.dueTime ?? ''}</span>}
                         <span
                           aria-hidden
                           className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-caption ${

@@ -13,6 +13,7 @@ export interface OverviewItem {
   id: number;
   label: string;
   section: string;
+  dueTime?: string | null; // 하는 시각(있을 때만)
   done: boolean;
   byName: string | null;
   at: string | null;
@@ -55,7 +56,7 @@ export function buildOverview(
       submitted: !!run?.submitted,
       items: list.map((i) => {
         const c = mine.find((x) => x.itemId === i.id && x.done);
-        return { id: i.id, label: i.label, section: i.section, done: !!c, byName: c?.byName ?? null, at: c?.at ?? null };
+        return { id: i.id, label: i.label, section: i.section, dueTime: i.dueTime ?? null, done: !!c, byName: c?.byName ?? null, at: c?.at ?? null };
       }),
     };
   });
