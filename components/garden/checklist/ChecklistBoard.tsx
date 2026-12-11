@@ -121,8 +121,8 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
       {day.canManageItems && (
         <Link
           href="/garden/checklist/items"
-          aria-label="항목 관리"
-          title="항목 관리"
+          aria-label="체크리스트 설정"
+          title="체크리스트 설정"
           className="flex h-11 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
         >
           <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">

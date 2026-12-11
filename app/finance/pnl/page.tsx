@@ -12,6 +12,7 @@ import { computeBoardTodos } from '@/lib/finance/boardTodos';
 import PnlUpload from '@/components/finance/PnlUpload';
 import InventoryInput from '@/components/finance/InventoryInput';
 import ChannelFeeInput from '@/components/finance/ChannelFeeInput';
+import CloseLink from '@/components/nav/CloseLink';
 
 const won = (n: number) => (n < 0 ? '-₩' : '₩') + Math.abs(Math.round(n)).toLocaleString('ko-KR');
 const pct = (n: number) => (n * 100).toFixed(1) + '%';
@@ -64,9 +65,7 @@ export default async function PnlPage({
         </>
       }
       actions={
-        <Link href="/finance" className="text-body text-muted-foreground transition-colors hover:text-foreground">
-          ← 재무 홈
-        </Link>
+        <CloseLink href="/finance" label="재무 홈로 돌아가기" />
       }
     >
       {/* 좌측 연·월 사이드바 — 달 선택 시 ?ym= 내비게이션으로 서버가 그 달 손익을 다시 계산(2026-08-03) */}

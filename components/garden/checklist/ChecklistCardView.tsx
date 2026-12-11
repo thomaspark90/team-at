@@ -182,7 +182,7 @@ export default function ChecklistCardView({
     <section>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         {!hideTitle && (
-          <h2 className="text-title">
+          <h2 className="text-body">
             {storeLabel} {SHIFT_LABEL[card.shiftType]}
           </h2>
         )}

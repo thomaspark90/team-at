@@ -1,5 +1,4 @@
 import { redirect } from 'next/navigation';
-import Link from 'next/link';
 import { createClient, getSessionUser } from '@/lib/supabase/server';
 import { resolveRoleStamped } from '@/lib/access/stamp';
 import { unwrap } from '@/lib/finance/db';
@@ -8,6 +7,7 @@ import AccountingNav from '@/components/AccountingNav';
 import CategoryManager, { type ManagedCat } from '@/components/finance/CategoryManager';
 import BrandBankSettings, { type BrandBankRow } from '@/components/finance/BrandBankSettings';
 import RulesManager from '@/components/finance/RulesManager';
+import CloseLink from '@/components/nav/CloseLink';
 
 export default async function CategoriesPage({
   searchParams,
@@ -39,12 +39,7 @@ export default async function CategoriesPage({
       title="설정"
       actions={
         // 분류 화면에서 넘어왔으면(from) 그 화면(단위·월 그대로)으로 복귀. 내부 경로만 허용(오픈 리다이렉트 방지).
-        <Link
-          href={searchParams.from?.startsWith('/finance/') ? searchParams.from : '/finance/classify'}
-          className="text-body text-muted-foreground transition-colors hover:text-foreground"
-        >
-          ← 재무로
-        </Link>
+        <CloseLink href={searchParams.from?.startsWith('/finance/') ? searchParams.from : '/finance/classify'} label="재무로 돌아가기" />
       }
     >
       <div className="flex flex-col gap-10">

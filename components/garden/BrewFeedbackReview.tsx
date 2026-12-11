@@ -2,12 +2,12 @@
 
 import { honorific } from '@/lib/staff/names';
 import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
 import type { BrewFeedback, BrewType, StoreId } from '@/lib/types';
 import { STORES } from '@/lib/types';
 import { chipLabel, filterFeedback, groupFeedback, meshDeltaText, summarize } from '@/lib/garden/brew-feedback';
 import { fmtDate } from '@/lib/garden/format';
 import SegmentControl from '@/components/nav/SegmentControl';
+import CloseLink from '@/components/nav/CloseLink';
 
 // 추출 평가 모아보기 — 태블릿 레시피 보드에서 남긴 의견을 지점·타입·기간·원두·스탭으로 걸러 본다. 읽기 전용(레시피는 바꾸지 않는다).
 // 대기 중(판매 전) 원두로 남긴 평가는 「연습」 표시가 붙는다(2026-11-26) — 판매 중 / 연습으로 골라 볼 수 있다. 그 전 기록은 구분이 없다.
@@ -70,9 +70,7 @@ export default function BrewFeedbackReview() {
     <div className="min-w-0" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
         <h1 className="text-title font-medium" style={{ margin: 0 }}>추출 평가 모아보기</h1>
-        <Link href="/garden/filtercoffee" className="text-body text-muted-foreground underline hover:text-foreground">
-          ← 필터커피
-        </Link>
+        <CloseLink href="/garden/filtercoffee" label="필터커피로 돌아가기" />
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>

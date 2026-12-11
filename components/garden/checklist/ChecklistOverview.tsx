@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
 import type { OverviewDay } from '@/lib/checklist/overview';
 import { SHIFT_LABEL, SHIFT_TYPES, type ShiftType } from '@/lib/checklist/types';
 import { addDays, fmtMd, kstToday } from '@/lib/teaching/kst';
@@ -112,9 +111,6 @@ export default function ChecklistOverview({ store }: { store: StoreId }) {
         />
       </div>
       <div className="flex items-center gap-2">
-        <Link href="/garden/checklist" className="mr-auto min-h-11 content-center text-body text-muted-foreground sm:order-last sm:ml-auto sm:mr-0">
-          ‹ 체크리스트로
-        </Link>
         <button type="button" className="flex h-10 w-8 items-center justify-center text-title leading-none text-muted-foreground hover:text-foreground disabled:opacity-30" aria-label="이전" onClick={() => move(-1)}>
           ‹
         </button>

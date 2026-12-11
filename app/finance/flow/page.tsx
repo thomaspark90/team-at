@@ -8,6 +8,7 @@ import PageShell from '@/components/PageShell';
 import FinanceNav from '@/components/finance/FinanceNav';
 import SankeyFlow, { type Period } from '@/components/finance/SankeyFlow';
 import { UNITS, unitOf } from '@/lib/finance/types';
+import CloseLink from '@/components/nav/CloseLink';
 
 const fmtYm = (ym: string) => {
   const [y, mo] = ym.split('-');
@@ -67,9 +68,7 @@ export default async function FlowPage({ searchParams }: { searchParams: { unit?
         </>
       }
       actions={
-        <Link href="/finance" className="text-body text-muted-foreground transition-colors hover:text-foreground">
-          ← 재무 홈
-        </Link>
+        <CloseLink href="/finance" label="재무 홈로 돌아가기" />
       }
     >
       {unit.store && unassignedCount > 0 && (

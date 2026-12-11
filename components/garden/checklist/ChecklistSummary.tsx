@@ -39,7 +39,7 @@ export default function ChecklistSummary({
     <div className="mt-8 space-y-2">
       {/* 머리 카드(ChecklistHero)와 같은 결 — 작은 라벨 + 값, 구역은 파스텔 진행 줄, 가로선 없음. 주황은 '남음' 숫자 한 곳에만 */}
       <section className="rounded-[22px] bg-muted/50 p-5">
-        <h3 className="text-title">{SHIFT_LABEL[card.shiftType]} 진행 상황</h3>
+        <h3 className="text-body">{SHIFT_LABEL[card.shiftType]} 진행 상황</h3>
         <dl className="mt-6 flex gap-6">
           <div>
             <dt className="text-caption text-muted-foreground">완료</dt>

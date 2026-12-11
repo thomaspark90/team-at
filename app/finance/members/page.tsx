@@ -1,11 +1,11 @@
 import { redirect } from 'next/navigation';
-import Link from 'next/link';
 import { createClient, getSessionUser } from '@/lib/supabase/server';
 import { resolveRoleStamped } from '@/lib/access/stamp';
 import { unwrap } from '@/lib/finance/db';
 import PageShell from '@/components/PageShell';
 import FinanceNav from '@/components/finance/FinanceNav';
 import MemberManager, { type Member } from '@/components/finance/MemberManager';
+import CloseLink from '@/components/nav/CloseLink';
 
 export default async function MembersPage() {
   const supabase = await createClient();
@@ -30,9 +30,7 @@ export default async function MembersPage() {
       title="멤버 관리"
       subtitle="          접근 요청을 승인하고 역할을 부여해요. 역할을 &lsquo;대기&rsquo;로 되돌리면 접근이 막혀요."
       actions={
-        <Link href="/finance" className="text-body text-muted-foreground transition-colors hover:text-foreground">
-          ← 재무로
-        </Link>
+        <CloseLink href="/finance" label="재무로 돌아가기" />
       }
     >
       <MemberManager initial={(data as Member[]) ?? []} />

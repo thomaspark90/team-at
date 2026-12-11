@@ -1,5 +1,4 @@
 import { redirect } from 'next/navigation';
-import Link from 'next/link';
 import { createClient, getSessionUser } from '@/lib/supabase/server';
 import { resolveMemberStamped } from '@/lib/access/stamp';
 import { unwrap } from '@/lib/finance/db';
@@ -7,6 +6,7 @@ import PageShell from '@/components/PageShell';
 import AccountingNav from '@/components/AccountingNav';
 import UploadHistory, { type UploadRow } from '@/components/finance/UploadHistory';
 import { unitOf } from '@/lib/finance/types';
+import CloseLink from '@/components/nav/CloseLink';
 
 export default async function UploadsPage({ searchParams }: { searchParams: { unit?: string } }) {
   const supabase = await createClient();
@@ -69,9 +69,7 @@ export default async function UploadsPage({ searchParams }: { searchParams: { un
         </>
       }
       actions={
-        <Link href="/finance/classify" className="text-body text-muted-foreground transition-colors hover:text-foreground">
-          ← 지출 자료 분류
-        </Link>
+        <CloseLink href="/finance/classify" label="지출 자료 분류로 돌아가기" />
       }
     >
       <UploadHistory uploads={list} />

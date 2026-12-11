@@ -13,6 +13,7 @@ import { WEATHER_SALES_CACHE_PATH } from '@/lib/garden/weatherSales';
 import PageShell from '@/components/PageShell';
 import FinanceNav from '@/components/finance/FinanceNav';
 import dynamic from 'next/dynamic';
+import CloseLink from '@/components/nav/CloseLink';
 
 // recharts 포함 차트 번들은 별도 청크로 지연 로드 — 페이지 뼈대가 먼저 그려진다
 const Dashboard = dynamic(() => import('@/components/finance/Dashboard'), {
@@ -329,7 +330,7 @@ export default async function MetricsPage({ searchParams }: { searchParams: { un
     <PageShell nav={<FinanceNav role={role} />} width="wide">
       <div className="mb-5 flex items-baseline justify-between">
         <h1 className="m-0 text-display">지표{isAll ? ' — 전사 통합' : ''}</h1>
-        <span className="flex items-baseline gap-4">
+        <span className="flex items-center gap-4">
           {isAll ? (
             <Link href="/finance/metrics" className="text-body text-muted-foreground transition-colors hover:text-foreground">
               ← 매장별 보기
@@ -339,9 +340,7 @@ export default async function MetricsPage({ searchParams }: { searchParams: { un
               전사 통합 ›
             </Link>
           )}
-          <Link href="/finance" className="text-body text-muted-foreground transition-colors hover:text-foreground">
-            ← 업로드로
-          </Link>
+          <CloseLink href="/finance" label="업로드로 돌아가기" />
         </span>
       </div>
       <p className="mb-5 text-body text-muted-foreground">

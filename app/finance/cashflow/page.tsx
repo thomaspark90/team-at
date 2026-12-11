@@ -1,5 +1,4 @@
 import { redirect } from 'next/navigation';
-import Link from 'next/link';
 import { createClient, getSessionUser } from '@/lib/supabase/server';
 import { resolveRoleStamped } from '@/lib/access/stamp';
 import { cashflow } from '@/lib/finance/cashflow';
@@ -12,6 +11,7 @@ import Cashflow from '@/components/finance/Cashflow';
 import CashflowReconTable from '@/components/finance/CashflowRecon';
 import { UNITS, unitOf } from '@/lib/finance/types';
 import { fetchAllRows } from '@/lib/finance/fetchAll';
+import CloseLink from '@/components/nav/CloseLink';
 
 // 월별 요약 — 통장 현금흐름을 전처리1(지출)·전처리3(매출)과 나란히 대사한다(2026-08-20 개편).
 // 통장 숫자만 보여주던 이전 화면은 전처리와 "왜 다른지"가 숨었다 — 식권 시차·선수금·대여금이
@@ -147,9 +147,7 @@ export default async function CashflowPage({ searchParams }: { searchParams: { u
         </>
       }
       actions={
-        <Link href="/finance" className="text-body text-muted-foreground transition-colors hover:text-foreground">
-          ← 업로드로
-        </Link>
+        <CloseLink href="/finance" label="업로드로 돌아가기" />
       }
     >
       {unit.store && unassignedCount > 0 && (
