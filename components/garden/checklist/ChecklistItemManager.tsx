@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import SegmentControl from '@/components/nav/SegmentControl';
 import { categoryOf, groupBySection } from '@/lib/checklist/logic';
 import { insertAtSectionEnd, moveItem, moveSection, renameSection, renumber, type DropTarget } from '@/lib/checklist/ordering';
 import { SHIFT_LABEL, SHIFT_TYPES, type ChecklistCategory, type ChecklistItem, type ShiftType } from '@/lib/checklist/types';
@@ -10,6 +9,7 @@ import CategoryManager from './CategoryManager';
 import DeadlineEditor from './DeadlineEditor';
 import ItemForm, { WEEKDAYS } from './ItemForm';
 import SuggestionInbox from './SuggestionInbox';
+import UnderlineTabs from './UnderlineTabs';
 import { useRowDrag } from './useRowDrag';
 
 // 항목 관리 — 추가·삭제·끌어서 순서 바꾸기·구역 이동·사진 필수·보관/꺼내기. 저장은 바꿀 때마다 바로.
@@ -163,25 +163,25 @@ export default function ChecklistItemManager() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap gap-3">
-        <SegmentControl
+      <div className="flex flex-wrap items-center gap-x-8 gap-y-2 border-b border-border [&_.fc-index-tab]:-mb-px">
+        <UnderlineTabs<StoreId>
           ariaLabel="지점"
           items={STORES.filter((s) => manageStores.includes(s.id)).map((s) => ({ id: s.id, label: s.short }))}
           value={store}
-          onSelect={(id) => setStore(id as StoreId)}
+          onSelect={setStore}
         />
-        <SegmentControl
+        <UnderlineTabs<ShiftType>
           ariaLabel="조"
           items={SHIFT_TYPES.map((id) => ({ id, label: SHIFT_LABEL[id] }))}
           value={shiftType}
           onSelect={(id) => {
-            setShiftType(id as ShiftType);
+            setShiftType(id);
             setEditing(null);
             setAdding(null);
             setRenaming(null);
           }}
         />
-        <button type="button" className="ta-btn" onClick={() => setAdding({ section: '' })}>
+        <button type="button" className="ta-btn mb-2 ml-auto" onClick={() => setAdding({ section: '' })}>
           + 새 구역
         </button>
       </div>
