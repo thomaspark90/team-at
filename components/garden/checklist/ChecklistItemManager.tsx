@@ -357,7 +357,6 @@ export default function ChecklistItemManager() {
         return (
           <ItemSheet
             item={it}
-            note={it.frequency === 'monthly' ? `지금은 ${freqText(it)}요일에만 나옵니다. 위에서 고르면 바뀝니다.` : null}
             onPatch={(body) => void patch(it.id, body)}
             onEdit={() => (close(), setEditing(it.id))}
             onArchive={() => (close(), void archive(it))}
