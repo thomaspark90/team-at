@@ -88,12 +88,12 @@ export default function SuggestionInbox({
   );
 
   return (
-    <section className="ta-panel">
-      <button type="button" className="flex min-h-9 w-full items-center justify-between text-body" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        <span className="font-medium">
-          제안함 {list === null ? '' : waiting.length > 0 ? <span className="text-amber-600">대기 {waiting.length}</span> : <span className="text-muted-foreground">대기 없음</span>}
+    <section className={open ? 'pb-4' : undefined}>
+      <button type="button" className="flex min-h-10 w-full items-baseline justify-between gap-4 text-left" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <span className="shrink-0 text-caption text-muted-foreground">제안함</span>
+        <span className="min-w-0 truncate text-body">
+          {list === null ? '' : waiting.length > 0 ? <span className="text-amber-600">새 제안 {waiting.length}</span> : '없음'} <span className="text-muted-foreground">{open ? '접기' : '›'}</span>
         </span>
-        <span className="text-muted-foreground">{open ? '접기' : '펼치기'}</span>
       </button>
       {error && <p className="ta-error mt-2 text-body">{error}</p>}
       {open && list !== null && (

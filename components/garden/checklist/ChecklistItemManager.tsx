@@ -186,16 +186,19 @@ export default function ChecklistItemManager() {
         </button>
       </div>
       {error && <p className="ta-error text-body">{error}</p>}
-      {items !== null && categories.length > 0 && (
-        <CategoryManager
-          categories={categories}
-          onAdd={(name) => categoryCall('POST', { store, name })}
-          onRename={(id, name) => categoryCall('PATCH', { id, name })}
-          onRemove={(id) => categoryCall('DELETE', { id })}
-        />
-      )}
-      {items !== null && deadlines.length === 7 && <DeadlineEditor deadlines={deadlines} onSave={saveDeadline} />}
-      {manageStores.includes(store) && <SuggestionInbox store={store} defaultOpen={inboxOpen} onCounts={setOpenSuggestions} />}
+      {/* 카테고리 · 체크 기한 · 제안함 — 상자 없이 글자 세 줄(시안 5) */}
+      <div>
+        {items !== null && categories.length > 0 && (
+          <CategoryManager
+            categories={categories}
+            onAdd={(name) => categoryCall('POST', { store, name })}
+            onRename={(id, name) => categoryCall('PATCH', { id, name })}
+            onRemove={(id) => categoryCall('DELETE', { id })}
+          />
+        )}
+        {items !== null && deadlines.length === 7 && <DeadlineEditor deadlines={deadlines} onSave={saveDeadline} />}
+        {manageStores.includes(store) && <SuggestionInbox store={store} defaultOpen={inboxOpen} onCounts={setOpenSuggestions} />}
+      </div>
       {deleted && (
         <p className="text-body text-muted-foreground">
           &apos;{deleted.label}&apos; 항목을 삭제했습니다. 지난 기록은 남습니다.{' '}

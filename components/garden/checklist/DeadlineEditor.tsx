@@ -10,14 +10,16 @@ const NAME = ['일', '월', '화', '수', '목', '금', '토'];
 
 export default function DeadlineEditor({ deadlines, onSave }: { deadlines: (string | null)[]; onSave: (weekday: number, time: string | null) => Promise<boolean> }) {
   const [open, setOpen] = useState(false);
-  const summary = ORDER.filter((d) => deadlines[d]).map((d) => `${NAME[d]} ${deadlines[d]}`).join(' · ') || '없음 (자정까지)';
+  // 일곱 요일이 모두 같으면 「매일 19:00」 한마디로 줄인다
+  const same = ORDER.every((d) => deadlines[d] && deadlines[d] === deadlines[ORDER[0]]);
+  const summary = same ? `매일 ${deadlines[ORDER[0]]}` : ORDER.filter((d) => deadlines[d]).map((d) => `${NAME[d]} ${deadlines[d]}`).join(' · ') || '없음 (자정까지)';
   return (
-    <section className="ta-panel">
-      <button type="button" className="flex min-h-9 w-full items-center justify-between gap-3 text-left text-body" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        <span className="min-w-0">
-          <span className="font-medium">체크 마감 시각</span> <span className="text-muted-foreground">{summary}</span>
+    <section className={open ? 'pb-4' : undefined}>
+      <button type="button" className="flex min-h-10 w-full items-baseline justify-between gap-4 text-left" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <span className="shrink-0 text-caption text-muted-foreground">체크 기한</span>
+        <span className="min-w-0 truncate text-body">
+          {summary} <span className="text-muted-foreground">{open ? '접기' : '›'}</span>
         </span>
-        <span className="shrink-0 text-muted-foreground">{open ? '접기' : '펼치기'}</span>
       </button>
       {open && (
         <>
@@ -29,7 +31,7 @@ export default function DeadlineEditor({ deadlines, onSave }: { deadlines: (stri
                 <span className="flex items-center gap-2">
                   <input
                     type="time"
-                    aria-label={`${NAME[d]}요일 체크 마감 시각`}
+                    aria-label={`${NAME[d]}요일 체크 기한`}
                     className="ta-input w-[130px]"
                     value={deadlines[d] ?? ''}
                     onChange={(e) => e.target.value && void onSave(d, e.target.value)}
