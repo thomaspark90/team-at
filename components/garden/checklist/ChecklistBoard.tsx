@@ -163,23 +163,24 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
         <>
           {date !== day.today && <p className="text-body text-muted-foreground">{fmtMd(date)} 기록 · 지난 날은 보기만 됩니다. 체크는 당일에만 할 수 있습니다.</p>}
           {card && (
-            <div className="grid grid-cols-3 gap-3">
-              <div className="rounded-md bg-muted/40 p-3">
-                <p className="text-caption text-muted-foreground">진행률</p>
-                <p className="text-title">{pctOf(card)}%</p>
+            // 요약 — 상자 없이 글자 한 줄(2026-12-11 대표 지시)
+            <dl className="flex flex-wrap items-baseline gap-x-6 gap-y-1 text-body">
+              <div className="flex items-baseline gap-1.5">
+                <dt className="text-caption text-muted-foreground">진행률</dt>
+                <dd>{pctOf(card)}%</dd>
               </div>
-              <div className="rounded-md bg-muted/40 p-3">
-                <p className="text-caption text-muted-foreground">{card.submittedAt || card.closed || card.missed ? '안 한 항목' : '남은 항목'}</p>
-                <p className="text-title">
+              <div className="flex items-baseline gap-1.5">
+                <dt className="text-caption text-muted-foreground">{card.submittedAt || card.closed || card.missed ? '안 한 항목' : '남은 항목'}</dt>
+                <dd>
                   {left}
                   <span className="text-caption text-muted-foreground"> / {card.items.length}개</span>
-                </p>
+                </dd>
               </div>
-              <div className="rounded-md bg-muted/40 p-3">
-                <p className="text-caption text-muted-foreground">체크 마감</p>
-                <p className={`text-title ${card.closed ? 'text-amber-600' : ''}`}>{card.deadline ?? '자정'}</p>
+              <div className="flex items-baseline gap-1.5">
+                <dt className="text-caption text-muted-foreground">체크 마감</dt>
+                <dd className={card.closed ? 'text-amber-600' : ''}>{card.deadline ?? '자정'}</dd>
               </div>
-            </div>
+            </dl>
           )}
           {day.editor && day.closedStores.length > 0 && (
             <p className="text-body text-muted-foreground">{day.closedStores.map(storeLabel).join(', ')} 정기 휴무</p>
