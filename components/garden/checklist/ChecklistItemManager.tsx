@@ -280,24 +280,25 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
                   {g.section}
                 </button>
               )}
-              {categories.length > 1 && (
-                <label className="flex items-center text-caption text-muted-foreground">
-                  <select
-                    aria-label={`${g.section} 카테고리의 파트`}
-                    className="cursor-pointer appearance-none bg-transparent pr-1 outline-none [field-sizing:content]"
-                    value={categoryOf(g.items[0], categories) ?? ''}
-                    onChange={(e) => categoryCall('PUT', { store, shiftType, section: g.section, categoryId: Number(e.target.value) })}
-                  >
-                    {categories.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                  ⌄
-                </label>
-              )}
             </div>
+            {/* 파트는 이름과 + 사이 — 작은 회색 글자(2026-12-11 시안 A) */}
+            {categories.length > 1 && (
+              <label className="flex shrink-0 items-center gap-1 text-caption text-muted-foreground">
+                <select
+                  aria-label={`${g.section} 카테고리의 파트`}
+                  className="cursor-pointer appearance-none bg-transparent pr-1 outline-none [field-sizing:content]"
+                  value={categoryOf(g.items[0], categories) ?? ''}
+                  onChange={(e) => categoryCall('PUT', { store, shiftType, section: g.section, categoryId: Number(e.target.value) })}
+                >
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+                <Chevron />
+              </label>
+            )}
             <button type="button" aria-label={`${g.section}에 업무 추가`} title="업무 추가" className="flex h-10 w-10 shrink-0 items-center justify-center text-title leading-none text-muted-foreground hover:text-foreground" onClick={() => setAdding({ section: g.section })}>
               +
             </button>
@@ -307,7 +308,7 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
               const index = shown.findIndex((i) => i.id === item.id);
               const marker = over?.targetId === item.id && dragId !== item.id ? over.place : null;
               return (
-                <li key={item.id} data-row-id={item.id} className={`relative py-2 ${dragId === item.id ? 'opacity-40' : ''}`}>
+                <li key={item.id} data-row-id={item.id} className={`relative py-1 ${dragId === item.id ? 'opacity-40' : ''}`}>
                   {marker && <span aria-hidden className={`absolute inset-x-0 h-0.5 bg-foreground ${marker === 'before' ? 'top-0' : 'bottom-0'}`} />}
                     <div className="flex items-center gap-x-3">
                       <button
@@ -325,12 +326,13 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
                           {item.origin === 'proposal' && <span className="ml-2 text-caption text-amber-600">제안</span>}
                           {openSuggestions.has(item.id) && <span className="ml-2 text-caption text-amber-600">새 의견 {openSuggestions.get(item.id)}</span>}
                         </p>
-                        <p className="text-caption text-muted-foreground">
-                          {freqText(item)}
-                          {item.photoRequired && ' · 사진'}
-                          {item.detail && ` · ${item.detail}`}
-                        </p>
+                        {item.detail && <p className="text-caption text-muted-foreground">{item.detail}</p>}
                       </div>
+                      {/* 반복 · 사진은 이름과 ⋯ 사이 — 누르면 ⋯ 와 같은 시트 */}
+                      <button type="button" className="min-h-10 shrink-0 whitespace-nowrap text-caption text-muted-foreground hover:text-foreground" title="반복 바꾸기" onClick={() => setSheetId(item.id)}>
+                        {freqText(item)}
+                        {item.photoRequired && ' · 사진'}
+                      </button>
                       <button type="button" aria-label={`${item.label} 설정`} title="설정" className="flex h-10 w-10 shrink-0 items-center justify-center text-title leading-none text-muted-foreground hover:text-foreground" onClick={() => setSheetId(item.id)}>
                         ⋯
                       </button>
