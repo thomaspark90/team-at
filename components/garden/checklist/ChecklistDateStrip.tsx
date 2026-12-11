@@ -5,12 +5,11 @@ import { addDays, dowOf } from '@/lib/teaching/kst';
 import type { OverviewDay } from '@/lib/checklist/overview';
 import type { ShiftType } from '@/lib/checklist/types';
 import type { StoreId } from '@/lib/types';
-import { progressTone } from './progressTone';
 
 // 체크 화면의 날짜 줄(2026-12-11) — 한 번에 5일: 오늘을 가운데 두고 ±1일은 온전히, ±2일은 화면 양끝에 반쯤 걸쳐 「밀 수 있다」는 걸 보여 준다.
 // 그래서 줄은 페이지 여백 밖(화면 끝)까지 나가고 한 칸은 줄 너비의 1/4 이다. 지난 4주까지 밀어 볼 수 있다.
 // 누구나 지난 날을 눌러 볼 수 있지만 체크는 오늘만 된다(서버 openRun 이 막는다). 기록이 없는 날(휴무·운영 전)과 앞날은 눌리지 않는다.
-// 날짜 아래 점의 파스텔 색이 그날 완수율이다(progressTone).
+// 모양은 밑줄 탭(시안 A) — 알약·색 없이 글자만, 고른 날에 가는 밑줄. 완수율은 머리 카드가 보여 준다.
 
 const DAYS_BACK = 27;
 const DAYS_AHEAD = 2; // 오늘이 가운데 오도록 채우는 앞날(눌리지 않음)
@@ -72,11 +71,10 @@ export default function ChecklistDateStrip({
             onClick={() => onChange(date)}
             className="shrink-0 grow-0 basis-1/4 snap-center px-1"
           >
-            <span className={`flex h-12 flex-col items-center justify-center gap-1 whitespace-nowrap rounded-2xl text-body leading-none ${on ? 'bg-muted/60 text-foreground' : p == null ? 'text-muted-foreground/50' : 'text-muted-foreground'}`}>
-              <span>
+            <span className={`flex h-12 items-center justify-center whitespace-nowrap text-body leading-none ${on ? 'text-foreground' : p == null ? 'text-muted-foreground/50' : 'text-muted-foreground'}`}>
+              <span className={`border-b pb-2 ${on ? 'border-foreground' : 'border-transparent'}`}>
                 {Number(date.slice(8, 10))} {dowOf(date)}
               </span>
-              <span aria-hidden className="h-1 w-4 rounded-full" style={{ background: p != null ? progressTone(p) : 'transparent' }} />
             </span>
           </button>
         );

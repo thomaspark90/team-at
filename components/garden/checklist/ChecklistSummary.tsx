@@ -108,7 +108,7 @@ export default function ChecklistSummary({
       <div className="flex flex-col gap-2 pt-6">
         {canSubmit ? (
           <button type="button" className="ta-btn-primary h-12 w-full rounded-2xl" onClick={onSubmit} disabled={submitting || card.items.length === 0}>
-            {submitting ? '제출하는 중' : remaining.length > 0 ? `${remaining.length}개 안 한 채로 제출` : `${submitterName ? `${submitterName} 이름으로 ` : ''}${SHIFT_LABEL[card.shiftType]} 제출`}
+            {submitting ? '제출하는 중' : remaining.length > 0 ? `${remaining.length}개 남기고 제출` : `${submitterName ? `${submitterName} 이름으로 ` : ''}${SHIFT_LABEL[card.shiftType]} 제출`}
           </button>
         ) : (
           <p className="text-body text-muted-foreground">제출은 {waitingFor ?? '책임자'}님이 합니다</p>
