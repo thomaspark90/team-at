@@ -1,12 +1,14 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { addDays, fmtMd, kstToday } from '@/lib/teaching/kst';
+import { unfinishedItems } from '@/lib/checklist/logic';
 import type { ChecklistCard, ChecklistDay } from '@/lib/checklist/types';
 import { SHIFT_LABEL, type ShiftType } from '@/lib/checklist/types';
 import { STORES, type StoreId } from '@/lib/types';
 import ChecklistCardView from './ChecklistCardView';
+import UnderlineTabs from './UnderlineTabs';
 import WorkerPicker from './WorkerPicker';
 
 // 공용 기기(매장 태블릿)는 지점마다 '지금 체크하는 사람'을 한 번 고르고, 바꿀 때까지 그 이름으로 기록한다(2026-12-11).
@@ -26,7 +28,8 @@ const readPicked = (today: string): Picked => {
 
 const storeLabel = (id: StoreId) => STORES.find((s) => s.id === id)?.label ?? id;
 
-export default function ChecklistBoard() {
+export default function ChecklistBoard({ store: askedStore, onStores }: { store?: StoreId; onStores?: (stores: StoreId[]) => void }) {
+  const [shift, setShift] = useState<ShiftType | null>(null);
   const [date, setDate] = useState(() => kstToday());
   const [day, setDay] = useState<ChecklistDay | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -89,13 +92,41 @@ export default function ChecklistBoard() {
       d && { ...d, cards: d.cards.map((c) => (c.store === next.store && c.shiftType === next.shiftType ? next : c)) },
     );
 
+  // 현황 페이지와 같은 짜임(2026-12-11 대표 지시) — 지점은 제목 줄 오른쪽 탭(페이지가 그린다), 조는 밑줄 탭, 한 번에 한 장만 본다.
+  const stores = useMemo(() => STORES.map((s) => s.id).filter((id) => day?.cards.some((c) => c.store === id)), [day]);
+  const storesKey = stores.join(',');
+  useEffect(() => {
+    onStores?.(storesKey ? (storesKey.split(',') as StoreId[]) : []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storesKey]);
+
   if (error) return <p className="ta-error text-body">{error}</p>;
   if (!day) return <p className="text-body text-muted-foreground">불러오는 중</p>;
 
+  const store = askedStore && stores.includes(askedStore) ? askedStore : stores[0];
+  const storeCards = day.cards.filter((c) => c.store === store);
+  // 고른 조가 없으면 아직 제출하지 않은 첫 장(오픈 → 미들 → 마감), 다 제출했으면 마지막 장
+  const card = storeCards.find((c) => c.shiftType === shift) ?? storeCards.find((c) => !c.submittedAt && !c.missed) ?? storeCards[storeCards.length - 1] ?? null;
+  const pctOf = (c: ChecklistCard) => (c.items.length ? Math.round(((c.items.length - unfinishedItems(c.items, c.checks).length) / c.items.length) * 100) : 0);
+  const left = card ? unfinishedItems(card.items, card.checks).length : 0;
+
   return (
     <div className="space-y-5">
+      {storeCards.length > 0 && card && (
+        <div className="flex flex-wrap gap-x-8 border-b border-border [&_.fc-index-tab]:-mb-px">
+          <UnderlineTabs<ShiftType>
+            ariaLabel="조"
+            items={storeCards.map((c) => ({ id: c.shiftType, label: `${SHIFT_LABEL[c.shiftType]} ${pctOf(c)}%` }))}
+            value={card.shiftType}
+            onSelect={setShift}
+          />
+        </div>
+      )}
       {
         <div className="flex flex-wrap items-center gap-3">
+          <Link href="/garden/checklist/overview" className="min-h-11 content-center text-body text-muted-foreground hover:text-foreground">
+            현황 ›
+          </Link>
           {day.editor && (
             <div className="flex items-center gap-1">
               <button type="button" className="flex h-10 w-8 items-center justify-center text-title leading-none text-muted-foreground hover:text-foreground disabled:opacity-30" aria-label="전날" onClick={() => setDate((d) => addDays(d, -1))}>
@@ -107,9 +138,6 @@ export default function ChecklistBoard() {
               </button>
             </div>
           )}
-          <Link href="/garden/checklist/overview" className="min-h-11 content-center text-body text-muted-foreground hover:text-foreground">
-            현황 ›
-          </Link>
           {day.canManageItems && (
             <Link
               href="/garden/checklist/items"
@@ -128,6 +156,25 @@ export default function ChecklistBoard() {
 
         <>
           {!day.editor && <p className="text-body text-muted-foreground">{fmtMd(date)}</p>}
+          {card && (
+            <div className="grid grid-cols-3 gap-3">
+              <div className="rounded-md bg-muted/40 p-3">
+                <p className="text-caption text-muted-foreground">진행률</p>
+                <p className="text-title">{pctOf(card)}%</p>
+              </div>
+              <div className="rounded-md bg-muted/40 p-3">
+                <p className="text-caption text-muted-foreground">{card.submittedAt || card.closed || card.missed ? '안 한 항목' : '남은 항목'}</p>
+                <p className="text-title">
+                  {left}
+                  <span className="text-caption text-muted-foreground"> / {card.items.length}개</span>
+                </p>
+              </div>
+              <div className="rounded-md bg-muted/40 p-3">
+                <p className="text-caption text-muted-foreground">체크 마감</p>
+                <p className={`text-title ${card.closed ? 'text-amber-600' : ''}`}>{card.deadline ?? '자정'}</p>
+              </div>
+            </div>
+          )}
           {day.editor && day.closedStores.length > 0 && (
             <p className="text-body text-muted-foreground">{day.closedStores.map(storeLabel).join(', ')} 정기 휴무</p>
           )}
@@ -143,21 +190,23 @@ export default function ChecklistBoard() {
           {(day.linked || day.deviceStores.length > 0) && day.cards.length === 0 && <p className="text-body text-muted-foreground">{day.assignment ? '오늘 맡은 체크리스트가 없습니다.' : '오늘 체크리스트가 없습니다.'}</p>}
           {!day.linked && day.editor && day.cards.length === 0 && <p className="text-body text-muted-foreground">이날 체크리스트가 없습니다.</p>}
           {day.canAct &&
-            day.deviceStores.map((store) => (
-              <WorkerPicker
-                key={store}
-                ref={(el) => {
-                  pickerRefs.current[store] = el;
-                }}
-                title={storeLabel(store)}
-                workers={day.workers[store] ?? []}
-                value={picked[store] ?? null}
-                onChange={(id) => pick(store, id)}
-                highlight={nudge === store}
-              />
-            ))}
-          <div className="grid items-start gap-5 lg:grid-cols-2">
-            {day.cards.map((card) => (
+            day.deviceStores
+              .filter((s) => s === store)
+              .map((s) => (
+                <WorkerPicker
+                  key={s}
+                  ref={(el) => {
+                    pickerRefs.current[s] = el;
+                  }}
+                  title={storeLabel(s)}
+                  workers={day.workers[s] ?? []}
+                  value={picked[s] ?? null}
+                  onChange={(id) => pick(s, id)}
+                  highlight={nudge === s}
+                />
+              ))}
+          <div>
+            {(card ? [card] : []).map((card) => (
               <ChecklistCardView
                 key={`${card.store}-${card.shiftType}-${card.date}`}
                 card={card}
