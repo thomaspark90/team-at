@@ -2,11 +2,11 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import SegmentControl from '@/components/nav/SegmentControl';
 import type { OverviewDay } from '@/lib/checklist/overview';
 import { SHIFT_LABEL, SHIFT_TYPES, type ShiftType } from '@/lib/checklist/types';
 import { addDays, dowOf, fmtMd, kstToday } from '@/lib/teaching/kst';
 import { STORES, type StoreId } from '@/lib/types';
+import UnderlineTabs from './UnderlineTabs';
 
 // 체크리스트 현황(2026-12-11, 시안 B 채택) — 날짜 중심. 하루의 완수율을 먼저 보고, 날짜를 누르면 그날 항목이 나온다.
 // 주: 요일 막대 7개 / 월: 달력. 읽기 전용.
@@ -94,17 +94,18 @@ export default function ChecklistOverview({ store }: { store: StoreId }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap gap-3">
-        <SegmentControl ariaLabel="조" items={SHIFT_TYPES.map((id) => ({ id, label: SHIFT_LABEL[id] }))} value={shiftType} onSelect={(id) => (setShiftType(id as ShiftType), setPicked(null))} />
-        <SegmentControl
+      {/* 조 · 기간 — 밑줄 탭 한 줄, 아래 가는 선 하나(시안 A) */}
+      <div className="flex flex-wrap gap-x-8 border-b border-border [&_.fc-index-tab]:-mb-px">
+        <UnderlineTabs ariaLabel="조" items={SHIFT_TYPES.map((id) => ({ id, label: SHIFT_LABEL[id] }))} value={shiftType} onSelect={(id) => (setShiftType(id), setPicked(null))} />
+        <UnderlineTabs
           ariaLabel="기간"
           items={[
-            { id: 'week', label: '주' },
-            { id: 'month', label: '월' },
+            { id: 'week' as Mode, label: '주' },
+            { id: 'month' as Mode, label: '월' },
           ]}
           value={mode}
           onSelect={(id) => {
-            setMode(id as Mode);
+            setMode(id);
             setAnchor(today);
             setPicked(null);
           }}
