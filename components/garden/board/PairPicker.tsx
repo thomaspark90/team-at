@@ -33,10 +33,12 @@ export default function PairPicker({ options, isMobile, onPick }: { options: Pai
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
+        aria-label="함께 내리기"
+        title="함께 내리기"
         className="rounded-full bg-background text-body ring-1 ring-inset ring-foreground/15 hover:ring-foreground/60"
-        style={{ height: 40, padding: '0 16px', border: 0, color: 'inherit', fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' }}
+        style={{ width: 40, height: 40, padding: 0, border: 0, color: 'inherit', fontFamily: 'inherit', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
       >
-        ＋ 함께 내리기
+        ＋
       </button>
       {open && (
         <>
