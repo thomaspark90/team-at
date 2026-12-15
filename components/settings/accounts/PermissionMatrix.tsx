@@ -27,7 +27,8 @@ const VIEWS: [View, string][] = [
 ];
 
 const OWNER: Account = { id: 'owner', kind: 'email', title: '대표', user: null, profile: null };
-const FIRST_W = 220;
+// 이름 열은 내용 폭만큼만(2026-12-15 대표 지시 — 오른쪽 여백이 커서 설정 칸이 밀려 보였다). width:1% + 줄바꿈 금지로 가장 긴 이름·보조줄에 맞춘다.
+const FIRST_W = '1%';
 const LINE = '1px solid hsl(var(--border))';
 // 2026-12-12 디자인 시스템 v2 표 규칙: 머리 아래는 진한 괘선, 줄 사이는 옅은 선. 표를 감싼 면 · 그림자 없음
 const HEAD_LINE = '1px solid hsl(var(--foreground))';
@@ -159,7 +160,7 @@ export default function PermissionMatrix({
               <th
                 rowSpan={3}
                 className="text-left font-normal text-muted-foreground"
-                style={{ ...sticky(0, 4), left: 0, minWidth: FIRST_W, padding: '0 14px 10px', verticalAlign: 'bottom', borderBottom: HEAD_LINE, borderRight: LINE }}
+                style={{ ...sticky(0, 4), left: 0, width: FIRST_W, whiteSpace: 'nowrap', padding: '0 12px 10px 14px', verticalAlign: 'bottom', borderBottom: HEAD_LINE, borderRight: LINE }}
               >
                 인원 <span className="tabular">· {rows.length}</span>
               </th>
@@ -212,13 +213,13 @@ export default function PermissionMatrix({
               return (
                 <Fragment key={a.id}>
                   <tr>
-                    <td style={{ position: 'sticky', left: 0, zIndex: 1, background: 'hsl(var(--background))', minWidth: FIRST_W, padding: '8px 14px', borderBottom: LINE, borderRight: LINE }}>
+                    <td style={{ position: 'sticky', left: 0, zIndex: 1, background: 'hsl(var(--background))', width: FIRST_W, whiteSpace: 'nowrap', padding: '8px 12px 8px 14px', borderBottom: LINE, borderRight: LINE }}>
                       <button
                         type="button"
                         disabled={owner}
                         onClick={() => onToggleOpen(a.id)}
                         className="block text-left text-body text-foreground"
-                        style={{ background: 'none', border: 'none', padding: 0, cursor: owner ? 'default' : 'pointer', overflowWrap: 'anywhere', maxWidth: FIRST_W + 40 }}
+                        style={{ background: 'none', border: 'none', padding: 0, cursor: owner ? 'default' : 'pointer' }}
                         title={owner ? undefined : '눌러서 역할·지점·비밀번호·계정 삭제'}
                       >
                         {a.rowName ?? (a.kind === 'email' && !owner ? a.title.split('@')[0] : a.title)}
@@ -231,7 +232,7 @@ export default function PermissionMatrix({
                         )}
                         {!owner && <span className="ml-1 text-caption text-muted-foreground">{openId === a.id ? '▲' : '▼'}</span>}
                       </button>
-                      <span className="block text-caption text-muted-foreground" style={{ marginTop: 2 }}>
+                      <span className="block break-keep text-caption text-muted-foreground" style={{ marginTop: 2, whiteSpace: 'normal', maxWidth: 200 }}>
                         {subLine(a)}
                         {rowBusy && ' · 저장 중…'}
                       </span>
