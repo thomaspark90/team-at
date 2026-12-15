@@ -2,6 +2,7 @@
 
 import { forwardRef, useState } from 'react';
 import type { Worker } from '@/lib/checklist/types';
+import Chevron from '@/components/garden/checklist/Chevron';
 
 // 공용 태블릿의 '지금 체크하는 사람' 고르기(2026-12-11) — 한 번 고르면 바꿀 때까지 그 이름으로 체크·확정·제안이 남는다.
 // 오늘 근무표에 있는 사람을 먼저 보여 주고, 대타는 '다른 직원'을 펼쳐 고른다.
@@ -61,8 +62,8 @@ const WorkerPicker = forwardRef<HTMLElement, {
       {others.length > 0 && (
         <div className="mt-4">
           {onDuty.length > 0 && !showOthers ? (
-            <button type="button" className="min-h-10 text-caption text-muted-foreground" onClick={() => setShowOthers(true)}>
-              다른 직원 (대타) ›
+            <button type="button" className="min-h-10 text-caption text-muted-foreground" aria-expanded={false} onClick={() => setShowOthers(true)}>
+              다른 직원 (대타) <Chevron className="ml-1 align-middle" />
             </button>
           ) : (
             <>

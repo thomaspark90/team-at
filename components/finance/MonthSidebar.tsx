@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import Chevron from '@/components/garden/checklist/Chevron';
 
 // 좌측 고정 연·월 내비게이션 — 데스크톱에서 월 스트립(가로 스크롤)을 대체한다.
 // 연도별 섹션(최근 연도가 위, 접기/펼치기)에 월을 세로로 나열하고,
@@ -50,7 +51,7 @@ export default function MonthSidebar({
         const yearSelected = yearSelectable && ym === y;
         return (
           <div key={y}>
-            {/* 연도 줄 — 라벨 클릭 = (지원 화면에서) 그 해 전체 선택, ›  클릭 = 접기/펼치기 */}
+            {/* 연도 줄 — 라벨 클릭 = (지원 화면에서) 그 해 전체 선택, 화살표 클릭 = 접기/펼치기 */}
             <div
               className={`flex w-full items-center justify-between rounded-full text-caption uppercase tracking-[0.06em] transition-colors ${
                 yearSelected ? 'bg-foreground text-background' : 'text-muted-foreground'
@@ -77,7 +78,7 @@ export default function MonthSidebar({
                 className="flex items-center gap-1.5 rounded-full px-2.5 py-1.5 transition-colors hover:text-foreground"
               >
                 {!opened && yearBadge > 0 && <Badge n={yearBadge} />}
-                <span className={`text-caption transition-transform ${opened ? 'rotate-90' : ''}`}>›</span>
+                <Chevron open={opened} />
               </button>
             </div>
             {opened && (

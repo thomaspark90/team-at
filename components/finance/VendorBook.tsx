@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Chevron from '@/components/garden/checklist/Chevron';
 
 // 거래처 계좌장부 — admin/classifier 전용. AI가 자동 학습한 계좌를 확인·수정·삭제.
 // 여기 계좌가 영수증에 계좌가 없는 거래처의 자동완성 소스가 된다.
@@ -115,14 +116,14 @@ export default function VendorBook() {
 
   return (
     <section>
-      <button onClick={() => setOpen(!open)} className="flex w-full items-center justify-between text-left">
+      <button aria-expanded={open} onClick={() => setOpen(!open)} className="flex w-full items-center justify-between text-left">
         <div>
           <h2 className="m-0 text-title font-medium">거래처 계좌장부</h2>
           <p className="mt-0.5 text-body text-muted-foreground">
             AI가 학습한 거래처 계좌를 확인·수정해요. 잘못된 계좌를 고치면 다음 업로드부터 반영돼요.
           </p>
         </div>
-        <span className="text-body text-muted-foreground">{open ? '접기 ▲' : '펼치기 ▼'}</span>
+        <Chevron open={open} className="text-muted-foreground" />
       </button>
 
       {open && (

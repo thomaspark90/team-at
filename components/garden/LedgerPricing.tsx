@@ -14,6 +14,7 @@ import PriceBandGuide from './PriceBandGuide';
 import StorePriceTable from './StorePriceTable';
 import InternalPricing from './InternalPricing';
 import { isInternal } from '@/lib/garden/gift';
+import Chevron from '@/components/garden/checklist/Chevron';
 
 // 원두 장부(필터커피) 줄 펼침의 '판매가' 블록 — 2026-11-24 판매가 설정 화면을 장부로 옮겨 왔다.
 // 원두의 최신 발주 기록 기준으로 양재천·판교 판매가와 재료비율을 보여주고(누구나),
@@ -186,8 +187,8 @@ export function useLedgerPricing({
                 </button>
               )}
               {priced && (
-                <button onClick={() => setOpenId(openId === rec.id ? null : rec.id)} className={`fc-txt ${openId === rec.id ? 'on' : ''}`}>
-                  {openId === rec.id ? '접기' : '변경'}
+                <button aria-expanded={openId === rec.id} onClick={() => setOpenId(openId === rec.id ? null : rec.id)} className={`fc-txt ${openId === rec.id ? 'on' : ''}`}>
+                  변경 <Chevron open={openId === rec.id} className="ml-1 align-middle" />
                 </button>
               )}
               <button
@@ -199,10 +200,10 @@ export function useLedgerPricing({
                 내부 소진용으로
               </button>
               <button onClick={() => setStoreTableFor(storeTableOpen ? null : beanKey)} className={`fc-txt ${storeTableOpen ? 'on' : ''}`}>
-                판교 가격 산식표 {storeTableOpen ? '▴' : '▾'}
+                판교 가격 산식표 <Chevron open={storeTableOpen} className="ml-1 align-middle" />
               </button>
               <button onClick={() => setGuideFor(guideOpen ? null : beanKey)} className={`fc-txt ${guideOpen ? 'on' : ''}`}>
-                가격대 참고표 {guideOpen ? '▴' : '▾'}
+                가격대 참고표 <Chevron open={guideOpen} className="ml-1 align-middle" />
               </button>
             </span>
           )}

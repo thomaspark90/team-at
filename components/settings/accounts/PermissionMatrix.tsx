@@ -8,6 +8,7 @@ import { buildMatrix, OFF_MATRIX_PERMISSIONS, type MatrixColumn, type MatrixGrou
 import { allowedSet, type Account, type AccessKind } from './types';
 import { useMatrixExtras } from './useMatrixExtras';
 import Check, { type MatrixCellState } from '@/components/MatrixCheck';
+import Chevron from '@/components/garden/checklist/Chevron';
 
 // 사람 × 권한 표(2026-11-20 대표 지시) — 첫 행 기능, 첫 열 인원, 둘째 열부터 권한.
 // 칸을 누르면 바로 저장된다. 화면 출입은 garden_tab_access(onAccess), 그 외는 useMatrixExtras 가 각 저장소에 쓴다.
@@ -230,7 +231,7 @@ export default function PermissionMatrix({
                             {a.kind === 'simple' ? '간편' : '이메일'}
                           </span>
                         )}
-                        {!owner && <span className="ml-1 text-caption text-muted-foreground">{openId === a.id ? '▲' : '▼'}</span>}
+                        {!owner && <Chevron open={openId === a.id} className="ml-1 align-middle text-muted-foreground" />}
                       </button>
                       <span className="block break-keep text-caption text-muted-foreground" style={{ marginTop: 2, whiteSpace: 'normal', maxWidth: 200 }}>
                         {subLine(a)}

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { fmtMd } from '@/lib/teaching/kst';
 import type { Shift } from '@/lib/schedule/types';
+import Chevron from '@/components/garden/checklist/Chevron';
 
 // 직원 링크의 교대 요청 — 내 근무일을 동료에게 넘기거나(대신 근무) 동료 근무일과 맞바꾼다. 운영진 승인 뒤 근무표가 바뀐다.
 type Req = { id: number; requester: string; requesterDate: string; target: string; targetDate: string | null; status: 'pending' | 'approved' | 'rejected' };
@@ -40,8 +41,8 @@ export default function SwapRequest({ token, people, shifts, today }: { token: s
   };
 
   return (
-    <details className="ta-panel">
-      <summary className="cursor-pointer text-body">근무 바꾸기 요청 ›</summary>
+    <details className="ta-panel group">
+      <summary className="cursor-pointer list-none text-body [&::-webkit-details-marker]:hidden">근무 바꾸기 요청 <Chevron className="ml-1 align-middle group-open:rotate-180" /></summary>
       <div className="mt-3 space-y-3">
         <p className="m-0 text-caption text-muted-foreground">내 근무일을 동료에게 부탁하거나 동료 근무일과 맞바꿉니다. 운영진이 승인해야 근무표가 바뀝니다. 이번 주 배포된 근무만 고를 수 있습니다.</p>
         <div className="flex flex-wrap items-center gap-2">

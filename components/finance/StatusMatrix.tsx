@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { brandLabel, type Brand } from '@/lib/finance/types';
 import type { BoardMatrix, SlotState } from '@/lib/finance/boardTodos';
 import { useMonthCtx } from './MonthShell';
+import Chevron from '@/components/garden/checklist/Chevron';
 
 // 전체 자료 현황 매트릭스 — 행=연·월, 열=자료 종류(대표 스프레드시트 레퍼런스, 2026-08-02).
 // 월별로 하나씩 눌러보지 않아도 미입력 칸이 한눈에 보이게. 셀 클릭 = 그 달 선택 + 해당 화면 이동.
@@ -84,7 +85,7 @@ export default function StatusMatrix({
     : 0;
 
   return (
-    <details open className="ta-panel">
+    <details open className="ta-panel group">
       <summary className="cursor-pointer select-none list-none text-title font-medium [&::-webkit-details-marker]:hidden">
         {brandLabel(brand)} · 전체 자료 현황
         {data && (
@@ -92,7 +93,7 @@ export default function StatusMatrix({
             {missingTotal === 0 ? '전부 완료' : `남은 항목 ${missingTotal}개`}
           </span>
         )}
-        <span className="ml-2 text-caption font-normal text-muted-foreground">— 접기/펼치기</span>
+        <Chevron className="ml-2 align-middle text-muted-foreground group-open:rotate-180" />
       </summary>
       <p className="mb-6 mt-1 text-body text-muted-foreground">
         연·월 × 자료 종류의 미입력 현황이에요. 칸을 누르면 그 달로 이동해요.{' '}
@@ -163,7 +164,7 @@ export default function StatusMatrix({
                           className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-caption font-medium hover:bg-muted/60"
                           aria-expanded={open}
                         >
-                          <span aria-hidden>{open ? '▾' : '▸'}</span>
+                          <Chevron open={open} />
                           {g.year}년
                           <span className="font-normal text-muted-foreground">
                             {g.rows.length}개월{missing > 0 ? ` · 미입력 ${missing}개` : ' · 전부 완료'}

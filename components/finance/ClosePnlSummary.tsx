@@ -6,6 +6,7 @@ import Popover from '@/components/finance/Popover';
 import ClosePnlDrilldown from '@/components/finance/ClosePnlDrilldown';
 import type { ExpenseGrain } from '@/lib/finance/prepExpense';
 import { bankShort } from '@/lib/finance/cashflow';
+import Chevron from '@/components/garden/checklist/Chevron';
 
 // 월 결산 페이지의 월별 손익 요약 — 전처리 빌더의 결과를 그대로 받아 표만 그린다(2026-08-20 대표 요청).
 // 매출(POS·발생주의 정본)·실입금(통장)·지출(전처리1 합계)·손익(매출−지출)을 월별로.
@@ -352,7 +353,7 @@ export default function ClosePnlSummary({ rows, unitId }: { rows: PnlSummaryRow[
                       title="누르면 이 달 관리손익 요약(부가세·수수료 제외)이 펼쳐져요"
                       aria-expanded={expanded.has(r.ym)}
                     >
-                      <span className={`mr-1 text-caption ${profit !== 0 ? 'text-foreground/60' : 'text-muted-foreground'}`}>{expanded.has(r.ym) ? '▾' : '▸'}</span>
+                      <Chevron open={expanded.has(r.ym)} className={`mr-1 align-middle ${profit !== 0 ? 'text-foreground/60' : 'text-muted-foreground'}`} />
                       {profit < 0 ? `−${won(-profit)}` : won(profit)}
                       {noPos && <span className={`ml-0.5 ${profit !== 0 ? 'text-foreground/60' : 'text-muted-foreground'}`}>†</span>}
                     </button>

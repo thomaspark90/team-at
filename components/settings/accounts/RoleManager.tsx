@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { ProfileRole } from '@/lib/account/roles';
+import Chevron from '@/components/garden/checklist/Chevron';
 
 // 역할 관리 — 접혀 있다가 펼침. 역할마다 '교육 운영 권한' 하나만 정한다 (finance.profile_roles)
 export default function RoleManager({
@@ -44,8 +45,8 @@ export default function RoleManager({
 
   return (
     <div className="ta-panel space-y-4">
-      <button className="text-body underline underline-offset-2" onClick={() => setOpen((o) => !o)}>
-        역할 관리 {open ? '접기' : `펼치기 (${roles.length}개)`}
+      <button className="text-body" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        역할 관리 {roles.length} <Chevron open={open} className="ml-1 align-middle" />
       </button>
       {open && (
         <div className="space-y-4">

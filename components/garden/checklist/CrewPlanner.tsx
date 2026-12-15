@@ -5,6 +5,7 @@ import { CLOSED_WEEKDAYS, isClosedDay, type ClosedDays } from '@/lib/checklist/l
 import { fmtMd, kstToday } from '@/lib/teaching/kst';
 import type { StoreId } from '@/lib/types';
 import CrewEditor from './CrewEditor';
+import Chevron from '@/components/garden/checklist/Chevron';
 
 // 스케줄 화면의 체크리스트 조 편성 — 보고 있는 주의 날짜를 골라 오픈·마감조와 책임자를 고친다. 운영진 전용 영역에 놓인다.
 export default function CrewPlanner({ store, days }: { store: StoreId; days: string[] }) {
@@ -36,8 +37,8 @@ export default function CrewPlanner({ store, days }: { store: StoreId; days: str
   if (!date) return null;
 
   return (
-    <details className="ta-panel" onToggle={(e) => setExpanded(e.currentTarget.open)}>
-      <summary className="cursor-pointer text-body">체크리스트 조 편성 ›</summary>
+    <details className="ta-panel group" onToggle={(e) => setExpanded(e.currentTarget.open)}>
+      <summary className="cursor-pointer list-none text-body [&::-webkit-details-marker]:hidden">체크리스트 조 편성 <Chevron className="ml-1 align-middle group-open:rotate-180" /></summary>
       {expanded && <div className="mt-4 space-y-5">
         <select aria-label="날짜" className="ta-input w-[140px]" value={date} onChange={(e) => setDate(e.target.value)}>
           {open.map((d) => (

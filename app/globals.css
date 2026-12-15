@@ -688,13 +688,6 @@ button.fc-need:hover {
 .fc-beanrow-open {
   background-color: var(--fc-shade);
 }
-.fc-beanrow-chev {
-  display: inline-block;
-  transition: transform 0.15s;
-}
-.fc-beanrow-open .fc-beanrow-chev {
-  transform: rotate(90deg);
-}
 .fc-beanpanel {
   background-image: linear-gradient(var(--fc-shade), transparent);
 }

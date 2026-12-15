@@ -7,6 +7,7 @@ import { MAX_QTY, deliveryText, groupByCategory, oneLine, type NametagContact, t
 import ContactList from './ContactList';
 import RecipientEditor from './RecipientEditor';
 import { ACT_SUB, API, call, failed, fmtWhen, jsonInit, lineLabel, nameOf, summaryOf, type NametagData } from './shared';
+import Chevron from '@/components/garden/checklist/Chevron';
 
 // 브런치 네임택 고르기 — 카테고리별로 내려가며 필요한 메뉴만 체크하고 한 번에 프린트를 요청한다.
 // 휴대폰 한 손 사용 기준: 행 전체가 누르는 영역, 요청 버튼은 화면 아래에 붙어 있다.
@@ -289,8 +290,8 @@ export default function NametagPicker() {
               </div>
             )}
             <div className="flex items-center justify-between gap-3">
-              <button type="button" className="min-w-0 text-left text-body" onClick={() => (reviewing ? closeReview() : setReviewing(true))}>
-                {summaryOf(lines)} <span className="text-muted-foreground">{reviewing ? '접기' : '보기'}</span>
+              <button type="button" className="min-w-0 text-left text-body" aria-expanded={reviewing} onClick={() => (reviewing ? closeReview() : setReviewing(true))}>
+                {summaryOf(lines)} <Chevron open={reviewing} className="ml-1 align-middle text-muted-foreground" />
               </button>
               {reviewing ? (
                 <button type="button" className="ta-btn-primary shrink-0" disabled={sending} onClick={send}>

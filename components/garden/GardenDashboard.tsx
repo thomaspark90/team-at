@@ -40,6 +40,7 @@ import { useStoreOffsets } from '@/lib/garden/store-offsets-client';
 import { useLedgerOrders } from '@/components/garden/LedgerOrders';
 import { useLedgerPricing } from '@/components/garden/LedgerPricing';
 import { useHomeStore } from '@/lib/garden/home-store-client';
+import Chevron from '@/components/garden/checklist/Chevron';
 
 // 카드 헤더의 지점별 재고량 칩(판교 100% · 양재천 100%) — 2026-10-31 대표 지시로 '일단' 숨김.
 // 재고 데이터·알림 로직은 그대로라 true 로 바꾸면 바로 복구된다.
@@ -1143,7 +1144,7 @@ export default function GardenDashboard({
                           className="tabular text-caption text-muted-foreground hover:text-foreground"
                           style={{ ...ghostBtn, flexShrink: 0 }}
                         >
-                          이력 {r.history!.length} {openHistory.has(`${g.beanKey}:${bt}`) ? '▴' : '▾'}
+                          이력 {r.history!.length} <Chevron open={openHistory.has(`${g.beanKey}:${bt}`)} className="ml-1 align-middle" />
                         </button>
                       )}
                     </div>
@@ -1521,7 +1522,7 @@ export default function GardenDashboard({
                 className="text-body text-muted-foreground hover:text-foreground"
                 style={{ ...ghostBtn, marginBottom: archiveOpen ? 24 : 0 }}
               >
-                필터 커피 아카이브 {archivedGroups.length} {archiveOpen ? '▴' : '▾'}
+                필터 커피 아카이브 {archivedGroups.length} <Chevron open={archiveOpen} className="ml-1 align-middle" />
               </button>
               {/* 국가별 묶음 — 국가 가나다순·기타 맨 뒤 (위 국가 섹션과 같은 규칙) */}
               {archiveOpen && (
@@ -1682,7 +1683,7 @@ function PangyoMeshRow({
                 style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, padding: 0 }}
                 title="보정 이력"
               >
-                이력 {history.length}{historyOpen ? '▴' : '▾'}
+                이력 {history.length} <Chevron open={historyOpen} className="ml-1 align-middle" />
               </button>
             )}
           </span>

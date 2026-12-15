@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useState } from 'react';
 import { MAX_SERIES, SLOTS } from './chart-kit';
+import Chevron from '@/components/garden/checklist/Chevron';
 
 // 체크 칩 — 추이 그래프·시간대 그래프 공용(2026-12-07 대표 지시: 상품별로 토글 체크해서 보기).
 // top(전체·대분류) 칩 한 줄 → 상품군 칩(옆 숫자를 누르면 그 상품군의 상품 칩이 바로 아래 한 줄로 펼쳐짐).
@@ -126,7 +127,7 @@ export default function ItemChips({
                     onClick={() => flip(g.key)}
                   >
                     {ps.length}
-                    {isOpen ? ' ▴' : ' ▾'}
+                    <Chevron open={isOpen} className="ml-1 align-middle" />
                   </button>
                 )}
               </span>

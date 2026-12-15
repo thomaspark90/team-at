@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { fmtMd } from '@/lib/teaching/kst';
 import type { Staff } from '@/lib/schedule/types';
 import { STORES } from '@/lib/types';
+import Chevron from '@/components/garden/checklist/Chevron';
 
 // 운영진의 교대 요청 처리 — 승인하면 계획 근무의 사람이 맞바뀐다(받는 쪽이 그날 이미 근무면 승인 불가 → 직접 고치기).
 type Req = { id: number; store: string; requesterId: number; requesterDate: string; targetId: number; targetDate: string | null; note: string; status: 'pending' | 'approved' | 'rejected'; decidedAt: string | null };
@@ -56,7 +57,7 @@ export default function SwapRequests({ staff, onChanged }: { staff: Staff[]; onC
       </ul>
       {decided.length > 0 && (
         <>
-          <button type="button" className="mt-2 text-caption text-muted-foreground underline underline-offset-2" onClick={() => setShowDecided(!showDecided)}>처리된 요청 {decided.length}건 {showDecided ? '접기' : '보기'}</button>
+          <button type="button" className="mt-2 text-caption text-muted-foreground" aria-expanded={showDecided} onClick={() => setShowDecided(!showDecided)}>처리된 요청 {decided.length}건 <Chevron open={showDecided} className="ml-1 align-middle" /></button>
           {showDecided && <ul className="m-0 mt-1 list-none divide-y divide-border p-0">{decided.map(row)}</ul>}
         </>
       )}

@@ -25,6 +25,7 @@ import ExportMenu from './ExportMenu';
 import SwapRequests from './SwapRequests';
 import CrewPlanner from '@/components/garden/checklist/CrewPlanner';
 import { CREW_ASSIGNMENT } from '@/lib/checklist/logic';
+import Chevron from '@/components/garden/checklist/Chevron';
 
 // 스케줄 화면의 상태·저장 흐름만 담당한다. 표·편집기·보조 패널은 각 컴포넌트.
 const post = (path: string, method: string, body: unknown) =>
@@ -238,15 +239,15 @@ export default function ScheduleBoard() {
             </span>
           )}
           {warnings.length > 0 && (
-            <button type="button" className="ta-tone-warn" onClick={() => setShowWarnings(!showWarnings)}>경고 {warnings.length}건 {showWarnings ? '접기' : '›'}</button>
+            <button type="button" className="ta-tone-warn" aria-expanded={showWarnings} onClick={() => setShowWarnings(!showWarnings)}>경고 {warnings.length}건 <Chevron open={showWarnings} className="ml-1 align-middle" /></button>
           )}
           {hasSheet && <span>시트 이관 기록 포함</span>}
           {view === 'actual' && <span>달라진 칸만 고치면 됩니다. 기록이 없는 칸은 계획대로 근무한 것으로 봅니다.</span>}
           {notice && <span className="text-foreground">{notice}</span>}
           {copyConflict != null && (
-            <button type="button" className="ta-tone-bad" onClick={() => copyPrev(true)}>이번 주 계획 {copyConflict}건을 지우고 덮어쓰기 ›</button>
+            <button type="button" className="ta-tone-bad" onClick={() => copyPrev(true)}>이번 주 계획 {copyConflict}건을 지우고 덮어쓰기</button>
           )}
-          {onlyActual && <button type="button" className="text-foreground" onClick={() => setView('actual')}>이 주는 실제 기록만 있습니다. 실제 보기 ›</button>}
+          {onlyActual && <button type="button" className="text-foreground" onClick={() => setView('actual')}>이 주는 실제 기록만 있습니다. 실제 보기</button>}
           {week && (
             <span className="ml-auto">
               <ExportMenu
@@ -309,16 +310,16 @@ export default function ScheduleBoard() {
       {editor && week && (
         <div className="space-y-6">
           {CREW_ASSIGNMENT && <CrewPlanner store={store} days={week.days} />}
-          <details className="ta-panel">
-            <summary className="cursor-pointer text-body">직원 공유 링크 ›</summary>
+          <details className="ta-panel group">
+            <summary className="cursor-pointer list-none text-body [&::-webkit-details-marker]:hidden">직원 공유 링크 <Chevron className="ml-1 align-middle group-open:rotate-180" /></summary>
             <div className="mt-4"><ShareLinkPanel /></div>
           </details>
-          <details className="ta-panel">
-            <summary className="cursor-pointer text-body">교대 요청 ›</summary>
+          <details className="ta-panel group">
+            <summary className="cursor-pointer list-none text-body [&::-webkit-details-marker]:hidden">교대 요청 <Chevron className="ml-1 align-middle group-open:rotate-180" /></summary>
             <div className="mt-4"><SwapRequests staff={week.staff} onChanged={load} /></div>
           </details>
-          <details className="ta-panel">
-            <summary className="cursor-pointer text-body">연차·휴무 ›</summary>
+          <details className="ta-panel group">
+            <summary className="cursor-pointer list-none text-body [&::-webkit-details-marker]:hidden">연차·휴무 <Chevron className="ml-1 align-middle group-open:rotate-180" /></summary>
             <div className="mt-4 overflow-x-auto"><LeavePanel staff={week.staff} onWeekChanged={load} /></div>
           </details>
           <Link href="/garden/schedule/monthly" className="ta-panel block text-body">월 근무시간 집계 · 예상 인건비 ›</Link>

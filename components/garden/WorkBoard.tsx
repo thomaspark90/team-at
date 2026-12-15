@@ -9,6 +9,7 @@ import BeanReceivePicker from './BeanReceivePicker';
 import type { ReceiveTarget } from '@/lib/garden/receive';
 import GrinderUpkeep from './GrinderUpkeep';
 import Dock from '@/components/ui/Dock';
+import Chevron from '@/components/garden/checklist/Chevron';
 
 // 작업 보드 — 브랜드별로 나뉜다. 가든(scope='garden')은 발주·리뷰·투두(+맨 아래 그라인더 관리 표),
 // 스탭밀(scope='staffmeal')은 메뉴 스토리·송금. 카드마다 흐름의 현재 단계를 표시하고,
@@ -319,10 +320,11 @@ export default function WorkBoard({ scope = 'garden', aside }: { scope?: BoardSc
         <span style={{ flex: 1 }} />
         <button
           type="button"
+          aria-expanded={teamOpen}
           onClick={() => setTeamOpen((v) => !v)}
           className={`fc-txt text-body ${teamOpen ? 'on' : ''}`}
         >
-          {teamOpen ? '접기' : '보드 ›'}
+          보드 <Chevron open={teamOpen} className="ml-1 align-middle" />
         </button>
       </div>
       {teamOpen && (<>

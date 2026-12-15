@@ -15,6 +15,7 @@ import {
   type ForecastDay,
   type HourPoint,
 } from '@/lib/garden/weatherForecast';
+import Chevron from '@/components/garden/checklist/Chevron';
 
 // 2주 날씨 스트립 — 가든 대시보드 맨 위. 날씨가 원두 소진량에 영향이 커서 발주 판단 참고용.
 // 예보 조회·매핑 규칙은 lib/garden/weatherForecast(주간 브리핑 크론과 공유)에 있다.
@@ -263,10 +264,12 @@ export default function WeatherStrip({ compact = false, alignEnd = false }: { co
             <>
               <button
                 onClick={() => setExpanded(false)}
+                aria-label="2주 날씨 접기"
+                aria-expanded
                 className="underline underline-offset-2 hover:text-foreground"
                 style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', color: 'inherit', cursor: 'pointer' }}
               >
-                접기
+                <Chevron open={true} className="align-middle" />
               </button>
               {' · '}
             </>
@@ -275,11 +278,12 @@ export default function WeatherStrip({ compact = false, alignEnd = false }: { co
           {(comments.length > 0 || tomorrow) && (
             <>
               <button
+                aria-expanded={showNotes}
                 onClick={() => setShowNotes((v) => !v)}
                 className="underline underline-offset-2 hover:text-foreground"
                 style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', color: 'inherit', cursor: 'pointer' }}
               >
-                {showNotes ? '요약 접기' : '더보기'}
+                요약 <Chevron open={showNotes} className="ml-1 align-middle" />
               </button>
               {' · '}
             </>

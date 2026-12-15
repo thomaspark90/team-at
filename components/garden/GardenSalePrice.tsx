@@ -11,6 +11,7 @@ import { useKakaoOrder } from './KakaoOrder';
 import { currentCost, dosesForBean } from '@/lib/garden/brew-cost';
 import RecordPricer from './RecordPricer';
 import { defaultActiveCells, type ActiveCells } from '@/lib/garden/price-bands';
+import Chevron from '@/components/garden/checklist/Chevron';
 
 // 판매가 설정 전용 화면 — 발주(GardenService)에서 저장된 기록의 판매가를 책정·공유한다.
 // 발주와 권한이 분리돼 있어(saleprice 탭) 책정 담당자만 이 화면을 쓴다.
@@ -244,11 +245,12 @@ export default function GardenSalePrice() {
         {dismissed.length > 0 && (
           <div style={{ marginTop: 24 }}>
             <button
+              aria-expanded={showDismissed}
               onClick={() => setShowDismissed((v) => !v)}
               className="text-caption text-muted-foreground hover:text-foreground"
               style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
             >
-              숨긴 원두 {dismissed.length}건 {showDismissed ? '접기' : '보기'}
+              숨긴 원두 {dismissed.length}건 <Chevron open={showDismissed} className="ml-1 align-middle" />
             </button>
             {showDismissed && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 8 }}>
@@ -322,7 +324,7 @@ export default function GardenSalePrice() {
                           className="text-caption text-muted-foreground hover:text-foreground"
                           style={{ background: 'none', border: 'none', cursor: 'pointer', flexShrink: 0 }}
                         >
-                          {openId === rec.id ? '접기' : '변경'}
+                          변경 <Chevron open={openId === rec.id} className="ml-1 align-middle" />
                         </button>
                         {/* 같은 원두에 기록이 2건 이상일 때만 — 하나 남은 기록은 여기서 지우지 않는다 */}
                         {group.length > 1 && confirmDeleteId !== rec.id && (

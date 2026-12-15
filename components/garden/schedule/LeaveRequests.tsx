@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { fmtMd, kstToday } from '@/lib/teaching/kst';
 import { LEAVE_LABEL, LEAVE_REQUEST_TYPES, type LeaveRequest, type LeaveType, type Staff } from '@/lib/schedule/types';
+import Chevron from '@/components/garden/checklist/Chevron';
 
 // 연차 신청 접수·승인 — 지금은 운영진이 대신 접수한다(직원 계정이 생기면 같은 목록에 직원 신청이 올라온다).
 const api = '/api/garden-schedule/leave/requests';
@@ -100,8 +101,8 @@ export default function LeaveRequests({ staff, onChanged }: { staff: Staff[]; on
       </ul>
       {decided.length > 0 && (
         <>
-          <button type="button" className="mt-2 text-caption text-muted-foreground underline underline-offset-2" onClick={() => setShowDecided(!showDecided)}>
-            처리된 신청 {decided.length}건 {showDecided ? '접기' : '보기'}
+          <button type="button" className="mt-2 text-caption text-muted-foreground" aria-expanded={showDecided} onClick={() => setShowDecided(!showDecided)}>
+            처리된 신청 {decided.length}건 <Chevron open={showDecided} className="ml-1 align-middle" />
           </button>
           {showDecided && <ul className="m-0 mt-1 list-none divide-y divide-border p-0">{decided.map(row)}</ul>}
         </>

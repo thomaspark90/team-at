@@ -15,6 +15,7 @@ import BeanCardRequestDialog from './BeanCardRequestDialog';
 import { confirmedEnFor, receiveTodo } from '@/lib/garden/receive';
 import { toast } from '@/components/Toast';
 import { useHomeStore } from '@/lib/garden/home-store-client';
+import Chevron from '@/components/garden/checklist/Chevron';
 
 // 인라인 스타일에서 참조할 midday 토큰 (HSL 변수)
 const C = {
@@ -469,9 +470,10 @@ export default function GardenService({
                   <button
                     onClick={() => setBasisOpen((o) => !o)}
                     className="text-muted-foreground hover:text-foreground"
-                    style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, textDecoration: 'underline' }}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+                    aria-expanded={basisOpen}
                   >
-                    {basisOpen ? '접기' : '변경'}
+                    변경 <Chevron open={basisOpen} className="ml-1 align-middle" />
                   </button>
                 </p>
                 {basisOpen && (
@@ -555,7 +557,7 @@ export default function GardenService({
                   className="text-caption text-muted-foreground hover:text-foreground"
                   style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, alignSelf: 'flex-start' }}
                 >
-                  가격대 참고표 {guideOpen ? '▴' : '▾'}
+                  가격대 참고표 <Chevron open={guideOpen} className="ml-1 align-middle" />
                 </button>
               )}
               {/* 접혀 있어도 마운트는 유지 — 권장 재료비율을 이 표의 저장값에서 받아 온다 */}

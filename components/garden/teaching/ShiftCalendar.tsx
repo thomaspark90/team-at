@@ -6,6 +6,7 @@ import { api, type TeachingMe } from './types';
 import Dock from '@/components/ui/Dock';
 import TeachingPushToggle from './TeachingPushToggle';
 import ShiftSchedule from './ShiftSchedule';
+import Chevron from '@/components/garden/checklist/Chevron';
 
 // 티칭 일정 — 날짜·시간·지점·티칭 스태프·교육 대상 스탭.
 //  · 대표(admin): 여기서 등록·삭제. 같은 사람·같은 날 다시 넣으면 지점·시간·대상이 통째로 바뀐다.
@@ -196,8 +197,8 @@ export default function ShiftCalendar({ me, onChange }: { me: TeachingMe; onChan
 
       {past.length > 0 && (
         <div className="space-y-4">
-          <button className="text-caption text-muted-foreground underline underline-offset-2" onClick={() => setShowPast((v) => !v)}>
-            지난 2주 일정 {past.length}건 {showPast ? '접기' : '펼치기 — 교육 코멘트 남기기'}
+          <button className="text-caption text-muted-foreground" aria-expanded={showPast} onClick={() => setShowPast((v) => !v)}>
+            지난 2주 일정 {past.length}건 <Chevron open={showPast} className="ml-1 align-middle" />
           </button>
           {showPast && (
             <ShiftSchedule shifts={past} today={me.today} isAdmin={isAdmin} staff={me.staff} highlightNext={false} onRemove={remove} onSlotSaved={onChange} />

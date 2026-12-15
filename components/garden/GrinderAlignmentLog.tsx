@@ -5,6 +5,7 @@ import type { StoreId } from '@/lib/types';
 import { STORES } from '@/lib/types';
 import type { AlignmentEvent } from '@/lib/grinder-alignments';
 import { kstDate, latestAlignmentDate, latestInspectionDate, ALIGN_REMINDER_MONTHS } from '@/lib/grinder-alignments';
+import Chevron from '@/components/garden/checklist/Chevron';
 
 // 그라인더 얼라인먼트 기록 — 지점별 "마지막으로 그라인더를 열어 정렬을 본 날"을 남긴다.
 // 이 날짜 이전의 측정은 캘리브레이션 차트에서 현행 데이터와 구분(흐림)된다.
@@ -146,8 +147,8 @@ export default function GrinderAlignmentLog() {
             </div>
           ))}
           {history.length > 4 && (
-            <button onClick={() => setShowAll((v) => !v)} className="text-caption text-muted-foreground hover:text-foreground" style={{ background: 'none', border: 'none', cursor: 'pointer', alignSelf: 'flex-start', padding: 0 }}>
-              {showAll ? '접기' : `이력 전체 보기 (${history.length}건)`}
+            <button aria-expanded={showAll} onClick={() => setShowAll((v) => !v)} className="text-caption text-muted-foreground hover:text-foreground" style={{ background: 'none', border: 'none', cursor: 'pointer', alignSelf: 'flex-start', padding: 0 }}>
+              이력 전체 {history.length} <Chevron open={showAll} className="ml-1 align-middle" />
             </button>
           )}
         </div>

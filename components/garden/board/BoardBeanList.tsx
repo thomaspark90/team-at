@@ -5,10 +5,11 @@ import type { BrewType } from '@/lib/types';
 import { flavorColors } from '@/lib/flavor-colors';
 import { restStage, restTitle, type RoastInfo } from '@/lib/garden/roast';
 import { restTextClass } from '../rest-class';
+import Chevron from '@/components/garden/checklist/Chevron';
 
 // 레시피 보드 첫 화면 — 원두 이름만 한 줄에 하나씩(2026-11-25 대표 결정 시안 B → 대기 중 시안 C).
 // 판매 중이 위, 그 아래 「대기 중 N」 제목과 함께 대기 원두(판매 대기 + 레시피 없는 원두)를 투명도 50%로.
-// 한 줄 = 노트 색 막대 · 원두명(아래에 영문명 작게) · 로스팅일 +NN · 레시피가 있는 타입(없으면 '레시피 없음') · ›
+// 한 줄 = 노트 색 막대 · 원두명(아래에 영문명 작게) · 로스팅일 +NN · 레시피가 있는 타입(없으면 '레시피 없음') · 펼침 화살표
 // 영문명은 발주 때 입력한 값 — 2026-12-02. 노트 글자는 여기선 빼고 색 막대로만(추출 화면에서 보인다)
 // 레시피 숫자는 여기서 보이지 않는다. 줄을 누르면 그 줄 아래로 이름이 펼쳐지고(BrewerPicker — 2026-11-26 대표 결정, 창 대신 줄에서 펼치기),
 // 이름을 누르면 추출 화면(BrewScreen). 한 번에 한 줄만 펼쳐진다 — 같은 줄을 다시 누르면 접힌다.
@@ -87,10 +88,8 @@ function Row({ r, waiting, open, isMobile, onPick }: { r: BoardBeanRow; waiting:
       <span className="text-caption text-muted-foreground" style={{ whiteSpace: 'nowrap', minWidth: isMobile ? 0 : 62, textAlign: 'right' }}>
         {r.types.length > 0 ? r.types.map((t) => t.toUpperCase()).join(' · ') : '레시피 없음'}
       </span>
-      {/* 펼치면 아래를 향한다 */}
-      <span className="fc-beanrow-chev text-title text-muted-foreground" aria-hidden="true" style={{ lineHeight: 1 }}>
-        ›
-      </span>
+      {/* 닫힘 아래 · 열림 위 */}
+      <Chevron open={open} className="text-muted-foreground" />
     </button>
   );
 }

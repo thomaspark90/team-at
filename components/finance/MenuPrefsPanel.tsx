@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Chevron from '@/components/garden/checklist/Chevron';
 
 // 전처리4 '상품별 상세' 노출·순서 설정 — 표 아래에 접혀 있다가 펼쳐 쓴다.
 // 체크 = 노출, ▲▼ = 순서(위 = 표에서 왼쪽). 저장하면 단위(매장)별로 서버에 남아 팀이 같은 표를 본다.
@@ -143,7 +144,7 @@ export default function MenuPrefsPanel({
         <span>
           표 설정 — 노출 항목·순서 {`(노출 ${visible.size} / 전체 ${ordered.length})`}
         </span>
-        <span>{open ? '▴' : '▾'}</span>
+        <Chevron open={open} />
       </button>
       {open && (
         <div className="pb-3">

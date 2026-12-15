@@ -58,7 +58,7 @@ export default function ShareLinkPanel() {
                   {copied === id ? '복사됨' : '링크 복사'}
                 </button>
                 {confirming === id ? (
-                  <button type="button" className="ta-tone-bad" onClick={() => issue(id)}>이전 링크를 막고 새로 만들기 ›</button>
+                  <button type="button" className="ta-tone-bad" onClick={() => issue(id)}>이전 링크를 막고 새로 만들기</button>
                 ) : (
                   <button type="button" className="text-muted-foreground" onClick={() => setConfirming(id)}>새 링크 만들기</button>
                 )}

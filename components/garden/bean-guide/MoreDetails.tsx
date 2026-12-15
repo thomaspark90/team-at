@@ -9,8 +9,7 @@ export function MoreDetails({ label, children }: { label: string; children: Reac
   return (
     <details className="group">
       <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 py-2 text-caption text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
-        <span className="group-open:hidden">{label}</span>
-        <span className="hidden group-open:inline">접기</span>
+        <span>{label}</span>
         <Chevron />
       </summary>
       {children}

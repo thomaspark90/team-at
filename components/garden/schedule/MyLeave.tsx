@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { fmtMd } from '@/lib/teaching/kst';
 import { LEAVE_LABEL, type LeaveType } from '@/lib/schedule/types';
+import Chevron from '@/components/garden/checklist/Chevron';
 
 // 직원 링크의 '내 연차' — 이름을 고르면 잔여 연차·대체휴무·신청 상태. 본인 확인 없음(링크 안에서만, 2026-11-06 대표 결정).
 type Info = { name: string; total: number | null; remaining: number | null; expiresOn: string | null; substitute: number; usedThisYear: number; requests: { date: string; type: LeaveType; status: 'pending' | 'approved' | 'rejected' }[] };
@@ -29,8 +30,8 @@ export default function MyLeave({ token }: { token: string }) {
   }, [token, staffId]);
 
   return (
-    <details className="ta-panel">
-      <summary className="cursor-pointer text-body">내 연차 보기 ›</summary>
+    <details className="ta-panel group">
+      <summary className="cursor-pointer list-none text-body [&::-webkit-details-marker]:hidden">내 연차 <Chevron className="ml-1 align-middle group-open:rotate-180" /></summary>
       <div className="mt-3 space-y-3">
         <select aria-label="이름" className="ta-input w-[150px]" value={staffId} onChange={(e) => setStaffId(e.target.value)}>
           <option value="">이름</option>
