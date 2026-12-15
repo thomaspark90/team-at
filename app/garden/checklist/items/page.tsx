@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import PageShell from '@/components/PageShell';
 import GardenNav from '@/components/garden/GardenNav';
+import NotifySettings from '@/components/NotifySettings';
 import ChecklistItemManager from '@/components/garden/checklist/ChecklistItemManager';
 import StoreDropdown from '@/components/garden/checklist/StoreDropdown';
 import type { StoreId } from '@/lib/types';
@@ -19,6 +20,14 @@ export default function GardenChecklistItemsPage() {
       close={{ href: '/garden/checklist', label: '체크리스트로 돌아가기', plain: true }}
       actions={<StoreDropdown value={store} onChange={setStore} stores={stores} />}
     >
+      {/* 제출 알림 켜기(2026-12-15) — 이 화면에 들어오는 사람(운영진 · 관리 담당)이 곧 받는 사람이다. 관리 지점을 확인한 뒤에만 보인다 */}
+      {stores.length > 0 && (
+        <section className="mb-8">
+          <h2 className="m-0 text-body">오픈 · 마감 제출 알림</h2>
+          <p className="m-0 mt-0.5 text-caption text-muted-foreground">제출되면 앱 푸시로 알려 드립니다. 받을 기기마다 한 번씩 켜 주세요.</p>
+          <NotifySettings variant="requester" bare />
+        </section>
+      )}
       <ChecklistItemManager store={store} onStore={setStore} onManageStores={setStores} />
     </PageShell>
   );

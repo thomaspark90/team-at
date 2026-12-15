@@ -4,6 +4,8 @@ import { badRequest, dbError, isDeviceFor, recordedBy, requireChecklistActor } f
 import { itemsDue, LEAD_ONLY_SUBMIT } from '@/lib/checklist/logic';
 import { loadCrews } from '@/lib/checklist/crew';
 import { loadItems, openRun } from '@/lib/checklist/queries';
+import { notifySubmitted } from '@/lib/checklist/submit-notify';
+import { afterResponse } from '@/lib/after-response';
 import { isStore } from '@/lib/schedule/access';
 
 export const runtime = 'nodejs';
@@ -28,11 +30,16 @@ export async function POST(req: Request) {
   // 2026-12-11 대표 결정: 다 하지 않아도 제출한다 — 체크하지 않은 항목은 기록에 '안 함'으로 남는다(못 한 사유는 받지 않는다).
 
   const submittedAt = new Date().toISOString();
-  const { error } = await a.svc
+  const { data: saved, error } = await a.svc
     .from('checklist_runs')
     .update({ submitted_at: submittedAt, submitted_by_name: by.name, items_snapshot: due })
     .eq('id', run.runId)
-    .is('submitted_at', null);
+    .is('submitted_at', null)
+    .select('id');
   if (error) return dbError(error);
+  // 오픈 · 마감 제출 알림 — 두 기기에서 동시에 눌러도 실제로 저장된 한 번만
+  if (saved?.length) {
+    afterResponse('체크리스트 제출 알림', () => notifySubmitted(a.svc, { runId: run.runId, store: b.store, shiftType: b.shiftType, byName: by.name, items: due }));
+  }
   return NextResponse.json({ submittedAt, submittedByName: by.name });
 }
