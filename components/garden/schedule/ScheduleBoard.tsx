@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import SegmentControl from '@/components/nav/SegmentControl';
+import UnderlineTabs from '@/components/garden/checklist/UnderlineTabs';
+import Dock from '@/components/ui/Dock';
 import { addDays, fmtMd, kstToday } from '@/lib/teaching/kst';
 import { effectiveActual, fmtSegment, weekStartOf } from '@/lib/schedule/time';
 import { warningsByCell, weekWarnings } from '@/lib/schedule/warnings';
@@ -18,6 +20,7 @@ import ShareLinkPanel from './ShareLinkPanel';
 import TemplateMenu from './TemplateMenu';
 import LeaveExpiryNotice from './LeaveExpiryNotice';
 import PatternMenu from './PatternMenu';
+import ScanImport from './ScanImport';
 import ExportMenu from './ExportMenu';
 import SwapRequests from './SwapRequests';
 import CrewPlanner from '@/components/garden/checklist/CrewPlanner';
@@ -191,7 +194,7 @@ export default function ScheduleBoard() {
   return (
     <div className="space-y-12">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <SegmentControl ariaLabel="지점" items={STORES.map((s) => ({ id: s.id, label: s.short }))} value={store} onSelect={(id) => setStore(id as StoreId)} />
+        <UnderlineTabs ariaLabel="지점" items={STORES.map((s) => ({ id: s.id, label: s.short }))} value={store} onSelect={(id) => setStore(id as StoreId)} />
         <div className="flex items-center gap-3 text-body">
           <button type="button" aria-label="지난주" className="ta-btn" onClick={() => setWeekStart(addDays(weekStart, -7))}>‹</button>
           <span className="tabular">{fmtMd(weekStart)} ~ {fmtMd(addDays(weekStart, 6))}</span>
@@ -204,14 +207,16 @@ export default function ScheduleBoard() {
             <div className="ml-auto flex items-center gap-3">
               <button type="button" className="ta-btn" onClick={() => copyPrev()}>지난주 복사</button>
               <TemplateMenu store={store} weekStart={weekStart} hasPlan={planShifts.some((s) => s.store === store)} onApplied={(n) => { setNotice(n); setView('plan'); load(); }} />
+              {week && (
+                <ScanImport store={store} weekStart={weekStart} days={week.days} staff={week.staff} planShifts={planShifts} onApplied={(n) => { setNotice(n); setView('plan'); load(); }} />
+              )}
               {week && <PatternMenu store={store} weekStart={weekStart} staff={week.staff} presets={week.presets} onApplied={(n) => { setNotice(n); setView('plan'); load(); }} />}
-              {week?.published ? (
-                <>
-                  {week.unpublishedChanges > 0 && <button type="button" className="ta-btn-primary" onClick={() => publish(true)}>다시 배포</button>}
-                  <button type="button" className="ta-btn" onClick={() => publish(false)}>배포 취소</button>
-                </>
-              ) : (
-                <button type="button" className="ta-btn-primary" onClick={() => publish(true)}>배포</button>
+              {week?.published && <button type="button" className="ta-btn" onClick={() => publish(false)}>배포 취소</button>}
+              {/* 2026-12-12 디자인 시스템 v2(D7): 화면의 주 행동(배포 · 다시 배포)은 하단 고정 알약 */}
+              {week && (!week.published || week.unpublishedChanges > 0) && (
+                <Dock>
+                  <button type="button" className="ta-fab" onClick={() => publish(true)}>{week.published ? '다시 배포' : '배포'}</button>
+                </Dock>
               )}
             </div>
           </>
@@ -221,10 +226,10 @@ export default function ScheduleBoard() {
       <section className="ta-panel space-y-4">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-muted-foreground">
           {week && view === 'plan' && (
-            <span className={week.published ? 'text-emerald-600' : 'text-amber-600'}>{week.published ? '배포됨' : editor ? '작성 중 · 직원에게 안 보임' : '아직 배포되지 않음'}</span>
+            <span className={week.published ? 'ta-tone-ok' : 'ta-tone-warn'}>{week.published ? '배포됨' : editor ? '작성 중 · 직원에게 안 보임' : '아직 배포되지 않음'}</span>
           )}
           {week && editor && view === 'plan' && week.published && week.unpublishedChanges > 0 && (
-            <span className="text-amber-600">배포 후 고친 칸 {week.unpublishedChanges} · 다시 배포해야 직원에게 보입니다</span>
+            <span className="ta-tone-warn">배포 후 고친 칸 {week.unpublishedChanges} · 다시 배포해야 직원에게 보입니다</span>
           )}
           {week && editor && view === 'plan' && week.published && ackTargets.length > 0 && (
             <span>
@@ -233,13 +238,13 @@ export default function ScheduleBoard() {
             </span>
           )}
           {warnings.length > 0 && (
-            <button type="button" className="text-amber-600" onClick={() => setShowWarnings(!showWarnings)}>경고 {warnings.length}건 {showWarnings ? '접기' : '›'}</button>
+            <button type="button" className="ta-tone-warn" onClick={() => setShowWarnings(!showWarnings)}>경고 {warnings.length}건 {showWarnings ? '접기' : '›'}</button>
           )}
           {hasSheet && <span>시트 이관 기록 포함</span>}
           {view === 'actual' && <span>달라진 칸만 고치면 됩니다. 기록이 없는 칸은 계획대로 근무한 것으로 봅니다.</span>}
           {notice && <span className="text-foreground">{notice}</span>}
           {copyConflict != null && (
-            <button type="button" className="text-destructive" onClick={() => copyPrev(true)}>이번 주 계획 {copyConflict}건을 지우고 덮어쓰기 ›</button>
+            <button type="button" className="ta-tone-bad" onClick={() => copyPrev(true)}>이번 주 계획 {copyConflict}건을 지우고 덮어쓰기 ›</button>
           )}
           {onlyActual && <button type="button" className="text-foreground" onClick={() => setView('actual')}>이 주는 실제 기록만 있습니다. 실제 보기 ›</button>}
           {week && (
@@ -256,9 +261,9 @@ export default function ScheduleBoard() {
           )}
         </div>
         {editor && week && <LeaveExpiryNotice staff={week.staff} today={kstToday()} />}
-        {error && <p className="m-0 text-body text-destructive">{error}</p>}
+        {error && <p className="m-0 text-body ta-tone-bad">{error}</p>}
         {showWarnings && warnings.length > 0 && (
-          <ul className="m-0 list-none space-y-1 p-0 text-caption text-amber-600">
+          <ul className="m-0 list-none space-y-1 rounded-md bg-tone-warn/40 px-4 py-3 text-caption">
             {warnings.map((w, i) => <li key={i}>{warnLine(w)}</li>)}
           </ul>
         )}

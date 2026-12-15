@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { THEORY_SOURCES, cupSummary } from '@/lib/garden/extraction-theory';
 import TheoryCite from './TheoryCite';
 
-const th = 'px-3 py-1.5 text-left text-caption font-normal tracking-[0.04em] text-muted-foreground';
+const th = 'px-3 py-1.5 text-left text-caption font-normal tracking-[0.04em] text-muted-foreground border-b border-foreground';
 const td = 'border-t border-border px-3 py-1.5 align-top text-body';
 
 // 맛별 곡선의 근거. 측정이 없는 칸은 없다고 적는다.

@@ -50,7 +50,7 @@ export default function ClockBoard({ token }: { token: string }) {
             key={p.id}
             type="button"
             aria-pressed={sel === p.id}
-            className={`ta-btn min-h-[56px] text-body ${sel === p.id ? 'ta-seg-on' : ''} ${p.in ? 'text-emerald-600' : p.done ? 'text-muted-foreground' : ''}`}
+            className={`ta-btn min-h-[56px] text-body ${sel === p.id ? 'ta-seg-on' : ''} ${p.in ? 'ta-tone-ok' : p.done ? 'text-muted-foreground' : ''}`}
             onClick={() => setSel(p.id)}
           >
             {p.name}
@@ -63,8 +63,8 @@ export default function ClockBoard({ token }: { token: string }) {
         <button type="button" className="ta-btn-primary min-h-[56px] flex-1 text-title" disabled={busy || !me || !!me.in} onClick={() => act('in')}>출근</button>
         <button type="button" className="ta-btn min-h-[56px] flex-1 text-title" disabled={busy || !me || !me.in} onClick={() => act('out')}>퇴근</button>
       </div>
-      {msg && <p className="m-0 text-body text-emerald-600">{msg}</p>}
-      {error && <p className="m-0 text-body text-destructive">{error}</p>}
+      {msg && <p className="m-0 text-body ta-tone-ok">{msg}</p>}
+      {error && <p className="m-0 text-body ta-tone-bad">{error}</p>}
       <p className="m-0 text-caption text-muted-foreground">{today} · 퇴근을 누르면 30분 단위로 반올림한 실제 근무가 기록됩니다. 잘못 눌렀으면 운영진에게 말해 주세요.</p>
     </div>
   );

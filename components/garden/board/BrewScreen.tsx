@@ -78,7 +78,7 @@ export default function BrewScreen({
         <h1
           className="text-title font-medium"
           // 휴대폰은 원두명을 둘째 줄로 — [＋ 함께 내리기]가 있으면 그 줄 오른쪽에 버튼 자리를 남긴다
-          style={{ margin: 0, flex: isMobile ? (headerExtra ? '1 0 calc(100% - 140px)' : '1 0 100%') : 1, order: isMobile ? 3 : 0, minWidth: 0, lineHeight: 1.3, wordBreak: 'keep-all', overflowWrap: 'anywhere' }}
+          style={{ margin: 0, flex: isMobile ? (headerExtra ? '1 0 calc(100% - 56px)' : '1 0 100%') : 1, order: isMobile ? 3 : 0, minWidth: 0, lineHeight: 1.3, wordBreak: 'keep-all', overflowWrap: 'anywhere' }}
         >
           {bean}
         </h1>
@@ -117,8 +117,8 @@ export default function BrewScreen({
           </span>
         )}
         <span
-          className="bg-primary text-body font-medium text-primary-foreground"
-          style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', height: 36, padding: '0 16px', borderRadius: 999, whiteSpace: 'nowrap' }}
+          className="rounded-full bg-primary text-body font-medium text-primary-foreground"
+          style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', height: 36, padding: '0 16px', whiteSpace: 'nowrap' }}
           title="추출하는 사람"
         >
           {honorific(staff)}

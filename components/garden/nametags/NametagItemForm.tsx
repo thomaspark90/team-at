@@ -61,7 +61,7 @@ export default function NametagItemForm({
   };
 
   return (
-    <form onSubmit={submit} className="space-y-4 border-l-[2.5px] border-foreground py-1 pl-4">
+    <form onSubmit={submit} className="space-y-4 border-l border-foreground py-1 pl-4">
       <div className="flex flex-wrap gap-x-6 gap-y-3">
         <select className={FIELD} value={category} onChange={(e) => setCategory(e.target.value)} aria-label="카테고리">
           {categories.map((c) => (

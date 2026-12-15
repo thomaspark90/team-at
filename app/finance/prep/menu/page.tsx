@@ -197,11 +197,11 @@ export default async function PrepMenuPage({
     `/finance/prep/menu?unit=${unit.id}&grain=${next.grain ?? grain}&metric=${next.metric ?? metric}`;
 
   const renderTable = (columns: MenuColumn[]) => (
-    <div className="overflow-auto rounded-md border border-border">
+    <div className="overflow-auto">
       <table className="w-max min-w-full border-collapse text-body">
-        <thead className="sticky top-0 z-10 bg-card">
-          <tr className="border-b border-border text-muted-foreground">
-            <th className="sticky left-0 z-20 whitespace-nowrap bg-card px-3 py-2 text-left font-normal">기간</th>
+        <thead className="sticky top-0 z-10 bg-background">
+          <tr className="border-b border-foreground text-caption text-muted-foreground">
+            <th className="sticky left-0 z-20 whitespace-nowrap bg-background px-3 py-2 text-left font-normal">기간</th>
             {columns.map((c) => (
               <th
                 key={c.key}
@@ -218,7 +218,7 @@ export default async function PrepMenuPage({
         </thead>
         <tbody>
           {buckets.map((b) => (
-            <tr key={b} className="border-b border-border/50 last:border-0">
+            <tr key={b} className="border-t border-border">
               <td className="sticky left-0 z-10 whitespace-nowrap bg-background px-3 py-1.5 tabular-nums">
                 {bucketLabel(b)}
               </td>
@@ -271,29 +271,25 @@ export default async function PrepMenuPage({
       close={{ href: `/finance/prep/revenue?unit=${unit.id}&grain=${grain}`, label: '전처리3 매출 총합으로 돌아가기' }}
     >
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div className="flex overflow-hidden rounded-md border border-border">
+        <div className="ta-seg">
           {GRAINS.map((g) => (
             <Link
               key={g.key}
               href={href({ grain: g.key })}
               aria-current={g.key === grain ? 'page' : undefined}
-              className={`px-3 py-1.5 text-body transition-colors ${
-                g.key === grain ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'
-              }`}
+              className={`ta-seg-item ${g.key === grain ? 'ta-seg-on' : ''}`}
             >
               {g.label}
             </Link>
           ))}
         </div>
-        <div className="flex overflow-hidden rounded-md border border-border">
+        <div className="ta-seg">
           {METRICS.map((m) => (
             <Link
               key={m.key}
               href={href({ metric: m.key })}
               aria-current={m.key === metric ? 'page' : undefined}
-              className={`px-3 py-1.5 text-body transition-colors ${
-                m.key === metric ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'
-              }`}
+              className={`ta-seg-item ${m.key === metric ? 'ta-seg-on' : ''}`}
             >
               {m.label}
             </Link>

@@ -22,7 +22,7 @@ const WorkerPicker = forwardRef<HTMLElement, {
     <button
       key={w.id}
       type="button"
-      className={`min-h-12 min-w-24 rounded-md px-4 text-body ${w.id === value ? 'bg-foreground text-background' : 'shadow-inset'}`}
+      className={`min-h-12 min-w-24 rounded-full px-4 text-body ${w.id === value ? 'bg-foreground text-background' : 'shadow-inset'}`}
       aria-pressed={w.id === value}
       onClick={() => {
         onChange(w.id);
@@ -47,7 +47,7 @@ const WorkerPicker = forwardRef<HTMLElement, {
     );
 
   return (
-    <section ref={ref} className={`ta-panel ${highlight ? 'ring-2 ring-amber-500' : ''}`}>
+    <section ref={ref} className={`ta-panel ${highlight ? 'ring-2 ring-tone-warn' : ''}`}>
       <h2 className="text-body">{title} · 누가 체크하나요?</h2>
       <p className="mt-1 text-caption text-muted-foreground">이름을 고르면 바꿀 때까지 그 이름으로 체크가 남습니다.</p>
       {onDuty.length > 0 ? (

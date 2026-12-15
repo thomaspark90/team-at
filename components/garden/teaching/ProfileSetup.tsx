@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { STORES, type StoreId } from '@/lib/types';
+import Dock from '@/components/ui/Dock';
 import { api } from './types';
 
 // 프로필 등록 — 구글 로그인 팀 계정이 교육 탭을 처음 열 때 한 번. 이름은 매니저에게 실명으로 보인다.
@@ -47,7 +48,7 @@ export default function ProfileSetup({ onDone }: { onDone: () => void }) {
                 key={s.id}
                 type="button"
                 onClick={() => toggle(s.id)}
-                className={`ta-btn ${stores.includes(s.id) ? 'bg-primary text-primary-foreground hover:opacity-90' : ''}`}
+                className={`ta-btn ${stores.includes(s.id) ? 'ring-foreground' : 'text-muted-foreground'}`}
               >
                 {s.label}
               </button>
@@ -55,9 +56,11 @@ export default function ProfileSetup({ onDone }: { onDone: () => void }) {
           </div>
         </div>
         {error && <p className="ta-error text-body">{error}</p>}
-        <button className="ta-btn-primary" disabled={busy || !name.trim() || stores.length === 0} onClick={submit}>
-          {busy ? '저장 중…' : '시작하기'}
-        </button>
+        <Dock>
+          <button className="ta-fab" disabled={busy || !name.trim() || stores.length === 0} onClick={submit}>
+            {busy ? '저장 중…' : '시작하기'}
+          </button>
+        </Dock>
       </div>
     </div>
   );

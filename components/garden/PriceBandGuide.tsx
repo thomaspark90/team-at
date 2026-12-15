@@ -24,7 +24,7 @@ const C = {
   mutedFg: 'hsl(var(--muted-foreground))',
 };
 // 권장 구간 강조 — 판매가 선택 칸과 같은 연두 계열을 옅게 / 비활성은 옅은 회색
-const BAND_FILL = 'rgba(132, 204, 22, 0.16)';
+const BAND_FILL = 'hsl(var(--tone-ok) / 0.55)'; // 2026-12-12 v2: 원시 연두 → 파스텔 tone-ok
 const OFF_FILL = 'hsl(var(--muted) / 0.5)';
 
 const n = (v: number) => Math.round(v).toLocaleString('ko-KR');
@@ -106,7 +106,7 @@ export default function PriceBandGuide({
           {error}
         </p>
       )}
-      <div className="rounded-md border border-border" style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', minWidth: 0 }}>
+      <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', minWidth: 0 }}>
         <table className="tabular" style={{ borderCollapse: 'collapse', minWidth: 'max-content' }}>
           <thead>
             <tr>
@@ -172,7 +172,8 @@ const head: React.CSSProperties = {
   textAlign: 'center',
   fontWeight: 400,
   color: C.mutedFg,
-  backgroundColor: C.muted,
+  backgroundColor: 'hsl(var(--background))',
+  borderBottom: '1px solid hsl(var(--foreground))', // 2026-12-12 v2 표 머리: 면 대신 아래 진한 괘선
   whiteSpace: 'nowrap',
 };
 const cell: React.CSSProperties = {
@@ -183,4 +184,4 @@ const cell: React.CSSProperties = {
   whiteSpace: 'nowrap',
 };
 // 재료비 열은 가로 스크롤 시 좌측 고정
-const sticky: React.CSSProperties = { position: 'sticky', left: 0, zIndex: 1, backgroundColor: C.muted, borderLeft: 'none' };
+const sticky: React.CSSProperties = { position: 'sticky', left: 0, zIndex: 1, backgroundColor: 'hsl(var(--background))', borderLeft: 'none' };

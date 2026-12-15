@@ -15,7 +15,7 @@ const GrindCalibrationCharts = dynamic(() => import('@/components/garden/GrindCa
 export default function GardenCalibrationPage() {
   return (
     <PageShell nav={<GardenNav />} width="wide">
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 56 }}>
         {/* 페이지 제목은 내비 활성 탭이 이미 알려줘서 생략(2026-08-09) */}
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
           <a href="/garden/calibration/report" className="text-body underline text-muted-foreground hover:text-foreground">
@@ -27,10 +27,14 @@ export default function GardenCalibrationPage() {
         <GrinderAlignmentLog />
 
         {/* 측정 업로드 */}
-        <GrindMeasurementUpload />
+        <div className="ta-panel">
+          <GrindMeasurementUpload />
+        </div>
 
         {/* 이전 자료 + 신규 측정 시각화 */}
-        <GrindCalibrationCharts />
+        <div className="ta-panel">
+          <GrindCalibrationCharts />
+        </div>
       </div>
     </PageShell>
   );

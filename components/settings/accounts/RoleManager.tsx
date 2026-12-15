@@ -43,7 +43,7 @@ export default function RoleManager({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="ta-panel space-y-4">
       <button className="text-body underline underline-offset-2" onClick={() => setOpen((o) => !o)}>
         역할 관리 {open ? '접기' : `펼치기 (${roles.length}개)`}
       </button>

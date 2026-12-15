@@ -1,0 +1,71 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import RepeatPicker, { type Repeat } from './RepeatPicker';
+import TimeSelect from './TimeSelect';
+
+// 고른 업무 한 번에 바꾸기(2026-12-15) — 손댄 것만 바뀐다. 시간 · 반복 · 사진 필수는 [저장], 보관은 바로.
+export default function BulkSheet({ count, onSave, onClose }: { count: number; onSave: (patch: Record<string, unknown>) => Promise<boolean>; onClose: () => void }) {
+  const [time, setTime] = useState<string | null | undefined>(undefined); // undefined = 안 바꿈, null = 시간 지우기
+  const [repeat, setRepeat] = useState<Repeat | null>(null);
+  const [photo, setPhoto] = useState<boolean | null>(null);
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  const patch: Record<string, unknown> = {
+    ...(time !== undefined ? { dueTime: time } : {}),
+    ...(repeat ? { frequency: repeat.frequency, weekday: repeat.weekday, ...(repeat.frequency === 'monthly' ? { monthWeek: repeat.monthWeek ?? 1 } : {}) } : {}),
+    ...(photo !== null ? { photoRequired: photo } : {}),
+  };
+  const send = async (body: Record<string, unknown>) => {
+    setSaving(true);
+    if (await onSave(body)) onClose();
+    else setSaving(false);
+  };
+  const pill = (on: boolean) => `h-9 rounded-full px-4 text-body ${on ? 'text-foreground ring-1 ring-inset ring-foreground' : 'text-muted-foreground hover:text-foreground'}`;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true" aria-label={`업무 ${count}개 바꾸기`}>
+      <button type="button" aria-label="닫기" className="absolute inset-0 bg-black/30" onClick={onClose} />
+      <div className="relative w-full max-w-[520px] rounded-t-sheet bg-background px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-3 shadow-float sm:mb-6 sm:rounded-sheet">
+        <div aria-hidden className="mx-auto mb-4 h-1 w-9 rounded-full bg-border" />
+        <h3 className="text-title">업무 {count}개 바꾸기</h3>
+        <p className="mt-0.5 text-caption text-muted-foreground">고른 것만 바뀝니다</p>
+        <p className="mt-5 text-caption text-muted-foreground">시간</p>
+        <div className="flex items-center justify-between gap-4">
+          <TimeSelect label="시간" value={time ?? null} onChange={setTime} className="h-10 w-24 text-body" />
+          <button type="button" aria-pressed={time === null} className={pill(time === null)} onClick={() => setTime(time === null ? undefined : null)}>
+            시간 지우기
+          </button>
+        </div>
+        <p className="-mb-3 mt-4 text-caption text-muted-foreground">반복</p>
+        <RepeatPicker value={repeat} onChange={(p) => setRepeat((cur) => ({ weekday: null, monthWeek: cur?.monthWeek, ...p }) as Repeat)} />
+        <p className="mt-4 text-caption text-muted-foreground">사진</p>
+        <div className="-ml-1 mt-1 flex gap-0.5">
+          {([true, false] as const).map((v) => (
+            <button key={String(v)} type="button" aria-pressed={photo === v} className={pill(photo === v)} onClick={() => setPhoto(photo === v ? null : v)}>
+              {v ? '필수' : '없음'}
+            </button>
+          ))}
+        </div>
+        <div className="mt-5 flex items-center justify-between text-body">
+          <button type="button" className="min-h-11 text-muted-foreground hover:text-foreground" disabled={saving} onClick={() => void send({ active: false })}>
+            모두 보관
+          </button>
+          <div className="flex gap-6">
+            <button type="button" className="min-h-11 text-muted-foreground hover:text-foreground" disabled={saving} onClick={onClose}>
+              취소
+            </button>
+            <button type="button" className="min-h-11 disabled:opacity-40" disabled={saving || Object.keys(patch).length === 0} onClick={() => void send(patch)}>
+              저장
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

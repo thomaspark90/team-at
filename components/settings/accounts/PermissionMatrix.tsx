@@ -27,8 +27,11 @@ const VIEWS: [View, string][] = [
 ];
 
 const OWNER: Account = { id: 'owner', kind: 'email', title: '대표', user: null, profile: null };
-const FIRST_W = 220;
+// 이름 열은 내용 폭만큼만(2026-12-15 대표 지시 — 오른쪽 여백이 커서 설정 칸이 밀려 보였다). width:1% + 줄바꿈 금지로 가장 긴 이름·보조줄에 맞춘다.
+const FIRST_W = '1%';
 const LINE = '1px solid hsl(var(--border))';
+// 2026-12-12 디자인 시스템 v2 표 규칙: 머리 아래는 진한 괘선, 줄 사이는 옅은 선. 표를 감싼 면 · 그림자 없음
+const HEAD_LINE = '1px solid hsl(var(--foreground))';
 
 export default function PermissionMatrix({
   accounts,
@@ -137,9 +140,9 @@ export default function PermissionMatrix({
     <div>
       <div className="flex flex-wrap items-center gap-3" style={{ marginBottom: 14 }}>
         {showViews && (
-          <div className="inline-flex flex-wrap gap-1 ta-seg">
+          <div className="ta-seg">
             {VIEWS.map(([k, label]) => (
-              <button key={k} onClick={() => setView(k)} className={`ta-seg-item px-2.5 py-1 text-body transition-colors ${view === k ? 'ta-seg-on' : ''}`}>
+              <button key={k} onClick={() => setView(k)} className={`ta-seg-item ${view === k ? 'ta-seg-on' : ''}`}>
                 {label}
               </button>
             ))}
@@ -150,14 +153,14 @@ export default function PermissionMatrix({
         </span>
       </div>
 
-      <div className="rounded-lg shadow-soft-sm" style={{ overflow: 'auto', maxHeight: '76vh' }}>
+      <div style={{ overflow: 'auto', maxHeight: '76vh' }}>
         <table className="text-caption" style={{ borderCollapse: 'separate', borderSpacing: 0 }}>
           <thead>
             <tr>
               <th
                 rowSpan={3}
                 className="text-left font-normal text-muted-foreground"
-                style={{ ...sticky(0, 4), left: 0, minWidth: FIRST_W, padding: '0 14px 10px', verticalAlign: 'bottom', borderBottom: LINE, borderRight: LINE }}
+                style={{ ...sticky(0, 4), left: 0, width: FIRST_W, whiteSpace: 'nowrap', padding: '0 12px 10px 14px', verticalAlign: 'bottom', borderBottom: HEAD_LINE, borderRight: LINE }}
               >
                 인원 <span className="tabular">· {rows.length}</span>
               </th>
@@ -194,7 +197,7 @@ export default function PermissionMatrix({
                       key={c.id}
                       title={c.desc ? `${c.label} — ${c.desc}` : c.label}
                       className="font-normal text-foreground"
-                      style={{ ...sticky(56), width: 44, minWidth: 44, height: 132, padding: '0 0 10px', verticalAlign: 'bottom', borderBottom: LINE, borderLeft: i === 0 ? LINE : undefined }}
+                      style={{ ...sticky(56), width: 44, minWidth: 44, height: 132, padding: '0 0 10px', verticalAlign: 'bottom', borderBottom: HEAD_LINE, borderLeft: i === 0 ? LINE : undefined }}
                     >
                       <span style={{ writingMode: 'vertical-rl', whiteSpace: 'nowrap' }}>{c.label}</span>
                     </th>
@@ -210,27 +213,26 @@ export default function PermissionMatrix({
               return (
                 <Fragment key={a.id}>
                   <tr>
-                    <td style={{ position: 'sticky', left: 0, zIndex: 1, background: 'hsl(var(--background))', minWidth: FIRST_W, padding: '8px 14px', borderBottom: LINE, borderRight: LINE }}>
+                    <td style={{ position: 'sticky', left: 0, zIndex: 1, background: 'hsl(var(--background))', width: FIRST_W, whiteSpace: 'nowrap', padding: '8px 12px 8px 14px', borderBottom: LINE, borderRight: LINE }}>
                       <button
                         type="button"
                         disabled={owner}
                         onClick={() => onToggleOpen(a.id)}
                         className="block text-left text-body text-foreground"
-                        style={{ background: 'none', border: 'none', padding: 0, cursor: owner ? 'default' : 'pointer', overflowWrap: 'anywhere', maxWidth: FIRST_W + 40 }}
+                        style={{ background: 'none', border: 'none', padding: 0, cursor: owner ? 'default' : 'pointer' }}
                         title={owner ? undefined : '눌러서 역할·지점·비밀번호·계정 삭제'}
                       >
                         {a.rowName ?? (a.kind === 'email' && !owner ? a.title.split('@')[0] : a.title)}
                         {!owner && (a.user || a.profile) && (
                           <span
-                            className={`ml-2 rounded-full px-2 py-0.5 text-caption ${a.kind === 'email' ? 'bg-muted text-muted-foreground' : ''}`}
-                            style={a.kind === 'simple' ? { background: 'hsl(200 75% 90%)', color: 'hsl(205 65% 30%)' } : undefined}
+                            className={`ml-2 rounded-full px-2 py-0.5 text-caption ${a.kind === 'email' ? 'bg-muted text-muted-foreground' : 'bg-tone-info text-foreground'}`}
                           >
                             {a.kind === 'simple' ? '간편' : '이메일'}
                           </span>
                         )}
                         {!owner && <span className="ml-1 text-caption text-muted-foreground">{openId === a.id ? '▲' : '▼'}</span>}
                       </button>
-                      <span className="block text-caption text-muted-foreground" style={{ marginTop: 2 }}>
+                      <span className="block break-keep text-caption text-muted-foreground" style={{ marginTop: 2, whiteSpace: 'normal', maxWidth: 200 }}>
                         {subLine(a)}
                         {rowBusy && ' · 저장 중…'}
                       </span>
@@ -259,7 +261,7 @@ export default function PermissionMatrix({
                                         ? `${c.label} — 이 계정에는 지정할 수 없어요`
                                         : c.label
                                 }
-                                className={clickable && !dim ? 'hover:bg-muted' : ''}
+                                className={clickable && !dim ? 'hover:bg-muted/40' : ''}
                                 style={{ width: 44, height: 46, background: 'none', border: 'none', cursor: clickable && !dim ? 'pointer' : 'default', opacity: busy ? 0.4 : 1 }}
                               >
                                 <Check state={state} dim={dim} />

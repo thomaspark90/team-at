@@ -105,7 +105,7 @@ export const PRESET_LABEL_MAX = 12;
 export const PRESET_MAX = 12;
 export const TEMPLATE_NAME_MAX = 20; // 주 템플릿 이름
 
-// 고정 근무 패턴 — 사람·지점·요일(0=화…6=월)별 기본 근무(finance.schedule_staff_patterns)
+// 고정 근무 패턴 — 사람·지점·요일(0=월…6=일, 2026-12-15 주 시작 변경)별 기본 근무(finance.schedule_staff_patterns)
 export interface PatternDay extends Segment {
   dow: number;
 }

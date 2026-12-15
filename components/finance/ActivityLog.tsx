@@ -51,7 +51,7 @@ export default function ActivityLog({ rows }: { rows: ActivityRow[] }) {
   }
 
   const selectCls =
-    'rounded-lg border border-border bg-background px-2.5 py-1.5 text-body text-foreground outline-none';
+    'ta-input';
 
   return (
     <section>
@@ -92,12 +92,12 @@ export default function ActivityLog({ rows }: { rows: ActivityRow[] }) {
         {visible.length === 0 && <p className="text-body text-muted-foreground">기록이 없어요.</p>}
         {days.map(([k, list]) => (
           <div key={k}>
-            <h3 className="mb-1.5 mt-6 border-b border-border pb-1 text-body font-medium first:mt-0">
+            <h3 className="mb-1.5 mt-6 border-b border-foreground pb-1 text-body font-medium first:mt-0">
               {fmtDay(list[0].created_at)}
               <span className="ml-2 font-normal text-muted-foreground">{list.length}건</span>
             </h3>
             {list.map((r) => (
-              <div key={r.id} className="flex items-baseline gap-3 rounded-lg px-2 py-1.5 text-body odd:bg-background/60">
+              <div key={r.id} className="flex items-baseline gap-3 rounded-md px-2 py-1.5 text-body hover:bg-muted/40">
                 <span className="w-[76px] shrink-0 font-mono text-caption text-muted-foreground">{fmtTime(r.created_at)}</span>
                 <span className="w-[90px] shrink-0 truncate text-caption text-muted-foreground">{r.email.split('@')[0]}</span>
                 <span className="shrink-0 font-medium">{r.action}</span>

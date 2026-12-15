@@ -856,7 +856,7 @@ export default function GardenDashboard({
             </span>
             {SHOW_STOCK_CHIPS && (
             <span style={{ display: 'flex', alignItems: 'baseline', gap: 6, flexShrink: 0, flexWrap: 'wrap' }}>
-              {/* 지점별 재고량 칩 — 누르면 100~0% 선택. 20% 이하 주의색(amber, §1 상태색 토큰) */}
+              {/* 지점별 재고량 칩 — 누르면 100~0% 선택. 20% 이하 주의 — 파스텔 칸(2026-12-12 디자인 시스템 v2 D5) */}
               {STORES.map((s) => {
                 const pct = stockOfBean(g.beanKey, s.id);
                 const low = pct <= 20;
@@ -868,11 +868,11 @@ export default function GardenDashboard({
                         <button
                           key={lv}
                           onClick={() => setStock(g.beanKey, g.bean, s.id, lv)}
-                          className={`rounded-sm border text-caption tabular ${
+                          className={`rounded-full border text-caption tabular ${
                             lv === pct
                               ? 'border-foreground text-foreground'
                               : lv <= 20
-                              ? 'border-amber-500/40 text-amber-600 dark:text-amber-500'
+                              ? 'border-transparent bg-tone-warn/60 text-foreground'
                               : 'border-border text-muted-foreground hover:text-foreground'
                           }`}
                           style={{ ...ghostBtn, padding: '1px 5px' }}
@@ -884,7 +884,7 @@ export default function GardenDashboard({
                       <button
                         onClick={() => setStockPicker(null)}
                         className="text-muted-foreground hover:text-foreground"
-                        style={{ ...ghostBtn, fontSize: 13 }}
+                        style={{ ...ghostBtn, fontSize: 12 }}
                         title="취소"
                       >
                         ×
@@ -896,8 +896,8 @@ export default function GardenDashboard({
                   <button
                     key={s.id}
                     onClick={() => setStockPicker({ beanKey: g.beanKey, store: s.id })}
-                    className={`rounded-sm border text-caption tabular ${
-                      low ? 'border-amber-500/40 text-amber-600 dark:text-amber-500' : 'border-border text-foreground hover:bg-accent'
+                    className={`rounded-full border text-caption tabular ${
+                      low ? 'border-transparent bg-tone-warn/60 text-foreground' : 'border-border text-foreground hover:bg-accent'
                     }`}
                     style={{ ...ghostBtn, padding: '1px 8px' }}
                     title={`${s.label} 재고량 변경`}
@@ -921,16 +921,16 @@ export default function GardenDashboard({
                     onKeyDown={(e) => e.key === 'Enter' && saveTasting()}
                     placeholder="예: 자두 · 홍차 · 긴 단맛"
                     className="ta-input w-full"
-                    style={{ height: 30, fontSize: 13 }}
+                    style={{ height: 30, fontSize: 12 }}
                     autoFocus
                   />
-                  <button onClick={saveTasting} disabled={tastingSaving} className="ta-btn" style={{ height: 30, paddingLeft: 10, paddingRight: 10, fontSize: 11, flexShrink: 0 }}>
+                  <button onClick={saveTasting} disabled={tastingSaving} className="ta-btn" style={{ height: 30, paddingLeft: 10, paddingRight: 10, fontSize: 12, flexShrink: 0 }}>
                     {tastingSaving ? '…' : '저장'}
                   </button>
                   <button
                     onClick={() => setTastingEdit(null)}
                     className="text-muted-foreground hover:text-foreground"
-                    style={{ ...ghostBtn, fontSize: 13, flexShrink: 0 }}
+                    style={{ ...ghostBtn, fontSize: 12, flexShrink: 0 }}
                   >
                     ×
                   </button>
@@ -959,7 +959,7 @@ export default function GardenDashboard({
           {latest && (latest.recipeReview || latest.chosenPrice != null) && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               {latest.recipeReview && (
-                <p className="text-caption" style={{ margin: 0, color: 'hsl(0 72% 45%)' }}>
+                <p className="text-caption ta-tone-bad" style={{ margin: 0 }}>
                   ⚠ 원두카드 담당자가 레시피 재검토를 요청했어요 · {fmtDate(latest.recipeReview.at)}
                   {latest.recipeReview.note ? ` · ${latest.recipeReview.note}` : ''}
                 </p>
@@ -1062,7 +1062,7 @@ export default function GardenDashboard({
                     <button
                       onClick={() => openEditor(g.beanKey, g.bean, bt)}
                       className="ta-btn"
-                      style={{ height: 26, paddingLeft: 10, paddingRight: 10, fontSize: 11, flexShrink: 0 }}
+                      style={{ height: 26, paddingLeft: 10, paddingRight: 10, fontSize: 12, flexShrink: 0 }}
                     >
                       {btLabel(bt)} 레시피 설정
                     </button>
@@ -1217,7 +1217,7 @@ export default function GardenDashboard({
             <button
               onClick={() => startUnsetSetup(beanKeyOf(rec), rec.bean)}
               className="ta-btn"
-              style={{ height: 30, paddingLeft: 12, paddingRight: 12, fontSize: 13, flexShrink: 0 }}
+              style={{ height: 30, paddingLeft: 12, paddingRight: 12, fontSize: 12, flexShrink: 0 }}
             >
               레시피 설정 (HOT→ICE)
             </button>
@@ -1226,7 +1226,7 @@ export default function GardenDashboard({
               disabled={deletingBean === beanKeyOf(rec)}
               title="발주 기록 삭제"
               className="text-muted-foreground hover:text-foreground"
-              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 13, flexShrink: 0, padding: 6, margin: -6 }}
+              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, flexShrink: 0, padding: 6, margin: -6 }}
             >
               ×
             </button>
@@ -1254,7 +1254,7 @@ export default function GardenDashboard({
         <Link
           href="/garden/filtercoffee"
           className="ta-btn"
-          style={{ height: 30, paddingLeft: 12, paddingRight: 12, fontSize: 13, flexShrink: 0, textDecoration: 'none' }}
+          style={{ height: 30, paddingLeft: 12, paddingRight: 12, fontSize: 12, flexShrink: 0, textDecoration: 'none' }}
         >
           장부에서 책정 ›
         </Link>
@@ -1377,7 +1377,7 @@ export default function GardenDashboard({
                   <button
                     onClick={() => removePour(i)}
                     className="text-muted-foreground hover:text-foreground"
-                    style={{ ...ghostBtn, fontSize: 13, flexShrink: 0 }}
+                    style={{ ...ghostBtn, fontSize: 12, flexShrink: 0 }}
                     title={i > 0 ? '차수 삭제 — 총 추출량은 그대로, 남은 차수에 다시 나눠요' : '단계 삭제'}
                   >
                     ×
@@ -1386,7 +1386,7 @@ export default function GardenDashboard({
               );
             })}
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <button onClick={addPour} className="ta-btn" style={{ height: 30, paddingLeft: 12, paddingRight: 12, fontSize: 13 }}>
+              <button onClick={addPour} className="ta-btn" style={{ height: 30, paddingLeft: 12, paddingRight: 12, fontSize: 12 }}>
                 + 푸어링 추가
               </button>
               {draftWater > 0 && (
@@ -1633,7 +1633,7 @@ function PangyoMeshRow({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, fontSize: 13 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, fontSize: 12 }}>
         <span className="text-muted-foreground">분쇄도 · 판교 EK43</span>
         {editing ? (
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
@@ -1644,18 +1644,18 @@ function PangyoMeshRow({
               onChange={(e) => setValue(e.target.value.replace(/[^\d.]/g, ''))}
               placeholder={recipe.pangyoMesh != null ? meshFmt(recipe.pangyoMesh) : '8.3'}
               className="ta-input tabular"
-              style={{ width: 64, height: 26, fontSize: 13 }}
+              style={{ width: 64, height: 26, fontSize: 12 }}
               autoFocus
             />
-            <button onClick={() => save(Number(value))} disabled={saving || value.trim() === ''} className="ta-btn-primary" style={{ height: 26, paddingLeft: 8, paddingRight: 8, fontSize: 11 }}>
+            <button onClick={() => save(Number(value))} disabled={saving || value.trim() === ''} className="ta-btn-primary" style={{ height: 26, paddingLeft: 8, paddingRight: 8, fontSize: 12 }}>
               저장
             </button>
             {manual && (
-              <button onClick={() => save(null)} disabled={saving} className="ta-btn" style={{ height: 26, paddingLeft: 8, paddingRight: 8, fontSize: 11 }} title="산식 자동값으로 복귀">
+              <button onClick={() => save(null)} disabled={saving} className="ta-btn" style={{ height: 26, paddingLeft: 8, paddingRight: 8, fontSize: 12 }} title="산식 자동값으로 복귀">
                 자동으로
               </button>
             )}
-            <button onClick={() => setEditing(false)} className="text-muted-foreground hover:text-foreground" style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 13 }}>
+            <button onClick={() => setEditing(false)} className="text-muted-foreground hover:text-foreground" style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12 }}>
               취소
             </button>
           </span>
@@ -1670,7 +1670,7 @@ function PangyoMeshRow({
                 setEditing(true);
               }}
               className="text-muted-foreground hover:text-foreground"
-              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 11, textDecoration: 'underline', padding: 0 }}
+              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, textDecoration: 'underline', padding: 0 }}
               title="판교 물 성질에 맞춰 분쇄도 보정"
             >
               수정
@@ -1679,7 +1679,7 @@ function PangyoMeshRow({
               <button
                 onClick={() => setHistoryOpen((o) => !o)}
                 className="text-muted-foreground hover:text-foreground"
-                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 11, padding: 0 }}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, padding: 0 }}
                 title="보정 이력"
               >
                 이력 {history.length}{historyOpen ? '▴' : '▾'}

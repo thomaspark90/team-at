@@ -20,11 +20,12 @@ const ago = (iso?: string) => {
   return `${Math.round(m / 60 / 24)}일 전`;
 };
 
+// 2026-12-12 디자인 시스템 v2(D5): 상태 점은 파스텔 톤
 const DOT: Record<Status, string> = {
-  ok: 'hsl(152 60% 42%)',
-  late: 'hsl(38 92% 50%)',
-  failed: 'hsl(0 72% 51%)',
-  none: 'hsl(var(--muted-foreground))',
+  ok: 'hsl(var(--tone-ok))',
+  late: 'hsl(var(--tone-warn))',
+  failed: 'hsl(var(--tone-bad))',
+  none: 'hsl(var(--muted-foreground) / 0.4)',
 };
 
 const LABEL: Record<Status, string> = { ok: '정상', late: '지연', failed: '실패', none: '기록 없음' };

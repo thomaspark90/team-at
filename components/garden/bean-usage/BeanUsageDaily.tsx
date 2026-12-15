@@ -26,7 +26,7 @@ const AXIS = 'var(--chart-axis-text)';
 const LINE = 'var(--chart-actual-line)';
 const CAT = ['var(--chart-cat-1)', 'var(--chart-cat-2)', 'var(--chart-cat-3)', 'var(--chart-cat-4)'];
 const HOLIDAY_FILL = 'var(--chart-grid-stroke)';
-const axisTick = { fontSize: 11, fill: AXIS };
+const axisTick = { fontSize: 12, fill: AXIS };
 const AXIS_W = 48;
 const MARGIN = { top: 16, right: 16, bottom: 4, left: 8 };
 
@@ -42,7 +42,7 @@ function ChartTooltip({ active, payload, label, fmt }: any) {
   if (!active || !payload?.length) return null;
   const row = payload[0]?.payload;
   return (
-    <div className="rounded-md border border-border bg-background px-2.5 py-1.5 text-caption shadow-none">
+    <div className="rounded-md bg-popover px-2.5 py-1.5 text-caption shadow-float">
       <div className="mb-1 text-muted-foreground">
         {label}
         {row?.holiday ? ' · 휴일' : ''}
@@ -52,7 +52,7 @@ function ChartTooltip({ active, payload, label, fmt }: any) {
       {payload.map((p: any) => (
         <div key={p.dataKey} className="flex items-center justify-between gap-3 tabular text-foreground">
           <span className="flex items-center gap-1.5 text-muted-foreground">
-            <span className="h-2 w-2 shrink-0 rounded-[2px]" style={{ background: p.color || p.fill }} aria-hidden />
+            <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: p.color || p.fill }} aria-hidden />
             {p.name}
           </span>
           <span>{p.value == null ? '—' : fmt(p.value, p.name)}</span>
@@ -64,8 +64,8 @@ function ChartTooltip({ active, payload, label, fmt }: any) {
 
 function Section({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   return (
-    <section className="pb-[54px] pt-[54px] first:pt-0 last:pb-0">
-      <div className="px-1.5 pb-3">
+    <section className="ta-panel">
+      <div className="pb-3">
         <h3 className="m-0 text-title text-foreground">{title}</h3>
         {subtitle && <p className="mt-0.5 text-caption text-muted-foreground">{subtitle}</p>}
       </div>
@@ -94,13 +94,13 @@ export default function BeanUsageDaily() {
   const stores = data[win];
 
   const toggle = (
-    <div className="inline-flex gap-1 ta-seg">
+    <div className="ta-seg">
       {BEAN_DAILY_WINDOWS.map((w) => (
         <button
           key={w}
           type="button"
           onClick={() => setWin(w)}
-          className={`ta-seg-item px-3 py-1 text-body transition-colors ${win === w ? 'ta-seg-on' : ''}`}
+          className={`ta-seg-item ${win === w ? 'ta-seg-on' : ''}`}
         >
           최근 {w}일
         </button>
@@ -114,7 +114,7 @@ export default function BeanUsageDaily() {
         {toggle}
         {stores?.[0] && <StaleNote to={stores[0].to} />}
       </div>
-      {err && <p className="m-0 text-body text-destructive">{err}</p>}
+      {err && <p className="m-0 text-body ta-tone-bad">{err}</p>}
       {!stores && !err && <p className="m-0 text-body text-muted-foreground">불러오는 중…</p>}
       {stores && stores.length === 0 && <p className="m-0 text-body text-muted-foreground">원두 판매 자료가 없습니다.</p>}
       {stores?.map((s) => <StoreBlock key={s.store} report={s} />)}
@@ -169,13 +169,13 @@ function StoreBlock({ report: s }: { report: BeanDailyReport }) {
           fillOpacity={d.open ? 0.6 : 0.25}
           stroke="none"
           ifOverflow="extendDomain"
-          label={withLabel && !d.open ? { value: '휴무', position: 'insideTop', fontSize: 11, fill: AXIS } : undefined}
+          label={withLabel && !d.open ? { value: '휴무', position: 'insideTop', fontSize: 12, fill: AXIS } : undefined}
         />
       );
     });
 
   return (
-    <div>
+    <div className="space-y-14">
       <Section
         title={`원두 사용량 · ${STORE_LABEL[s.store] ?? s.store}`}
         subtitle={`${md(s.from)}~${md(s.to)} · 영업일 ${open.length}일 하루 평균 ${kg(avg)} · 음영=휴일(토·일·공휴일) ${holidays}일${closed ? ` · 휴무 ${closed}일` : ''} · 막대=원두별 kg(1샷 ${s.doseG}g·로스 ${Math.round(s.lossRate * 100)}% 포함)`}
@@ -188,7 +188,7 @@ function StoreBlock({ report: s }: { report: BeanDailyReport }) {
             <YAxis yAxisId="left" tickFormatter={(v) => `${v}kg`} tick={axisTick} stroke={AXIS} width={AXIS_W} />
             <YAxis yAxisId="right" orientation="right" tick={false} stroke="transparent" width={AXIS_W} />
             <Tooltip content={<ChartTooltip fmt={(v: number) => kg(Number(v))} />} />
-            <Legend wrapperStyle={{ fontSize: 11, color: AXIS }} />
+            <Legend wrapperStyle={{ fontSize: 12, color: AXIS }} />
             {beanNames.map((n, i) => (
               <Bar key={n} yAxisId="left" dataKey={n} stackId="kg" fill={CAT[i % CAT.length]} maxBarSize={22} isAnimationActive={false} />
             ))}
@@ -205,7 +205,7 @@ function StoreBlock({ report: s }: { report: BeanDailyReport }) {
             <YAxis yAxisId="left" tickFormatter={(v) => `${v}°`} tick={axisTick} stroke={AXIS} width={AXIS_W} />
             <YAxis yAxisId="right" orientation="right" tickFormatter={(v) => `${v}mm`} tick={axisTick} stroke={AXIS} width={AXIS_W} />
             <Tooltip content={<ChartTooltip fmt={(v: number, name?: string) => (name === '강수량' ? `${v}mm` : `${Number(v).toFixed(1)}°`)} />} />
-            <Legend wrapperStyle={{ fontSize: 11, color: AXIS }} />
+            <Legend wrapperStyle={{ fontSize: 12, color: AXIS }} />
             <Bar yAxisId="right" dataKey="강수량" fill={CAT[0]} fillOpacity={0.45} maxBarSize={22} isAnimationActive={false} />
             <Line yAxisId="left" type="monotone" dataKey="최고기온" stroke={LINE} strokeWidth={1.5} dot={{ r: 2, fill: LINE }} isAnimationActive={false} connectNulls />
           </ComposedChart>
@@ -228,7 +228,7 @@ function BandTable({ report: s, beanNames }: { report: BeanDailyReport; beanName
     <div className="overflow-x-auto">
       <table className="w-full min-w-[560px] border-collapse text-body">
         <thead>
-          <tr className="text-caption text-muted-foreground">
+          <tr className="border-b border-foreground text-caption text-muted-foreground">
             <th className="py-2 text-left font-normal">조건</th>
             <th className="py-2 text-right font-normal">일수</th>
             {beanNames.map((n) => (

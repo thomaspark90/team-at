@@ -45,7 +45,7 @@ export default function ItemForm({
     <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true" aria-label={title}>
       <button type="button" aria-label="닫기" className="absolute inset-0 bg-black/30" onClick={onCancel} />
       <form
-        className="relative w-full max-w-[520px] rounded-t-[26px] bg-background px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-3 sm:mb-6 sm:rounded-[26px]"
+        className="relative w-full max-w-[520px] rounded-t-sheet bg-background shadow-float px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-3 sm:mb-6 sm:rounded-sheet"
         onSubmit={(e) => {
           e.preventDefault();
           save();
@@ -71,8 +71,8 @@ export default function ItemForm({
           <TimeSelect label="시간" value={dueTime} onChange={setDueTime} className={`${FIELD} text-body`} />
         </label>
         <label className="mt-3 block">
-          <span className="block text-caption text-muted-foreground">세부 설명 (선택)</span>
-          <input className={FIELD} value={detail} onChange={(e) => setDetail(e.target.value)} maxLength={200} />
+          <span className="block text-caption text-muted-foreground">하는 방법 (선택)</span>
+          <textarea className="min-h-24 w-full resize-y border-b border-border bg-transparent py-2 text-body outline-none focus:border-foreground" value={detail} onChange={(e) => setDetail(e.target.value)} maxLength={1000} />
         </label>
         {!item && (
           <button type="button" role="switch" aria-checked={photoRequired} onClick={() => setPhotoRequired((v) => !v)} className="mt-4 flex min-h-11 w-full items-center justify-between text-body">

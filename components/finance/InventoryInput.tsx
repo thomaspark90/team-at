@@ -57,7 +57,7 @@ export default function InventoryInput({ ym, brand, initial, prevMonth }: Props)
   }
 
   return (
-    <div className="rounded-md bg-muted/40 p-6">
+    <div className="ta-panel">
       <h2 className="text-title text-foreground">기말재고 입력 <span className="font-normal text-muted-foreground">(선택)</span></h2>
       <p className="mt-1 text-body leading-relaxed text-muted-foreground">
         <b className="text-foreground">매달 안 넣어도 돼요.</b> 비워두면 재료비가 <b>매입액 그대로</b> 잡혀요. 재고가 크게 바뀐 달(오픈·대량 선구매)이나 분기 1회만 어림값을 넣어도 충분해요.
@@ -70,7 +70,7 @@ export default function InventoryInput({ ym, brand, initial, prevMonth }: Props)
             <div key={kind}>
               <div className="mb-1.5 flex items-center gap-2 text-body text-foreground">
                 {kind}
-                {saved === kind && saving == null && <span className="text-caption text-positive">✓ 저장됨</span>}
+                {saved === kind && saving == null && <span className="text-caption ta-tone-ok">✓ 저장됨</span>}
               </div>
               <div className="flex items-center gap-2">
                 <div className="relative flex-1">
@@ -105,7 +105,7 @@ export default function InventoryInput({ ym, brand, initial, prevMonth }: Props)
           );
         })}
       </div>
-      {error && <div className="mt-3 text-body text-destructive">⚠️ {error}</div>}
+      {error && <div className="ta-error mt-3 text-body">⚠️ {error}</div>}
     </div>
   );
 }

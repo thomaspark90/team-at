@@ -25,7 +25,7 @@ export default function GroupTable({ report, q }: { report: PeriodReport; q: Sal
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] border-collapse text-body">
           <thead>
-            <tr className="text-caption text-muted-foreground">
+            <tr className="border-b border-foreground text-caption text-muted-foreground">
               <th className="py-2 text-left font-normal">{q.div ? '상품군' : '대분류'}</th>
               <th className="py-2 text-right font-normal">판매량(개)</th>
               <th className="py-2 text-right font-normal">판매량 비중</th>

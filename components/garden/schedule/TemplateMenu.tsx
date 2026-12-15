@@ -113,7 +113,7 @@ export default function TemplateMenu({
               />
               <button type="submit" className="ta-btn" disabled={busy || !hasPlan || !name.trim()}>저장</button>
             </form>
-            {error && <p className="m-0 mt-3 text-body text-destructive">{error}</p>}
+            {error && <p className="m-0 mt-3 text-body ta-tone-bad">{error}</p>}
             <div className="mt-5 flex justify-end">
               <button type="button" className="ta-btn" onClick={() => setOpen(false)}>닫기</button>
             </div>

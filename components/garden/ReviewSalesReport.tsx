@@ -13,8 +13,8 @@ export default function ReviewSalesReport({ data }: { data: StoreReviewSales[] }
   if (nonEmpty.length === 0) return null;
 
   return (
-    // 카드 해체(2026-08-08) — 페이지 최상위 섹션은 박스 없이 가로 구분선+py-[54px]로 구획(§6.1)
-    <section className="py-[54px]">
+    // 카드 해체(2026-08-08) → 2026-12-12 디자인 시스템 v2: 페이지 최상위 섹션은 위 괘선(ta-panel)으로 구획
+    <section className="ta-panel">
       <h2 className="m-0 text-title font-medium">리뷰 × 매출 — 주간 흐름</h2>
       <p className="mt-1 text-body text-muted-foreground">
         네이버 리뷰 유입(수집 시점 기준)과 주간 매출을 겹쳐 봅니다. 상관은 인과가 아니에요 —
@@ -25,7 +25,7 @@ export default function ReviewSalesReport({ data }: { data: StoreReviewSales[] }
           const recent = s.weeks.slice(-12);
           const max = Math.max(1, ...recent.map((w) => w.sales));
           return (
-            <div key={s.store} className="rounded-xl bg-muted/40 p-4">
+            <div key={s.store}>
               <div className="flex items-baseline justify-between gap-2">
                 <p className="m-0 text-body font-medium">{storeLabel(s.store)}</p>
                 <p className="m-0 text-caption text-muted-foreground">

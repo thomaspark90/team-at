@@ -63,16 +63,14 @@ function useTheme() {
 export function ThemeOptions() {
   const { theme, select } = useTheme();
   return (
-    <div role="radiogroup" aria-label="테마" className="flex shrink-0 items-center gap-0.5 rounded-md border border-border p-0.5">
+    <div role="radiogroup" aria-label="테마" className="ta-seg shrink-0">
       {OPTIONS.map((o) => (
         <button
           key={o.id}
           role="radio"
           aria-checked={theme === o.id}
           onClick={() => select(o.id)}
-          className={`rounded px-2 py-1 text-caption transition-colors ${
-            theme === o.id ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'
-          }`}
+          className={`ta-seg-item h-8 px-3 text-caption ${theme === o.id ? 'ta-seg-on' : ''}`}
         >
           {o.label}
         </button>
@@ -113,7 +111,7 @@ export default function ThemeToggle() {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`테마: ${current.label} (눌러서 변경)`}
-        className="flex h-7 items-center gap-1 rounded-md border border-border px-1.5 text-muted-foreground transition-colors hover:text-foreground"
+        className="flex h-7 items-center gap-1 rounded-full px-1.5 text-muted-foreground transition-colors hover:text-foreground"
       >
         {ICONS[theme ?? 'system']}
         <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -125,7 +123,7 @@ export default function ThemeToggle() {
         <div
           role="menu"
           aria-label="테마 선택"
-          className="absolute right-0 top-full z-50 mt-1 min-w-[112px] rounded-md border border-border bg-background py-1 shadow-md"
+          className="absolute right-0 top-full z-50 mt-1 min-w-[112px] rounded-md bg-popover p-1.5 shadow-float"
         >
           {OPTIONS.map((o) => (
             <button
@@ -136,7 +134,7 @@ export default function ThemeToggle() {
                 select(o.id);
                 setOpen(false);
               }}
-              className={`flex w-full items-center gap-2 px-3 py-1.5 text-caption transition-colors ${
+              className={`flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-caption transition-colors hover:bg-muted/40 ${
                 theme === o.id ? 'font-medium text-foreground' : 'text-muted-foreground hover:text-foreground'
               }`}
             >

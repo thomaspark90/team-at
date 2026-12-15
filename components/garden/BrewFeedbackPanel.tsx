@@ -198,10 +198,10 @@ export default function BrewFeedbackPanel({
             />
             <div
               className="bg-background"
-              style={{ position: 'absolute', top: 12, width: 16, height: 16, marginLeft: -8, borderRadius: 999, left: `${pct(baseMesh)}%`, boxShadow: 'inset 0 0 0 1.5px hsl(var(--muted-foreground))' }}
+              style={{ position: 'absolute', top: 12, width: 16, height: 16, marginLeft: -8, borderRadius: 999, left: `${pct(baseMesh)}%`, border: '1.5px solid hsl(var(--muted-foreground))' }}
             />
             <div
-              className="bg-foreground shadow-soft-sm"
+              className="bg-foreground"
               style={{ position: 'absolute', top: 8, width: 24, height: 24, marginLeft: -12, borderRadius: 999, left: `${pct(mesh)}%`, pointerEvents: 'none' }}
             />
             <input

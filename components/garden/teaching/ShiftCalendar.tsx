@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { STORES, type StoreId } from '@/lib/types';
 import { api, type TeachingMe } from './types';
+import Dock from '@/components/ui/Dock';
 import TeachingPushToggle from './TeachingPushToggle';
 import ShiftSchedule from './ShiftSchedule';
 
@@ -96,10 +97,18 @@ export default function ShiftCalendar({ me, onChange }: { me: TeachingMe; onChan
         <h1 className="text-display">교육</h1>
         <div className="flex items-center gap-2">
           <TeachingPushToggle compact />
-          {isAdmin && (
-            <button className={open ? 'ta-btn' : 'ta-btn-primary'} onClick={() => setOpen((v) => !v)}>
-              {open ? '닫기' : '+ 일정'}
+          {isAdmin && open && (
+            <button className="ta-btn" onClick={() => setOpen(false)}>
+              닫기
             </button>
+          )}
+          {/* 2026-12-12 디자인 시스템 v2(D7): 화면의 주 행동(일정 추가)은 하단 고정 알약 */}
+          {isAdmin && !open && (
+            <Dock>
+              <button className="ta-fab" onClick={() => setOpen(true)}>
+                + 일정
+              </button>
+            </Dock>
           )}
         </div>
       </div>
@@ -159,7 +168,7 @@ export default function ShiftCalendar({ me, onChange }: { me: TeachingMe; onChan
                     <button
                       key={p.userId}
                       type="button"
-                      className={`ta-btn h-8 ${on ? 'bg-primary text-primary-foreground hover:opacity-90' : ''}`}
+                      className={`ta-btn h-9 ${on ? 'ring-foreground' : 'text-muted-foreground'}`}
                       onClick={() => toggleTrainee(p.userId)}
                     >
                       {p.name}

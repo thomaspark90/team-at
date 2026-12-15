@@ -35,7 +35,7 @@ export default function ItemRow({
           <p className="text-body">
             {item.name}
             <span className="ml-2 text-caption text-muted-foreground">{formatSpec(item.spec)}</span>
-            {pending > 0 && <span className="ml-2 text-caption text-amber-600">판매처 확인 {pending}</span>}
+            {pending > 0 && <span className="ml-2 text-caption ta-tone-warn">판매처 확인 {pending}</span>}
           </p>
           <p className="text-caption text-muted-foreground">
             {item.stat
@@ -62,14 +62,14 @@ export default function ItemRow({
                     {s.shippingFee == null ? '배송비 미확인' : `배송비 ${won(s.shippingFee)}`}
                   </p>
                 </div>
-                <div className="flex gap-1" role="group" aria-label={`${s.name} 상태`}>
+                <div className="ta-seg" role="group" aria-label={`${s.name} 상태`}>
                   {STATUSES.map((st) => (
                     <button
                       key={st}
                       type="button"
                       title={SELLER_STATUS_LABEL[st]}
                       aria-pressed={s.status === st}
-                      className={`ta-btn ${s.status === st ? 'font-medium text-foreground' : 'text-muted-foreground'}`}
+                      className={`ta-seg-item ${s.status === st ? 'ta-seg-on' : ''}`}
                       onClick={() => s.status !== st && onSeller(s.name, { status: st })}
                     >
                       {STATUS_SHORT[st]}

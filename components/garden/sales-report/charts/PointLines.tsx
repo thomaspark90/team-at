@@ -30,7 +30,7 @@ const FMT: Record<ValueKind, (v: number) => string> = {
   pct: (v) => `${v.toFixed(1)}%`,
 };
 
-const FS = 11; // 점 라벨 글자 크기
+const FS = 12; // 점 라벨 글자 크기(2026-12-12 디자인 시스템 v2: 램프 최소 12)
 const FG = 'hsl(var(--foreground))';
 const MUTED = 'hsl(var(--muted-foreground))';
 const GUIDE = 'var(--chart-grid-stroke)';

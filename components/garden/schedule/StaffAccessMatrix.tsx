@@ -55,9 +55,9 @@ export default function StaffAccessMatrix({
   return (
     <div className="min-w-0">
       {ctl.issued && (
-        <div className="space-y-1 rounded-md bg-muted/40 px-4 py-3 text-body" style={{ marginBottom: 14 }}>
+        <div className="space-y-1 rounded-md bg-tone-warn/40 px-4 py-3 text-body" style={{ marginBottom: 14 }}>
           <p>
-            <b>{ctl.issued.name}</b>의 임시 비밀번호 <span className="tabular text-display">{ctl.issued.pin}</span>
+            <b className="font-medium">{ctl.issued.name}</b>의 임시 비밀번호 <span className="tabular text-display">{ctl.issued.pin}</span>
           </p>
           <p className="ta-prose text-muted-foreground">
             지금 본인에게 알려주세요. 이 화면을 떠나면 다시 볼 수 없고, 첫 로그인 때 본인이 새 비밀번호로 바꿉니다.{' '}

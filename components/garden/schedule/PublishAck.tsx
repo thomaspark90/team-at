@@ -45,12 +45,12 @@ export default function PublishAck({
           <button type="button" className="ta-btn-primary" disabled={busy || !staffId} onClick={submit}>확인했어요</button>
         </div>
       ) : (
-        <p className="m-0 mt-2 text-body text-emerald-600">모두 확인했습니다.</p>
+        <p className="m-0 mt-2 text-body ta-tone-ok">모두 확인했습니다.</p>
       )}
       {acked.length > 0 && (
         <p className="m-0 mt-3 text-caption text-muted-foreground">확인: {people.filter((p) => done.has(p.id)).map((p) => p.name).join(', ')}</p>
       )}
-      {error && <p className="m-0 mt-2 text-body text-destructive">{error}</p>}
+      {error && <p className="m-0 mt-2 text-body ta-tone-bad">{error}</p>}
     </div>
   );
 }

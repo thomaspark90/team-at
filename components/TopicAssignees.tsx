@@ -75,7 +75,7 @@ export default function TopicAssignees({
             </div>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
               {map[t.id].map((email) => (
-                <span key={email} className="rounded-full border border-border text-caption text-foreground" style={chip}>
+                <span key={email} className="rounded-full text-caption text-foreground ring-1 ring-inset ring-foreground/20" style={chip}>
                   {email.split('@')[0]}
                   <button
                     onClick={() => save(t.id, map[t.id].filter((e) => e !== email))}
@@ -100,7 +100,7 @@ export default function TopicAssignees({
           </div>
         ))}
       </div>
-      {error && <p className="text-body" style={{ margin: 0, color: 'hsl(0 72% 45%)' }}>{error}</p>}
+      {error && <p className="ta-error text-body" style={{ margin: 0 }}>{error}</p>}
     </div>
   );
 }

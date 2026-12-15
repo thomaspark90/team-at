@@ -48,7 +48,7 @@ export default function OrderOutlookCard() {
       <div className="mt-6 overflow-x-auto">
         <table className="w-full border-collapse text-body">
           <thead>
-            <tr className="text-caption uppercase tracking-[0.04em] text-muted-foreground">
+            <tr className="border-b border-foreground text-caption uppercase tracking-[0.04em] text-muted-foreground">
               <th className="px-2 py-1.5 text-left font-normal">원두</th>
               <th className="px-2 py-1.5 text-left font-normal">지점</th>
               <th className="px-2 py-1.5 text-right font-normal">재고</th>
@@ -64,11 +64,8 @@ export default function OrderOutlookCard() {
                   <td className="max-w-[260px] truncate px-2 py-1.5 text-foreground">{r.bean}</td>
                   <td className="px-2 py-1.5 text-muted-foreground">{STORE_LABEL[r.store] ?? r.store}</td>
                   <td className="tabular px-2 py-1.5 text-right text-muted-foreground">{r.stockPct}%</td>
-                  <td
-                    className={`tabular px-2 py-1.5 text-right ${urgent ? 'font-medium' : 'text-muted-foreground'}`}
-                    style={urgent ? { color: 'hsl(var(--destructive))' } : undefined}
-                  >
-                    {r.estDaysLeft != null ? `~${r.estDaysLeft}일` : '추정 불가'}
+                  <td className={`tabular px-2 py-1.5 text-right ${urgent ? '' : 'text-muted-foreground'}`}>
+                    {urgent ? <span className="ta-tone-bad">{`~${r.estDaysLeft}일`}</span> : r.estDaysLeft != null ? `~${r.estDaysLeft}일` : '추정 불가'}
                     {r.method && <span className="text-caption text-muted-foreground/60"> ({r.method})</span>}
                   </td>
                   <td className="tabular px-2 py-1.5 text-right text-muted-foreground/70">

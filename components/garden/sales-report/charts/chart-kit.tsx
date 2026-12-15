@@ -12,9 +12,9 @@ export const fmt = (m: Metric, v: number) => (m === 'qty' ? `${n0(v)}개` : `${n
 
 export function MetricToggle({ value, onChange }: { value: Metric; onChange: (m: Metric) => void }) {
   return (
-    <div className="flex items-center gap-4 text-body" role="radiogroup" aria-label="지표">
+    <div className="ta-seg" role="radiogroup" aria-label="지표">
       {(['qty', 'supply'] as Metric[]).map((m) => (
-        <button key={m} type="button" role="radio" aria-checked={value === m} onClick={() => onChange(m)} className={`fc-txt ${value === m ? 'on' : ''}`}>
+        <button key={m} type="button" role="radio" aria-checked={value === m} onClick={() => onChange(m)} className={`ta-seg-item ${value === m ? 'ta-seg-on' : ''}`}>
           {METRIC_LABEL[m]}
         </button>
       ))}
@@ -26,7 +26,7 @@ export function MetricToggle({ value, onChange }: { value: Metric; onChange: (m:
 export function LegendItem({ color, label }: { color: string; label: string }) {
   return (
     <span className="inline-flex items-center gap-1.5 text-caption text-muted-foreground">
-      <span aria-hidden style={{ width: 10, height: 10, borderRadius: 3, background: color, display: 'inline-block' }} />
+      <span aria-hidden style={{ width: 10, height: 10, borderRadius: 999, background: color, display: 'inline-block' }} />
       {label}
     </span>
   );
@@ -35,12 +35,12 @@ export function LegendItem({ color, label }: { color: string; label: string }) {
 /** 툴팁 상자 — 제목 + 줄(색 점 · 이름 · 값). */
 export function TipBox({ title, lines }: { title: string; lines: { color?: string; label: string; value: string }[] }) {
   return (
-    <div className="rounded-md border border-border bg-background px-3 py-2 text-body shadow-sm">
+    <div className="rounded-md bg-popover px-3 py-2 text-body shadow-float">
       <div className="mb-1 text-caption text-muted-foreground">{title}</div>
       {lines.map((l) => (
         <div key={l.label} className="flex items-center justify-between gap-4">
           <span className="inline-flex items-center gap-1.5">
-            {l.color && <span aria-hidden style={{ width: 8, height: 8, borderRadius: 2, background: l.color, display: 'inline-block' }} />}
+            {l.color && <span aria-hidden style={{ width: 8, height: 8, borderRadius: 999, background: l.color, display: 'inline-block' }} />}
             {l.label}
           </span>
           <span className="tabular">{l.value}</span>

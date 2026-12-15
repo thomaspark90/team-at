@@ -42,5 +42,5 @@ export const ACT = `text-body font-medium text-foreground ${UL} decoration-[1.5p
 export const ACT_SUB = `text-body text-muted-foreground ${UL} decoration-border hover:text-foreground disabled:opacity-40`;
 /** 입력칸 — 상자 없이 아랫줄만 */
 export const FIELD = 'border-b border-border bg-transparent pb-2 text-body text-foreground outline-none placeholder:text-muted-foreground focus:border-foreground';
-/** 고르는 선택지(둘 중 하나) — 고른 쪽만 굵게 + 밑줄 */
-export const choice = (on: boolean) => (on ? `text-body font-medium text-foreground ${UL} decoration-[1.5px]` : 'text-body text-muted-foreground');
+/** 고르는 선택지(둘 중 하나) — 2026-12-12 디자인 시스템 v2(D4): 값 하나 고르기는 알약(ta-seg) */
+export const choice = (on: boolean) => `ta-seg-item ${on ? 'ta-seg-on' : ''}`;

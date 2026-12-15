@@ -56,8 +56,8 @@ export default function DualBrewScreen({
           두 잔 함께 내리는 중
         </span>
         <span
-          className="bg-primary text-body font-medium text-primary-foreground"
-          style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', height: 36, padding: '0 16px', borderRadius: 999, whiteSpace: 'nowrap' }}
+          className="rounded-full bg-primary text-body font-medium text-primary-foreground"
+          style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', height: 36, padding: '0 16px', whiteSpace: 'nowrap' }}
           title="추출하는 사람"
         >
           {honorific(staff)}
@@ -117,8 +117,8 @@ export default function DualBrewScreen({
                   </div>
                 ) : (
                   <span
-                    className="text-caption font-medium"
-                    style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', height: 26, padding: '0 11px', borderRadius: 999, background: BREW_TINT[c.bt].bg, color: BREW_TINT[c.bt].fg }}
+                    className="rounded-full text-caption font-medium"
+                    style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', height: 26, padding: '0 11px', background: BREW_TINT[c.bt].bg, color: BREW_TINT[c.bt].fg }}
                   >
                     {c.bt.toUpperCase()}
                   </span>

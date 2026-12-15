@@ -26,7 +26,7 @@ export default function CategoryTabs({ tabs, value, onChange }: { tabs: Category
             className={`fc-index-tab -mb-px min-h-11 text-body ${on ? 'on text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
             onClick={() => onChange(t.id)}
           >
-            {t.name} <span className={`text-caption ${t.pct === 100 ? 'text-emerald-600' : 'text-muted-foreground'}`}>({t.pct}%)</span>
+            {t.name} <span className={`text-caption ${t.pct === 100 ? 'ta-tone-ok' : 'text-muted-foreground'}`}>({t.pct}%)</span>
           </button>
         );
       })}

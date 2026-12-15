@@ -27,7 +27,7 @@ const COMPOUND_COLOR: Record<CompoundKey, string> = {
 function ValueTip({ active, payload, label, heading, unit }: any) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-md border border-border bg-background px-2.5 py-1.5 text-caption">
+    <div className="rounded-md bg-popover px-2.5 py-1.5 text-caption shadow-float">
       <div className="text-muted-foreground">{heading(label)}</div>
       {payload.map((r: any) => (
         <div key={r.dataKey} className="mt-0.5 flex items-center gap-1.5">

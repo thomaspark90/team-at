@@ -21,7 +21,7 @@ function FlavorTip({ active, payload, label }: any) {
   if (!active || !payload?.length) return null;
   const rows = [...payload].sort((a: any, b: any) => b.value - a.value);
   return (
-    <div className="rounded-md border border-border bg-background px-2.5 py-1.5 text-caption">
+    <div className="rounded-md bg-popover px-2.5 py-1.5 text-caption shadow-float">
       <div className="text-muted-foreground">
         {formatRatio(label)}
       </div>

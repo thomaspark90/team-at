@@ -27,7 +27,7 @@ export default function GrinderUpkeep({ rows }: { rows: GrinderUpkeepRow[] }) {
       </p>
       <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
-          <tr>
+          <tr className="border-b border-foreground">
             <th />
             {rows.map((r) => (
               <th

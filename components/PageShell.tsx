@@ -7,8 +7,10 @@ import CloseLink from '@/components/nav/CloseLink';
 //   default 1400px — 모든 화면(2026-09-09 대표 지시: 980 은 화면의 60%만 써 좁다 → 회계·리포트와 같은 폭으로 통일). wide 는 같은 값의 별칭.
 //   narrow   640px — 단일 폼·안내 (비밀번호 변경·스탭밀 식사)
 // 상단 바(TabNav)·로컬 내비(LocalNav)도 같은 1400 을 쓴다 — 세 줄의 좌우 끝이 맞아야 판이 하나로 읽힌다.
-// 제목 줄: 왼쪽 display 제목 + 회색 한 줄 부제(72ch, subtitleWide 면 해제), 오른쪽 행동(actions — 검은 버튼은 화면당 하나).
-// divide: 섹션 사이 헤어라인(divide-y) + py-[54px] 리듬을 쓰는 페이지용(DESIGN_SYSTEM §6). 새 화면은 .ta-panel 로 면을 나누고 divide 는 안 쓴다.
+// 제목 줄: 왼쪽 display 제목 + 회색 한 줄 부제(72ch, subtitleWide 면 해제), 오른쪽 actions.
+// 2026-12-12 디자인 시스템 v2(§5): actions 엔 드롭다운 · 아이콘 · 글자 링크만 넣는다. 검은 버튼(화면의 주 행동)은 <Dock>(components/ui/Dock) 으로.
+// 본문: 맨 위 요약 하나만 .ta-surface, 그 아래 묶음은 .ta-panel(위 진한 괘선), 묶음 사이 space-y-12~14.
+// divide: 섹션 사이 옅은 헤어라인(divide-y)을 쓰는 기존 페이지용 — 유지. 새 화면은 .ta-panel 로 나누고 divide 는 안 쓴다.
 // 서버·클라이언트 컴포넌트 어디서든 쓸 수 있게 훅 없음(TabNav 는 자체 'use client').
 
 //   full — 화면 폭 전체(좌우 여백만). 열이 많은 표 화면용 — 필터커피(2026-11-19 대표 지시). 상단 바·로컬 내비는 1400 그대로다.

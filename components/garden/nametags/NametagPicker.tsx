@@ -161,8 +161,8 @@ export default function NametagPicker() {
                   type="button"
                   role="tab"
                   aria-selected={on}
-                  className={`-mb-px shrink-0 whitespace-nowrap border-b-[2.5px] pb-2 pt-3 text-body ${
-                    on ? 'border-foreground font-medium text-foreground' : 'border-transparent text-muted-foreground'
+                  className={`-mb-px shrink-0 whitespace-nowrap border-b pb-2 pt-3 text-body ${
+                    on ? 'border-foreground text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'
                   }`}
                   onClick={() => go(c.id)}
                 >
@@ -211,7 +211,7 @@ export default function NametagPicker() {
                   <span>
                     {fmtWhen(r.createdAt)} · {nameOf(r.by)} · {summaryOf(r.lines)}
                   </span>
-                  <span className={`shrink-0 text-caption ${r.status === 'done' ? 'text-emerald-600' : 'text-amber-600'}`}>
+                  <span className={`shrink-0 text-caption ${r.status === 'done' ? 'ta-tone-ok' : 'ta-tone-warn'}`}>
                     {r.status === 'done' ? '인쇄 완료' : '인쇄 대기'}
                   </span>
                 </div>
@@ -236,8 +236,9 @@ export default function NametagPicker() {
       )}
 
       {lines.length > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-20 bg-background">
-          <div className="mx-auto max-w-[720px] border-t-[2.5px] border-foreground px-6 pb-6 pt-4">
+        // 2026-12-12 디자인 시스템 v2: 아래 트레이는 떠 있는 시트(rounded-t-sheet + shadow-float, 괘선 없음)
+        <div className="fixed inset-x-0 bottom-0 z-20">
+          <div className="mx-auto max-w-[720px] rounded-t-sheet bg-background px-6 pb-6 pt-4 shadow-float">
             {reviewing && (
               <div className="mb-4 max-h-[62vh] space-y-3 overflow-y-auto">
                 {/* 오른쪽 위 ✕ — 고른 메뉴는 그대로 두고 고르는 화면으로 돌아간다 */}
@@ -265,7 +266,7 @@ export default function NametagPicker() {
                   {data.recipients.length > 0 ? (
                     <ContactList label="받는 사람" contacts={data.recipients} />
                   ) : (
-                    <p className="m-0 text-caption text-amber-600">받는 사람이 없어요. 오른쪽 ···를 눌러 등록해 주세요.</p>
+                    <p className="m-0 text-caption ta-tone-warn">받는 사람이 없어요. 오른쪽 ···를 눌러 등록해 주세요.</p>
                   )}
                   <button
                     type="button"
@@ -287,16 +288,16 @@ export default function NametagPicker() {
                 />
               </div>
             )}
-            <div className="flex items-baseline justify-between gap-3">
+            <div className="flex items-center justify-between gap-3">
               <button type="button" className="min-w-0 text-left text-body" onClick={() => (reviewing ? closeReview() : setReviewing(true))}>
                 {summaryOf(lines)} <span className="text-muted-foreground">{reviewing ? '접기' : '보기'}</span>
               </button>
               {reviewing ? (
-                <button type="button" className="shrink-0 text-body font-medium disabled:opacity-50" disabled={sending} onClick={send}>
+                <button type="button" className="ta-btn-primary shrink-0" disabled={sending} onClick={send}>
                   {sending ? '보내는 중' : '요청 보내기 →'}
                 </button>
               ) : (
-                <button type="button" className="shrink-0 text-body font-medium" onClick={() => setReviewing(true)}>
+                <button type="button" className="ta-btn-primary shrink-0" onClick={() => setReviewing(true)}>
                   메뉴 프린트 요청하기 →
                 </button>
               )}

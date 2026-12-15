@@ -19,15 +19,13 @@ export default function BrandSegments({
 }) {
   const items: { id: BrandSeg; label: string }[] = [{ id: 'all', label: '전체' }, ...BRANDS];
   return (
-    <div className="flex overflow-hidden rounded-md border border-border">
+    <div className="ta-seg">
       {items.map((s) => (
         <Link
           key={s.id}
           href={`${basePath}?brand=${s.id}${extraParams}`}
           aria-current={s.id === seg ? 'page' : undefined}
-          className={`px-3 py-1.5 text-body transition-colors ${
-            s.id === seg ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'
-          }`}
+          className={`ta-seg-item ${s.id === seg ? 'ta-seg-on' : ''}`}
         >
           {s.label}
         </Link>

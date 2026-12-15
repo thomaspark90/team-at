@@ -32,6 +32,7 @@ type Show = 'all' | StoreId;
 const FIRST_W = 168;
 const COL_W = 84;
 const LINE = '1px solid hsl(var(--border))';
+const HEAD_LINE = '1px solid hsl(var(--foreground))'; // 2026-12-12 v2 표 머리 아래 진한 괘선
 const shortOf = (id: StoreId) => STORES.find((x) => x.id === id)?.short ?? id;
 
 export default function BrewerSettings({ standalone = false }: { standalone?: boolean }) {
@@ -168,14 +169,14 @@ export default function BrewerSettings({ standalone = false }: { standalone?: bo
                 이 지점에서 근무하는 재직자가 없습니다. 스케줄 › 직원 명부에서 근무 지점을 지정해 주세요.
               </p>
             ) : (
-              <div className="rounded-lg shadow-soft-sm" style={{ display: 'inline-block', maxWidth: '100%', overflowX: 'auto', verticalAlign: 'top' }}>
+              <div style={{ display: 'inline-block', maxWidth: '100%', overflowX: 'auto', verticalAlign: 'top' }}>
                 <table className="text-caption" style={{ borderCollapse: 'separate', borderSpacing: 0 }}>
                   <thead>
                     <tr>
                       <th
                         rowSpan={storeCols.length ? 2 : 1}
                         className="text-left font-normal text-muted-foreground"
-                        style={{ position: 'sticky', left: 0, zIndex: 1, background: 'hsl(var(--background))', minWidth: FIRST_W, padding: '0 14px 10px', verticalAlign: 'bottom', borderBottom: LINE, borderRight: LINE }}
+                        style={{ position: 'sticky', left: 0, zIndex: 1, background: 'hsl(var(--background))', minWidth: FIRST_W, padding: '0 14px 10px', verticalAlign: 'bottom', borderBottom: HEAD_LINE, borderRight: LINE }}
                       >
                         인원 <span className="tabular">· {rows.length}</span>
                       </th>
@@ -191,7 +192,7 @@ export default function BrewerSettings({ standalone = false }: { standalone?: bo
                       )}
                       {storeCols.length === 0 &&
                         cols.map((s) => (
-                          <th key={s.id} className="font-normal text-foreground" style={{ width: COL_W, minWidth: COL_W, height: 56, padding: '0 0 10px', verticalAlign: 'bottom', borderBottom: LINE }}>
+                          <th key={s.id} className="font-normal text-foreground" style={{ width: COL_W, minWidth: COL_W, height: 56, padding: '0 0 10px', verticalAlign: 'bottom', borderBottom: HEAD_LINE }}>
                             {s.label}
                             <span className="tabular block text-muted-foreground" style={{ marginTop: 2 }}>{s.staff.filter((x) => x.on).length}명</span>
                           </th>
@@ -200,13 +201,13 @@ export default function BrewerSettings({ standalone = false }: { standalone?: bo
                     {storeCols.length > 0 && (
                       <tr>
                         {storeCols.map((s) => (
-                          <th key={`w-${s.id}`} className="font-normal text-foreground" style={{ width: COL_W, minWidth: COL_W, height: 48, padding: '0 0 10px', verticalAlign: 'bottom', borderBottom: LINE }}>
+                          <th key={`w-${s.id}`} className="font-normal text-foreground" style={{ width: COL_W, minWidth: COL_W, height: 48, padding: '0 0 10px', verticalAlign: 'bottom', borderBottom: HEAD_LINE }}>
                             {s.label}
                             <span className="tabular block text-muted-foreground" style={{ marginTop: 2 }}>{s.staff.length}명</span>
                           </th>
                         ))}
                         {cols.map((s, i) => (
-                          <th key={s.id} className="font-normal text-foreground" style={{ width: COL_W, minWidth: COL_W, height: 48, padding: '0 0 10px', verticalAlign: 'bottom', borderBottom: LINE, borderLeft: groupLine(i) }}>
+                          <th key={s.id} className="font-normal text-foreground" style={{ width: COL_W, minWidth: COL_W, height: 48, padding: '0 0 10px', verticalAlign: 'bottom', borderBottom: HEAD_LINE, borderLeft: groupLine(i) }}>
                             {s.label}
                             <span className="tabular block text-muted-foreground" style={{ marginTop: 2 }}>{s.staff.filter((x) => x.on).length}명</span>
                           </th>

@@ -112,7 +112,7 @@ export default function SplitModal({
       onClick={onClose}
     >
       <div
-        className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl border border-border bg-card p-5 shadow-xl sm:max-w-[480px] sm:rounded-2xl"
+        className="max-h-[92vh] w-full overflow-y-auto rounded-t-sheet bg-background p-5 shadow-float sm:max-w-[480px] sm:rounded-sheet"
         onClick={(e) => e.stopPropagation()}
       >
         <h3 className="m-0 text-title font-medium">건별 분할</h3>
@@ -155,7 +155,7 @@ export default function SplitModal({
               {lines.length > 2 && (
                 <button
                   onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))}
-                  className="text-title text-muted-foreground hover:text-destructive"
+                  className="text-title text-muted-foreground hover:bg-tone-bad/70 hover:text-foreground"
                   title="줄 삭제"
                 >
                   ×
@@ -173,15 +173,15 @@ export default function SplitModal({
                 const next = UNITS.find((u) => !used.has(unitKey(u.brand, u.store))) ?? UNITS[0];
                 setLines((ls) => [...ls, { brand: next.brand, store: next.store, amount: 0 }]);
               }}
-              className="ta-btn h-7 px-2.5 text-body"
+              className="ta-btn h-8 px-3 text-body"
             >
               + 줄 추가
             </button>
           )}
-          <button onClick={evenSplit} className="ta-btn h-7 px-2.5 text-body">
+          <button onClick={evenSplit} className="ta-btn h-8 px-3 text-body">
             균등 분할
           </button>
-          <span className={`ml-auto tabular ${remain === 0 ? 'text-positive' : 'text-destructive'}`}>
+          <span className={`ml-auto tabular ${remain === 0 ? 'ta-tone-ok' : 'ta-tone-bad'}`}>
             {remain === 0 ? '✓ 합계 일치' : remain > 0 ? `남음 ${won(remain)}` : `초과 ${won(-remain)}`}
           </span>
         </div>
@@ -191,16 +191,16 @@ export default function SplitModal({
           이 가맹점({target.memo.slice(0, 20)})의 분할 비율을 학습해 다음부터 자동 제안
         </label>
 
-        {error && <p className="mt-2 text-body text-destructive">⚠️ {error}</p>}
+        {error && <p className="ta-error mt-2 text-body">⚠️ {error}</p>}
 
         <div className="mt-4 flex gap-2">
-          <button onClick={onClose} disabled={saving} className="flex-1 rounded-xl border border-border py-2 text-body text-muted-foreground hover:text-foreground">
+          <button onClick={onClose} disabled={saving} className="ta-btn flex-1">
             취소
           </button>
           <button
             onClick={save}
             disabled={!valid || saving}
-            className="flex-[2] rounded-xl bg-foreground py-2 text-body font-medium text-background disabled:opacity-50"
+            className="ta-btn-primary flex-[2]"
           >
             {saving
               ? '분할 중…'

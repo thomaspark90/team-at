@@ -17,7 +17,7 @@ export default function LeaveExpiryNotice({ staff, today }: { staff: Staff[]; to
   const nameOf = new Map(staff.map((s) => [s.id, s.name]));
   const fmt = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
   return (
-    <p className="m-0 text-caption text-amber-600" title="잔여 연차가 소멸일 30일 안에 있는 사람. 미사용분은 수당 정산 대상이 될 수 있습니다.">
+    <p className="m-0 text-caption ta-tone-warn" title="잔여 연차가 소멸일 30일 안에 있는 사람. 미사용분은 수당 정산 대상이 될 수 있습니다.">
       연차 소멸 임박:{' '}
       {items.map((x, i) => (
         <span key={x.staffId}>

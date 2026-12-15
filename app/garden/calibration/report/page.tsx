@@ -27,7 +27,7 @@ export default function GrindCalibrationReportPage() {
     >
       <GrindCalibrationReportLive />
 
-      <h2 className="text-title font-medium" style={{ marginTop: 40, marginBottom: 4 }}>
+      <h2 className="ta-panel text-title font-medium" style={{ marginTop: 56, marginBottom: 4 }}>
         아카이브 — 2026-07-16 기준선 리포트
       </h2>
       <p className="text-body text-muted-foreground" style={{ marginTop: 0, marginBottom: 20 }}>

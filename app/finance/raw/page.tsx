@@ -104,17 +104,13 @@ export default async function RawPage({ searchParams }: { searchParams: Record<s
     >
       {/* 출처 탭 + 월 단축 */}
       <div className="mb-3 flex flex-wrap items-center gap-3">
-        <div className="flex overflow-hidden rounded-md border border-border">
+        <div className="ta-utabs">
           {RAW_SOURCES.map((s) => (
             <Link
               key={s.key}
               href={href({ source: s.key })}
               aria-current={s.key === query.source ? 'page' : undefined}
-              className={`px-3 py-1.5 text-body transition-colors ${
-                s.key === query.source
-                  ? 'bg-foreground text-background'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
+              className={`ta-utab ${s.key === query.source ? 'ta-utab-on' : ''}`}
             >
               {s.label}
             </Link>
@@ -122,13 +118,11 @@ export default async function RawPage({ searchParams }: { searchParams: Record<s
         </div>
         {/* 계좌 칩 — 계좌가 2개 이상인 단위(가든 양재: 신한+우리)에서만. 표·소계·CSV 전부 이 필터를 따른다(2026-08-23) */}
         {issuers.length >= 2 && (
-          <div className="flex overflow-hidden rounded-md border border-border">
+          <div className="ta-seg">
             <Link
               href={href({ issuer: null })}
               aria-current={!query.issuer ? 'page' : undefined}
-              className={`px-3 py-1.5 text-body transition-colors ${
-                !query.issuer ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'
-              }`}
+              className={`ta-seg-item ${!query.issuer ? 'ta-seg-on' : ''}`}
             >
               전체 계좌
             </Link>
@@ -137,9 +131,7 @@ export default async function RawPage({ searchParams }: { searchParams: Record<s
                 key={iss}
                 href={href({ issuer: iss })}
                 aria-current={query.issuer === iss ? 'page' : undefined}
-                className={`px-3 py-1.5 text-body transition-colors ${
-                  query.issuer === iss ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'
-                }`}
+                className={`ta-seg-item ${query.issuer === iss ? 'ta-seg-on' : ''}`}
               >
                 {bankShort(iss)}
               </Link>
@@ -147,15 +139,11 @@ export default async function RawPage({ searchParams }: { searchParams: Record<s
           </div>
         )}
         {halves.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="ta-seg">
             <Link
               href={href({})}
               aria-current={!activeHalf && !query.from ? 'page' : undefined}
-              className={`rounded-md border px-2.5 py-1 text-caption transition-colors ${
-                !activeHalf && !query.from
-                  ? 'border-foreground bg-foreground text-background'
-                  : 'border-border text-muted-foreground hover:text-foreground'
-              }`}
+              className={`ta-seg-item ${!activeHalf && !query.from ? 'ta-seg-on' : ''}`}
             >
               전체
             </Link>
@@ -164,11 +152,7 @@ export default async function RawPage({ searchParams }: { searchParams: Record<s
                 key={h.label}
                 href={href({ from: h.from, to: h.to })}
                 aria-current={h.label === activeHalf ? 'page' : undefined}
-                className={`rounded-md border px-2.5 py-1 text-caption tabular-nums transition-colors ${
-                  h.label === activeHalf
-                    ? 'border-foreground bg-foreground text-background'
-                    : 'border-border text-muted-foreground hover:text-foreground'
-                }`}
+                className={`ta-seg-item tabular-nums ${h.label === activeHalf ? 'ta-seg-on' : ''}`}
               >
                 {h.label}
               </Link>
@@ -179,9 +163,9 @@ export default async function RawPage({ searchParams }: { searchParams: Record<s
 
       {/* 배치 목록 — 같은 파일을 두 번 올렸는지가 여기서 드러난다 */}
       {batches.length > 0 && (
-        <div className="mb-4 flex flex-wrap gap-2 text-caption text-muted-foreground">
+        <div className="mb-4 flex flex-wrap gap-x-4 gap-y-1 text-caption text-muted-foreground">
           {batches.map((b) => (
-            <span key={b.id} className="rounded-md border border-border px-2 py-1">
+            <span key={b.id}>
               {b.filename ?? `${b.issuer ?? b.source} 수집`}
               <span className="ml-1.5 tabular-nums opacity-60">
                 {b.row_count.toLocaleString()}행 · {b.ingested_at.slice(0, 10)}

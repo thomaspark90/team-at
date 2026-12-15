@@ -59,12 +59,13 @@ export default function SalesSummary({ rows, brand }: { rows: SalesRow[]; brand?
   ];
 
   return (
-    // 카드 해체(2026-08-08) — 주요 섹션 경계는 가로 구분선으로만, 합계 셀은 bg-muted/40 면으로
-    <div className="divide-y divide-border">
+    // 카드 해체(2026-08-08) — 주요 섹션 경계는 가로 구분선으로만.
+    // 2026-12-12 디자인 시스템 v2(D1·D3): 맨 위 합계 3칸은 요약 면 하나(ta-surface), 아래 묶음은 위 진한 괘선(ta-panel)
+    <div className="space-y-14">
       {/* 합계 카드 */}
-      <div className="grid gap-x-3 gap-y-6 pb-[54px] sm:grid-cols-3">
+      <div className="ta-surface grid gap-x-3 gap-y-6 sm:grid-cols-3">
         {summary.map((s) => (
-          <section key={s.label} className="rounded-2xl bg-muted/40 p-5">
+          <section key={s.label}>
             <p className="m-0 text-body text-muted-foreground">{s.label} <span className="text-caption">({s.sub})</span></p>
             <p className="m-0 mt-1 text-display text-foreground">
               {won(s.value)}
@@ -74,7 +75,7 @@ export default function SalesSummary({ rows, brand }: { rows: SalesRow[]; brand?
       </div>
 
       {/* 최근 30일 일별 매출 막대 */}
-      <section className="py-[54px]">
+      <section className="ta-panel">
         <h2 className="m-0 text-title font-medium">일별 매출 — 최근 30일</h2>
         <p className="mt-1 text-body text-muted-foreground">
           데이터가 있는 마지막 날({lastDataDay.slice(5).replace('-', '.')}) 기준. 공급가액(VAT 제외).
@@ -87,7 +88,7 @@ export default function SalesSummary({ rows, brand }: { rows: SalesRow[]; brand?
               className="min-w-0 flex-1"
               style={{
                 height: `${Math.max(d.supply > 0 ? 6 : 2, (d.supply / chartMax) * 100)}%`,
-                background: d.supply > 0 ? 'hsl(var(--number-colored) / 0.75)' : 'hsl(var(--border))',
+                background: d.supply > 0 ? 'hsl(var(--foreground) / 0.75)' : 'hsl(var(--border))',
                 // 전역 --radius(10px)는 이 얇은 막대엔 너무 커서 알약처럼 보인다 — 2px 고정
                 borderRadius: '2px 2px 0 0',
               }}
@@ -101,7 +102,7 @@ export default function SalesSummary({ rows, brand }: { rows: SalesRow[]; brand?
       </section>
 
       {/* 카테고리 요약 */}
-      <section className="pt-[54px]">
+      <section className="ta-panel">
         <h2 className="m-0 text-title font-medium">카테고리별 — {monthLabel(latestYm)}</h2>
         {cats.length === 0 ? (
           <p className="mt-4 text-body text-muted-foreground">이 달에 집계된 매출이 없어요.</p>
@@ -110,8 +111,8 @@ export default function SalesSummary({ rows, brand }: { rows: SalesRow[]; brand?
             {cats.map(([cat, v]) => (
               <div key={cat} className="flex items-center gap-3">
                 <span className="w-24 flex-shrink-0 truncate text-body" title={catLabel(cat)}>{catLabel(cat)}</span>
-                <div className="h-2 min-w-0 flex-1 overflow-hidden rounded bg-muted/40">
-                  <div className="h-full rounded" style={{ width: `${(v / (cats[0][1] || 1)) * 100}%`, background: 'hsl(var(--number-colored) / 0.6)' }} />
+                <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-muted/60">
+                  <div className="h-full rounded-full" style={{ width: `${(v / (cats[0][1] || 1)) * 100}%`, background: 'hsl(var(--foreground) / 0.6)' }} />
                 </div>
                 <span className="tabular w-28 flex-shrink-0 text-right text-body">{won(v)}</span>
                 <span className="tabular w-12 flex-shrink-0 text-right text-caption text-muted-foreground">

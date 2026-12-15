@@ -25,7 +25,7 @@ const cnt = (n: number) => Math.round(n).toLocaleString('ko-KR');
 function TrendTip({ active, payload, label }: any) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-md border border-border bg-background px-2.5 py-1.5 text-body">
+    <div className="rounded-md bg-popover px-2.5 py-1.5 text-body shadow-float">
       <div className="mb-1 text-muted-foreground">{label}</div>
       {payload
         .filter((p: any) => p.value > 0)
@@ -61,7 +61,7 @@ export default function MenuTrendChart({ menus }: { menus: MenuPeriod }) {
           <XAxis dataKey="label" tick={axisTick} stroke={AXIS} interval="preserveStartEnd" />
           <YAxis tick={axisTick} stroke={AXIS} allowDecimals={false} />
           <Tooltip content={<TrendTip />} />
-          <Legend wrapperStyle={{ fontSize: 13 }} iconType="circle" />
+          <Legend wrapperStyle={{ fontSize: 12 }} iconType="circle" />
           {series.map((s, i) => (
             <Line
               key={s.label}

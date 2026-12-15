@@ -93,7 +93,10 @@ export interface ChecklistCard {
   shiftName: string; // 조 이름(지운 조면 지울 때의 이름)
   members: CrewMember[];
   leadId: number | null;
-  onCrew: boolean; // 내가 이 조인가
+  onCrew: boolean; // 내가 이 조인가 — 이 조만 체크·제출한다. 공용 기기는 고른 사람(members)으로 화면이 판정한다
+  crewDecided: boolean; // 근무표나 조 수정으로 조가 정해졌는가
+  canClaim: boolean; // 조가 정해지지 않은 오늘 — 내가(공용 기기는 고른 사람이) 직접 맡을 수 있다
+  canSeePhotos: boolean; // 사진은 운영진과 그 조만 본다
   isLead: boolean; // 내가 책임자인가
   missed: boolean; // 지난날인데 제출되지 않았다
   closed: boolean; // 오늘의 체크 마감 시각이 지났다 — 누구도 체크·제출할 수 없다
@@ -115,13 +118,12 @@ export interface ChecklistDay {
   deviceStores: StoreId[]; // 이 계정이 공용 기기인 지점 — 체크 전에 근무자 이름을 고른다
   categories: ChecklistCategory[]; // 전 지점 — 카드가 자기 지점 것만 골라 탭을 그린다
   workers: Partial<Record<StoreId, Worker[]>>; // 공용 기기의 이름 고르기 목록(오늘 근무자 먼저)
-  assignment: boolean; // 담당 지정 사용 여부(CREW_ASSIGNMENT) — 꺼져 있으면 조·책임자 없이 지점 직원 누구나
+  assignment: boolean; // 담당 지정 사용 여부(CREW_ASSIGNMENT) — 꺼져 있으면 지점 직원 누구나
   canAct: boolean; // 오늘 자리에서 체크할 수 있는 날인가
   linked: boolean; // 내 계정이 근무자 명부에 연결돼 있는가
   closedStores: StoreId[]; // 정기 휴무
   unpublishedStores: StoreId[]; // 그날의 주간 스케줄이 배포되지 않아 자동 제안을 못 한 지점
   unlinked: string[]; // 운영진 전용 — 조에 있지만 로그인할 수 있는 계정이 연결되지 않은 근무자
-  takeoverOptions: { store: StoreId; shiftType: ShiftType; shiftName: string }[]; // 내가 대신 맡을 수 있는 오늘 체크리스트
   cards: ChecklistCard[];
 }
 

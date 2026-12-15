@@ -19,7 +19,8 @@ const Step = ({ n, children }: { n: number; children: React.ReactNode }) => (
 );
 
 const Card = ({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) => (
-  <div className="ta-card bg-background" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+  // 2026-12-12 디자인 시스템 v2: 떠 있는 카드 여러 장 → 묶음 위 진한 괘선(.ta-panel)
+  <div className="ta-panel" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
     <div>
       <h2 className="text-title font-medium text-foreground" style={{ margin: 0 }}>
         {title}
@@ -39,7 +40,7 @@ const Card = ({ title, sub, children }: { title: string; sub?: string; children:
 export default function InstallPage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <div className="mx-auto max-w-[560px] px-6 py-10" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div className="mx-auto max-w-[560px] px-6 py-10" style={{ display: 'flex', flexDirection: 'column', gap: 40 }}>
         <div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo-team-at.png" alt="TEAM at" className="mb-6 h-6 w-auto dark:invert" />

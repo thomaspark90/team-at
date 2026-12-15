@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { weekStartOf } from '@/lib/schedule/time';
+import { effectiveActual, weekStartOf } from '@/lib/schedule/time';
 import type { DutyTag, Shift } from '@/lib/schedule/types';
 import type { StoreId } from '@/lib/types';
 import { NO_OVERRIDE, resolveCrew, type CrewOverride, type CrewPerson } from './assignment';
@@ -16,6 +16,7 @@ export interface Crew {
   leadId: number | null;
   override: CrewOverride;
   takeovers: { staffId: number; name: string; at: string }[];
+  offAt: number | null; // 그 조 근무자 중 가장 늦은 퇴근(분) — 여는 조의 체크 기한(logic.shiftDeadline). 근무표에 없으면 null
 }
 
 export interface DayCrews {
@@ -91,7 +92,11 @@ export async function loadCrews(svc: SupabaseClient, date: string): Promise<DayC
     const took = (takeovers.data ?? [])
       .filter((t: any) => t.store === store && t.shift_type === shiftType)
       .map((t: any) => ({ staffId: Number(t.staff_id), name: t.staff_name as string, at: t.taken_at as string }));
-    return { autoIds, ...resolveCrew(autoIds, override, took.map((t) => t.staffId), people, tagOrder), override, takeovers: took };
+    const resolved = resolveCrew(autoIds, override, took.map((t) => t.staffId), people, tagOrder);
+    const ends = effectiveActual(allShifts.filter((s) => s.store === store && s.date === date), (s) => published.has(s.store))
+      .filter((s) => !s.isOff && s.end != null && resolved.memberIds.includes(s.staffId))
+      .map((s) => s.end!);
+    return { autoIds, ...resolved, override, takeovers: took, offAt: ends.length ? Math.max(...ends) : null };
   };
   return { published, people, shifts: shiftDefs, of };
 }

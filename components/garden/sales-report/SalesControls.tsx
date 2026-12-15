@@ -32,9 +32,9 @@ export default function SalesControls({
             </Link>
           ))}
         </div>
-        <div className="flex items-center gap-4" style={{ height: 46 }}>
+        <div className="ta-utabs items-center" style={{ height: 46 }} aria-label="지점">
           {STORE_TABS.map((s) => (
-            <Link key={s.key} href={salesHref(q, { store: s.key })} className={`fc-txt ${q.store === s.key ? 'on' : ''}`}>
+            <Link key={s.key} href={salesHref(q, { store: s.key })} className={`ta-utab ${q.store === s.key ? 'ta-utab-on' : ''}`}>
               {s.label}
             </Link>
           ))}
@@ -42,11 +42,11 @@ export default function SalesControls({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-body">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="ta-seg" role="group" aria-label="기간">
           {quick.map((r) => {
             const on = r.range.from === q.from && r.range.to === q.to;
             return (
-              <Link key={r.key} href={salesHref(q, r.range)} className={`fc-txt ${on ? 'on' : ''}`}>
+              <Link key={r.key} href={salesHref(q, r.range)} className={`ta-seg-item ${on ? 'ta-seg-on' : ''}`}>
                 {r.label}
               </Link>
             );

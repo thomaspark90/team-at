@@ -71,19 +71,20 @@ export const canManageStore = (a: Pick<ChecklistActor, 'manageStores'>, store: u
 
 /**
  * 기록에 남길 이름 — 개인 계정은 자기 이름, 공용 기기는 고른 근무자(그 지점 재직자만).
- * 공용 기기인데 고르지 않았거나 다른 지점 사람이면 문구를 돌려준다.
+ * 공용 기기인데 고르지 않았거나 다른 지점 사람이면 문구를 돌려준다. 체크·제출은 openRun 이 그날 조인지 보므로 지점을 따지지 않는다(anyStore) — 다른 지점에서 지원 온 사람도 체크한다.
  */
 export async function recordedBy(
   a: Pick<ChecklistActor, 'deviceStores' | 'name' | 'svc'>,
   store: StoreId,
   pickedStaffId: unknown,
+  opts: { anyStore?: boolean } = {},
 ): Promise<{ name: string; staffId: number | null } | { error: string }> {
   if (!isDeviceFor(a, store)) return { name: a.name, staffId: null };
   const id = Number(pickedStaffId);
   if (!Number.isInteger(id) || id <= 0) return { error: '체크하는 사람 이름을 먼저 골라 주세요.' };
   const { data } = await a.svc.from('schedule_staff').select('id, name, active, home_store, stores').eq('id', id).maybeSingle();
   const stores = data ? ((Array.isArray(data.stores) && data.stores.length ? data.stores : [data.home_store]) as string[]) : [];
-  if (!data || !data.active || !stores.includes(store)) return { error: '이 지점 근무자만 고를 수 있습니다.' };
+  if (!data || !data.active || (!opts.anyStore && !stores.includes(store))) return { error: '이 지점 근무자만 고를 수 있습니다.' };
   return { name: String(data.name), staffId: Number(data.id) };
 }
 

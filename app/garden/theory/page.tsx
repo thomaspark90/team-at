@@ -51,7 +51,7 @@ export default function GardenTheoryPage() {
         ]}
       />
       <div className="space-y-16 pb-10 sm:space-y-24 sm:pb-20">
-        <section id="theory-roast" className="scroll-mt-28">
+        <section id="theory-roast" className="ta-panel scroll-mt-28">
           <Heading>배전도별 추출 양상</Heading>
           <p className="ta-prose m-0 mb-2 text-body text-muted-foreground">측정값이 아닌 모식도라 눈금이 없습니다. 항목별 근거는 아래 표에 있습니다.</p>
           <RoastFlavorCharts />
@@ -60,7 +60,7 @@ export default function GardenTheoryPage() {
           </Note>
         </section>
 
-        <section id="theory-measured" className="scroll-mt-28">
+        <section id="theory-measured" className="ta-panel scroll-mt-28">
           <Heading>측정된 추출 양상</Heading>
           <div className="grid gap-x-8 gap-y-6 md:grid-cols-2">
             <figure className="m-0 min-w-0">
@@ -82,7 +82,7 @@ export default function GardenTheoryPage() {
           </div>
         </section>
 
-        <section id="theory-ratio" className="scroll-mt-28">
+        <section id="theory-ratio" className="ta-panel scroll-mt-28">
           <Heading>비율별 수율 및 TDS</Heading>
           <p className="ta-prose m-0 mb-2 text-body text-muted-foreground">
             1:1에서 1:3 잔 고형물의 약 70%가 나옵니다.
@@ -92,12 +92,12 @@ export default function GardenTheoryPage() {
           <Note>수율은 원두에서 녹아 나온 비율, TDS(총용존고형물)는 음료에 녹아 있는 고형물의 비율, 회수는 1:3 잔 대비 비율입니다. 원두 1종의 측정값이므로 목표치로 쓰지 마세요.<TheoryCite ids={['schmieder']} /></Note>
         </section>
 
-        <section id="theory-summary" className="scroll-mt-28">
+        <section id="theory-summary" className="ta-panel scroll-mt-28">
           <Heading>요소별 추출 과정 및 요약</Heading>
           <AttributeTable />
         </section>
 
-        <details id="theory-sources" className="group scroll-mt-28">
+        <details id="theory-sources" className="ta-panel group scroll-mt-28">
           <summary className="flex w-fit cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
             <h2 className="m-0 text-title">출처</h2>
             <span className="text-caption text-muted-foreground">{THEORY_SOURCES.length}건</span>

@@ -16,7 +16,7 @@ export default function TrendTable({ trend, q }: { trend: Trend; q: SalesQuery }
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-body">
           <thead>
-            <tr className="text-caption text-muted-foreground">
+            <tr className="border-b border-foreground text-caption text-muted-foreground">
               <th className="sticky left-0 z-10 min-w-[160px] bg-background py-2 pr-4 text-left font-normal">{q.div ? '상품군 · 상품' : '대분류 · 상품군'}</th>
               {buckets.map((b) => (
                 <th key={b} className="tabular whitespace-nowrap px-2 py-2 text-right font-normal">

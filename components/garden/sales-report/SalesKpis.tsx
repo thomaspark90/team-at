@@ -20,7 +20,7 @@ export default function SalesKpis({ now, prev, prevRange }: { now: PeriodReport;
   const prevPerDay = prev.days > 0 ? prev.total.supply / prev.days : 0;
   const vs = `직전 기간(${md(prevRange.from)}~${md(prevRange.to)}) 대비`;
   return (
-    <div className="grid grid-cols-2 gap-x-8 gap-y-6 md:grid-cols-4">
+    <div className="ta-surface grid grid-cols-2 gap-x-8 gap-y-6 md:grid-cols-4">
       <Kpi label="판매량" value={cnt(now.total.qty)} unit="개" note={`${vs} ${signedPct(changePct(now.total.qty, prev.total.qty))}`} />
       <Kpi label="매출 (공급가액 · VAT 별도)" value={won(now.total.supply)} unit="원" note={`${vs} ${signedPct(changePct(now.total.supply, prev.total.supply))}`} />
       <Kpi label={`하루 평균 매출 (영업 ${now.days}일)`} value={won(perDay)} unit="원" note={`${vs} ${signedPct(changePct(perDay, prevPerDay))}`} />

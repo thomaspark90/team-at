@@ -156,7 +156,7 @@ export default function ManagerBoard({ me }: { me: TeachingMe }) {
                             ))}
                           </p>
                           {draft?.topicKey === t.key && (
-                            <div className="space-y-4 rounded-md bg-muted/40 p-4">
+                            <div className="space-y-4 border-l border-foreground py-1 pl-4">
                               <div className="flex flex-wrap items-end gap-3">
                                 <label className="block">
                                   <span className="ta-label">날짜</span>
@@ -172,7 +172,7 @@ export default function ManagerBoard({ me }: { me: TeachingMe }) {
                                       <button
                                         key={s.userId}
                                         type="button"
-                                        className={`ta-btn h-8 ${on ? 'bg-primary text-primary-foreground hover:opacity-90' : ''}`}
+                                        className={`ta-btn h-9 ${on ? 'ring-foreground' : 'text-muted-foreground'}`}
                                         onClick={() => {
                                           const n = new Set(draft.attendees);
                                           if (on) n.delete(s.userId);
@@ -225,7 +225,7 @@ export default function ManagerBoard({ me }: { me: TeachingMe }) {
             ) : (
               <table className="w-full text-left">
                 <thead>
-                  <tr className="text-caption uppercase tracking-[0.04em] text-muted-foreground">
+                  <tr className="border-b border-foreground text-caption uppercase tracking-[0.04em] text-muted-foreground">
                     <th className="px-3 py-2">날짜</th>
                     <th className="px-3 py-2">주제</th>
                     <th className="px-3 py-2">참석</th>

@@ -151,7 +151,7 @@ export default async function AccountingDashboardPage({ searchParams }: { search
         {/* 월별 자료 현황 — 기장 권한자만. 좌측 연·월 사이드바(MonthShell)가 현황 그리드 왼쪽에 선다.
             확인 전용(2026-08-01 대표 지시) — 업로드는 각 단위의 자료 입력 페이지에서. */}
         {isStaff && (
-          <section className="pt-6">
+          <section className="ta-panel mt-8">
             {/* 제목은 MonthlyUploadBoard 가 '브랜드 · 월별 자료 현황'으로 그린다 — 여기 또 달지 않는다(2026-09-10 중복 제거) */}
             <MonthShell initialTodos={initialTodos} brand={unit.brand}>
               <AccountingBoards fixedBrand={unit.brand} unitId={unit.id} mode="status" />

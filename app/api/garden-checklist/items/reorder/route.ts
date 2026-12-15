@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { isShiftType } from '@/lib/checklist/types';
 import { badRequest, canManageStore, dbError, forbid, requireChecklistActor } from '@/lib/checklist/access';
+import { freezePast } from '@/lib/checklist/freeze';
 import { renumber } from '@/lib/checklist/ordering';
 import { loadItems } from '@/lib/checklist/queries';
 import { isStore } from '@/lib/schedule/access';
@@ -22,6 +23,7 @@ export async function POST(req: Request) {
   if (order.some((o) => !Number.isInteger(o.id) || !o.section)) return badRequest('카테고리 이름을 적어주세요.');
 
   try {
+    await freezePast(a.svc, b.store); // 카테고리 이름이 바뀔 수 있다
     const current = (await loadItems(a.svc, b.store)).filter((i) => i.shiftType === b.shiftType);
     const known = new Map(current.map((i) => [i.id, i]));
     if (new Set(order.map((o) => o.id)).size !== order.length || order.length !== current.length || order.some((o) => !known.has(o.id))) {

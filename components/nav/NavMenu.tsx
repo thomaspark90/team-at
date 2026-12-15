@@ -23,7 +23,7 @@ export type NavMenuItem = {
 };
 
 export const badgeClass =
-  'inline-flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-amber-500 px-1 text-caption font-medium leading-none text-white';
+  'inline-flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-tone-warn px-1 text-caption font-medium leading-none text-foreground';
 
 export default function NavMenu({ label, items }: { label: string; items: NavMenuItem[] }) {
   const [open, setOpen] = useState(false);
@@ -100,7 +100,7 @@ export default function NavMenu({ label, items }: { label: string; items: NavMen
             className="fixed z-50 -translate-x-1/2"
             style={{ left: Math.max(96, Math.min(pos.left, window.innerWidth - 96)), top: pos.top }}
           >
-            <div className="min-w-[160px] rounded-md bg-background p-1.5 shadow-soft">
+            <div className="min-w-[160px] rounded-md bg-popover p-1.5 shadow-float">
               {items.map((it) =>
                 it.disabled ? (
                   <span

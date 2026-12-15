@@ -37,7 +37,7 @@ const fmtDay = (iso: string) => {
 // 칸(슬롯) 우상단 필요 액션 배지 — 좌측 월 사이드바 배지와 같은 시각 언어.
 // 미완료 칸마다 1 (업로드/수집 액션 1개). 부모 칸에 relative 필요.
 const ActionBadge = ({ n = 1 }: { n?: number }) => (
-  <span className="absolute -right-1.5 -top-1.5 inline-flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-amber-500 px-1 text-caption font-medium leading-none text-white">
+  <span className="absolute -right-1.5 -top-1.5 inline-flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-tone-warn px-1 text-caption font-medium leading-none text-foreground">
     {n}
   </span>
 );
@@ -209,8 +209,8 @@ export default function MonthlyUploadBoard({
         <h2 className="m-0 text-title font-medium">
           {brandLabel(brand)} · {readOnly ? '월별 자료 현황' : '월별 회계자료 업로드'}
           {slots && (
-            <span className={`ml-2 text-caption font-normal ${totalDone === totalSlots ? 'text-emerald-600' : 'text-muted-foreground'}`}>
-              {totalDone}/{totalSlots} 완료{partialCount > 0 && <span className="text-amber-600"> · 부분 {partialCount}</span>}
+            <span className={`ml-2 text-caption font-normal ${totalDone === totalSlots ? 'ta-tone-ok' : 'text-muted-foreground'}`}>
+              {totalDone}/{totalSlots} 완료{partialCount > 0 && <span className="ta-tone-warn"> · 부분 {partialCount}</span>}
             </span>
           )}
         </h2>
@@ -251,13 +251,13 @@ export default function MonthlyUploadBoard({
                     <Link
                       key={s.key}
                       href={`/finance/classify?ym=${ym}&source=${s.key === 'coupang' ? 'coupang' : 'naverpay'}&brand=${brand}`}
-                      className={`relative flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 transition-colors hover:border-foreground/40 ${
-                        st?.done ? 'border-border bg-muted/40' : 'border-dashed border-border bg-background'
+                      className={`relative flex items-center justify-between gap-2 rounded-md px-3.5 py-2.5 transition-colors ${
+                        st?.done ? 'hover:bg-muted/40' : 'border border-dashed border-foreground/25 hover:border-foreground/60'
                       }`}
                     >
                       {slots && !st?.done && <ActionBadge />}
                       <span className="flex items-center gap-2 text-body font-medium">
-                        {st?.done && <span className="text-emerald-600">✓</span>}
+                        {st?.done && <span className="ta-tone-ok">✓</span>}
                         {s.label}
                       </span>
                       <span className="flex items-center gap-2 text-caption text-muted-foreground">
@@ -278,7 +278,7 @@ export default function MonthlyUploadBoard({
                               e.stopPropagation();
                               pickSlot(s.key);
                             }}
-                            className="rounded border border-border px-1.5 py-0.5 hover:text-foreground"
+                            className="rounded-full px-2 py-0.5 ring-1 ring-inset ring-foreground/20 hover:text-foreground"
                             title="엑셀 파일 추가 업로드"
                           >
                             +
@@ -297,10 +297,10 @@ export default function MonthlyUploadBoard({
                       key={s.key}
                       href={viewHref}
                       title={`${fmtYm(ym)} ${s.label} 거래 내역 보기`}
-                      className="flex items-center justify-between gap-2 rounded-xl border border-border bg-muted/40 px-3.5 py-2.5 opacity-70 transition-opacity hover:opacity-100"
+                      className="flex items-center justify-between gap-2 rounded-md px-3.5 py-2.5 opacity-70 transition-opacity hover:bg-muted/40 hover:opacity-100"
                     >
                       <span className="flex items-center gap-2 text-body">
-                        <span className="text-emerald-600">✓</span>
+                        <span className="ta-tone-ok">✓</span>
                         <span className="text-muted-foreground line-through">{s.label}</span>
                       </span>
                       <span className="flex items-center gap-2 text-caption text-muted-foreground">
@@ -312,7 +312,7 @@ export default function MonthlyUploadBoard({
                             <a
                               href="#card"
                               onClick={(e) => e.stopPropagation()}
-                              className="rounded border border-border px-1.5 py-0.5 hover:text-foreground"
+                              className="rounded-full px-2 py-0.5 ring-1 ring-inset ring-foreground/20 hover:text-foreground"
                               title="정산 연결에서 추가 업로드"
                             >
                               +
@@ -324,7 +324,7 @@ export default function MonthlyUploadBoard({
                                 e.stopPropagation();
                                 pickSlot(s.key);
                               }}
-                              className="rounded border border-border px-1.5 py-0.5 hover:text-foreground"
+                              className="rounded-full px-2 py-0.5 ring-1 ring-inset ring-foreground/20 hover:text-foreground"
                               title="추가 파일 올리기"
                             >
                               +
@@ -340,11 +340,11 @@ export default function MonthlyUploadBoard({
                     <>
                       <ActionBadge />
                       <span className="flex items-center gap-2 text-body font-medium">
-                        <span className="text-amber-600">◐</span>
+                        <span className="ta-tone-warn">◐</span>
                         {s.label}
                       </span>
                       <span className="text-right text-caption">
-                        <span className="font-medium text-amber-600">{st.range ?? '일부'}만 올라옴</span>
+                        <span className="font-medium">{st.range ?? '일부'}만 올라옴</span>
                         <span className="block text-caption text-muted-foreground">
                           {readOnly ? '자료 입력에서 이어서 ›' : busy ? '읽는 중…' : '이어서 업로드 ›'}
                         </span>
@@ -352,7 +352,7 @@ export default function MonthlyUploadBoard({
                     </>
                   );
                   const partialCls =
-                    'relative flex items-center justify-between gap-2 rounded-xl border border-dashed border-amber-500/60 bg-amber-500/5 px-3.5 py-2.5 text-left transition-colors hover:border-amber-600 disabled:opacity-60';
+                    'relative flex items-center justify-between gap-2 rounded-md bg-tone-warn/45 px-3.5 py-2.5 text-left transition-colors hover:bg-tone-warn/70 disabled:opacity-60';
                   return readOnly ? (
                     <Link key={s.key} href={uploadHref} className={partialCls}>{partialInner}</Link>
                   ) : cardAnchor ? (
@@ -381,7 +381,7 @@ export default function MonthlyUploadBoard({
                   </>
                 );
                 const emptyCls =
-                  'relative flex items-center justify-between gap-2 rounded-xl border border-dashed border-border bg-background px-3.5 py-2.5 text-left transition-colors hover:border-foreground/40 disabled:opacity-60';
+                  'relative flex items-center justify-between gap-2 rounded-md border border-dashed border-foreground/25 px-3.5 py-2.5 text-left transition-colors hover:border-foreground/60 disabled:opacity-60';
                 return readOnly ? (
                   <Link key={s.key} href={uploadHref} className={emptyCls}>{emptyInner}</Link>
                 ) : cardAnchor ? (
@@ -409,10 +409,10 @@ export default function MonthlyUploadBoard({
                     <Link
                       key={storeKey}
                       href={readOnly ? `/finance/pnl?ym=${ym}&brand=${brand}${storeKey ? `&store=${storeKey}` : ''}` : '#pos'}
-                      className="flex items-center justify-between gap-2 rounded-xl border border-border bg-muted/40 px-3.5 py-2.5 opacity-80 transition-colors hover:border-foreground/40"
+                      className="flex items-center justify-between gap-2 rounded-md px-3.5 py-2.5 opacity-80 transition-colors hover:bg-muted/40"
                     >
                       <span className="flex items-center gap-2 text-body">
-                        <span className="text-emerald-600">✓</span>
+                        <span className="ta-tone-ok">✓</span>
                         <span className="text-muted-foreground">{meta.label}</span>
                       </span>
                       <span className="text-caption text-muted-foreground">
@@ -425,7 +425,7 @@ export default function MonthlyUploadBoard({
                   <Link
                     key={storeKey}
                     href={readOnly ? `/finance/upload/${meta.unit}` : '#pos'}
-                    className="relative flex items-center justify-between gap-2 rounded-xl border border-dashed border-border bg-background px-3.5 py-2.5 transition-colors hover:border-foreground/40"
+                    className="relative flex items-center justify-between gap-2 rounded-md border border-dashed border-foreground/25 px-3.5 py-2.5 transition-colors hover:border-foreground/60"
                   >
                     <ActionBadge />
                     <span className="text-body font-medium">{meta.label}</span>
@@ -445,9 +445,9 @@ export default function MonthlyUploadBoard({
             <div className="flex flex-col gap-4">
               {classify &&
                 (classify.total === 0 ? (
-                  <div className="flex items-center justify-between gap-2 rounded-xl bg-muted/40 px-3.5 py-2.5 opacity-70">
+                  <div className="flex items-center justify-between gap-2 rounded-md px-3.5 py-2.5 opacity-70">
                     <span className="flex items-center gap-2 text-body">
-                      <span className="text-emerald-600">✓</span>
+                      <span className="ta-tone-ok">✓</span>
                       <span className="text-muted-foreground line-through">지출 자료 분류</span>
                     </span>
                     <span className="text-caption text-muted-foreground">미분류 없음</span>
@@ -455,7 +455,7 @@ export default function MonthlyUploadBoard({
                 ) : (
                   <Link
                     href={`/finance/classify?ym=${ym}&brand=${brand}`}
-                    className="relative flex items-center justify-between gap-2 rounded-xl border border-dashed border-border bg-background px-3.5 py-2.5 transition-colors hover:border-foreground/40"
+                    className="relative flex items-center justify-between gap-2 rounded-md border border-dashed border-foreground/25 px-3.5 py-2.5 transition-colors hover:border-foreground/60"
                   >
                     <ActionBadge n={classify.sources} />
                     <span className="text-body font-medium">지출 자료 분류</span>
@@ -466,9 +466,9 @@ export default function MonthlyUploadBoard({
                 ))}
               {monthClose &&
                 (monthClose.confirmed ? (
-                  <div className="flex items-center justify-between gap-2 rounded-xl bg-muted/40 px-3.5 py-2.5 opacity-70">
+                  <div className="flex items-center justify-between gap-2 rounded-md px-3.5 py-2.5 opacity-70">
                     <span className="flex items-center gap-2 text-body">
-                      <span className="text-emerald-600">✓</span>
+                      <span className="ta-tone-ok">✓</span>
                       <span className="text-muted-foreground line-through">월 확정</span>
                     </span>
                     <span className="text-caption text-muted-foreground">확정됨</span>
@@ -476,7 +476,7 @@ export default function MonthlyUploadBoard({
                 ) : (
                   <Link
                     href={`/finance/close?unit=${unitId ?? (brand === 'staffmeal' ? 'staffmeal' : 'yangjae')}`}
-                    className="relative flex items-center justify-between gap-2 rounded-xl border border-dashed border-border bg-background px-3.5 py-2.5 transition-colors hover:border-foreground/40"
+                    className="relative flex items-center justify-between gap-2 rounded-md border border-dashed border-foreground/25 px-3.5 py-2.5 transition-colors hover:border-foreground/60"
                   >
                     <ActionBadge />
                     <span className="text-body font-medium">월 확정</span>
@@ -489,20 +489,20 @@ export default function MonthlyUploadBoard({
       </div>
 
       {!readOnly && preview && activeSlot && (
-        <div className="mt-8 rounded-xl bg-muted/40 p-4">
+        <div className="ta-panel mt-8">
           <div className="text-body font-medium">
             {fmtYm(ym)} · {activeLabel} <span className="font-normal text-muted-foreground">— 인식 결과 확인</span>
           </div>
           <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-body">
             <span>읽음 <b>{preview.totalRows}건</b></span>
-            <span className="text-emerald-600">신규 <b>{preview.fresh}건</b></span>
+            <span className="ta-tone-ok">신규 <b>{preview.fresh}건</b></span>
             {preview.duplicates > 0 && <span className="text-muted-foreground">중복 {preview.duplicates}건</span>}
             {preview.skipped > 0 && <span className="text-muted-foreground">스킵 {preview.skipped}행</span>}
             <span>입금 {won(preview.sumIn)}</span>
             <span>출금 {won(preview.sumOut)}</span>
           </div>
           {preview.coverage && !preview.coverage.full && (
-            <p className="mt-2 text-body text-amber-600">
+            <p className="mt-2 rounded-md bg-tone-warn/40 px-4 py-3 text-body">
               ◐ 이 파일은 {preview.coverage.label ? `${preview.coverage.label} 구간만` : `${fmtYm(ym)} 거래 없이`} 포함해요
               (월 커버리지 {preview.coverage.pct}%). 저장은 되지만 칸은 <b>부분</b>으로 표시되고, 나머지 기간 파일을
               이어서 올리면 완료로 바뀌어요.
@@ -510,11 +510,11 @@ export default function MonthlyUploadBoard({
           )}
           {preview.continuity && (
             preview.continuity.breaks === 0 ? (
-              <p className="mt-2 text-body text-emerald-600">
-                ✓ 잔액 연속성 확인 — 중간 누락 없음 ({preview.continuity.checked}건 연결)
+              <p className="mt-2 text-body ta-tone-ok">
+                잔액 연속성 확인 — 중간 누락 없음 ({preview.continuity.checked}건 연결)
               </p>
             ) : preview.continuity.reliable ? (
-              <p className="mt-2 text-body text-destructive">
+              <p className="mt-2 rounded-md bg-tone-bad/40 px-4 py-3 text-body">
                 ⚠ 잔액 흐름이 {preview.continuity.breaks}곳에서 끊겨요
                 {preview.continuity.firstBreak &&
                   ` (첫 지점: ${preview.continuity.firstBreak.date.slice(5).replace('-', '/')} ${preview.continuity.firstBreak.memo})`}
@@ -527,12 +527,12 @@ export default function MonthlyUploadBoard({
             )
           )}
           {preview.outOfMonth > 0 && (
-            <p className="mt-2 text-body text-amber-600">
+            <p className="mt-2 rounded-md bg-tone-warn/40 px-4 py-3 text-body">
               ⚠ {fmtYm(ym)} 밖의 거래가 {preview.outOfMonth}건 있어요. 다른 달 파일이 아닌지 확인하세요. (거래는 각자 실제 날짜의 달로 들어가고, 그 달의 칸에도 자동 반영돼요)
             </p>
           )}
           {(preview.crossFormat?.count ?? 0) > 0 && (
-            <p className="mt-2 text-body text-amber-600">
+            <p className="mt-2 rounded-md bg-tone-warn/40 px-4 py-3 text-body">
               ⚠ 이 기간에 <b>PDF로 올린 이력</b>이 있어요. 형식이 다르면 중복이 걸러지지 않아 같은 거래가 이중
               저장될 수 있어요 — 같은 계좌 내역이면 저장 전에 업로드 이력을 확인하세요.
             </p>
@@ -549,13 +549,13 @@ export default function MonthlyUploadBoard({
             </div>
           )}
           <div className="mt-4 flex gap-2">
-            <button onClick={cancel} disabled={saving} className="flex-1 rounded-xl border border-border py-2.5 text-body text-muted-foreground hover:text-foreground disabled:opacity-60">
+            <button onClick={cancel} disabled={saving} className="ta-btn flex-1 text-muted-foreground hover:text-foreground">
               취소
             </button>
             <button
               onClick={save}
               disabled={saving}
-              className="flex-[2] rounded-xl bg-foreground py-2.5 text-body font-medium text-background disabled:opacity-60"
+              className="ta-btn-primary flex-[2]"
             >
               {saving ? '저장 중…' : preview.fresh === 0 ? '완료로 표시 (새 거래 없음)' : `신규 ${preview.fresh}건 저장`}
             </button>
@@ -563,8 +563,8 @@ export default function MonthlyUploadBoard({
         </div>
       )}
 
-      {notice && <p className="mt-3 text-body" style={{ color: 'hsl(var(--number-colored))' }}>{notice}</p>}
-      {error && <p className="mt-3 text-body text-destructive">{error}</p>}
+      {notice && <p className="mt-3 text-body"><span className="ta-tone-ok">{notice}</span></p>}
+      {error && <p className="mt-3 text-body ta-tone-bad">{error}</p>}
     </section>
   );
 }

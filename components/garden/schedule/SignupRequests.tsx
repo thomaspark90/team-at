@@ -10,9 +10,9 @@ type Signup = { userId: string; name: string; requestedAt: string; match: Roster
 const api = '/api/garden-schedule/staff/signups';
 
 const MATCH_LABEL: Record<RosterMatch, { text: string; cls: string }> = {
-  active: { text: '명부와 일치', cls: 'text-emerald-600' },
-  left: { text: '퇴사자와 같은 이름 · 승인하면 재직으로 바뀝니다', cls: 'text-amber-600' },
-  none: { text: '명부에 없음 · 승인하면 명부에 추가됩니다', cls: 'text-amber-600' },
+  active: { text: '명부와 일치', cls: 'ta-tone-ok' },
+  left: { text: '퇴사자와 같은 이름 · 승인하면 재직으로 바뀝니다', cls: 'ta-tone-warn' },
+  none: { text: '명부에 없음 · 승인하면 명부에 추가됩니다', cls: 'ta-tone-warn' },
 };
 
 export default function SignupRequests({ onChanged }: { onChanged: () => void }) {
@@ -49,7 +49,7 @@ export default function SignupRequests({ onChanged }: { onChanged: () => void })
         <h2 className="m-0 text-title font-medium">가입 신청 대기 <span className="tabular">{signups.length}명</span></h2>
         <p className="m-0 mt-1 text-body text-muted-foreground">승인하면 스탭으로 로그인할 수 있습니다. 매니저 역할과 페이지 권한은 대표가 설정에서 바꿉니다.</p>
       </div>
-      {error && <p className="m-0 text-body text-destructive">{error}</p>}
+      {error && <p className="m-0 text-body ta-tone-bad">{error}</p>}
       <ul className="m-0 list-none divide-y divide-border p-0">
         {signups.map((s) => {
           const store = stores[s.userId] ?? s.homeStore;
