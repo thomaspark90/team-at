@@ -16,7 +16,9 @@
 - **지난 날 목록 고정**: 업무를 고치기 직전에 어제까지의 목록을 저장한다(`lib/checklist/freeze.ts`). 업무를 고쳐도 지난 날 완수율이 바뀌지 않는다.
 - **자동 반영**: 오늘 화면은 30초마다, 그리고 화면으로 돌아올 때 다른 기기의 체크를 가져온다.
 - **알림**: 기한 30분 전과 미제출을 그 지점 관리 담당에게 한 번씩 보낸다(없으면 대표). 기한이 없는 날의 미제출은 다음 날 08~12시에. 크론 `/api/cron/checklist-alerts` 10분마다.
-- 저장: `finance.checklist_freeze`, `finance.checklist_alerts`.
+- **제출 알림**: 오픈 · 마감이 제출되면 앱 푸시. 받는 사람은 코드가 정본(`lib/checklist/submit-notify.ts`).
+- **운영시간**: 설정 화면에서 지점 · 요일별로 오픈 준비 · 영업 시작 · 영업 종료 · 마감 종료 · 정기 휴무를 적는다(`finance.store_hours`, `lib/checklist/hours.ts`). 체크 기한은 직접 정한 요일이 먼저, 없으면 마감 종료 30분 뒤다. 휴무를 바꿔도 지난 기록은 남는다. 날짜를 지정한 임시 변경과 오픈 전용 기한은 아직 없다.
+- 저장: `finance.checklist_freeze`, `finance.checklist_alerts`, `finance.store_hours`.
 
 ## 2026-12-11 추가 — 공용 태블릿 · 확정 단계 · 항목 제안 (대표 지시, 구현 완료 · 배포 전)
 

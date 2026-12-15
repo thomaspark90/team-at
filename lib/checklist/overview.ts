@@ -1,7 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { kstToday } from '@/lib/teaching/kst';
 import type { StoreId } from '@/lib/types';
-import { isClosedDay, itemsDue, STORE_START } from './logic';
+import { loadRules } from './hours';
+import { isClosedDay, itemsDue, STORE_START, type ClosedDays } from './logic';
 import { loadFrozen, loadItems } from './queries';
 import type { ChecklistItem, ShiftType } from './types';
 
@@ -41,12 +42,12 @@ type Check = { runId: number; itemId: number; done: boolean; byName: string; at:
 /** 순수 계산 — 날짜별 항목과 완료 여부. */
 export function buildOverview(
   dates: string[],
-  ctx: { store: StoreId; today: string; items: ChecklistItem[]; runs: Run[]; checks: Check[]; frozenThrough?: string },
+  ctx: { store: StoreId; today: string; items: ChecklistItem[]; runs: Run[]; checks: Check[]; frozenThrough?: string; closed?: ClosedDays },
 ): OverviewDay[] {
   const start = STORE_START[ctx.store];
   return dates.map((date) => {
     const run = ctx.runs.find((r) => r.date === date);
-    const recordable = !isClosedDay(ctx.store, date) && date <= ctx.today && (!!run || (!!start && date >= start));
+    const recordable = (!isClosedDay(ctx.store, date, ctx.closed) || (!!run && date < ctx.today)) && date <= ctx.today && (!!run || (!!start && date >= start));
     if (!recordable) return { date, items: null, submitted: false };
     // 고정한 날인데 목록이 없으면 할 업무가 없던 날 — 지금 목록으로 채우지 않는다
     const kept = run?.submitted || date < ctx.today ? run?.snapshot : null;
@@ -68,9 +69,10 @@ export function buildOverview(
 export async function loadOverview(svc: SupabaseClient, store: StoreId, shiftType: ShiftType, from: string, to: string): Promise<OverviewDay[]> {
   const dates = dateRange(from, to);
   if (dates.length === 0) return [];
-  const [items, frozen, runsRes] = await Promise.all([
+  const [items, frozen, { closed }, runsRes] = await Promise.all([
     loadItems(svc, store),
     loadFrozen(svc),
+    loadRules(svc),
     svc
       .from('checklist_runs')
       .select('id, work_date, submitted_at, items_snapshot')
@@ -87,5 +89,5 @@ export async function loadOverview(svc: SupabaseClient, store: StoreId, shiftTyp
     if (error) throw new Error(error.message);
     checks = (data ?? []).map((c: any) => ({ runId: Number(c.run_id), itemId: Number(c.item_id), done: c.status === 'done', byName: c.done_by_name, at: c.done_at }));
   }
-  return buildOverview(dates, { store, today: kstToday(), items: items.filter((i) => i.shiftType === shiftType), runs, checks, frozenThrough: frozen[store] });
+  return buildOverview(dates, { store, today: kstToday(), items: items.filter((i) => i.shiftType === shiftType), runs, checks, frozenThrough: frozen[store], closed });
 }

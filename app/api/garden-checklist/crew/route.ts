@@ -3,6 +3,7 @@ import { isShiftType } from '@/lib/checklist/types';
 import { badRequest, dbError, forbid, isDeviceFor, recordedBy, requireChecklistActor } from '@/lib/checklist/access';
 import { canTakeOver, isCrewDecided, overrideFromMembers } from '@/lib/checklist/assignment';
 import { loadCrews, saveOverride } from '@/lib/checklist/crew';
+import { loadRules } from '@/lib/checklist/hours';
 import { CREW_ASSIGNMENT, isClosedDay, isEnabledStore } from '@/lib/checklist/logic';
 import { loadCrewPlan } from '@/lib/checklist/queries';
 import { isStore } from '@/lib/schedule/access';
@@ -44,13 +45,14 @@ export async function POST(req: Request) {
   if (!CREW_ASSIGNMENT) return badRequest('담당 지정 기능이 꺼져 있습니다.');
   const today = kstToday();
   const device = isDeviceFor(a, store);
-  if ((!isEnabledStore(store) && !a.editor && !device) || isClosedDay(store, date)) return badRequest('이 날짜·지점은 체크리스트가 없습니다.');
+  if (!isEnabledStore(store) && !a.editor && !device) return badRequest('이 날짜·지점은 체크리스트가 없습니다.');
 
   const { data: run, error: runErr } = await a.svc.from('checklist_runs').select('submitted_at').eq('store', store).eq('work_date', date).eq('shift_type', shiftType).maybeSingle();
   if (runErr) return dbError(runErr);
   if (run?.submitted_at) return NextResponse.json({ error: '이미 제출된 체크리스트입니다. 다시 연 뒤에 바꿔 주세요.' }, { status: 409 });
 
   try {
+    if (isClosedDay(store, date, (await loadRules(a.svc)).closed)) return badRequest('이 날짜·지점은 체크리스트가 없습니다.');
     const crews = await loadCrews(a.svc, date);
     if (!crews.shifts.some((d) => d.store === store && d.key === shiftType && !d.deleted)) return badRequest('없는 조입니다.');
     const crew = crews.of(store, shiftType);

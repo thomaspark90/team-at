@@ -6,7 +6,9 @@ import type { ChecklistItem, CrewRule } from './types';
 // 체크리스트 순수 계산 — 누구에게 무엇을 줄지, 제출해도 되는지. 날짜는 KST 'YYYY-MM-DD'.
 
 /** 정기 휴무 요일(0=일) — 이날은 근무자가 있어도(준비 근무 등) 체크리스트를 주지 않는다. */
-export const CLOSED_WEEKDAYS: Record<StoreId, number[]> = { pangyo: [], yangjae: [1] };
+export type ClosedDays = Record<StoreId, number[]>;
+/** 정기 휴무의 예비값 — 실제 값은 설정의 운영시간(finance.store_hours, lib/checklist/hours). 서버는 늘 읽어 온 값을 넘긴다. */
+export const CLOSED_WEEKDAYS: ClosedDays = { pangyo: [], yangjae: [1] };
 
 /**
  * 담당 지정 — 2026-12-15 대표 지시로 켰다: 그날 근무표에서 그 조인 사람만 체크·제출한다(운영진도 조에 없으면 보기만). 다른 지점·다른 조는 보기 전용.
@@ -26,7 +28,7 @@ export const isDeviceFor = (a: { deviceStores: StoreId[] }, store: unknown): boo
 
 /**
  * 체크 마감 시각(KST 'HH:MM') — 그날 이 시각이 지나면 담당·관리 담당·운영진 누구도 체크·제출할 수 없다(2026-12-11 대표 결정).
- * 지점 · 요일별로 그 지점 관리 담당이 정한다(finance.checklist_deadlines). 없는 요일은 자정까지.
+ * 지점 · 요일별로 그 지점 관리 담당이 정한다(finance.checklist_deadlines). 정하지 않은 요일은 운영시간의 마감 종료 30분 뒤(lib/checklist/hours), 그것도 없으면 자정까지.
  */
 export type Deadlines = Record<StoreId, (string | null)[]>; // 요일(0=일)별 'HH:MM' 또는 null
 export const NO_DEADLINES = (): Deadlines => ({ pangyo: Array(7).fill(null), yangjae: Array(7).fill(null) });
@@ -58,7 +60,7 @@ export const PHOTO_RETENTION_DAYS = 90;
 export const photoCutoff = (now: Date): string => new Date(now.getTime() - PHOTO_RETENTION_DAYS * 86_400_000).toISOString();
 
 export const weekdayOf = (ymd: string): number => new Date(ymd + 'T00:00:00Z').getUTCDay();
-export const isClosedDay = (store: StoreId, ymd: string): boolean => CLOSED_WEEKDAYS[store].includes(weekdayOf(ymd));
+export const isClosedDay = (store: StoreId, ymd: string, closed: ClosedDays = CLOSED_WEEKDAYS): boolean => closed[store].includes(weekdayOf(ymd));
 
 /**
  * 자동 제안 — 실제 근무 기준(달라진 것만 기록, 작성 중인 주의 계획은 제외).

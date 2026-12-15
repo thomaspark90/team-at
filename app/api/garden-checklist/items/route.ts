@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server';
+import { loadRules } from '@/lib/checklist/hours';
 import { freezePast } from '@/lib/checklist/freeze';
 import { toColumns } from '@/lib/checklist/item-columns';
 import { loadShifts } from '@/lib/checklist/shifts';
 import { isShiftType } from '@/lib/checklist/types';
 import { badRequest, canManageStore, dbError, forbid, requireChecklistActor, type ChecklistActor } from '@/lib/checklist/access';
-import { loadCategories, loadDeadlines, loadItems, toItem } from '@/lib/checklist/queries';
+import { loadCategories, loadItems, toItem } from '@/lib/checklist/queries';
 import { isStore } from '@/lib/schedule/access';
 
 export const runtime = 'nodejs';
@@ -37,8 +38,8 @@ export async function GET(req: Request) {
   const store = isStore(asked) && canManageStore(a, asked) ? asked : a.manageStores[0];
   if (!store) return forbid('체크리스트 관리 담당으로 지정된 지점이 없습니다.');
   try {
-    const [items, categories, deadlines, shifts] = await Promise.all([loadItems(a.svc, store), loadCategories(a.svc, store), loadDeadlines(a.svc), loadShifts(a.svc, store)]);
-    return NextResponse.json({ store, manageStores: a.manageStores, items, categories, deadlines: deadlines[store], shifts });
+    const [items, categories, rules, shifts] = await Promise.all([loadItems(a.svc, store), loadCategories(a.svc, store), loadRules(a.svc), loadShifts(a.svc, store)]);
+    return NextResponse.json({ store, manageStores: a.manageStores, items, categories, deadlines: rules.deadlines[store], manual: rules.manual[store], hours: rules.hours[store], shifts });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }

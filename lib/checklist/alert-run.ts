@@ -5,8 +5,9 @@ import { addDays, kstToday } from '@/lib/teaching/kst';
 import { STORES, type StoreId } from '@/lib/types';
 import { alertForToday, alertText, isMorning, type AlertKind, type PendingShift } from './alerts';
 import { deadlineOf, isClosedDay, itemsDue, kstHm, STORE_START, unfinishedItems } from './logic';
+import { loadRules } from './hours';
 import { esc, notifyPeople } from './notify-people';
-import { loadDeadlines, loadFrozen, loadItems, toCheck } from './queries';
+import { loadFrozen, loadItems, toCheck } from './queries';
 import { loadShifts } from './shifts';
 import type { ChecklistItem } from './types';
 
@@ -62,7 +63,7 @@ export async function runChecklistAlerts(svc: SupabaseClient, opts: { dry?: bool
   const today = kstToday(now);
   const hm = kstHm(now);
   const yesterday = addDays(today, -1);
-  const deadlines = await loadDeadlines(svc);
+  const { deadlines, closed } = await loadRules(svc);
   const out: SentAlert[] = [];
 
   for (const { id: store, label } of STORES) {
@@ -74,7 +75,7 @@ export async function runChecklistAlerts(svc: SupabaseClient, opts: { dry?: bool
     if (isMorning(hm)) jobs.push({ date: yesterday, kind: 'missed' });
 
     for (const job of jobs) {
-      if (job.date < start || isClosedDay(store, job.date)) continue;
+      if (job.date < start || isClosedDay(store, job.date, closed)) continue;
       const { data: sent, error } = await svc.from('checklist_alerts').select('kind').eq('store', store).eq('work_date', job.date).eq('kind', job.kind).maybeSingle();
       if (error) throw new Error(error.message);
       if (sent) continue;

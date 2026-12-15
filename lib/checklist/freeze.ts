@@ -1,7 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { addDays, kstToday } from '@/lib/teaching/kst';
 import type { StoreId } from '@/lib/types';
-import { isClosedDay, itemsDue, STORE_START } from './logic';
+import { loadRules } from './hours';
+import { isClosedDay, itemsDue, STORE_START, type ClosedDays } from './logic';
 import { loadFrozen, loadItems } from './queries';
 import type { ChecklistItem, ShiftType } from './types';
 
@@ -15,11 +16,11 @@ export interface FrozenDay {
 }
 
 /** 순수 계산 — from~to 의 날짜 · 조별 업무. 할 업무가 없는 날은 만들지 않는다. */
-export function daysToFreeze(items: ChecklistItem[], store: StoreId, from: string, to: string): FrozenDay[] {
+export function daysToFreeze(items: ChecklistItem[], store: StoreId, from: string, to: string, closed?: ClosedDays): FrozenDay[] {
   const shiftTypes = Array.from(new Set(items.map((i) => i.shiftType)));
   const out: FrozenDay[] = [];
   for (let date = from; date <= to; date = addDays(date, 1)) {
-    if (isClosedDay(store, date)) continue;
+    if (isClosedDay(store, date, closed)) continue;
     for (const shiftType of shiftTypes) {
       const due = itemsDue(items.filter((i) => i.shiftType === shiftType), date);
       if (due.length) out.push({ date, shiftType, items: due });
@@ -37,7 +38,8 @@ export async function freezePast(svc: SupabaseClient, store: StoreId): Promise<v
   const to = addDays(kstToday(), -1);
   if (from > to) return;
 
-  const days = daysToFreeze(await loadItems(svc, store), store, from, to);
+  const [current, rules] = await Promise.all([loadItems(svc, store), loadRules(svc)]);
+  const days = daysToFreeze(current, store, from, to, rules.closed);
   // 체크만 하고 제출하지 않은 날 — 행은 있고 목록이 비어 있다
   const { data: runs, error } = await svc.from('checklist_runs').select('id, work_date, shift_type').eq('store', store).gte('work_date', from).lte('work_date', to).is('items_snapshot', null);
   if (error) throw new Error(error.message);

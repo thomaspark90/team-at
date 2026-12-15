@@ -6,6 +6,6 @@ export interface CellProps {
   dim?: boolean;
   onToggle: () => void;
 }
-export const CELL = (dim?: boolean) => `min-w-0 py-1 text-left align-top transition-opacity ${dim ? 'opacity-30' : ''}`;
+export const CELL = (dim?: boolean) => `min-w-0 self-start py-1 text-left align-top transition-opacity ${dim ? 'opacity-30' : ''}`;
 export const CELL_LABEL = (open: boolean) => `block text-caption ${open ? 'text-foreground' : 'text-muted-foreground'}`;
 export const CELL_BODY = 'order-last col-span-2 mt-2 border-t border-border pt-2';
