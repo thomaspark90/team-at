@@ -25,6 +25,7 @@ function areaLabel(area: string): string {
   if (area.startsWith('card-')) return '카드 이용내역';
   if (area === 'receipt-coupang') return '쿠팡 영수증';
   if (area === 'bean-scan') return '원두봉투 사진';
+  if (area === 'schedule-scan') return '스케줄 이미지';
   return area;
 }
 

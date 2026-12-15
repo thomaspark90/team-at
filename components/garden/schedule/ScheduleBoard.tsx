@@ -20,6 +20,7 @@ import ShareLinkPanel from './ShareLinkPanel';
 import TemplateMenu from './TemplateMenu';
 import LeaveExpiryNotice from './LeaveExpiryNotice';
 import PatternMenu from './PatternMenu';
+import ScanImport from './ScanImport';
 import ExportMenu from './ExportMenu';
 import SwapRequests from './SwapRequests';
 import CrewPlanner from '@/components/garden/checklist/CrewPlanner';
@@ -206,6 +207,9 @@ export default function ScheduleBoard() {
             <div className="ml-auto flex items-center gap-3">
               <button type="button" className="ta-btn" onClick={() => copyPrev()}>지난주 복사</button>
               <TemplateMenu store={store} weekStart={weekStart} hasPlan={planShifts.some((s) => s.store === store)} onApplied={(n) => { setNotice(n); setView('plan'); load(); }} />
+              {week && (
+                <ScanImport store={store} weekStart={weekStart} days={week.days} staff={week.staff} planShifts={planShifts} onApplied={(n) => { setNotice(n); setView('plan'); load(); }} />
+              )}
               {week && <PatternMenu store={store} weekStart={weekStart} staff={week.staff} presets={week.presets} onApplied={(n) => { setNotice(n); setView('plan'); load(); }} />}
               {week?.published && <button type="button" className="ta-btn" onClick={() => publish(false)}>배포 취소</button>}
               {/* 2026-12-12 디자인 시스템 v2(D7): 화면의 주 행동(배포 · 다시 배포)은 하단 고정 알약 */}
