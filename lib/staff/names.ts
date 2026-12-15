@@ -39,3 +39,6 @@ export function honorific(label: string): string {
   const base = (left ? label.slice(0, -'(퇴사)'.length) : label).replace(/님$/, '');
   return `${base}님${left ? '(퇴사)' : ''}`;
 }
+
+/** 부르는 이름 — 세 글자 한글 이름은 성을 뗀다(이진희 → 진희). 그 밖(두 글자·복성·영문)은 성을 가릴 수 없어 그대로. */
+export const callName = (name: string) => (/^[가-힣]{3}$/.test(name) && !name.endsWith('님') ? name.slice(1) : name);

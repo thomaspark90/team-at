@@ -8,12 +8,16 @@ import { notifyGardenEvent } from '@/lib/notify';
 import { APP_URL } from '@/lib/app-url';
 import { STORES } from '@/lib/types';
 import { denyReceive } from '@/lib/garden/receive-server';
+import { serviceClient } from '@/lib/supabase/service';
+import { staffNamesByEmail } from '@/lib/staff/directory';
+import { callName, honorific } from '@/lib/staff/names';
 
 // 원두카드 제작 요청: { id, skip? } — 수령한 사람이 [원두카드 요청하기]를 누를 때만 메일이 나간다
 // (2026-11-19 대표 결정: 발주 때 예고·자동 요청은 없앴다 — 확정된 한글·영문 원두명으로만 요청).
 // 받는 사람은 설정 › 항목별 담당자 › '원두카드 제작 요청'. skip=true 는 메일 없이 '요청 안 함'(기존 카드 사용)으로 닫는다.
 // 권한은 수령과 같다(lib/garden/receive-server.ts).
 
+// 빈 항목(로스팅사·테이스팅 노트)은 줄을 빼지 않고 '미입력'으로 보낸다 — 디자이너가 누락을 알 수 있게 (2026-12-11).
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 export async function POST(req: Request) {
@@ -65,8 +69,8 @@ export async function POST(req: Request) {
           }</p>
           <p>한글 원두명: <strong>${esc(record.bean)}</strong><br/>
           영문 원두명(봉투 표기로 확정): <strong>${esc(record.beanEn)}</strong></p>
-          ${record.roastery ? `<p>로스팅사: ${esc(record.roastery)}</p>` : ''}
-          ${record.tastingNotes ? `<p>테이스팅 노트: ${esc(record.tastingNotes)}</p>` : ''}
+          <p>로스팅사: ${record.roastery?.trim() ? esc(record.roastery.trim()) : '미입력'}<br/>
+          테이스팅 노트: ${record.tastingNotes?.trim() ? esc(record.tastingNotes.trim()) : '미입력'}</p>
           ${store ? `<p>지점: ${store}</p>` : ''}
           <p>판매가는 매장에서 카드에 수기로 적어요 — 디자인에 넣지 않아도 돼요.</p>
           <p>요청: ${esc(by)}</p>
@@ -89,5 +93,9 @@ export async function POST(req: Request) {
     skip ? '가든서비스 원두카드 요청 생략' : '가든서비스 원두카드 제작 요청',
     `${record.bean} / ${record.beanEn}${sentTo.length ? ` → ${sentTo.join(', ')}` : ''}`
   );
-  return NextResponse.json({ record, sentTo });
+  // 완료 문구에 보일 이름 — 명부에 연결된 담당자는 '진희님', 아니면 이메일 아이디. 메일은 이미 나갔으니 이름 조회 실패로 막지 않는다
+  const svc = sentTo.length ? serviceClient() : null;
+  const names = svc ? await staffNamesByEmail(svc, sentTo).catch(() => new Map<string, string>()) : new Map<string, string>();
+  const sentNames = sentTo.map((e) => honorific(callName(names.get(e) ?? e.split('@')[0])));
+  return NextResponse.json({ record, sentTo, sentNames });
 }

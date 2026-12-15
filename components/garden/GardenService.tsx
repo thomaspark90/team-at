@@ -11,6 +11,7 @@ import { bandRange, defaultActiveCells, guideRowForCost, ratioRangeLabel, type A
 import PriceBandGuide from './PriceBandGuide';
 import GiftMemoFields from './GiftMemoFields';
 import BeanReceiveDialog from './BeanReceiveDialog';
+import BeanCardRequestDialog from './BeanCardRequestDialog';
 import { confirmedEnFor, receiveTodo } from '@/lib/garden/receive';
 import { toast } from '@/components/Toast';
 import { useHomeStore } from '@/lib/garden/home-store-client';
@@ -54,6 +55,7 @@ export default function GardenService({
   // 발주 날짜 — 기본 오늘(KST). 로스팅 날짜는 발주 시점엔 모르므로 수령 후 [수령] 버튼으로 기재
   const [orderDate, setOrderDate] = useState(() => new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10));
   const [receivingId, setReceivingId] = useState<string | null>(receiveId); // [수령] 클릭한 기록 — 수령 창(로스팅 날짜·영문명 확정)
+  const [cardReqId, setCardReqId] = useState<string | null>(null); // [카드] 클릭한 기록 — 원두카드 요청 창 (2026-12-11)
   const [staffName, setStaffName] = useState('');
   // 받을 지점 — 발주 카톡 문구에 들어간다(로스터리가 매번 배송지를 물어서, 2026-11-03).
   // 기본값은 이 기기의 지점 선택(레시피 탭·보드와 같은 localStorage 키)
@@ -200,6 +202,7 @@ export default function GardenService({
       .catch(() => {});
   }, []);
   const receiving = useMemo(() => purchases.find((r) => r.id === receivingId) ?? null, [purchases, receivingId]);
+  const cardReq = useMemo(() => purchases.find((r) => r.id === cardReqId) ?? null, [purchases, cardReqId]);
   // 같은 원두에 이미 확정된 영문명 — 재발주면 비워 둬도 서버가 이어받는다
   const inheritedEn = useMemo(() => (bean.trim() ? confirmedEnFor(purchases, bean) : null), [purchases, bean]);
 
@@ -231,6 +234,17 @@ export default function GardenService({
           record={receiving}
           onClose={() => setReceivingId(null)}
           onSaved={(updated) => setPurchases((prev) => prev.map((r) => (r.id === updated.id ? updated : r)))}
+        />
+      )}
+      {!embedded && cardReq && canReceive && !receiving && (
+        <BeanCardRequestDialog
+          record={cardReq}
+          onClose={() => setCardReqId(null)}
+          onSaved={(updated) => setPurchases((prev) => prev.map((r) => (r.id === updated.id ? updated : r)))}
+          onNeedReceive={() => {
+            setReceivingId(cardReq.id);
+            setCardReqId(null);
+          }}
         />
       )}
       <div className={embedded ? 'fc-form' : 'divide-y divide-border'}>
@@ -630,14 +644,26 @@ export default function GardenService({
                             )}
                           </span>
                           {kakao.button(rec)}
-                          <a
-                            href={`/garden/beancard?recordId=${rec.id}`}
-                            className="text-muted-foreground hover:text-foreground"
-                            style={{ fontSize: 12, flexShrink: 0, textDecoration: 'none' }}
-                            title="원두카드 인쇄 (A4 3×3)"
-                          >
-                            카드
-                          </a>
+                          {/* 카드 — 수령 권한이 있으면 디자이너에게 제작 요청(2026-12-11), 그 밖은 카드 화면 링크 그대로 */}
+                          {canReceive && !rec.gift && !rec.internal ? (
+                            <button
+                              onClick={() => setCardReqId(rec.id)}
+                              className="text-muted-foreground hover:text-foreground"
+                              style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, fontSize: 12, flexShrink: 0 }}
+                              title="원두카드 제작 요청 — 한글·영문 원두명 · 로스팅사 · 노트를 디자이너에게 보내요"
+                            >
+                              카드
+                            </button>
+                          ) : (
+                            <a
+                              href={`/garden/beancard?recordId=${rec.id}`}
+                              className="text-muted-foreground hover:text-foreground"
+                              style={{ fontSize: 12, flexShrink: 0, textDecoration: 'none' }}
+                              title="원두카드 인쇄 (A4 3×3)"
+                            >
+                              카드
+                            </a>
+                          )}
                           <button
                             onClick={() => deletePurchase(rec.id)}
                             className="gs-del text-muted-foreground hover:text-foreground"

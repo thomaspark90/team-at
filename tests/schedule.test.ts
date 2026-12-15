@@ -1,4 +1,4 @@
-import { honorific, rosterMatch, staffLabel } from '@/lib/staff/names';
+import { callName, honorific, rosterMatch, staffLabel } from '@/lib/staff/names';
 import { describe, it, expect } from 'vitest';
 import { effectiveActual, fmtSegment, hourlyStaff, hoursOf, laneOrder, roleCountsOf, leaveRemaining, needsActiveCheck, segmentError, substituteBalance, weekDays, weekStartOf } from '@/lib/schedule/time';
 import { namesInCell, parseCsv, parseGrid, parseJoined, parseLeave, segmentsByName } from '@/lib/schedule/sheet-parse';
@@ -151,6 +151,12 @@ describe('직원 이름 표시', () => {
     expect(honorific('김소진')).toBe('김소진님');
     expect(honorific('길형님')).toBe('길형님');
     expect(honorific('한승희(퇴사)')).toBe('한승희님(퇴사)');
+  });
+  it('부르는 이름은 세 글자 한글 이름만 성을 뗀다', () => {
+    expect(honorific(callName('이진희'))).toBe('진희님');
+    expect(honorific(callName('길형님'))).toBe('길형님');
+    expect(callName('이진')).toBe('이진');
+    expect(callName('graphic')).toBe('graphic');
   });
 });
 

@@ -10,6 +10,7 @@ import { fetchMyAccess } from '@/lib/access/tab-access-client';
 import { toast } from '@/components/Toast';
 import { useKakaoOrder } from './KakaoOrder';
 import BeanReceiveDialog from './BeanReceiveDialog';
+import BeanCardRequestDialog from './BeanCardRequestDialog';
 
 // 원두 장부(필터커피) 줄 펼침의 '발주 기록' — 2026-11-24 발주 화면의 '이전 발주 리스트'를 옮겨 왔다.
 // 한 원두의 발주 건을 최신순으로 보여주고, 건마다 수령·카톡 발주(직접 발주 완료)·원두카드·삭제를 한다.
@@ -34,6 +35,8 @@ export function useLedgerOrders({
 }): { history: (beanKey: string, opts?: { readOnly?: boolean }) => ReactNode; overlays: ReactNode } {
   const kakao = useKakaoOrder(enabled);
   const [receivingId, setReceivingId] = useState<string | null>(receiveId);
+  // [카드] — 디자이너에게 원두카드 제작을 요청하는 창 (2026-12-11)
+  const [cardReqId, setCardReqId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
   // [수령]을 누를 수 있는지 — 설정 › '원두 수령 담당'이 지정돼 있으면 그 사람들만 (서버가 판정)
   const [canReceive, setCanReceive] = useState(true);
@@ -60,6 +63,7 @@ export function useLedgerOrders({
   }, [purchases]);
 
   const receiving = useMemo(() => purchases.find((r) => r.id === receivingId) ?? null, [purchases, receivingId]);
+  const cardReq = useMemo(() => purchases.find((r) => r.id === cardReqId) ?? null, [purchases, cardReqId]);
 
   const remove = async (rec: PurchaseRecord) => {
     if (deleting) return;
@@ -164,9 +168,20 @@ export function useLedgerOrders({
                     {rec.roastDate && todo.cardRequest && (can ? ' · 원두카드 요청' : ' · 원두카드 요청 전')}
                   </button>
                   {!ro && <span className="fc-kakao">{kakao.button(rec)}</span>}
-                  <a href={`/garden/beancard?recordId=${rec.id}`} className="fc-txt" title="원두카드 인쇄 (A4 3×3)">
-                    카드
-                  </a>
+                  {/* 카드 — 수령 권한이 있으면 디자이너에게 제작 요청(2026-12-11). 그 밖(권한 없음·아카이브·내부 소진용)은 카드 화면 링크 그대로 */}
+                  {can && !rec.gift && !rec.internal ? (
+                    <button
+                      onClick={() => setCardReqId(rec.id)}
+                      className="fc-txt"
+                      title="원두카드 제작 요청 — 한글·영문 원두명 · 로스팅사 · 노트를 디자이너에게 보내요"
+                    >
+                      카드
+                    </button>
+                  ) : (
+                    <a href={`/garden/beancard?recordId=${rec.id}`} className="fc-txt" title="원두카드 인쇄 (A4 3×3)">
+                      카드
+                    </a>
+                  )}
                   {canOrder && !ro && (
                     <button onClick={() => remove(rec)} disabled={deleting === rec.id} className="fc-txt" title="이 발주 기록 삭제">
                       삭제
@@ -185,6 +200,17 @@ export function useLedgerOrders({
     <>
       {receiving && canReceive && (
         <BeanReceiveDialog record={receiving} onClose={() => setReceivingId(null)} onSaved={onChanged} />
+      )}
+      {cardReq && canReceive && !receiving && (
+        <BeanCardRequestDialog
+          record={cardReq}
+          onClose={() => setCardReqId(null)}
+          onSaved={onChanged}
+          onNeedReceive={() => {
+            setReceivingId(cardReq.id);
+            setCardReqId(null);
+          }}
+        />
       )}
       {kakao.modal}
     </>

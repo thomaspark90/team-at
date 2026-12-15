@@ -5,6 +5,7 @@ import type { PurchaseRecord } from '@/lib/types';
 import { receiveTodo, type ReceiveTarget } from '@/lib/garden/receive';
 import { toast } from '@/components/Toast';
 import GiftMemoFields from './GiftMemoFields';
+import { cardRequestedToast } from './BeanCardRequestDialog';
 
 // 원두 수령 창 — 택배를 받은 뒤 봉투를 보고 ① 로스팅 날짜 ② 영문 원두명을 확정하고,
 // ③ 확정된 한글·영문 원두명으로 원두카드를 요청한다 (2026-11-19).
@@ -138,8 +139,8 @@ export default function BeanReceiveDialog({
       const j = await res.json().catch(() => null);
       if (!res.ok) throw new Error(j?.error ?? '요청에 실패했습니다.');
       onSaved(j.record as PurchaseRecord);
-      const to = (j.sentTo as string[] | undefined) ?? [];
-      toast(skip ? '원두카드 요청 없이 닫았어요' : `원두카드 요청을 보냈어요 — ${to.map((e) => e.split('@')[0]).join(', ')}`);
+      const to = (j.sentNames as string[] | undefined) ?? [];
+      toast(skip ? '원두카드 요청 없이 닫았어요' : cardRequestedToast(to));
       onClose();
     } catch (e) {
       setMsg({ text: (e as Error).message, error: true });
