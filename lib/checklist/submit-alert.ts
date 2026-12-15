@@ -6,6 +6,9 @@ import type { ChecklistShift } from './types';
 /** 알림을 보내는 조 — 오픈 · 마감만. 조 이름은 바꿀 수 있어 이름이 아니라 조의 기준(rule)으로 본다. */
 export const alertsOnSubmit = (shift: Pick<ChecklistShift, 'rule'> | undefined): boolean => shift?.rule === 'open' || shift?.rule === 'close';
 
+/** 시험 기간(2026-12-15 대표 지시) — true 인 동안 제출 알림은 대표에게만 간다. 시험이 끝나면 false 로. */
+export const SUBMIT_ALERT_TEST: boolean = true;
+
 const SHOWN = 3; // 푸시 한 줄에 이름까지 보여 줄 안 한 업무 수
 
 export function submitAlertText(n: { store: StoreId; shiftName: string; byName: string; total: number; left: string[] }): { title: string; body: string } {
