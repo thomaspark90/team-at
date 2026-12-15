@@ -71,8 +71,8 @@ export default function ItemForm({
           <TimeSelect label="시간" value={dueTime} onChange={setDueTime} className={`${FIELD} text-body`} />
         </label>
         <label className="mt-3 block">
-          <span className="block text-caption text-muted-foreground">세부 설명 (선택)</span>
-          <input className={FIELD} value={detail} onChange={(e) => setDetail(e.target.value)} maxLength={200} />
+          <span className="block text-caption text-muted-foreground">하는 방법 (선택)</span>
+          <textarea className="min-h-24 w-full resize-y border-b border-border bg-transparent py-2 text-body outline-none focus:border-foreground" value={detail} onChange={(e) => setDetail(e.target.value)} maxLength={1000} />
         </label>
         {!item && (
           <button type="button" role="switch" aria-checked={photoRequired} onClick={() => setPhotoRequired((v) => !v)} className="mt-4 flex min-h-11 w-full items-center justify-between text-body">

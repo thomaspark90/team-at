@@ -9,10 +9,13 @@ import type { ChecklistItem, CrewRule } from './types';
 export const CLOSED_WEEKDAYS: Record<StoreId, number[]> = { pangyo: [], yangjae: [1] };
 
 /**
- * 담당 지정(조·책임자) 사용 여부 — 2026-11-06 대표 결정: 기본은 '담당 없음'. 정착되면 true 로 켠다.
- * false 면 그 지점 재직자 누구나 오늘 체크리스트를 열어 체크·제출하고, 조 편성·책임 넘기기·대신 맡기는 숨긴다.
+ * 담당 지정 — 2026-12-15 대표 지시로 켰다: 그날 근무표에서 그 조인 사람만 체크·제출한다(운영진도 조에 없으면 보기만). 다른 지점·다른 조는 보기 전용.
+ * 근무표가 없어 조가 정해지지 않은 날만 지점 직원이 「맡기」로 들어온다(checklist_takeovers 에 남는다). false 면 지점 재직자 누구나 체크한다.
  */
-export const CREW_ASSIGNMENT = false;
+export const CREW_ASSIGNMENT = true;
+
+/** 책임자만 제출하게 할지 — 끔: 그 조 누구나 제출한다. 책임자 표시·넘기기도 함께 숨긴다. */
+export const LEAD_ONLY_SUBMIT = false;
 
 /** 직원에게 체크리스트를 주는 지점 — 판교 시범(2026-11-10~) 후 기준을 충족하면 양재를 더한다. 운영진은 전 지점을 보고 쓸 수 있다. */
 export const ENABLED_STORES: StoreId[] = ['pangyo'];

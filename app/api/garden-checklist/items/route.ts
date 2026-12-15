@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { isDueTime } from '@/lib/checklist/logic';
+import { freezePast } from '@/lib/checklist/freeze';
+import { toColumns } from '@/lib/checklist/item-columns';
 import { loadShifts } from '@/lib/checklist/shifts';
 import { isShiftType } from '@/lib/checklist/types';
 import { badRequest, canManageStore, dbError, forbid, requireChecklistActor, type ChecklistActor } from '@/lib/checklist/access';
@@ -9,64 +10,23 @@ import { isStore } from '@/lib/schedule/access';
 export const runtime = 'nodejs';
 
 // 항목 관리 — 운영진(전 지점) 또는 그 지점 관리 담당. 문구·주기·사진 필수·보관(active=false)·삭제. 순서는 reorder.
+// 고치기 전에 어제까지의 목록을 고정한다(freezePast) — 지난 날 완수율이 바뀌지 않게.
 // 삭제는 지난 기록이 참조하므로 행을 남기고 목록에서만 뺀다. PATCH { id, deleted: false } 로 되돌린다.
 
 type Body = Record<string, unknown>;
 
-/** 항목 id → 그 지점을 관리할 수 있으면 null, 아니면 오류 응답 */
+/** 항목 id → 그 지점을 관리할 수 있으면 지난 날을 고정하고 null, 아니면 오류 응답 */
 async function guardItem(a: ChecklistActor, id: number) {
   const { data, error } = await a.svc.from('checklist_items').select('store').eq('id', id).maybeSingle();
   if (error) return dbError(error);
   if (!data) return badRequest('업무를 찾지 못했습니다.');
-  return canManageStore(a, data.store) ? null : forbid('이 지점의 체크리스트 관리 담당이 아닙니다.');
-}
-
-/** 입력값 → DB 컬럼. 준 필드만 바꾼다. 오류면 문구(string). */
-function toColumns(b: Body): Record<string, unknown> | string {
-  const out: Record<string, unknown> = {};
-  for (const [key, col] of [['section', 'section'], ['label', 'label']] as const) {
-    if (key in b) {
-      const v = typeof b[key] === 'string' ? (b[key] as string).trim() : '';
-      if (!v) return key === 'label' ? '업무를 적어주세요.' : '카테고리를 적어주세요.';
-      out[col] = v.slice(0, 120);
-    }
+  if (!canManageStore(a, data.store)) return forbid('이 지점의 체크리스트 관리 담당이 아닙니다.');
+  try {
+    await freezePast(a.svc, data.store);
+    return null;
+  } catch (e) {
+    return dbError(e as Error);
   }
-  if ('detail' in b) out.detail = typeof b.detail === 'string' ? b.detail.trim().slice(0, 200) : '';
-  if ('photoRequired' in b) out.photo_required = b.photoRequired === true;
-  // 하는 시각 — 10분 단위, 빈 값이면 지운다
-  if ('dueTime' in b) {
-    if (b.dueTime == null || b.dueTime === '') out.due_time = null;
-    else if (isDueTime(b.dueTime)) out.due_time = b.dueTime;
-    else return '시간은 10분 단위로 골라 주세요.';
-  }
-  if ('active' in b) out.active = b.active === true;
-  if (b.deleted === false) {
-    out.deleted_at = null;
-    out.deleted_by_name = null;
-  }
-  if ('sortOrder' in b) {
-    if (!Number.isInteger(b.sortOrder)) return '순서가 올바르지 않습니다.';
-    out.sort_order = b.sortOrder;
-  }
-  if ('frequency' in b) {
-    const f = b.frequency;
-    if (f === 'daily') {
-      out.frequency = 'daily';
-      out.weekday = null;
-    } else if (f === 'weekly' || f === 'monthly') {
-      const d = b.weekday;
-      if (!Number.isInteger(d) || (d as number) < 0 || (d as number) > 6) return '요일을 골라주세요.';
-      out.frequency = f;
-      out.weekday = d;
-      // 매월 몇째 주(1~4, 5=마지막) — 안 보내면 그대로 둔다(새 행은 DB 기본값 1)
-      if (f === 'monthly' && 'monthWeek' in b) {
-        const w = b.monthWeek;
-        if (!Number.isInteger(w) || (w as number) < 1 || (w as number) > 5) return '몇째 주인지 골라주세요.';
-        out.month_week = w;
-      }
-    } else return '주기가 올바르지 않습니다.';
-  }
-  return out;
 }
 
 export async function GET(req: Request) {
@@ -105,6 +65,11 @@ export async function POST(req: Request) {
     .not('category_id', 'is', null)
     .limit(1)
     .maybeSingle();
+  try {
+    await freezePast(a.svc, b.store);
+  } catch (e) {
+    return dbError(e as Error);
+  }
   const { data, error } = await a.svc
     .from('checklist_items')
     .insert({ ...cols, store: b.store, shift_type: b.shiftType, origin: 'app', category_id: peer?.category_id ?? null })

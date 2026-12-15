@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { LEAD_ONLY_SUBMIT } from '@/lib/checklist/logic';
 import type { CrewPlan, ShiftType } from '@/lib/checklist/types';
 import type { StoreId } from '@/lib/types';
 
@@ -81,7 +82,7 @@ export default function CrewEditor({
           );
         })}
       </div>
-      <label className="flex flex-wrap items-center gap-2 text-body">
+      {LEAD_ONLY_SUBMIT && <label className="flex flex-wrap items-center gap-2 text-body">
         <span>책임자</span>
         <select
           className="ta-input w-[200px]"
@@ -96,7 +97,7 @@ export default function CrewEditor({
             </option>
           ))}
         </select>
-      </label>
+      </label>}
       {crew.submitted && <p className="text-caption text-muted-foreground">제출된 체크리스트입니다. 다시 연 뒤에 바꿀 수 있습니다.</p>}
       {error && <p className="ta-error text-body">{error}</p>}
     </div>

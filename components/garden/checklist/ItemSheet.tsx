@@ -1,28 +1,12 @@
 'use client';
 
 import { useEffect } from 'react';
-import type { ChecklistItem, Frequency } from '@/lib/checklist/types';
+import type { ChecklistItem } from '@/lib/checklist/types';
+import RepeatPicker, { DAYS, WEEKS } from './RepeatPicker';
 
 // 항목 설정 시트(2026-12-11 시안 C) — 설정 화면 항목 줄의 「⋯」을 누르면 아래에서 올라온다.
 // 줄에는 이름과 하는 날만 남기고, 하는 날 · 사진 필수 · 수정 · 보관 · 삭제를 여기로 모았다. 누르는 즉시 저장.
-// 반복(시안 A · 두 단계 알약): 첫 줄 매일 · 매주 · 매월, 매주 · 매월이면 둘째 줄에 요일 하나. 매월이면 그 사이에 몇째 주(첫째~넷째 · 마지막) 줄. weekday 는 0=일.
-
-const MODES: { id: Frequency; label: string }[] = [
-  { id: 'daily', label: '매일' },
-  { id: 'weekly', label: '매주' },
-  { id: 'monthly', label: '매월' },
-];
-const DAYS = [
-  { label: '월', weekday: 1 },
-  { label: '화', weekday: 2 },
-  { label: '수', weekday: 3 },
-  { label: '목', weekday: 4 },
-  { label: '금', weekday: 5 },
-  { label: '토', weekday: 6 },
-  { label: '일', weekday: 0 },
-];
-const WEEKS = ['첫째', '둘째', '셋째', '넷째', '마지막'];
-const PILL = (on: boolean) => `h-9 rounded-full text-body ${on ? 'text-foreground ring-1 ring-inset ring-foreground' : 'text-muted-foreground hover:text-foreground'}`;
+// 반복 고르기는 RepeatPicker.
 
 export default function ItemSheet({
   item,
@@ -56,40 +40,7 @@ export default function ItemSheet({
         <div aria-hidden className="mx-auto mb-4 h-1 w-9 rounded-full bg-border" />
         <h3 className="text-body">{item.label}</h3>
         <p className="mt-0.5 text-caption text-muted-foreground">{summary}</p>
-        <div className="-ml-1 mt-4 flex flex-wrap gap-0.5">
-          {MODES.map((m) => {
-            const on = item.frequency === m.id;
-            return (
-              <button key={m.id} type="button" aria-pressed={on} className={`${PILL(on)} px-4`} onClick={() => !on && onPatch(m.id === 'daily' ? { frequency: 'daily' } : { frequency: m.id, weekday: item.weekday ?? 1 })}>
-                {m.label}
-              </button>
-            );
-          })}
-        </div>
-        {item.frequency === 'monthly' && (
-          <div className="-ml-1 mt-2 flex flex-wrap gap-0.5">
-            {WEEKS.map((w, n) => {
-              const on = week === n + 1;
-              return (
-                <button key={w} type="button" aria-pressed={on} className={`${PILL(on)} px-3.5`} onClick={() => !on && onPatch({ frequency: 'monthly', weekday: item.weekday ?? 1, monthWeek: n + 1 })}>
-                  {w}
-                </button>
-              );
-            })}
-          </div>
-        )}
-        {item.frequency !== 'daily' && (
-          <div className="-ml-1 mt-2 flex flex-wrap gap-0.5">
-            {DAYS.map((d) => {
-              const on = item.weekday === d.weekday;
-              return (
-                <button key={d.label} type="button" aria-pressed={on} aria-label={`${d.label}요일`} className={`${PILL(on)} w-9`} onClick={() => !on && onPatch({ frequency: item.frequency, weekday: d.weekday })}>
-                  {d.label}
-                </button>
-              );
-            })}
-          </div>
-        )}
+        <RepeatPicker value={item} onChange={onPatch} />
         <button type="button" role="switch" aria-checked={item.photoRequired} onClick={() => onPatch({ photoRequired: !item.photoRequired })} className="mt-5 flex min-h-11 w-full items-center justify-between text-body">
           사진 필수
           <span aria-hidden className={`relative h-6 w-10 rounded-full transition-colors ${item.photoRequired ? 'bg-foreground' : 'bg-border'}`}>

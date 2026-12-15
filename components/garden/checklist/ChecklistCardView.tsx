@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { categoryOf, categoryTabs, groupBySection, unfinishedItems } from '@/lib/checklist/logic';
+import { categoryOf, categoryTabs, groupBySection, LEAD_ONLY_SUBMIT, unfinishedItems } from '@/lib/checklist/logic';
 import { type ChecklistCard, type ChecklistCategory, type ChecklistCheck, type ChecklistItem } from '@/lib/checklist/types';
 import { STORES } from '@/lib/types';
 import Dock from '@/components/ui/Dock';
@@ -10,6 +10,7 @@ import CategoryTabs from './CategoryTabs';
 import Chevron from './Chevron';
 import ChecklistSummary from './ChecklistSummary';
 import CrewEditor from './CrewEditor';
+import ItemGuide from './ItemGuide';
 import SuggestBox from './SuggestBox';
 import { useSwipe } from './useSwipe';
 
@@ -36,7 +37,7 @@ export default function ChecklistCardView({
   hideTitle,
 }: {
   card: ChecklistCard;
-  canAct: boolean; // 오늘 + 담당 또는 운영진
+  canAct: boolean; // 오늘 + 그 조 사람(공용 기기는 고른 사람이 그 조)
   editor: boolean;
   assignment?: boolean; // 담당 지정 사용 여부 — 꺼져 있으면 조·책임자 표시와 조 수정을 숨기고 누구나 제출
   today: string;
@@ -44,7 +45,7 @@ export default function ChecklistCardView({
   device?: boolean; // 공용 기기 — 이름을 골라야 기록된다
   worker?: { id: number; name: string } | null; // 지금 체크하는 사람(공용 기기)
   onNeedWorker?: () => void; // 이름을 고르지 않고 누름 — 보드가 고르기 창으로 안내
-  onChange: (next: ChecklistCard) => void;
+  onChange: (update: (cur: ChecklistCard) => ChecklistCard) => void; // 바뀐 부분만 — 그사이 다른 기기에서 온 체크를 덮지 않게
   hideTitle?: boolean; // 화면 머리(ChecklistHero)가 제목을 이미 보여 줄 때
   onReload: () => void; // 조·책임자·제출 상태가 바뀌어 하루치를 다시 읽는다
 }) {
@@ -87,7 +88,7 @@ export default function ChecklistCardView({
   };
 
   const merge = (itemId: number, check: ChecklistCheck | null) =>
-    onChange({ ...card, checks: [...card.checks.filter((c) => c.itemId !== itemId), ...(check ? [check] : [])] });
+    onChange((cur) => ({ ...cur, checks: [...cur.checks.filter((c) => c.itemId !== itemId), ...(check ? [check] : [])] }));
 
   const send = async (itemId: number, action: 'done' | 'skip' | 'clear', why?: string) => {
     setBusy(itemId);
@@ -135,7 +136,7 @@ export default function ChecklistCardView({
     setSubmitting(false);
     if (!r?.ok) return setError(j?.error ?? '제출하지 못했습니다.');
     setConfirming(false);
-    onChange({ ...card, submittedAt: j.submittedAt, submittedByName: j.submittedByName });
+    onChange((cur) => ({ ...cur, submittedAt: j.submittedAt, submittedByName: j.submittedByName }));
   };
 
   /** 항목 제안 — 체크와 무관하게 관리 담당·운영진에게 보낸다. 실패하면 문구를 돌려준다. */
@@ -178,8 +179,10 @@ export default function ChecklistCardView({
 
   const done = card.items.length - remaining;
   const lead = card.members.find((m) => m.id === card.leadId);
-  const canSubmit = editor || card.isLead || !assignment || device;
-  const canSuggest = canAct && card.date === today; // 제출한 뒤에도 오늘은 제안할 수 있다
+  const leadOnly = assignment && LEAD_ONLY_SUBMIT; // 책임자 표시 · 넘기기는 책임자 제출을 켰을 때만
+  const canSubmit = !leadOnly || editor || card.isLead || device;
+  const live = card.date === today && !card.submittedAt && !card.closed;
+  const canSuggest = card.date === today && (card.onCrew || device || editor); // 제출한 뒤에도 오늘은 제안할 수 있다
   const handoffTargets = card.members.filter((m) => m.id !== card.leadId && m.linked);
   return (
     <section>
@@ -204,13 +207,14 @@ export default function ChecklistCardView({
       </div>
       {assignment && (
         <p className="mt-1 text-caption text-muted-foreground">
-          {card.members.length ? card.members.map((m) => (m.id === card.leadId ? `${m.name}(책임)` : m.name)).join(', ') : '배정된 근무자 없음'}
-          {card.isLead && !card.submittedAt && ' · 오늘 내가 책임자입니다'}
+          {card.members.length ? `담당 ${card.members.map((m) => (leadOnly && m.id === card.leadId ? `${m.name}(책임)` : m.name)).join(', ')}` : '담당 미정'}
+          {live && !canAct && card.members.length > 0 && ' · 보기만 됩니다'}
+          {leadOnly && card.isLead && !card.submittedAt && ' · 오늘 내가 책임자입니다'}
         </p>
       )}
       {card.takeovers.map((t) => (
         <p key={`t-${t.name}-${t.at}`} className="text-caption ta-tone-warn">
-          대신 맡음: {t.name} · {kstTime(t.at)}
+          직접 맡음: {t.name} · {kstTime(t.at)}
         </p>
       ))}
       {card.reopens.map((x) => (
@@ -219,7 +223,14 @@ export default function ChecklistCardView({
         </p>
       ))}
 
-      {editable && assignment && (
+      {/* 근무표가 없어 담당이 정해지지 않은 날 — 지점 직원이 직접 맡는다. 맡은 사람은 기록에 남는다 */}
+      {live && card.canClaim && !canAct && (
+        <button type="button" className="ta-btn mt-3 h-12" disabled={submitting} onClick={() => !needsWorker() && act('crew', { action: 'takeover' })}>
+          오늘 {card.shiftName} 맡기
+        </button>
+      )}
+
+      {editable && leadOnly && (
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
           {canSubmit && handoffTargets.length > 0 && (
             <select
@@ -296,7 +307,6 @@ export default function ChecklistCardView({
                             {tag && <span className="ml-2 text-caption text-muted-foreground">{tag}</span>}
                             {item.photoRequired && <span className="ml-2 text-caption ta-tone-warn">사진</span>}
                           </span>
-                          {item.detail && <span className="block text-caption text-muted-foreground">{item.detail}</span>}
                           {(isSkipped || check?.photoExpired) && (
                             <span className="block w-fit text-caption ta-tone-warn">
                               {isSkipped && `못 함: ${check?.skipReason}`}
@@ -314,7 +324,7 @@ export default function ChecklistCardView({
                           </span>
                         )}
                       </button>
-                      {check?.hasPhoto && (
+                      {check?.hasPhoto && card.canSeePhotos && (
                         <button type="button" className="min-h-12 shrink-0 px-2 text-caption text-muted-foreground" onClick={() => setViewPhoto(viewPhoto === check.id ? null : check.id)}>
                           사진
                         </button>
@@ -355,6 +365,11 @@ export default function ChecklistCardView({
                           </div>
                         ))}
                     </div>
+                    {item.detail && (
+                      <div className={timed ? 'pl-[5.5rem]' : 'pl-9'}>
+                        <ItemGuide text={item.detail} label={item.label} />
+                      </div>
+                    )}
                     {check?.hasPhoto && viewPhoto === check.id && (
                       // eslint-disable-next-line @next/next/no-img-element -- 권한 검사를 거치는 private 사진 스트림
                       <img src={`/api/garden-checklist/photo?checkId=${check.id}`} alt={`${item.label} 사진`} className="mb-2 mt-1 max-h-96 w-full rounded-md object-contain" />

@@ -18,10 +18,10 @@ export async function POST(req: Request) {
   const itemId = Number(b.itemId);
   if (!Number.isInteger(itemId)) return badRequest('업무가 올바르지 않습니다.');
 
-  const run = await openRun(a.svc, a, { store: b.store, date: b.date, shiftType: b.shiftType });
-  if ('error' in run) return NextResponse.json({ error: run.error }, { status: run.status });
-  const by = await recordedBy(a, b.store, b.staffId);
+  const by = await recordedBy(a, b.store, b.staffId, { anyStore: true });
   if ('error' in by) return badRequest(by.error);
+  const run = await openRun(a.svc, a, { store: b.store, date: b.date, shiftType: b.shiftType, pickedStaffId: by.staffId });
+  if ('error' in run) return NextResponse.json({ error: run.error }, { status: run.status });
 
   const { data: item, error: itemErr } = await a.svc.from('checklist_items').select('id, store, shift_type, photo_required').eq('id', itemId).maybeSingle();
   if (itemErr) return dbError(itemErr);

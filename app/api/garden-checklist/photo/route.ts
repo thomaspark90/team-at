@@ -29,10 +29,10 @@ export async function POST(req: Request) {
     return badRequest('요청이 올바르지 않습니다.');
   }
 
-  const run = await openRun(a.svc, a, { store, date, shiftType: shiftType as ShiftType });
-  if ('error' in run) return NextResponse.json({ error: run.error }, { status: run.status });
-  const by = await recordedBy(a, store, form?.get('staffId'));
+  const by = await recordedBy(a, store, form?.get('staffId'), { anyStore: true });
   if ('error' in by) return badRequest(by.error);
+  const run = await openRun(a.svc, a, { store, date, shiftType: shiftType as ShiftType, pickedStaffId: by.staffId });
+  if ('error' in run) return NextResponse.json({ error: run.error }, { status: run.status });
   const { data: item, error: itemErr } = await a.svc.from('checklist_items').select('id, store, shift_type').eq('id', itemId).maybeSingle();
   if (itemErr) return dbError(itemErr);
   if (!item || item.store !== store || item.shift_type !== shiftType) return badRequest('이 체크리스트의 업무가 아닙니다.');

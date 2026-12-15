@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { isShiftType } from '@/lib/checklist/types';
-import { badRequest, dbError, forbid, requireChecklistActor } from '@/lib/checklist/access';
-import { canTakeOver, overrideFromMembers } from '@/lib/checklist/assignment';
+import { badRequest, dbError, forbid, isDeviceFor, recordedBy, requireChecklistActor } from '@/lib/checklist/access';
+import { canTakeOver, isCrewDecided, overrideFromMembers } from '@/lib/checklist/assignment';
 import { loadCrews, saveOverride } from '@/lib/checklist/crew';
 import { CREW_ASSIGNMENT, isClosedDay, isEnabledStore } from '@/lib/checklist/logic';
 import { loadCrewPlan } from '@/lib/checklist/queries';
@@ -15,7 +15,8 @@ export const runtime = 'nodejs';
 // POST { store, date, shiftType, action }
 //   set: { members, leadId } — 운영진. 오늘 이후, 미제출만.
 //   handoff: { toStaffId } — 책임자 또는 운영진. 오늘, 미제출만.
-//   takeover: {} — 지점 직원. 오늘, 미제출만. 맡은 사람이 책임자가 된다(자리를 비운 사람에게 제출이 묶이지 않게).
+//   takeover: { staffId? } — 맡기. 근무표가 없어 조가 정해지지 않은 오늘만, 지점 직원이 들어온다(2026-12-15 — 조가 정해졌으면 운영진이 조를 고친다).
+//             공용 기기는 고른 사람(staffId)으로. 마지막에 맡은 사람이 책임자가 된다.
 
 export async function GET(req: Request) {
   const a = await requireChecklistActor();
@@ -42,7 +43,8 @@ export async function POST(req: Request) {
   const { store, date, shiftType } = b;
   if (!CREW_ASSIGNMENT) return badRequest('담당 지정 기능이 꺼져 있습니다.');
   const today = kstToday();
-  if ((!isEnabledStore(store) && !a.editor) || isClosedDay(store, date)) return badRequest('이 날짜·지점은 체크리스트가 없습니다.');
+  const device = isDeviceFor(a, store);
+  if ((!isEnabledStore(store) && !a.editor && !device) || isClosedDay(store, date)) return badRequest('이 날짜·지점은 체크리스트가 없습니다.');
 
   const { data: run, error: runErr } = await a.svc.from('checklist_runs').select('submitted_at').eq('store', store).eq('work_date', date).eq('shift_type', shiftType).maybeSingle();
   if (runErr) return dbError(runErr);
@@ -82,17 +84,20 @@ export async function POST(req: Request) {
     }
 
     if (b.action === 'takeover') {
-      if (a.staffId == null) return forbid('근무자 명부에 계정이 연결되어 있지 않습니다.');
-      const onCrew = crew.memberIds.includes(a.staffId); // 이미 조원이면 소속 지점과 무관하게 책임을 받을 수 있다
-      if (!onCrew && !canTakeOver(a, store)) return forbid('이 지점 직원만 대신 맡을 수 있습니다.');
-      if (!onCrew) {
+      const by = await recordedBy(a, store, b.staffId);
+      if ('error' in by) return badRequest(by.error);
+      const who = device ? by.staffId : a.staffId;
+      if (who == null) return forbid('근무자 명부에 계정이 연결되어 있지 않습니다.');
+      if (!crew.memberIds.includes(who)) {
+        if (isCrewDecided(crew.autoIds, crew.override)) return forbid('오늘 담당이 정해져 있습니다. 바꾸려면 운영진에게 말해 주세요.');
+        if (!device && !canTakeOver(a, store)) return forbid('이 지점 직원만 맡을 수 있습니다.');
         const { error } = await a.svc
           .from('checklist_takeovers')
-          .upsert({ store, work_date: date, shift_type: shiftType, staff_id: a.staffId, staff_name: a.name, taken_by: a.userId }, { onConflict: 'store,work_date,shift_type,staff_id', ignoreDuplicates: true });
+          .upsert({ store, work_date: date, shift_type: shiftType, staff_id: who, staff_name: by.name, taken_by: a.userId }, { onConflict: 'store,work_date,shift_type,staff_id', ignoreDuplicates: true });
         if (error) return dbError(error);
       }
-      const removed = crew.override.removed.filter((id) => id !== a.staffId);
-      await saveOverride(a.svc, store, date, shiftType, { ...crew.override, removed, leadStaffId: a.staffId }, a.name);
+      const removed = crew.override.removed.filter((id) => id !== who);
+      await saveOverride(a.svc, store, date, shiftType, { ...crew.override, removed, leadStaffId: who }, by.name);
       return NextResponse.json({ ok: true });
     }
   } catch (e) {

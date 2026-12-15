@@ -31,6 +31,7 @@ const PUBLIC_API = [
   '/api/cron/review-classify', // Vercel 크론 — CRON_SECRET Bearer 로 자체 인증
   '/api/cron/teaching-reminder', // Vercel 크론 — CRON_SECRET Bearer 로 자체 인증
   '/api/cron/kakao-order-reminder', // Vercel 크론 — CRON_SECRET Bearer 로 자체 인증
+  '/api/cron/checklist-alerts', // Vercel 크론 — CRON_SECRET Bearer 로 자체 인증 (체크 기한 · 미제출 알림)
   '/api/cron/checklist-photos', // Vercel 크론 — CRON_SECRET Bearer 로 자체 인증
   '/api/simple-login', // 간편 로그인(이름+6자리) — 세션이 아직 없다. 계정 잠금은 라우트가 처리
   '/api/simple-signup', // 간편 계정 가입 신청(승인 대기 생성) — 세션 없음. 상한·이름 규칙은 라우트가 처리

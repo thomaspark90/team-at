@@ -79,3 +79,6 @@ export function canTakeOver(
   if (!actor.staff?.active) return false;
   return actor.editor || actor.staff.stores.includes(store) || actor.stores.includes(store);
 }
+
+/** 조가 정해졌는가 — 근무표에서 나온 사람이 있거나 운영진이 조를 고쳤다. 정해지지 않은 날만 지점 직원이 직접 맡을 수 있다. */
+export const isCrewDecided = (autoIds: number[], override: CrewOverride): boolean => autoIds.length > 0 || override.added.length > 0;

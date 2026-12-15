@@ -25,16 +25,15 @@ const readPicked = (today: string): Picked => {
   }
 };
 
-// 체크리스트 화면의 상태만 담당한다. 직원은 자기 지점 장만, 운영진은 전 지점을 본다. 날짜 줄로 지난 날을 누구나 볼 수 있고 체크는 당일만 된다. 항목 관리는 별도 페이지.
+// 체크리스트 화면의 상태만 담당한다. 누구나 전 지점 · 전 조를 보고, 체크는 그날 그 조 사람만 한다(2026-12-15). 다른 기기의 체크는 30초마다 가져온다. 날짜 줄로 지난 날을 누구나 볼 수 있고 체크는 당일만 된다. 항목 관리는 별도 페이지.
 
 const storeLabel = (id: StoreId) => STORES.find((s) => s.id === id)?.label ?? id;
 
-export default function ChecklistBoard({ store: askedStore, onStores }: { store?: StoreId; onStores?: (stores: StoreId[]) => void }) {
+export default function ChecklistBoard({ store: askedStore, onStores }: { store?: StoreId; onStores?: (stores: StoreId[], mine: StoreId | null) => void }) {
   const [shift, setShift] = useState<ShiftType | 'all' | null>(null); // 'all' = 그 지점의 모든 조를 이어서 본다(2026-12-11)
   const [date, setDate] = useState(() => kstToday());
   const [day, setDay] = useState<ChecklistDay | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const [picked, setPicked] = useState<Picked>({});
   const [nudge, setNudge] = useState<StoreId | null>(null); // 이름을 고르지 않고 체크하려 한 지점
   const pickerRefs = useRef<Partial<Record<StoreId, HTMLElement | null>>>({});
@@ -65,51 +64,73 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
     pickerRefs.current[store]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
-  const load = useCallback(async () => {
+  // 저장할 때마다 올린다 — 저장 전에 떠난 조회가 늦게 도착해 방금 한 체크를 지우지 않게
+  const version = useRef(0);
+  const load = useCallback(async (quiet = false) => {
+    const at = version.current;
     const r = await fetch(`/api/garden-checklist?date=${date}`, { cache: 'no-store' }).catch(() => null);
     const j = await r?.json().catch(() => null);
+    if (quiet && (version.current !== at || !r?.ok || !j || j.error)) return; // 뒤에서 가져오다 실패하면 보던 화면 그대로
     if (!r?.ok || !j || j.error) return setError(j?.error ?? '불러오지 못했습니다.');
     setError(null);
     setDay(j);
+    // 켜 둔 채 날이 바뀌면 오늘로 넘긴다(매장 태블릿)
+    if (quiet && shownToday.current && j.today !== shownToday.current && date === shownToday.current) setDate(j.today);
+    shownToday.current = j.today;
   }, [date]);
+  const shownToday = useRef<string | null>(null);
 
   useEffect(() => {
+    version.current++; // 날짜를 넘기면 앞 날짜의 조회는 버린다
     load();
   }, [load]);
 
-  const takeOver = async (store: StoreId, shiftType: ShiftType) => {
-    setNotice(null);
-    const r = await fetch('/api/garden-checklist/crew', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'takeover', store, date: day?.today, shiftType }),
-    }).catch(() => null);
-    const j = await r?.json().catch(() => null);
-    if (!r?.ok) return setNotice(j?.error ?? '맡지 못했습니다. 연결을 확인해 주세요.');
-    load();
-  };
+  // 다른 기기의 체크 가져오기 — 오늘을 보고 있고 화면이 켜져 있을 때만. 화면으로 돌아오면 바로
+  const viewingToday = !!today && date === today;
+  useEffect(() => {
+    if (!viewingToday) return;
+    const tick = () => document.visibilityState === 'visible' && void load(true);
+    const timer = setInterval(tick, 30_000);
+    document.addEventListener('visibilitychange', tick);
+    window.addEventListener('focus', tick);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', tick);
+      window.removeEventListener('focus', tick);
+    };
+  }, [viewingToday, load]);
 
-  const replaceCard = (next: ChecklistCard) =>
-    setDay((d) =>
-      d && { ...d, cards: d.cards.map((c) => (c.store === next.store && c.shiftType === next.shiftType ? next : c)) },
-    );
+  const updateCard = (of: ChecklistCard, update: (cur: ChecklistCard) => ChecklistCard) => {
+    version.current++;
+    setDay((d) => d && d.date === of.date ? { ...d, cards: d.cards.map((c) => (c.store === of.store && c.shiftType === of.shiftType ? update(c) : c)) } : d);
+  };
 
   // 현황 페이지와 같은 짜임(2026-12-11 대표 지시) — 지점은 제목 줄 오른쪽 탭(페이지가 그린다), 조는 밑줄 탭, 한 번에 한 장만 본다.
   const stores = useMemo(() => STORES.map((s) => s.id).filter((id) => day?.cards.some((c) => c.store === id)), [day]);
   const storesKey = stores.join(',');
+  // 처음 여는 지점 — 공용 기기의 지점, 오늘 내가 담당인 지점 순
+  const mine = day?.deviceStores.find((s) => stores.includes(s)) ?? day?.cards.find((c) => c.onCrew)?.store ?? null;
   useEffect(() => {
-    onStores?.(storesKey ? (storesKey.split(',') as StoreId[]) : []);
+    onStores?.(storesKey ? (storesKey.split(',') as StoreId[]) : [], mine);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [storesKey]);
+  }, [storesKey, mine]);
 
   if (error) return <p className="ta-error text-body">{error}</p>;
   if (!day) return <p className="text-body text-muted-foreground">불러오는 중</p>;
 
-  const store = (askedStore && stores.includes(askedStore) ? askedStore : stores[0]) ?? lastStore.current;
+  const store = (askedStore && stores.includes(askedStore) ? askedStore : (mine ?? stores[0])) ?? lastStore.current;
   lastStore.current = store;
   const storeCards = day.cards.filter((c) => c.store === store);
-  // 고른 조가 없으면 아직 제출하지 않은 첫 장(오픈 → 미들 → 마감), 다 제출했으면 마지막 장
-  const card = storeCards.find((c) => c.shiftType === shift) ?? storeCards.find((c) => !c.submittedAt && !c.missed) ?? storeCards[storeCards.length - 1] ?? null;
+  const workerId = store ? picked[store] : undefined;
+  /** 체크할 수 있는 장 — 공용 기기는 고른 사람이 그 조일 때. 이름을 고르기 전에는 눌러야 고르기로 안내된다 */
+  const canCheck = (c: ChecklistCard) => {
+    if (!day.canAct) return false;
+    if (!day.deviceStores.includes(c.store)) return c.onCrew;
+    if (!day.assignment) return true;
+    return workerId == null ? c.crewDecided : c.members.some((m) => m.id === workerId);
+  };
+  // 고른 조가 없으면 내가 체크할 첫 장, 그다음 아직 제출하지 않은 첫 장(오픈 → 미들 → 마감), 다 제출했으면 마지막 장
+  const card = storeCards.find((c) => c.shiftType === shift) ?? (store && day.deviceStores.includes(store) && workerId == null ? undefined : storeCards.find((c) => canCheck(c) && !c.submittedAt)) ?? storeCards.find((c) => !c.submittedAt && !c.missed) ?? storeCards[storeCards.length - 1] ?? null;
   const pctOf = (c: ChecklistCard) => (c.items.length ? Math.round(((c.items.length - unfinishedItems(c.items, c.checks).length) / c.items.length) * 100) : 0);
   // 전체 — 조가 둘 이상일 때만. 숫자는 조를 합치고, 아래에는 조마다 한 장씩 이어서 보여 준다(제출은 조별로 따로).
   const all = shift === 'all' && storeCards.length > 1;
@@ -184,7 +205,7 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
             <p className="text-body text-muted-foreground">{day.closedStores.map(storeLabel).join(', ')} 정기 휴무</p>
           )}
           {day.editor && day.unpublishedStores.length > 0 && (
-            <p className="text-body ta-tone-warn">{day.unpublishedStores.map(storeLabel).join(', ')} 이번 주 스케줄이 배포되지 않아 담당을 정하지 못했습니다.</p>
+            <p className="text-body ta-tone-warn">{day.unpublishedStores.map(storeLabel).join(', ')} 오늘 근무표가 없어 담당이 정해지지 않았습니다. 스케줄을 배포하거나 아래 「조 수정」에서 정해 주세요.</p>
           )}
           {day.editor && day.unlinked.length > 0 && (
             <p className="text-body ta-tone-warn">로그인 계정이 연결되지 않은 근무자: {day.unlinked.join(', ')} (직원 명부에서 연결)</p>
@@ -192,7 +213,7 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
           {!day.linked && !day.editor && day.deviceStores.length === 0 && (
             <p className="text-body ta-tone-warn">근무자 명부에 계정이 연결되어 있지 않습니다. 운영진에게 연결을 요청해 주세요.</p>
           )}
-          {(day.linked || day.deviceStores.length > 0) && day.cards.length === 0 && <p className="text-body text-muted-foreground">{date !== day.today ? '이날 체크리스트가 없습니다.' : day.assignment ? '오늘 맡은 체크리스트가 없습니다.' : '오늘 체크리스트가 없습니다.'}</p>}
+          {(day.linked || day.deviceStores.length > 0) && day.cards.length === 0 && <p className="text-body text-muted-foreground">{date !== day.today ? '이날 체크리스트가 없습니다.' : '오늘 체크리스트가 없습니다.'}</p>}
           {!day.linked && day.editor && day.cards.length === 0 && <p className="text-body text-muted-foreground">이날 체크리스트가 없습니다.</p>}
           {day.canAct &&
             day.deviceStores
@@ -216,7 +237,7 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
                 hideTitle={!all}
                 key={`${card.store}-${card.shiftType}-${card.date}`}
                 card={card}
-                canAct={day.canAct && (card.onCrew || day.editor)}
+                canAct={canCheck(card)}
                 editor={day.editor}
                 assignment={day.assignment}
                 today={day.today}
@@ -224,21 +245,11 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
                 device={day.deviceStores.includes(card.store)}
                 worker={(day.workers[card.store] ?? []).find((w) => w.id === picked[card.store]) ?? null}
                 onNeedWorker={() => needWorker(card.store)}
-                onChange={replaceCard}
+                onChange={(update) => updateCard(card, update)}
                 onReload={load}
               />
             ))}
           </div>
-          {day.takeoverOptions.length > 0 && (
-            <div className="flex flex-wrap gap-x-6">
-              {day.takeoverOptions.map((o) => (
-                <button key={`${o.store}-${o.shiftType}`} type="button" className="min-h-11 text-body text-muted-foreground underline underline-offset-4 hover:text-foreground" onClick={() => takeOver(o.store, o.shiftType)}>
-                  오늘 {storeLabel(o.store)} {o.shiftName} 대신 맡기
-                </button>
-              ))}
-            </div>
-          )}
-          {notice && <p className="ta-error text-body">{notice}</p>}
         </>
     </div>
   );

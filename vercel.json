@@ -4,6 +4,10 @@
   ],
   "crons": [
     {
+      "path": "/api/cron/checklist-alerts",
+      "schedule": "*/10 0-14,23 * * *"
+    },
+    {
       "path": "/api/cron/checklist-photos",
       "schedule": "0 18 * * *"
     },
