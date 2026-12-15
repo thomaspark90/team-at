@@ -89,6 +89,11 @@ fi
 # ── 4. 수집기 최근 성공 (26시간 이내 = 정상) ─────────────────────────
 check_collector() { # $1=이름 $2=last-success 경로
   local name="$1" f="$2"
+  # 일부러 멈춘 수집기는 실패로 보지 않는다 — out/PAUSED 파일이 있으면 중단 중(2026-11-27 대표 지시로 쿠팡·네이버페이 중단)
+  if [[ -f "$(dirname "$f")/PAUSED" ]]; then
+    log "⏸ $name 수집기 중단 중 ($(head -c 60 "$(dirname "$f")/PAUSED"))"
+    return
+  fi
   if [[ ! -f "$f" ]]; then
     fail "$name 수집기" "성공 기록 파일이 없어요($f)"
     return
