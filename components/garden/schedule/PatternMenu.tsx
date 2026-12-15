@@ -6,7 +6,7 @@ import type { PatternDay, ShiftPreset, Staff } from '@/lib/schedule/types';
 import type { StoreId } from '@/lib/types';
 
 // 고정 근무 패턴 — 사람마다 요일별 기본 근무(지점별). '빈 칸 채우기'로 이번 주 계획의 빈 칸에 넣는다. 주 템플릿(지점 단위)과 달리 사람 단위라 인원이 바뀌어도 유지된다.
-const DOW = ['화', '수', '목', '금', '토', '일', '월'];
+const DOW = ['월', '화', '수', '목', '금', '토', '일']; // 주는 월~일(2026-12-15)
 const api = '/api/garden-schedule/patterns';
 const json = (method: string, body: unknown) => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 

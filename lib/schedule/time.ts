@@ -16,10 +16,10 @@ export const SHIFT_PRESETS: { label: string; start: number; end: number }[] = [
   { label: '저녁 파트', start: 17 * 60, end: 22 * 60 },
 ];
 
-/** 주는 화요일 시작 — 월요일(정기 휴무)이 주의 끝에 온다. */
+/** 주는 월요일 시작 · 일요일 끝(2026-12-15 대표 지시 — 예전엔 화~월). schedule_weeks.week_start 는 월요일 날짜. */
 export function weekStartOf(ymd: string): string {
-  const dow = new Date(ymd + 'T00:00:00Z').getUTCDay(); // 0=일 … 2=화
-  return addDays(ymd, -((dow + 5) % 7));
+  const dow = new Date(ymd + 'T00:00:00Z').getUTCDay(); // 0=일 1=월 …
+  return addDays(ymd, -((dow + 6) % 7));
 }
 
 export const weekDays = (weekStart: string): string[] => Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));

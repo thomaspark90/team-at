@@ -8,12 +8,13 @@ const shift = (o: Partial<Shift>): Shift => ({
   id: 1, date: '2026-11-10', store: 'yangjae', staffId: 1, kind: 'plan', isOff: false, source: 'app', uncertain: false, start: 420, end: 960, ...o,
 });
 
-describe('주 계산 — 화요일 시작', () => {
-  it('화요일은 자기 자신, 월요일은 6일 전 화요일', () => {
-    expect(weekStartOf('2026-11-10')).toBe('2026-11-10'); // 화
-    expect(weekStartOf('2026-11-16')).toBe('2026-11-10'); // 월
-    expect(weekStartOf('2026-11-15')).toBe('2026-11-10'); // 일
-    expect(weekDays('2026-11-10')[6]).toBe('2026-11-16');
+describe('주 계산 — 월요일 시작(2026-12-15)', () => {
+  it('월요일은 자기 자신, 일요일은 6일 전 월요일', () => {
+    expect(weekStartOf('2026-11-09')).toBe('2026-11-09'); // 월
+    expect(weekStartOf('2026-11-10')).toBe('2026-11-09'); // 화
+    expect(weekStartOf('2026-11-15')).toBe('2026-11-09'); // 일
+    expect(weekStartOf('2026-12-15')).toBe('2026-12-14'); // 화 → 월
+    expect(weekDays('2026-11-09')[6]).toBe('2026-11-15');
   });
 });
 
@@ -300,7 +301,7 @@ describe('월 집계·내보내기', () => {
       sh({ id: 3, staffId: 1, date: '2026-11-04', kind: 'actual', start: 420, end: 720 }), // 실제 5h 가 계획 9h 를 대체
       sh({ id: 4, staffId: 2, date: '2026-11-10' }), // 미배포 주 계획
     ];
-    const rows = monthlyRows(shifts, new Set(['yangjae|2026-11-03']), weekStartOf, (id) => (id === 1 ? 10000 : null));
+    const rows = monthlyRows(shifts, new Set(['yangjae|2026-11-02']), weekStartOf, (id) => (id === 1 ? 10000 : null));
     expect(rows.find((r) => r.staffId === 1)).toMatchObject({ planHours: 18, actualHours: 14, planDays: 2, actualDays: 2, estPay: 140000 });
     expect(rows.find((r) => r.staffId === 2)).toMatchObject({ planHours: 9, actualHours: 0, estPay: null });
   });

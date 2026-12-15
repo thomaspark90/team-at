@@ -8,7 +8,7 @@ export const runtime = 'nodejs';
 
 // 주 템플릿(운영진 전용) — 한 주의 계획을 이름 붙여 저장해 두고 다른 주에 불러온다. 지점별.
 // GET ?store / POST { store, weekStart, name } (이번 주 계획을 저장) / DELETE { id }
-// 저장 형식 [{ dow(0=화…6=월), s: staffId, a: 시작분, b: 종료분 }]. 퇴사자·쉼은 저장하지 않는다.
+// 저장 형식 [{ dow(0=월…6=일, 2026-12-15 전엔 0=화 — 저장된 템플릿 없음), s: staffId, a: 시작분, b: 종료분 }]. 퇴사자·쉼은 저장하지 않는다.
 export async function GET(req: Request) {
   const a = await requireScheduleEditor();
   if (a instanceof NextResponse) return a;
