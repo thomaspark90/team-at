@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가든 현장 UI 디자인 시스템 — 결정 시안 (2026-12-12)</title>
+<style>
+@font-face{font-family:'Freesentation';font-weight:300;src:url('../../../public/fonts/Freesentation-3Light.woff2') format('woff2')}
+@font-face{font-family:'Freesentation';font-weight:400;src:url('../../../public/fonts/Freesentation-4Regular.woff2') format('woff2')}
+@font-face{font-family:'Freesentation';font-weight:500;src:url('../../../public/fonts/Freesentation-5Medium.woff2') format('woff2')}
+
+/* ───────── 시안 문서(바깥) ───────── */
+:root{
+  --fg:hsl(0 0% 7%); --mut:hsl(0 0% 38%); --bg:#fff;
+  --muted:hsl(40 11% 89%); --doc:#f6f5f2;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Freesentation',system-ui,sans-serif;color:var(--fg);background:var(--doc);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;color:inherit}
+.wrap{display:grid;grid-template-columns:440px 1fr;min-height:100vh}
+.side{padding:36px 28px 80px;border-right:1px solid #e4e2dd;background:#fff}
+.side h1{font-size:26px;font-weight:500;letter-spacing:-.02em;margin:0 0 6px}
+.side .lead{color:var(--mut);margin:0 0 28px;font-size:14px}
+.dec{padding:22px 0;border-top:1px solid #ecebe7}
+.dec h2{font-size:16px;font-weight:500;margin:0;display:flex;gap:8px;align-items:baseline}
+.dec h2 .no{color:var(--mut);font-weight:400;font-size:13px;font-variant-numeric:tabular-nums}
+.dec .why{color:var(--mut);font-size:13px;margin:4px 0 12px}
+.opt{display:block;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:12px;padding:10px 12px;margin:0 0 4px;cursor:pointer}
+.opt:hover{background:#f6f5f2}
+.opt.on{border-color:var(--fg);background:#fff}
+.opt b{font-weight:500;font-size:14.5px}
+.opt .rec{display:inline-block;margin-left:6px;font-size:11px;padding:1px 7px;border-radius:99px;background:var(--fg);color:#fff;vertical-align:1px}
+.opt span.d{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
+.fixed{font-size:13px;color:var(--mut);padding:18px 0 0;border-top:1px solid #ecebe7;margin-top:8px}
+.fixed h3{font-size:14px;color:var(--fg);font-weight:500;margin:0 0 6px}
+.fixed ul{margin:0;padding-left:18px}
+.export{padding:18px 0 0;margin-top:20px;border-top:1px solid #ecebe7}
+.export button{height:44px;padding:0 20px;border-radius:99px;border:0;background:var(--fg);color:#fff;font-size:15px;font-weight:500;cursor:pointer}
+.export pre{white-space:pre-wrap;font-family:inherit;font-size:12.5px;color:var(--mut);margin:10px 0 0}
+
+.stage{padding:28px 32px 60px;position:sticky;top:0;height:100vh;overflow:auto}
+.stage-top{display:flex;align-items:center;gap:18px;margin-bottom:18px;flex-wrap:wrap}
+.stage-top .lbl{font-size:13px;color:var(--mut)}
+.stage-top button{background:none;border:0;border-bottom:1px solid transparent;padding:4px 0;font-size:14px;color:var(--mut);cursor:pointer}
+.stage-top button.on{color:var(--fg);border-bottom-color:var(--fg)}
+.devices{display:flex;gap:28px;align-items:flex-start}
+.dev-cap{font-size:12px;color:var(--mut);margin:0 0 8px}
+.phone-box{width:calc(390px * .82);height:calc(844px * .82);flex:none}
+.phone{width:390px;height:844px;transform:scale(.82);transform-origin:0 0;border-radius:44px;box-shadow:0 0 0 10px #1b1b1b,0 20px 50px rgba(0,0,0,.18);overflow:hidden}
+.tab-box{width:calc(1024px * .6);height:calc(768px * .6);flex:none}
+.tablet{width:1024px;height:768px;transform:scale(.6);transform-origin:0 0;border-radius:28px;box-shadow:0 0 0 14px #1b1b1b,0 20px 50px rgba(0,0,0,.18);overflow:hidden}
+@media (max-width:1400px){.devices{flex-direction:column}}
+
+/* ───────── 앱 안(시안이 바꾸는 영역) ─────────
+   body 속성: data-surface / data-radius / data-divide / data-select / data-color / data-type / data-action */
+.app{
+  --a-fg:hsl(0 0% 7%); --a-mut:hsl(0 0% 38%); --a-bg:#fff;
+  --a-surface:hsl(40 11% 89% / .5);
+  --a-line:#eaeaea; --a-rule:hsl(0 0% 7%);
+  --a-r:20px; --a-r-sheet:26px;
+  --ok:hsl(158 64% 32%); --warn:hsl(32 95% 40%); --err:hsl(0 72% 51%);
+  --fig:40px; --fig-w:400; --micro:11px; --val-w:300;
+  font-family:'Freesentation',system-ui,sans-serif;color:var(--a-fg);background:var(--a-bg);
+  font-size:16.5px;line-height:1.45;height:100%;position:relative;overflow:hidden;display:flex;flex-direction:column
+}
+.app .cap{font-size:12px}
+.app .ttl{font-size:22px;letter-spacing:-.015em}
+.app .mut{color:var(--a-mut)}
+.app .tab{font-variant-numeric:tabular-nums}
+.app .scroll{flex:1;overflow:auto}
+
+/* 반경 */
+body[data-radius=b] .app{--a-r:12px;--a-r-sheet:12px}
+body[data-radius=c] .app{--a-r:0px;--a-r-sheet:0px}
+/* 타이포 */
+body[data-type=b] .app{--fig:34px;--micro:12px;--val-w:400}
+
+/* 상태바 */
+.sb{height:46px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:14px;font-weight:500}
+.tablet .sb{height:28px;font-size:12px;padding:0 22px}
+
+/* 제목 줄 */
+.head{display:flex;align-items:center;gap:10px;padding:6px 20px 12px}
+.head h1{font-size:22px;font-weight:400;letter-spacing:-.015em;margin:0}
+.dd{display:inline-flex;align-items:center;gap:3px;color:var(--a-mut);font-size:16.5px}
+.x{margin-left:auto;width:40px;height:40px;display:grid;place-items:center;color:var(--a-mut)}
+.chev{width:14px;height:14px}
+
+/* 머리 카드 — 면 문법 */
+.hero{margin:0 16px;padding:14px 20px 20px;border-radius:var(--a-r);background:var(--a-surface)}
+body[data-surface=b] .hero{background:none;border-radius:0;border-top:1px solid var(--a-rule);padding:12px 4px 18px;margin:0 20px}
+body[data-surface=c] .hero{background:#fff;box-shadow:6px 6px 14px hsl(40 10% 80% / .55),-6px -6px 14px #fff,0 0 0 1px hsl(40 10% 94%)}
+.hero-top{display:flex;align-items:center;justify-content:space-between}
+.icons{display:flex;gap:2px;color:var(--a-mut)}
+.icons span{width:36px;height:36px;display:grid;place-items:center}
+.hero-mid{display:flex;align-items:flex-end;justify-content:space-between;margin-top:24px}
+.hero dl{display:flex;gap:24px;margin:0}
+.hero dt{font-size:12px;color:var(--a-mut)}
+.hero dd{margin:0}
+.pct{font-size:var(--fig);font-weight:var(--fig-w);line-height:.8;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.pct small{font-size:16.5px;letter-spacing:0;margin-left:4px}
+.bar{margin-top:16px;height:6px;border-radius:99px;background:hsl(0 0% 7% / .07);overflow:hidden}
+.bar i{display:block;height:100%;width:58%;border-radius:99px;background:hsl(78 56% 84%)}
+body[data-color=c] .bar i{background:var(--a-fg)}
+body[data-color=b] .bar i{background:hsl(78 56% 76%)}
+
+/* 선택 컨트롤 — 조(같은 목록의 보기) */
+.seg{display:flex;gap:2px;margin-left:-4px}
+.seg button{height:36px;padding:0 16px;border:0;background:none;border-radius:99px;color:var(--a-mut);font-size:16.5px}
+.seg button.on{color:var(--a-fg);box-shadow:inset 0 0 0 1px var(--a-fg)}
+body[data-select=b] .seg{gap:18px;margin-left:0}
+body[data-select=b] .seg button{padding:0;border-radius:0;height:36px}
+body[data-select=b] .seg button.on{box-shadow:inset 0 -1px 0 var(--a-fg)}
+body[data-select=c] .seg{background:hsl(40 11% 89% / .7);border-radius:99px;padding:3px;gap:0;margin-left:0}
+body[data-select=c] .seg button{height:30px;padding:0 14px;font-size:15px}
+body[data-select=c] .seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+
+/* 분류 탭(파트 · 국가 · 지점) — 밑줄 */
+.utabs{display:flex;gap:20px;padding:0 20px;white-space:nowrap}
+.utabs button{border:0;background:none;padding:4px 0;min-height:40px;border-bottom:1px solid transparent;color:var(--a-mut);font-size:16.5px}
+.utabs button.on{color:var(--a-fg);border-bottom-color:var(--a-fg)}
+body[data-select=c] .utabs{gap:0;margin:0 20px;padding:3px;background:hsl(40 11% 89% / .7);border-radius:99px;width:max-content}
+body[data-select=c] .utabs button{min-height:30px;padding:0 14px;border:0;border-radius:99px;font-size:15px}
+body[data-select=c] .utabs button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+
+/* 날짜 줄 */
+.dates{display:grid;grid-template-columns:repeat(6,1fr);padding:14px 16px 6px;text-align:center}
+.dates div{padding:6px 0;border-radius:14px;font-size:12px;color:var(--a-mut)}
+.dates div b{display:block;font-weight:400;font-size:16.5px;color:var(--a-fg)}
+.dates div.on{box-shadow:inset 0 0 0 1px var(--a-fg)}
+body[data-radius=c] .dates div{border-radius:0}
+body[data-select=b] .dates div.on{box-shadow:inset 0 -1px 0 var(--a-fg);border-radius:0}
+
+/* 목록 — 구분 문법 */
+.grp{margin:0 20px}
+.grp h3{font-size:12px;font-weight:400;color:var(--a-mut);margin:0;padding:8px 0 4px}
+body[data-divide=a] .grp h3{border-top:1px solid var(--a-rule);padding-top:10px}
+.grp + .grp{margin-top:36px}
+body[data-divide=b] .grp + .grp{margin-top:24px}
+.row{display:flex;align-items:flex-start;gap:12px;padding:10px 0;min-height:52px}
+body[data-divide=b] .row{border-top:1px solid var(--a-line);padding:14px 0}
+body[data-divide=b] .grp .row:last-child{border-bottom:1px solid var(--a-line)}
+.row .t{width:40px;flex:none;font-size:12px;color:var(--a-mut);margin-top:4px;font-variant-numeric:tabular-nums}
+.ck{width:24px;height:24px;flex:none;border-radius:99px;display:grid;place-items:center;font-size:12px;margin-top:1px;box-shadow:inset 0 0 0 1px hsl(0 0% 7% / .25)}
+.ck.done{background:var(--ok);color:#fff;box-shadow:none}
+.ck.skip{background:hsl(38 92% 50%);color:#fff;box-shadow:none}
+body[data-color=b] .ck.done{background:hsl(158 48% 74%);color:var(--a-fg)}
+body[data-color=b] .ck.skip{background:hsl(42 86% 80%);color:var(--a-fg)}
+body[data-color=c] .ck.done{background:var(--a-fg)}
+body[data-color=c] .ck.skip{background:none;box-shadow:inset 0 0 0 1px var(--a-fg);color:var(--a-fg)}
+.row .lb{flex:1;min-width:0}
+.row .lb.done{color:var(--a-mut)}
+.row .lb .tag{font-size:12px;color:var(--a-mut);margin-left:8px}
+.row .lb .warn{font-size:12px;color:var(--warn);margin-left:8px}
+body[data-color=c] .row .lb .warn{color:var(--a-fg);text-decoration:underline}
+.row .who{font-size:12px;color:var(--a-mut);text-align:right;line-height:1.25}
+.row .more{color:var(--a-mut);width:28px;text-align:center}
+
+/* 행동 버튼 */
+.act-b{margin:28px 20px 30px;height:52px;border-radius:var(--a-r);background:var(--a-fg);color:#fff;display:grid;place-items:center;font-weight:500}
+.dock{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;gap:10px}
+.fab{height:48px;padding:0 22px;border-radius:99px;background:var(--a-fg);color:#fff;display:inline-flex;align-items:center;gap:9px;font-weight:500;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.16),0 10px 28px rgba(0,0,0,.2)}
+body[data-radius=c] .fab{border-radius:0}
+.fab.sub{background:#fff;color:var(--a-fg);box-shadow:0 0 0 1px var(--a-line),0 6px 20px rgba(0,0,0,.1)}
+.head .cta{display:none;height:36px;padding:0 16px;border-radius:var(--a-r);background:var(--a-fg);color:#fff;font-size:15px;font-weight:500;align-items:center}
+body[data-radius=a] .head .cta{border-radius:99px}
+body[data-action=a] .act-b{display:none}
+body[data-action=b] #phoneApp .dock{display:none}
+body[data-action=c] .act-b,body[data-action=c] #phoneApp .dock{display:none}
+body[data-action=c] .head .cta{display:inline-flex}
+body[data-action=c] .head .x{margin-left:0}
+body[data-action=c] .head .cta{margin-left:auto}
+
+/* ── 필터커피 보드(태블릿) ── */
+.fc-top{display:flex;align-items:center;gap:22px;padding:4px 28px 0;height:50px;border-bottom:1px solid var(--a-line)}
+.fc-top .go{margin-left:auto;font-weight:500}
+.fc-top .go::after{content:' →'}
+.fc-top .loc button{min-height:46px}
+.beans{padding:4px 28px 120px}
+.bean{display:flex;align-items:center;gap:18px;min-height:82px;padding:14px 6px}
+body[data-divide=a] .bean + .bean,body[data-divide=b] .bean{border-top:1px solid var(--a-line)}
+body[data-divide=b] .beans .bean:last-of-type{border-bottom:1px solid var(--a-line)}
+body[data-divide=c] .bean{min-height:76px}
+.bean .cbar{width:8px;align-self:stretch;min-height:44px;border-radius:99px;flex:none}
+body[data-radius=c] .bean .cbar{border-radius:0}
+.bean .nm{flex:1;min-width:0;display:flex;align-items:baseline;gap:18px}
+.bean .nm .k{flex:1;display:flex;flex-direction:column;gap:2px}
+.bean .nm .k b{font-size:22px;font-weight:500;letter-spacing:-.015em;line-height:1.3}
+body[data-type=b] .bean .nm .k b{font-weight:400}
+.bean .nm .k em{font-style:normal;font-size:var(--micro);color:var(--a-mut);letter-spacing:.01em}
+.bean .memo{font-size:12px;font-weight:500}
+.bean .roast{font-size:12px;color:var(--a-mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+.bean .roast i{font-style:normal;font-size:16.5px;font-weight:500;display:inline-block;min-width:50px;text-align:right;margin-left:8px}
+.d-peak{color:var(--ok)} .d-old{color:var(--warn)} .d-young{color:var(--a-mut)}
+body[data-color=c] .d-peak,body[data-color=c] .d-old{color:var(--a-fg)}
+.bean .ty{font-size:12px;color:var(--a-mut);min-width:62px;text-align:right}
+.bean .cv{font-size:22px;color:var(--a-mut)}
+.wait-h{display:flex;gap:8px;align-items:baseline;padding:30px 6px 10px}
+.wait-h b{font-weight:500}
+.bean.wait > *{opacity:.5}
+.open-panel{padding:12px 6px 18px 32px;display:flex;gap:10px;flex-wrap:wrap;background:linear-gradient(hsl(0 0% 0% / .055),transparent)}
+.open-panel span{height:44px;padding:0 18px;display:inline-flex;align-items:center;border-radius:99px;box-shadow:inset 0 0 0 1px var(--a-line)}
+body[data-radius=b] .open-panel span{border-radius:12px}
+body[data-radius=c] .open-panel span{border-radius:0}
+.bean.open{background:hsl(0 0% 0% / .055)}
+
+/* ── 아카이브(태블릿) ── */
+.ix{padding:8px 36px 100px}
+.ix-head{display:grid;grid-template-columns:170px 1fr;padding:6px 0 34px;align-items:end}
+.ix-head h1{font-size:34px;font-weight:400;letter-spacing:-.02em;margin:0;line-height:1}
+.ix-sec{display:grid;grid-template-columns:170px 1fr;padding:12px 0 26px;border-top:1px solid var(--a-rule)}
+body[data-divide=b] .ix-sec{border-top-color:var(--a-line)}
+body[data-divide=c] .ix-sec{border-top:0;padding-top:20px}
+.ix-sec h2{font-size:16.5px;font-weight:400;margin:0;padding-top:6px}
+.ix-row{display:grid;grid-template-columns:34px minmax(0,1fr) 34px 52px 60px 46px 52px 44px;align-items:baseline;padding:6px 0;column-gap:0}
+body[data-divide=b] .ix-row + .ix-row{border-top:1px solid var(--a-line)}
+.ix-row .n{font-size:12px;color:var(--a-mut);font-variant-numeric:tabular-nums}
+.ix-row .lead{display:flex;align-items:baseline;min-width:0}
+.ix-row .lead .dots{flex:1;border-bottom:1px dotted hsl(0 0% 38% / .7);margin:0 12px 0 8px;min-width:24px}
+.ix-row .lead .tg{font-size:12px;color:var(--a-mut);margin-left:8px;white-space:nowrap}
+.ix-row .hi{font-size:12px;color:var(--a-mut)}
+.ix-row .v{font-weight:var(--val-w);font-variant-numeric:tabular-nums;text-align:right;padding-left:8px}
+.ix-row.sub .lead span:first-child{visibility:hidden;width:0}
+
+/* ── 시트(오버레이) 미리보기 ── */
+.sheet-dim{position:absolute;inset:0;background:rgba(0,0,0,.28);display:none}
+.app.show-sheet .sheet-dim{display:block}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:var(--a-r-sheet) var(--a-r-sheet) 0 0;padding:12px 24px 34px}
+.sheet .hd{width:36px;height:4px;border-radius:99px;background:#e2e0db;margin:0 auto 18px}
+.sheet .f{padding:10px 0}
+.sheet .f label{display:block;font-size:12px;color:var(--a-mut)}
+.sheet .f .in{border-bottom:1px solid var(--a-fg);padding:6px 0;}
+.sheet .pills{display:flex;gap:4px;margin-top:6px;margin-left:-4px}
+.sheet .pills span{height:34px;padding:0 14px;display:inline-flex;align-items:center;border-radius:99px;color:var(--a-mut)}
+.sheet .pills span.on{color:var(--a-fg);box-shadow:inset 0 0 0 1px var(--a-fg)}
+body[data-select=b] .sheet .pills span{border-radius:0;padding:0 2px;margin-right:14px}
+body[data-select=b] .sheet .pills span.on{box-shadow:inset 0 -1px 0 var(--a-fg)}
+body[data-select=c] .sheet .pills{background:hsl(40 11% 89% / .7);border-radius:99px;padding:3px;width:max-content;margin-left:0}
+body[data-select=c] .sheet .pills span{height:28px}
+body[data-select=c] .sheet .pills span.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.sheet .save{margin-top:18px;height:50px;border-radius:var(--a-r);background:var(--a-fg);color:#fff;display:grid;place-items:center;font-weight:500}
+body[data-radius=a] .sheet .save{border-radius:99px}
+</style>
+</head>
+<body data-surface="a" data-radius="a" data-divide="a" data-select="a" data-color="a" data-type="a" data-action="b">
+<div class="wrap">
+<aside class="side">
+  <h1>가든 현장 UI 디자인 시스템</h1>
+  <p class="lead">체크리스트(오늘 12-11 작업분)·필터커피 보드·아카이브를 한 문법으로 묶기 위한 결정 7개. 항목마다 하나를 누르면 오른쪽 폰·태블릿 화면이 바로 바뀝니다. 처음 상태는 전부 <b>추천안</b>입니다.</p>
+
+  <div id="decisions"></div>
+
+  <div class="fixed">
+    <h3>이미 정해진 것 (오늘 커밋에서 확정 · 고르지 않음)</h3>
+    <ul>
+      <li>그림자 폐기 — 면은 옅은 회색, 구분은 선과 여백. 그림자는 떠 있는 것(하단 고정 버튼·시트·메뉴)에만</li>
+      <li>굵기 400 · 500 두 가지. <code>font-semibold</code>(600) 2곳은 500으로</li>
+      <li>닫기 ×는 동그라미 배경 없이 회색 글리프 하나, 오른쪽 위 고정</li>
+      <li>펼침 표시는 아래·위 화살표 하나(› · 「접기」 글자 안 씀)</li>
+      <li>더 보기는 가운데 높이 점 세 개 ⋯, 누르면 아래 시트</li>
+      <li>시트 입력 칸 = 작은 라벨 + 밑줄 입력</li>
+      <li>용어: 조 · 파트 · 카테고리 · 업무 · 의견 · 기한</li>
+      <li>누르는 자리 최소 40px(목록 줄 48px)</li>
+    </ul>
+  </div>
+
+  <div class="export">
+    <button id="copy">결정 복사하기</button>
+    <pre id="summary"></pre>
+  </div>
+</aside>
+
+<main class="stage">
+  <div class="stage-top">
+    <span class="lbl">태블릿 화면</span>
+    <button data-tv="board" class="on">필터커피 보드</button>
+    <button data-tv="archive">아카이브</button>
+    <span class="lbl" style="margin-left:18px">폰 화면</span>
+    <button data-pv="list" class="on">체크리스트</button>
+    <button data-pv="sheet">업무 시트</button>
+  </div>
+  <div class="devices">
+    <div>
+      <p class="dev-cap">폰 390 — 체크리스트</p>
+      <div class="phone-box"><div class="phone"><div class="app" id="phoneApp">
+        <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="scroll">
+          <div class="head">
+            <h1>체크리스트</h1>
+            <span class="dd">판교 <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3.5 6 8 10.5 12.5 6"/></svg></span>
+            <span class="cta">제출</span>
+            <span class="x">×</span>
+          </div>
+          <section class="hero">
+            <div class="hero-top">
+              <div class="seg"><button>전체</button><button class="on">오픈</button><button>마감</button></div>
+              <div class="icons"><span>
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4 14V9M9 14V4M14 14v-7"/></svg></span><span>
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="9" cy="9" r="2.4"/><path d="M9 2.5v2M9 13.5v2M2.5 9h2M13.5 9h2M4.4 4.4l1.4 1.4M12.2 12.2l1.4 1.4M4.4 13.6l1.4-1.4M12.2 5.8l1.4-1.4"/></svg></span></div>
+            </div>
+            <div class="hero-mid">
+              <dl><div><dt>업무</dt><dd class="tab">7 / 12</dd></div><div><dt>기한</dt><dd class="tab">10:30</dd></div></dl>
+              <p class="pct" style="margin:0">58<small>%</small></p>
+            </div>
+            <div class="bar"><i></i></div>
+          </section>
+          <div class="dates">
+            <div>화<b>9</b></div><div>수<b>10</b></div><div class="on">목<b>11</b></div><div>금<b>12</b></div><div>토<b>13</b></div><div>일<b>14</b></div>
+          </div>
+          <div class="utabs" style="margin-top:6px"><button class="on">홀</button><button>바</button><button>주방</button></div>
+          <div style="height:18px"></div>
+          <div class="grp">
+            <h3>오픈 준비</h3>
+            <div class="row"><span class="t">09:00</span><span class="ck done">✓</span><span class="lb done">셔터 · 조명 켜기</span><span class="who">민지<br>08:58</span><span class="more">⋯</span></div>
+            <div class="row"><span class="t">09:10</span><span class="ck done">✓</span><span class="lb done">에스프레소 머신 예열<span class="tag">매일</span></span><span class="who">준호<br>09:07</span><span class="more">⋯</span></div>
+            <div class="row"><span class="t">09:20</span><span class="ck"></span><span class="lb">그라인더 영점 · 첫 샷 버리기</span><span class="more">⋯</span></div>
+            <div class="row"><span class="t">09:30</span><span class="ck skip">–</span><span class="lb">쇼케이스 온도 기록<span class="warn">사진</span></span><span class="more">⋯</span></div>
+          </div>
+          <div class="grp">
+            <h3>청소</h3>
+            <div class="row"><span class="t">10:00</span><span class="ck"></span><span class="lb">테라스 테이블 닦기<span class="tag">화 · 금</span></span><span class="more">⋯</span></div>
+            <div class="row"><span class="t">10:10</span><span class="ck"></span><span class="lb">화장실 점검<span class="tag">매월 첫째 주</span></span><span class="more">⋯</span></div>
+          </div>
+          <div class="act-b">제출</div>
+          <div style="height:90px"></div>
+        </div>
+        <div class="dock"><span class="fab">제출</span></div>
+        <div class="sheet-dim"><div class="sheet">
+          <div class="hd"></div>
+          <div class="f"><label>업무</label><div class="in">그라인더 영점 · 첫 샷 버리기</div></div>
+          <div class="f"><label>반복</label><div class="pills"><span>매일</span><span class="on">매주</span><span>매월</span></div>
+            <div class="pills"><span>월</span><span class="on">화</span><span>수</span><span>목</span><span class="on">금</span><span>토</span><span>일</span></div></div>
+          <div class="f"><label>하는 시각</label><div class="in tab">09:20</div></div>
+          <div class="save">저장</div>
+        </div></div>
+      </div></div></div>
+    </div>
+
+    <div>
+      <p class="dev-cap" id="tcap">태블릿 1024 — 필터커피 보드</p>
+      <div class="tab-box"><div class="tablet"><div class="app" id="tabApp">
+        <div class="sb"><span>9:41</span><span>▮</span></div>
+        <div id="tv-board" class="scroll" style="display:flex;flex-direction:column">
+          <div class="fc-top">
+            <div class="utabs loc" style="padding:0"><button class="on">판교</button><button>양재천</button></div>
+            <span class="go">원두 발주</span>
+          </div>
+          <div class="beans">
+            <div class="bean"><span class="cbar" style="background:linear-gradient(#f2b8a0,#e7c66e)"></span>
+              <span class="nm"><span class="k"><b>에티오피아 구지 함벨라</b><em>Ethiopia Guji Hambela</em></span><span class="roast">로스팅 12.02<i class="d-peak">D+9</i></span></span>
+              <span class="ty">HOT · ICE</span><span class="cv">›</span></div>
+            <div class="bean open"><span class="cbar" style="background:linear-gradient(#c9a3d9,#9fb6e8)"></span>
+              <span class="nm"><span class="k"><b>콜롬비아 엘 파라이소 리치</b><em>Colombia El Paraiso Lychee</em></span><span class="memo">선물용 추천</span><span class="roast">로스팅 11.24<i class="d-old">D+17</i></span></span>
+              <span class="ty">HOT</span><span class="cv" style="transform:rotate(90deg)">›</span></div>
+            <div class="open-panel"><span>민지</span><span>준호</span><span>서연</span><span>대표</span></div>
+            <div class="bean"><span class="cbar" style="background:linear-gradient(#b5d6a7,#e9d98a)"></span>
+              <span class="nm"><span class="k"><b>케냐 키린야가 AA</b><em>Kenya Kirinyaga AA</em></span><span class="roast">로스팅 12.08<i class="d-young">D+3</i></span></span>
+              <span class="ty">ICE</span><span class="cv">›</span></div>
+            <div class="wait-h"><b>대기 중</b><span class="cap mut">2 · 아직 판매 전</span></div>
+            <div class="bean wait"><span class="cbar" style="background:linear-gradient(#e8c3a0,#c98f6a)"></span>
+              <span class="nm"><span class="k"><b>과테말라 엘 인헤르토</b><em>Guatemala El Injerto</em></span><span class="roast">로스팅 12.10<i class="d-young">D+1</i></span></span>
+              <span class="ty">레시피 없음</span><span class="cv">›</span></div>
+            <div class="bean wait"><span class="cbar" style="background:#e5e3de"></span>
+              <span class="nm"><span class="k"><b>디카페인 스테이</b><em>Decaf Stay</em></span></span>
+              <span class="ty">HOT</span><span class="cv">›</span></div>
+          </div>
+          <div class="dock"><span class="fab sub">아카이브</span><span class="fab">추출 기록</span></div>
+        </div>
+        <div id="tv-archive" class="scroll" style="display:none">
+          <div class="ix">
+            <div class="ix-head"><h1>Archive</h1><div class="utabs" style="padding:0"><button class="on">전체</button><button>에티오피아</button><button>콜롬비아</button><button>케냐</button><button>과테말라</button></div></div>
+            <section class="ix-sec"><h2>에티오피아</h2><div>
+              <div class="ix-row"><span class="n">01</span><span class="lead"><span>구지 함벨라</span><span class="tg">판매 중</span><span class="dots"></span></span><span class="hi">HOT</span><span class="v">18g</span><span class="v">300g</span><span class="v">93°</span><span class="v">8.5</span><span class="v">2:40</span></div>
+              <div class="ix-row sub"><span class="n"></span><span class="lead"><span></span><span class="dots"></span></span><span class="hi">ICE</span><span class="v">20g</span><span class="v">200g</span><span class="v">94°</span><span class="v">8.0</span><span class="v">2:10</span></div>
+              <div class="ix-row"><span class="n">02</span><span class="lead"><span>예가체프 코체레</span><span class="dots"></span></span><span class="hi">HOT</span><span class="v">18g</span><span class="v">290g</span><span class="v">92°</span><span class="v">8.0</span><span class="v">2:30</span></div>
+            </div></section>
+            <section class="ix-sec"><h2>콜롬비아</h2><div>
+              <div class="ix-row"><span class="n">03</span><span class="lead"><span>엘 파라이소 리치</span><span class="tg">판매 중</span><span class="dots"></span></span><span class="hi">HOT</span><span class="v">17g</span><span class="v">280g</span><span class="v">90°</span><span class="v">9.0</span><span class="v">2:50</span></div>
+              <div class="ix-row"><span class="n">04</span><span class="lead"><span>라 에스페란사 게이샤</span><span class="dots"></span></span><span class="hi">HOT</span><span class="v">16g</span><span class="v">260g</span><span class="v">93°</span><span class="v">8.5</span><span class="v">2:35</span></div>
+            </div></section>
+            <section class="ix-sec"><h2>케냐</h2><div>
+              <div class="ix-row"><span class="n">05</span><span class="lead"><span>키린야가 AA</span><span class="tg">판매 중</span><span class="dots"></span></span><span class="hi">ICE</span><span class="v">20g</span><span class="v">200g</span><span class="v">95°</span><span class="v">7.5</span><span class="v">2:05</span></div>
+            </div></section>
+          </div>
+        </div>
+      </div></div></div>
+    </div>
+  </div>
+  <p class="dev-cap" style="margin-top:26px;max-width:900px">※ 원두·업무·이름은 보여 주기용 [가정] 데이터입니다. 색 막대(원두 맛 색)는 데이터 색이라 모든 안에서 그대로 둡니다.</p>
+</main>
+</div>
+
+<script>
+const D = [
+  {k:'surface', t:'면(덩어리) 문법', why:'체크 화면 머리는 회색 면 카드, 아카이브는 괘선만, 기존 정본은 소프트 그림자. 셋 중 하나로.', o:[
+    {v:'a', n:'요약 하나만 옅은 회색 면', d:'화면 맨 위 요약(머리 카드)에만 bg-muted/50 면. 그 아래 목록은 면 없음. 오늘 체크리스트 그대로', rec:1},
+    {v:'b', n:'면 없음 — 괘선만', d:'아카이브처럼 진한 가로 괘선 하나로 머리를 나눔. 가장 인쇄물 같음'},
+    {v:'c', n:'소프트 그림자(기존 정본)', d:'흰 면 + 뉴모피즘 그림자. 비교용 — 오늘 걷어낸 방향'}]},
+  {k:'radius', t:'모서리', why:'지금 12px(문서) · 22px(머리 카드) · 26px(시트) · 999(알약)가 섞여 있음.', o:[
+    {v:'a', n:'두 단계: 면 20 · 시트 26 · 누르는 것 알약', d:'큰 면은 크게 둥글게, 버튼·선택은 완전한 알약. 오늘 화면과 가장 가까움', rec:1},
+    {v:'b', n:'12px 하나', d:'기존 정본. 버튼·면·시트 모두 12'},
+    {v:'c', n:'각지게(0) + 알약만 둥글게', d:'아카이브 쪽 인쇄물 느낌을 전체로'}]},
+  {k:'divide', t:'목록 구분', why:'체크 목록은 선 없음, 보드는 줄마다 #eaeaea, 아카이브는 묶음 위 진한 괘선.', o:[
+    {v:'a', n:'묶음 위 괘선 하나 · 줄 사이는 여백', d:'카테고리·국가 같은 묶음 머리 위에만 선. 보드 원두 줄은 키가 커서 옅은 선 유지', rec:1},
+    {v:'b', n:'줄마다 옅은 선', d:'모든 목록 줄 사이 #eaeaea. 눌러지는 줄이 분명함, 대신 선이 많음'},
+    {v:'c', n:'선 없음 — 여백만', d:'가장 조용함. 묶음 사이 간격으로만 나눔'}]},
+  {k:'select', t:'고르는 컨트롤', why:'알약(조) · 밑줄(현황 · 국가 · 지점) · 회색 트랙(ta-seg) · 드롭다운(지점) 네 가지가 공존.', o:[
+    {v:'a', n:'역할 분담 — 알약 · 밑줄 · 드롭다운', d:'같은 목록을 다르게 보기(조 · 반복)=알약 / 내용을 넘기기(파트 · 국가 · 지점 탭)=밑줄 / 거의 안 바꿈(지점)=제목 옆 드롭다운. 회색 트랙 폐기', rec:1},
+    {v:'b', n:'밑줄 하나로', d:'조까지 모두 밑줄. 규칙은 단순, 머리 카드 안에서 위계가 약해짐'},
+    {v:'c', n:'회색 트랙(기존 ta-seg)', d:'비교용. 그림자 칩이 다시 생김'}]},
+  {k:'color', t:'색', why:'무채색 원칙에 오늘 진행률 파스텔이 들어옴. 체크 원은 진한 초록, 원두 D+는 초록/주황.', o:[
+    {v:'a', n:'파스텔은 진행 막대 전용 · 상태는 진한 3색', d:'진행률만 복숭아→민트 파스텔. 완료=초록 · 주의=주황 · 오류=빨강은 글자·점에만. 원두 맛 색 막대는 「데이터 색」으로 별도', rec:1},
+    {v:'b', n:'파스텔로 통일', d:'체크 원 · 못 함 표시까지 파스텔 면 + 검은 글자. 부드럽지만 완료/미완 대비 약함'},
+    {v:'c', n:'무채색으로 되돌리기', d:'진행 막대 검정, 체크 원 검정. 상태색은 오류만'}]},
+  {k:'type', t:'글자 크기 예외', why:'램프(34·22·16.5·12) 밖에 진행률 40px, 영문 원두명 11px, 레시피 숫자 굵기 300이 실제로 쓰임.', o:[
+    {v:'a', n:'예외 3개를 토큰으로 승격', d:'text-figure 40(큰 숫자 하나) · text-micro 11(영문 병기) · 굵기 300(표 숫자). 그 밖의 직접 지정은 금지', rec:1},
+    {v:'b', n:'램프로 맞추기', d:'40→34, 11→12, 300→400. 규칙은 단순, 오늘 화면 인상이 조금 바뀜'}]},
+  {k:'action', t:'주 행동 버튼(화면당 하나)', why:'체크리스트는 목록 끝 넓은 버튼, 보드는 하단 고정 알약, 기존 정본은 제목 줄 오른쪽.', o:[
+    {v:'a', n:'하단 고정 알약(보드와 같게)', d:'스크롤해도 늘 보임. 엄지로 누르기 쉬움. 보조 행동은 흰 알약으로 옆에'},
+    {v:'b', n:'목록 끝 넓은 버튼 + 보드는 고정 알약', d:'「제출」처럼 다 보고 나서 누르는 건 끝에, 「추출 기록」처럼 수시로 누르는 건 고정. 오늘 화면 그대로', rec:1},
+    {v:'c', n:'제목 줄 오른쪽 작은 버튼', d:'기존 PageShell 정본. 폰에서 손이 멂'}]},
+];
+const st = {}; D.forEach(d => st[d.k] = document.body.dataset[d.k]);
+const box = document.getElementById('decisions');
+D.forEach((d,i) => {
+  const s = document.createElement('section'); s.className='dec';
+  s.innerHTML = `<h2><span class="no">D${i+1}</span>${d.t}</h2><p class="why">${d.why}</p>` +
+    d.o.map(o => `<button class="opt" data-k="${d.k}" data-v="${o.v}"><b>${o.v.toUpperCase()}. ${o.n}</b>${o.rec?'<span class="rec">추천</span>':''}<span class="d">${o.d}</span></button>`).join('');
+  box.appendChild(s);
+});
+function paint(){
+  document.querySelectorAll('.opt').forEach(b => b.classList.toggle('on', st[b.dataset.k]===b.dataset.v));
+  D.forEach(d => document.body.dataset[d.k] = st[d.k]);
+  document.getElementById('summary').textContent = D.map((d,i)=>{const o=d.o.find(x=>x.v===st[d.k]);return `D${i+1} ${d.t}: ${o.v.toUpperCase()} ${o.n}${o.rec?'':' (추천 아님)'}`}).join('\n');
+}
+box.addEventListener('click', e => { const b=e.target.closest('.opt'); if(!b) return; st[b.dataset.k]=b.dataset.v; paint(); });
+document.getElementById('copy').onclick = async () => { await navigator.clipboard.writeText('디자인 시스템 결정\n'+document.getElementById('summary').textContent); document.getElementById('copy').textContent='복사됨 — 대화에 붙여 넣기'; };
+document.querySelectorAll('[data-tv]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-tv]').forEach(x=>x.classList.toggle('on',x===b));
+  const a = b.dataset.tv==='archive';
+  document.getElementById('tv-board').style.display = a?'none':'flex';
+  document.getElementById('tv-archive').style.display = a?'block':'none';
+  document.getElementById('tcap').textContent = '태블릿 1024 — ' + (a?'필터커피 아카이브':'필터커피 보드');
+});
+document.querySelectorAll('[data-pv]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-pv]').forEach(x=>x.classList.toggle('on',x===b));
+  document.getElementById('phoneApp').classList.toggle('show-sheet', b.dataset.pv==='sheet');
+});
+paint();
+</script>
+</body>
+</html>
