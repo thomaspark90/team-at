@@ -9,6 +9,7 @@ import { API, call, failed, type NametagData } from './shared';
 export default function NametagManage() {
   const [data, setData] = useState<NametagData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [showGuide, setShowGuide] = useState(false); // 인쇄 방법 3단계 — ⓘ 를 눌러야 보인다(2026-11-20 대표 지시)
 
   const load = useCallback(async () => {
     const j = await call<NametagData>(API);
@@ -28,8 +29,20 @@ export default function NametagManage() {
   return (
     <div className="space-y-14">
       <section>
-        <h2 className="m-0 mb-4 text-title">프린트 요청</h2>
-        <NametagPrintQueue requests={data.requests} onChange={load} />
+        <h2 className="m-0 mb-4 flex items-baseline gap-2 text-title">
+          프린트 요청
+          <button
+            type="button"
+            className={`px-1 text-body font-normal leading-none ${showGuide ? 'text-foreground' : 'text-muted-foreground'}`}
+            onClick={() => setShowGuide((v) => !v)}
+            aria-expanded={showGuide}
+            aria-label="인쇄 방법 보기"
+            title="인쇄 방법"
+          >
+            ⓘ
+          </button>
+        </h2>
+        <NametagPrintQueue requests={data.requests} onChange={load} showGuide={showGuide} />
       </section>
       <section>
         <h2 className="m-0 mb-4 text-title">메뉴 관리</h2>

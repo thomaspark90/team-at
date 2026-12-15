@@ -9,7 +9,7 @@ import { ACT, ACT_SUB, API, FIELD, call, choice, failed, fmtWhen, jsonInit, line
 
 const scriptHref = (ids: string[]) => `${API}/script?ids=${ids.join(',')}`;
 
-export default function NametagPrintQueue({ requests, onChange }: { requests: NametagRequest[]; onChange: () => void }) {
+export default function NametagPrintQueue({ requests, onChange, showGuide }: { requests: NametagRequest[]; onChange: () => void; showGuide: boolean }) {
   const [busy, setBusy] = useState<string | null>(null);
   // 인쇄 완료를 누른 요청 — 전달 방법(직접 전달 / 다른 분이 전달)을 고른 뒤에 완료 알림이 나간다
   const [finishing, setFinishing] = useState<string | null>(null);
@@ -43,11 +43,14 @@ export default function NametagPrintQueue({ requests, onChange }: { requests: Na
 
   return (
     <div className="space-y-5">
-      <ol className="ta-prose m-0 list-decimal space-y-1 pl-5 text-body text-muted-foreground">
-        <li>인쇄 파일 받기로 .jsx 파일을 내려받습니다.</li>
-        <li>일러스트레이터 › 파일 › 스크립트 › 기타 스크립트(⌘F12)에서 받은 파일을 고릅니다.</li>
-        <li>열린 A4 문서를 크기 조정 없이(100%) 인쇄하고 재단선대로 자릅니다.</li>
-      </ol>
+      {/* 인쇄 방법 — 제목 옆 ⓘ 를 눌렀을 때만 */}
+      {showGuide && (
+        <ol className="ta-prose m-0 list-decimal space-y-1 pl-5 text-body text-muted-foreground">
+          <li>인쇄 파일 받기로 .jsx 파일을 내려받습니다.</li>
+          <li>일러스트레이터 › 파일 › 스크립트 › 기타 스크립트(⌘F12)에서 받은 파일을 고릅니다.</li>
+          <li>열린 A4 문서를 크기 조정 없이(100%) 인쇄하고 재단선대로 자릅니다.</li>
+        </ol>
+      )}
 
       {pending.length === 0 && <p className="text-body text-muted-foreground">대기 중인 요청이 없습니다.</p>}
 
