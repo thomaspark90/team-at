@@ -38,3 +38,16 @@ describe('운영시간', () => {
     expect(out[1].items).toBeNull();
   });
 });
+
+describe('여는 조 기한 — 오픈 근무자 퇴근 시각까지', () => {
+  it('여는 조만 퇴근 시각, 지점 기한이 더 이르면 지점 기한, 근무표가 없으면 지점 기한', async () => {
+    const { shiftDeadline } = await import('@/lib/checklist/logic');
+    expect(shiftDeadline('open', '19:30', 15 * 60)).toBe('15:00');
+    expect(shiftDeadline('open', '19:30', 15 * 60 + 30)).toBe('15:30');
+    expect(shiftDeadline('open', '14:00', 15 * 60)).toBe('14:00');
+    expect(shiftDeadline('open', null, 19 * 60)).toBe('19:00');
+    expect(shiftDeadline('open', '19:30', null)).toBe('19:30');
+    expect(shiftDeadline('close', '19:30', 15 * 60)).toBe('19:30');
+    expect(shiftDeadline('open', '19:30', 1440)).toBe('19:30');
+  });
+});

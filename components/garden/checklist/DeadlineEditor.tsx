@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { CELL, CELL_BODY, CELL_LABEL, type CellProps } from './settingCell';
 
 // 체크 마감 시각(2026-12-11) — 요일별. 그날 이 시각이 지나면 누구도 체크 · 제출할 수 없다. 직접 정하지 않은 요일은 운영시간의 마감 종료 30분 뒤(자동).
@@ -67,6 +68,13 @@ export default function DeadlineEditor({ deadlines, manual, onSave, open, dim, o
               </li>
             ))}
           </ul>
+          {/* 자동 기한의 바탕인 운영시간은 가든 설정에서 고친다(2026-12-15). 여는 조는 그 조 근무자 퇴근 시각까지 */}
+          <p className="mt-2 text-caption text-muted-foreground">
+            자동 = 마감 종료 30분 뒤 · 여는 조는 오픈 근무자 퇴근 시각까지.{' '}
+            <Link href="/garden/settings#hours" className="underline underline-offset-2 hover:text-foreground">
+              운영시간 ›
+            </Link>
+          </p>
         </div>
       )}
     </section>

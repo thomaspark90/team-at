@@ -35,6 +35,16 @@ export const NO_DEADLINES = (): Deadlines => ({ pangyo: Array(7).fill(null), yan
 /** 그날의 마감 시각 — 없으면 null(자정까지) */
 export const deadlineOf = (deadlines: Deadlines, store: StoreId, date: string): string | null => deadlines[store]?.[weekdayOf(date)] ?? null;
 
+/**
+ * 조의 체크 기한(2026-12-15 대표 지시) — 여는 조(규칙 open)는 그 조 근무자의 퇴근 시각(가장 늦은 사람)까지.
+ * 지점 기한이 더 이르면 지점 기한. 근무표에 시각이 없으면 지점 기한 그대로. offAtMin 은 자정부터 분.
+ */
+export function shiftDeadline(rule: CrewRule, storeLimit: string | null, offAtMin: number | null): string | null {
+  if (rule !== 'open' || offAtMin == null || offAtMin >= 1440) return storeLimit;
+  const off = `${String(Math.floor(offAtMin / 60)).padStart(2, '0')}:${String(offAtMin % 60).padStart(2, '0')}`;
+  return storeLimit && storeLimit < off ? storeLimit : off;
+}
+
 /** KST 'HH:MM' */
 export const kstHm = (now = new Date()): string =>
   now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false });

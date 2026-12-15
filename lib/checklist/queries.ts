@@ -5,7 +5,7 @@ import { canTakeOver, isCrewDecided, NO_OVERRIDE } from './assignment';
 import type { ChecklistActor } from './access';
 import { loadCrews, type Crew } from './crew';
 import { loadRules } from './hours';
-import { CREW_ASSIGNMENT, deadlineOf, isClosedDay, isDeviceFor, isPastDeadline, kstHm, isEnabledStore, isMissed, itemsDue, STORE_START } from './logic';
+import { CREW_ASSIGNMENT, deadlineOf, shiftDeadline, isClosedDay, isDeviceFor, isPastDeadline, kstHm, isEnabledStore, isMissed, itemsDue, STORE_START } from './logic';
 import { type ChecklistCard, type ChecklistCategory, type ChecklistCheck, type ChecklistDay, type ChecklistItem, type CrewPlan, type ShiftType } from './types';
 
 // 조회·쓰기 공용 — 조 구성은 lib/checklist/crew 가 근무표·수정값에서 매번 계산한다(스케줄을 고치면 바로 반영).
@@ -104,7 +104,7 @@ export async function loadDay(svc: SupabaseClient, date: string, actor: Checklis
       const run = runs.find((r: any) => r.store === store && r.shift_type === shiftType);
       if (def.deleted && !run) continue;
       // 담당 지정이 꺼져 있으면 조·책임자 없이 지점 직원 전원이 담당
-      const crew: Crew = CREW_ASSIGNMENT ? crews.of(store, shiftType) : { autoIds: [], memberIds: [], leadId: null, override: NO_OVERRIDE, takeovers: [] };
+      const crew: Crew = CREW_ASSIGNMENT ? crews.of(store, shiftType) : { autoIds: [], memberIds: [], leadId: null, override: NO_OVERRIDE, takeovers: [], offAt: null };
       const members = crew.memberIds.map((id) => {
         const p = crews.people.get(id)!;
         return { id, name: p.name, linked: p.linked };
@@ -124,6 +124,8 @@ export async function loadDay(svc: SupabaseClient, date: string, actor: Checklis
       // 그날 할 항목이 없고 기록도 없으면 장을 만들지 않는다(미들은 항목을 만든 지점에만 생긴다)
       if (!run && cardItems.length === 0) continue;
       if (date === today) members.filter((m) => !m.linked).forEach((m) => unlinked.add(m.name));
+      // 여는 조는 그 조 근무자 퇴근 시각까지(2026-12-15)
+      const limit = shiftDeadline(def.rule, deadlineOf(deadlines, store, date), crew.offAt);
       cards.push({
         store,
         date,
@@ -137,8 +139,8 @@ export async function loadDay(svc: SupabaseClient, date: string, actor: Checklis
         canSeePhotos: editor || onCrew || (device && date === today),
         isLead: staffId != null && crew.leadId === staffId,
         missed: isMissed(store, date, today, run?.submitted_at ?? null),
-        closed: date === today && isPastDeadline(deadlineOf(deadlines, store, date), date, today, hm),
-        deadline: deadlineOf(deadlines, store, date),
+        closed: date === today && isPastDeadline(limit, date, today, hm),
+        deadline: limit,
         takeovers: crew.takeovers.map((t) => ({ name: t.name, at: t.at })),
         reopens: run ? (reopensRes.data ?? []).filter((x: any) => x.run_id === run.id).map((x: any) => ({ name: x.reopened_by_name, at: x.reopened_at })) : [],
         submittedAt: run?.submitted_at ?? null,
@@ -219,19 +221,23 @@ export async function openRun(
   input: { store: StoreId; date: string; shiftType: ShiftType; pickedStaffId: number | null },
 ): Promise<{ runId: number } | { error: string; status: number }> {
   if (input.date !== kstToday()) return { error: '오늘 체크리스트만 기록할 수 있습니다.', status: 400 };
-  // 마감 시각이 지나면 운영진을 포함해 누구도 기록할 수 없다
-  const { deadlines, closed } = await loadRules(svc);
-  const limit = deadlineOf(deadlines, input.store, input.date);
-  if (isPastDeadline(limit, input.date, input.date, kstHm())) return { error: `오늘 체크 기한(${limit})이 지났습니다.`, status: 400 };
   // 직접 만든 조만 — 없는 조나 지운 조에는 기록을 만들지 않는다
-  const { data: def, error: defErr } = await svc.from('checklist_shifts').select('key, name').eq('store', input.store).eq('key', input.shiftType).is('deleted_at', null).maybeSingle();
+  const [{ deadlines, closed }, defRes, crews] = await Promise.all([
+    loadRules(svc),
+    svc.from('checklist_shifts').select('key, name, crew_rule').eq('store', input.store).eq('key', input.shiftType).is('deleted_at', null).maybeSingle(),
+    loadCrews(svc, input.date),
+  ]);
+  const { data: def, error: defErr } = defRes;
   if (defErr) return { error: defErr.message, status: 500 };
   if (!def) return { error: '없는 조입니다. 새로고침해 주세요.', status: 400 };
+  const crew = crews.of(input.store, input.shiftType);
+  // 기한이 지나면 운영진을 포함해 누구도 기록할 수 없다. 여는 조는 그 조 근무자 퇴근 시각까지
+  const limit = shiftDeadline(def.crew_rule, deadlineOf(deadlines, input.store, input.date), CREW_ASSIGNMENT ? crew.offAt : null);
+  if (isPastDeadline(limit, input.date, input.date, kstHm())) return { error: `오늘 ${def.name} 체크 기한(${limit})이 지났습니다.`, status: 400 };
   const device = isDeviceFor(actor, input.store);
   if ((!isEnabledStore(input.store) && !actor.editor && !device) || isClosedDay(input.store, input.date, closed)) return { error: '오늘 이 지점은 체크리스트가 없습니다.', status: 400 };
   if (CREW_ASSIGNMENT) {
     const who = device ? input.pickedStaffId : actor.staffId;
-    const crew = (await loadCrews(svc, input.date)).of(input.store, input.shiftType);
     if (who == null || !crew.memberIds.includes(who)) {
       return { error: isCrewDecided(crew.autoIds, crew.override) ? `오늘 ${def.name} 담당만 체크할 수 있습니다.` : `오늘 ${def.name} 담당이 정해지지 않았습니다. 「맡기」를 먼저 눌러 주세요.`, status: 403 };
     }

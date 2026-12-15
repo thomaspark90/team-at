@@ -9,12 +9,12 @@ export const runtime = 'nodejs';
 
 // 운영시간(2026-12-15) — GET ?store= : 누구나(조 편성이 휴무를 본다)
 // PUT { store, weekdays: 0~6[], closed } 또는 { store, weekdays, prep, open, close, wrap } — 그 지점 관리 담당 · 운영진. 고른 요일에 같은 값을 넣는다.
-// 둘 다 그 지점의 { hours, closed, deadlines, manual } 를 돌려준다.
+// 둘 다 그 지점의 { hours, closed, deadlines, manual, canEdit } 를 돌려준다. 편집 화면은 가든 설정(2026-12-15 이전).
 
 type Actor = Exclude<Awaited<ReturnType<typeof requireChecklistActor>>, NextResponse>;
 const reply = async (a: Actor, store: StoreId) => {
   const r = await loadRules(a.svc);
-  return NextResponse.json({ hours: r.hours[store], closed: r.closed[store], deadlines: r.deadlines[store], manual: r.manual[store] });
+  return NextResponse.json({ hours: r.hours[store], closed: r.closed[store], deadlines: r.deadlines[store], manual: r.manual[store], canEdit: canManageStore(a, store) });
 };
 
 export async function GET(req: Request) {

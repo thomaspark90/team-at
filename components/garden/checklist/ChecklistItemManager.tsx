@@ -11,8 +11,6 @@ import DeadlineEditor from './DeadlineEditor';
 import BulkSheet from './BulkSheet';
 import CheckDot from './CheckDot';
 import FillSheet from './FillSheet';
-import HoursEditor from './HoursEditor';
-import type { DayHours } from '@/lib/checklist/hours';
 import { freqText } from './freqText';
 import ItemForm from './ItemForm';
 import Dock from '@/components/ui/Dock';
@@ -51,11 +49,10 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
   const [categories, setCategories] = useState<ChecklistCategory[]>([]);
   const [deadlines, setDeadlines] = useState<(string | null)[]>([]);
   const [manual, setManual] = useState<(string | null)[]>([]); // 직접 정한 기한만
-  const [hours, setHours] = useState<(DayHours | null)[]>([]);
   const [openSuggestions, setOpenSuggestions] = useState<Map<number, number>>(new Map()); // 항목별 대기 중인 제안 수
   // 알림을 눌러 들어오면(?tab=suggestions) 제안함을 펼쳐 둔다
   // 설정 상자에서 펼친 칸 — 한 번에 하나. 알림 링크(?tab=suggestions)로 들어오면 의견이 펼쳐져 있다
-  type CellKey = 'shift' | 'part' | 'hours' | 'deadline' | 'opinion';
+  type CellKey = 'shift' | 'part' | 'deadline' | 'opinion';
   const [openCell, setOpenCell] = useState<CellKey | null>(() => (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('tab') === 'suggestions' ? 'opinion' : null));
   const cell = (k: CellKey) => ({ open: openCell === k, dim: openCell !== null && openCell !== k, onToggle: () => setOpenCell((cur) => (cur === k ? null : k)) });
 
@@ -88,7 +85,6 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
     setCategories(j.categories ?? []);
     setDeadlines(j.deadlines ?? []);
     setManual(j.manual ?? []);
-    setHours(j.hours ?? []);
     applyShifts(j.shifts ?? []);
     setItems(j.items);
   }, [store]);
@@ -234,19 +230,6 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
     setManual(j.manual);
     return true;
   };
-  const saveHours = async (weekdays: number[], h: DayHours) => {
-    const r = await fetch('/api/garden-checklist/hours', json('PUT', { store, weekdays, ...h })).catch(() => null);
-    const j = await r?.json().catch(() => null);
-    if (!r?.ok || !j) {
-      setError(j?.error ?? '저장하지 못했습니다. 연결을 확인해 주세요.');
-      return false;
-    }
-    setError(null);
-    setHours(j.hours);
-    setDeadlines(j.deadlines);
-    setManual(j.manual);
-    return true;
-  };
 
   // 업무 끌기 — 카테고리 안은 시각 순이 먼저라, 끌어서 정한 순서는 시각이 같거나 없는 업무끼리에서 보인다. 다른 카테고리로도 옮겨진다
   const { dragId, over, handleProps } = useRowDrag((id: number, drop: DropTarget) => void saveOrder(moveItem(shown, id, drop)));
@@ -255,7 +238,7 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
 
   return (
     <div className="space-y-5">
-      {/* 설정 상자(2026-12-11 시안 C) — 체크 화면 머리 카드와 같은 연회색 상자. 위엔 조 알약과 +, 아래엔 조 · 파트 · 운영시간 · 체크 기한 · 의견 칸. 칸을 누르면 상자 안에서 펼쳐진다(한 번에 하나) */}
+      {/* 설정 상자(2026-12-11 시안 C) — 체크 화면 머리 카드와 같은 연회색 상자. 위엔 조 알약과 +, 아래엔 조 · 파트 · 체크 기한 · 의견 칸(운영시간은 가든 설정, 2026-12-15). 칸을 누르면 상자 안에서 펼쳐진다(한 번에 하나) */}
       <section className="rounded-surface bg-muted/50 px-5 pb-4 pt-4">
         <div className="flex items-center justify-between gap-3">
         <PillTabs<ShiftType>
@@ -296,7 +279,6 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
             onRemove={(id) => categoryCall('DELETE', { id })}
           />
         )}
-        {items !== null && hours.length === 7 && <HoursEditor key={store} hours={hours} onSave={saveHours} {...cell('hours')} />}
         {items !== null && deadlines.length === 7 && <DeadlineEditor deadlines={deadlines} manual={manual} onSave={saveDeadline} {...cell('deadline')} />}
         {manageStores.includes(store) && <SuggestionInbox store={store} onCounts={setOpenSuggestions} {...cell('opinion')} />}
         </div>
