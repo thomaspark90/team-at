@@ -1030,7 +1030,7 @@ export default function GardenDashboard({
               <div
                 key={bt}
                 className={sideBySide ? 'fc-lift text-body' : idx > 0 ? 'fc-shade-t' : ''}
-                style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0, fontSize: sideBySide ? undefined : 13, padding: sideBySide ? '16px 18px' : idx > 0 ? '12px 0 0' : 0 }}
+                style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0, fontSize: sideBySide ? undefined : 12, padding: sideBySide ? '16px 18px' : idx > 0 ? '12px 0 0' : 0 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                   <span style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>

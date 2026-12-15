@@ -612,7 +612,7 @@ export default function GardenService({
                                   onClick={() => setReceivingId(rec.id)}
                                   disabled={!canReceive}
                                   className={`tabular ${todo.done || !canReceive ? 'text-muted-foreground' : 'text-foreground'}`}
-                                  style={{ background: 'none', border: 'none', cursor: canReceive ? 'pointer' : 'default', fontSize: todo.done ? undefined : 11, flexShrink: 0, padding: 0, textDecoration: todo.done || !canReceive ? 'none' : 'underline' }}
+                                  style={{ background: 'none', border: 'none', cursor: canReceive ? 'pointer' : 'default', fontSize: todo.done ? undefined : 12, flexShrink: 0, padding: 0, textDecoration: todo.done || !canReceive ? 'none' : 'underline' }}
                                   title={!canReceive ? '수령 담당자로 지정된 사람만 기재할 수 있어요 (설정 › 원두 수령 담당)' : todo.done ? `영문명 ${rec.beanEn} — 눌러서 수정·원두카드 다시 요청` : '수령 — 봉투의 로스팅 날짜·영문명 확정 → 원두카드 요청'}
                                 >
                                   {rec.roastDate ? `로스팅 ${fmtDate(rec.roastDate)}` : canReceive ? '수령' : '수령 전'}
