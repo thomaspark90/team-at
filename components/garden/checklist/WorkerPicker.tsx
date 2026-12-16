@@ -38,11 +38,11 @@ const WorkerPicker = forwardRef<HTMLElement, {
     return (
       <section ref={ref} className="ta-panel flex flex-wrap items-center justify-between gap-3">
         <p className="text-body">
-          <span className="text-muted-foreground">{title} · 지금 체크하는 사람 </span>
+          <span className="text-muted-foreground">{title} · 체크하는 분을 알려주세요 </span>
           <span className="text-body">{picked.name}</span>
         </p>
         <button type="button" className="ta-btn h-12" onClick={() => onChange(null)}>
-          사람 바꾸기
+          이름 선택하기
         </button>
       </section>
     );
