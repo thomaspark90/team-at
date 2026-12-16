@@ -5,11 +5,12 @@ import { CloseButton } from '@/components/nav/CloseLink';
 import RepeatPicker, { type Repeat } from './RepeatPicker';
 import TimeSelect from './TimeSelect';
 
-// 고른 업무 한 번에 바꾸기(2026-12-15) — 손댄 것만 바뀐다. 시간 · 반복 · 사진 필수는 [저장], 보관은 바로.
+// 고른 업무 한 번에 바꾸기(2026-12-15) — 손댄 것만 바뀐다. 시간 · 반복 · 사진 필수는 [저장], 보관은 한 번 더 묻는다(2026-12-16).
 export default function BulkSheet({ count, onSave, onClose }: { count: number; onSave: (patch: Record<string, unknown>) => Promise<boolean>; onClose: () => void }) {
   const [time, setTime] = useState<string | null | undefined>(undefined); // undefined = 안 바꿈, null = 시간 지우기
   const [repeat, setRepeat] = useState<Repeat | null>(null);
   const [photo, setPhoto] = useState<boolean | null>(null);
+  const [archiving, setArchiving] = useState(false); // 「모두 보관」을 눌러 다시 묻는 중
   const [saving, setSaving] = useState(false);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -59,14 +60,32 @@ export default function BulkSheet({ count, onSave, onClose }: { count: number; o
           ))}
         </div>
         {/* 버튼은 업무 시트와 같은 모양(2026-12-16) — 반반 넓은 알약, 닫기는 오른쪽 위 × */}
-        <div className="mt-5 flex gap-2">
-          <button type="button" className="ta-btn h-12 flex-1" disabled={saving} onClick={() => void send({ active: false })}>
-            모두 보관
-          </button>
-          <button type="button" className="ta-btn-primary h-12 flex-1" disabled={saving || Object.keys(patch).length === 0} onClick={() => void send(patch)}>
-            저장
-          </button>
-        </div>
+        {archiving && (
+          <p role="alert" className="mt-5 text-body">
+            업무 {count}개를 정말 보관할까요?
+            <span className="block text-caption text-muted-foreground">체크리스트에서 사라집니다. 보관함에서 하나씩 다시 꺼낼 수 있습니다.</span>
+          </p>
+        )}
+        {archiving ? (
+          // 「모두 보관」 자리에 취소를 둔다 — 빠르게 두 번 눌러도 보관되지 않게
+          <div className="mt-4 flex gap-2">
+            <button type="button" className="ta-btn h-12 flex-1" disabled={saving} onClick={() => setArchiving(false)}>
+              취소
+            </button>
+            <button type="button" className="ta-btn-primary h-12 flex-1" disabled={saving} onClick={() => void send({ active: false })}>
+              {count}개 보관
+            </button>
+          </div>
+        ) : (
+          <div className="mt-5 flex gap-2">
+            <button type="button" className="ta-btn h-12 flex-1" disabled={saving} onClick={() => setArchiving(true)}>
+              모두 보관
+            </button>
+            <button type="button" className="ta-btn-primary h-12 flex-1" disabled={saving || Object.keys(patch).length === 0} onClick={() => void send(patch)}>
+              저장
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -25,6 +25,9 @@ export const PIPELINES: { key: IngestPipeline; label: string }[] = [
   { key: 'reviews', label: '네이버 리뷰' },
 ];
 
+/** 대표 지시로 일부러 멈춘 수집(멈춘 날). 이상으로 치지 않아 매일 알림 메일이 가지 않는다 — 다시 켤 때 여기서 지운다. */
+export const PAUSED: Partial<Record<IngestPipeline, string>> = { coupang: '2026-11-27', naverpay: '2026-11-27', reviews: '2026-12-16' };
+
 const pathOf = (p: IngestPipeline) => `data/ingest-health/${p}.json`;
 
 async function readOne(pipeline: IngestPipeline): Promise<IngestHealth> {
@@ -72,10 +75,12 @@ export async function readIngestHealth(): Promise<IngestHealth[]> {
 
 // ── 상태 판정 — 회계 홈 카드와 크론 알림이 같은 규칙을 쓴다 ──
 
-export type IngestStatus = 'ok' | 'late' | 'failed' | 'none';
+export type IngestStatus = 'ok' | 'late' | 'failed' | 'none' | 'paused';
 
-/** 실패가 성공보다 최근이면 실패, 성공이 STALE_HOURS 를 넘으면 지연, 기록 없으면 none. */
-export function judgeIngest(h: IngestHealth, now = Date.now()): { status: IngestStatus; note: string } {
+/** 일부러 멈췄으면 중단, 실패가 성공보다 최근이면 실패, 성공이 STALE_HOURS 를 넘으면 지연, 기록 없으면 none. */
+export function judgeIngest(h: IngestHealth, now = Date.now(), paused = PAUSED): { status: IngestStatus; note: string } {
+  const since = paused[h.pipeline];
+  if (since) return { status: 'paused', note: `${since}부터 멈춰 둠` };
   const success = h.lastSuccessAt ? new Date(h.lastSuccessAt).getTime() : 0;
   const failure = h.lastFailureAt ? new Date(h.lastFailureAt).getTime() : 0;
   if (!success && !failure) return { status: 'none', note: '수신 기록 없음' };
