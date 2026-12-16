@@ -26,6 +26,8 @@ const legendOf = (roles: TagDef[]) =>
     return acc;
   }, []);
 const STORAGE_KEY = 'garden-schedule-show-roles';
+// 「담당 역할 보이기」 버튼(2026-12-16 대표 지시로 뺌). true 로 바꾸면 버튼과 역할 표시가 돌아온다. 꺼 둔 동안은 예전에 보이기를 눌러 둔 기기에서도 역할이 보이지 않는다.
+const ROLE_TOGGLE: boolean = false;
 
 function Dot({ color, label }: { color: string; label: string }) {
   return (
@@ -58,7 +60,7 @@ export default function HourlyStrip({
   const [showRoles, setShowRoles] = useState(false); // 기본은 숨김 — '보이기'를 누른 기기만 기억해서 보여 준다
   const [editingRoles, setEditingRoles] = useState(false);
   useEffect(() => {
-    setShowRoles(localStorage.getItem(STORAGE_KEY) === '1');
+    setShowRoles(ROLE_TOGGLE && localStorage.getItem(STORAGE_KEY) === '1');
   }, []);
   const toggleRoles = () => {
     setShowRoles((v) => {
@@ -118,7 +120,7 @@ export default function HourlyStrip({
             </ul>
           )}
           <div className="flex flex-col items-end gap-1">
-            <button type="button" className="ta-btn" onClick={toggleRoles}>{showRoles ? '담당 역할 숨기기' : '담당 역할 보이기'}</button>
+            {ROLE_TOGGLE && <button type="button" className="ta-btn" onClick={toggleRoles}>{showRoles ? '담당 역할 숨기기' : '담당 역할 보이기'}</button>}
             {onStaffChanged && (
               <button type="button" className="text-caption text-muted-foreground underline underline-offset-2 hover:text-foreground" onClick={() => setEditingRoles(true)}>
                 역할 편집하기
