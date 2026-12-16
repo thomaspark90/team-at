@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { CloseButton } from '@/components/nav/CloseLink';
 import RepeatPicker, { type Repeat } from './RepeatPicker';
 import TimeSelect from './TimeSelect';
 
@@ -33,7 +34,12 @@ export default function BulkSheet({ count, onSave, onClose }: { count: number; o
       <button type="button" aria-label="닫기" className="absolute inset-0 bg-black/30" onClick={onClose} />
       <div className="relative w-full max-w-[520px] rounded-t-sheet bg-background px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-3 shadow-float sm:mb-6 sm:rounded-sheet">
         <div aria-hidden className="mx-auto mb-4 h-1 w-9 rounded-full bg-border" />
-        <h3 className="text-title">업무 {count}개 바꾸기</h3>
+        <div className="flex items-center justify-between">
+          <h3 className="text-title">업무 {count}개 바꾸기</h3>
+          <span className="-mr-3">
+            <CloseButton onClick={onClose} label="닫기" />
+          </span>
+        </div>
         <p className="mt-0.5 text-caption text-muted-foreground">고른 것만 바뀝니다</p>
         <p className="mt-5 text-caption text-muted-foreground">시간</p>
         <div className="flex items-center justify-between gap-4">
@@ -52,18 +58,14 @@ export default function BulkSheet({ count, onSave, onClose }: { count: number; o
             </button>
           ))}
         </div>
-        <div className="mt-5 flex items-center justify-between text-body">
-          <button type="button" className="min-h-11 text-muted-foreground hover:text-foreground" disabled={saving} onClick={() => void send({ active: false })}>
+        {/* 버튼은 업무 시트와 같은 모양(2026-12-16) — 반반 넓은 알약, 닫기는 오른쪽 위 × */}
+        <div className="mt-5 flex gap-2">
+          <button type="button" className="ta-btn h-12 flex-1" disabled={saving} onClick={() => void send({ active: false })}>
             모두 보관
           </button>
-          <div className="flex gap-6">
-            <button type="button" className="min-h-11 text-muted-foreground hover:text-foreground" disabled={saving} onClick={onClose}>
-              취소
-            </button>
-            <button type="button" className="min-h-11 disabled:opacity-40" disabled={saving || Object.keys(patch).length === 0} onClick={() => void send(patch)}>
-              저장
-            </button>
-          </div>
+          <button type="button" className="ta-btn-primary h-12 flex-1" disabled={saving || Object.keys(patch).length === 0} onClick={() => void send(patch)}>
+            저장
+          </button>
         </div>
       </div>
     </div>

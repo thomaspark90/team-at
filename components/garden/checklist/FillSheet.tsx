@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { draftKey, MAX_DRAFTS, parsePaste, splitDuplicates, type DraftSource, type ItemDraft } from '@/lib/checklist/drafts';
 import type { ChecklistItem, ShiftType } from '@/lib/checklist/types';
 import type { StoreId } from '@/lib/types';
+import { CloseButton } from '@/components/nav/CloseLink';
 import CheckDot from './CheckDot';
 import { freqText } from './freqText';
 import PillTabs from './PillTabs';
@@ -106,7 +107,12 @@ export default function FillSheet({
       <button type="button" aria-label="닫기" className="absolute inset-0 bg-black/30" onClick={() => !text && onClose()} />
       <div className="relative flex max-h-[90dvh] w-full max-w-[640px] flex-col rounded-t-sheet bg-background px-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3 shadow-float sm:mb-6 sm:rounded-sheet">
         <div aria-hidden className="mx-auto mb-4 h-1 w-9 shrink-0 rounded-full bg-border" />
-        <h3 className="text-title">{shiftName}에 여러 개 넣기</h3>
+        <div className="flex shrink-0 items-center justify-between">
+          <h3 className="text-title">{shiftName}에 여러 개 넣기</h3>
+          <span className="-mr-3">
+            <CloseButton onClick={onClose} label="닫기" />
+          </span>
+        </div>
         <div className="mt-3">
           <PillTabs<Mode>
             ariaLabel="넣는 방법"
@@ -203,14 +209,10 @@ export default function FillSheet({
 
         {error && <p className="ta-error mt-3 text-body">{error}</p>}
         {tooMany && <p className="mt-3 text-caption ta-tone-warn">한 번에 {MAX_DRAFTS}개까지 넣을 수 있습니다</p>}
-        <div className="mt-3 flex shrink-0 justify-end gap-6 text-body">
-          <button type="button" className="min-h-11 text-muted-foreground hover:text-foreground" onClick={onClose} disabled={saving}>
-            취소
-          </button>
-          <button type="button" className="min-h-11 disabled:opacity-40" disabled={saving || chosen.length === 0 || tooMany} onClick={() => void save()}>
-            {saving ? '넣는 중' : chosen.length ? `${chosen.length}개 넣기` : '넣기'}
-          </button>
-        </div>
+        {/* 버튼은 업무 시트와 같은 모양(2026-12-16) — 넓은 알약, 닫기는 오른쪽 위 × */}
+        <button type="button" className="ta-btn-primary mt-4 h-12 w-full shrink-0" disabled={saving || chosen.length === 0 || tooMany} onClick={() => void save()}>
+          {saving ? '넣는 중' : chosen.length ? `${chosen.length}개 넣기` : '넣기'}
+        </button>
       </div>
     </div>
   );
