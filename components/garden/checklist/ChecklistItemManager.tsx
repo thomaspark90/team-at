@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { categoryOf, groupBySection } from '@/lib/checklist/logic';
 import { insertAtSectionEnd, moveItem, moveSectionTo, renameSection, renumber, type DropTarget } from '@/lib/checklist/ordering';
 import type { ChecklistCategory, ChecklistItem, ChecklistShift, ShiftType } from '@/lib/checklist/types';
+import { hasPeriod, type Period } from '@/lib/checklist/period';
 import type { ItemDraft } from '@/lib/checklist/drafts';
 import type { StoreId } from '@/lib/types';
 import CategoryManager from './CategoryManager';
@@ -145,6 +146,20 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
     if (!keepOpen) setAdding(null);
     // 업무는 이미 저장됐다 — 순서 저장만 실패해도 성공으로 돌려준다(다시 눌러 같은 업무가 두 번 들어가지 않게)
     await saveOrder(insertAtSectionEnd(shown, j.item as ChecklistItem));
+    return true;
+  };
+
+  /** 업무 추가에서 주간 · 월간을 고른 경우(2026-12-16) — 저장하는 곳이 다르다 */
+  const addPeriod = async (period: Period, body: Record<string, unknown>, keepOpen: boolean) => {
+    const r = await fetch('/api/garden-checklist/period/tasks', json('POST', { store, period, ...body })).catch(() => null);
+    const j = await r?.json().catch(() => null);
+    if (!r?.ok || !j) {
+      setError(j?.error ?? '추가하지 못했습니다.');
+      return false;
+    }
+    setError(null);
+    if (!keepOpen) setAdding(null);
+    setNotice(`'${String(body.label).trim()}' 업무를 ${period === 'week' ? '주간' : '월간'}에 넣었습니다.`);
     return true;
   };
 
@@ -472,7 +487,7 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
       {bulkOpen && <BulkSheet count={selectedCount} onSave={bulkPatch} onClose={() => setBulkOpen(false)} />}
       {filling && <FillSheet store={store} shiftType={shiftType} shiftName={shifts.find((s) => s.key === shiftType)?.name ?? ''} existing={all} onSave={fill} onClose={() => setFilling(false)} />}
       {/* 입력은 아래 시트 하나(2026-12-11 시안 C1) — 새 카테고리 · 업무 추가 · 업무 수정이 같이 쓴다 */}
-      {adding && <ItemForm key={`add-${adding.section}`} defaultSection={adding.section} sections={groups.map((g) => g.section)} onCancel={() => setAdding(null)} onSave={add} />}
+      {adding && <ItemForm key={`add-${adding.section}`} defaultSection={adding.section} sections={groups.map((g) => g.section)} onCancel={() => setAdding(null)} onSave={add} onSavePeriod={hasPeriod(store) ? addPeriod : undefined} />}
       {(() => {
         const item = editing === null ? undefined : (items ?? []).find((i) => i.id === editing);
         if (!item) return null;

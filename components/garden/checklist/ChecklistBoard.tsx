@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { fmtMd, kstToday } from '@/lib/teaching/kst';
 import { draftCheck, overlayCards, withCheck } from '@/lib/checklist/check-queue';
 import { unfinishedItems } from '@/lib/checklist/logic';
+import { hasPeriod } from '@/lib/checklist/period';
 import type { ChecklistCard, ChecklistDay } from '@/lib/checklist/types';
 import type { ShiftType } from '@/lib/checklist/types';
 import { STORES, type StoreId } from '@/lib/types';
@@ -12,7 +13,10 @@ import { fetchHomeStore } from '@/lib/garden/home-store-client';
 import ChecklistCardView from './ChecklistCardView';
 import ChecklistDateStrip from './ChecklistDateStrip';
 import ChecklistHero from './ChecklistHero';
+import PeriodBar, { type BarCount, type BoardTab } from './PeriodBar';
+import PeriodPanel from './PeriodPanel';
 import { useCheckQueue } from './useCheckQueue';
+import { usePeriod } from './usePeriod';
 import { useWorkerSession } from './useWorkerSession';
 import WorkerPicker from './WorkerPicker';
 
@@ -37,6 +41,11 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
       live = false;
     };
   }, []);
+  // 하단 「오늘 · 주간 · 월간」(2026-12-16) — 쓰는 지점(PERIOD_STORES)에서만
+  const [tab, setTab] = useState<BoardTab>('today');
+  const [confirming, setConfirming] = useState(false);
+  const [submitSlot, setSubmitSlot] = useState<HTMLElement | null>(null);
+  const todayCount = useRef<BarCount | null>(null); // 지난 날을 보는 동안에도 바에는 오늘 숫자
   const lastStore = useRef<StoreId | undefined>(undefined); // 카드가 없는 날로 넘어가도 날짜 줄이 사라지지 않게
 
   const pick = (store: StoreId, staffId: number | null) => {
@@ -112,6 +121,11 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storesKey, mine]);
 
+  // 휴무일처럼 오늘 장이 없어도 주간 · 월간은 볼 수 있게 지점을 정한다
+  const shownStore: StoreId | undefined = !day || home === undefined ? undefined : (askedStore && stores.includes(askedStore) ? askedStore : (mine ?? stores[0])) ?? lastStore.current ?? (askedStore ?? day?.deviceStores[0] ?? home ?? 'pangyo');
+  const tabbed = !!shownStore && hasPeriod(shownStore);
+  const period = usePeriod(shownStore, tabbed);
+
   if (error) return <p className="ta-error text-body">{error}</p>;
   if (!day || home === undefined) return <p className="text-body text-muted-foreground">불러오는 중</p>;
 
@@ -135,6 +149,15 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
   const total = shown.reduce((n, c) => n + c.items.length, 0);
   const left = shown.reduce((n, c) => n + unfinishedItems(c.items, c.checks).length, 0);
   const pct = total ? Math.round(((total - left) / total) * 100) : 0;
+
+  if (day.date === day.today) todayCount.current = { done: total - left, total };
+  const countOf = (p: 'week' | 'month'): BarCount | null => period.data && { done: period.data[p].tasks.filter((t) => t.check).length, total: period.data[p].tasks.length };
+  const selectTab = (t: BoardTab) => {
+    if (t === 'today') setDate(day.today); // 지난 날을 보다가 눌러도 오늘로
+    setTab(t);
+    window.scrollTo(0, 0);
+  };
+  const bar = tabbed && !confirming && <PeriodBar value={tab} counts={{ today: todayCount.current, week: countOf('week'), month: countOf('month') }} onSelect={selectTab} onSlot={setSubmitSlot} />;
 
   const links = (
     <>
@@ -160,6 +183,63 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
       )}
     </>
   );
+
+  /** 공용 기기의 이름 고르기 — 오늘 · 주간 · 월간이 같이 쓴다 */
+  const workerPicker = (s: StoreId | undefined) =>
+    s &&
+    day.deviceStores.includes(s) && (
+      <WorkerPicker
+        key={s}
+        ref={(el) => {
+          pickerRefs.current[s] = el;
+        }}
+        title={storeLabel(s)}
+        workers={day.workers[s] ?? []}
+        value={worker.workerOf(s) ?? null}
+        onChange={(id) => {
+          if (id != null && card?.submittedAt) setShift(null); // 제출한 장을 보던 중이면 고른 사람의 조로
+          pick(s, id);
+        }}
+        highlight={nudge === s}
+      />
+    );
+
+  if (tabbed && tab !== 'today') {
+    const isDevice = day.deviceStores.includes(shownStore);
+    const who = isDevice ? (day.workers[shownStore] ?? []).find((w) => w.id === worker.workerOf(shownStore)) : undefined;
+    return (
+      <div className="space-y-5">
+        {workerPicker(shownStore)}
+        {period.error && <p className="ta-error text-body">{period.error}</p>}
+        {!period.data && !period.error && <p className="text-body text-muted-foreground">불러오는 중</p>}
+        {period.data && (
+          <PeriodPanel
+            key={tab}
+            data={period.data}
+            period={tab}
+            storeLabel={stores.length > 1 ? null : storeLabel(shownStore)}
+            failed={period.failed}
+            canCheck={() => {
+              if (!isDevice || (who && !worker.expired(shownStore))) return true;
+              needWorker(shownStore);
+              return false;
+            }}
+            workerId={who?.id}
+            onTap={(t) => {
+              worker.touch(shownStore);
+              void period.toggle(t, { name: who?.name ?? day.myName, staffId: who?.id }, period.data!.today);
+            }}
+            onPhoto={(t, photo, staffId) => {
+              worker.touch(shownStore);
+              return period.upload(t, photo, staffId);
+            }}
+            actions={links}
+          />
+        )}
+        {bar}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">
@@ -212,25 +292,7 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
           )}
           {(day.linked || day.deviceStores.length > 0) && day.cards.length === 0 && <p className="text-body text-muted-foreground">{date !== day.today ? '이날 체크리스트가 없습니다.' : '오늘 체크리스트가 없습니다.'}</p>}
           {!day.linked && day.editor && day.cards.length === 0 && <p className="text-body text-muted-foreground">이날 체크리스트가 없습니다.</p>}
-          {day.canAct &&
-            day.deviceStores
-              .filter((s) => s === store)
-              .map((s) => (
-                <WorkerPicker
-                  key={s}
-                  ref={(el) => {
-                    pickerRefs.current[s] = el;
-                  }}
-                  title={storeLabel(s)}
-                  workers={day.workers[s] ?? []}
-                  value={worker.workerOf(s) ?? null}
-                  onChange={(id) => {
-                    if (id != null && card?.submittedAt) setShift(null); // 제출한 장을 보던 중이면 고른 사람의 조로
-                    pick(s, id);
-                  }}
-                  highlight={nudge === s}
-                />
-              ))}
+          {day.canAct && workerPicker(store)}
           <div className={all ? 'space-y-16' : undefined}>
             {shown.map((card) => (
               <ChecklistCardView
@@ -264,10 +326,13 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 onReload={load}
+                submitSlot={tabbed ? submitSlot : undefined}
+                onConfirming={setConfirming}
               />
             ))}
           </div>
         </>
+      {bar}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { withCheck } from '@/lib/checklist/check-queue';
 import { categoryOf, categoryTabs, groupBySection, LEAD_ONLY_SUBMIT, unfinishedItems } from '@/lib/checklist/logic';
 import { type ChecklistCard, type ChecklistCategory, type ChecklistCheck, type ChecklistItem } from '@/lib/checklist/types';
@@ -41,6 +42,8 @@ export default function ChecklistCardView({
   onChange,
   onReload,
   hideTitle,
+  submitSlot,
+  onConfirming,
 }: {
   card: ChecklistCard;
   canAct: boolean; // 오늘 + 그 조 사람(공용 기기는 모든 조)
@@ -58,6 +61,8 @@ export default function ChecklistCardView({
   onSubmitted?: () => void; // 제출을 마쳤다 — 이 장을 계속 보여 준다
   onChange: (update: (cur: ChecklistCard) => ChecklistCard) => void; // 바뀐 부분만 — 그사이 다른 기기에서 온 체크를 덮지 않게
   hideTitle?: boolean; // 화면 머리(ChecklistHero)가 제목을 이미 보여 줄 때
+  submitSlot?: HTMLElement | null; // 하단 「오늘 · 주간 · 월간」을 쓰는 지점(2026-12-16) — 바 위의 제출 버튼 자리. undefined 면 바가 없는 지점
+  onConfirming?: (on: boolean) => void; // 확인 단계의 하단 버튼과 겹치지 않게 바를 숨긴다
   onReload: () => void; // 조·책임자·제출 상태가 바뀌어 하루치를 다시 읽는다
 }) {
   const [error, setError] = useState<string | null>(null);
@@ -87,6 +92,13 @@ export default function ChecklistCardView({
   const checkOf = useMemo(() => new Map(card.checks.map((c) => [c.itemId, c])), [card.checks]);
   const remaining = unfinishedItems(card.items, card.checks).length;
   const editable = canAct && !card.submittedAt && !card.closed;
+  const docking = !!hideTitle && confirming && editable; // 확인 단계의 버튼이 하단에 떠 있다
+  useEffect(() => {
+    if (!docking) return;
+    onConfirming?.(true);
+    return () => onConfirming?.(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [docking]);
   const storeLabel = STORES.find((s) => s.id === card.store)?.label ?? card.store;
   const base = { store: card.store, date: card.date, shiftType: card.shiftType, staffId: worker?.id };
   /** 공용 기기인데 이름을 고르지 않았으면 고르기 창으로 보내고 멈춘다 */
@@ -399,6 +411,15 @@ export default function ChecklistCardView({
             onClose={() => setConfirming(false)}
             docked={hideTitle}
           />
+        ) : hideTitle && submitSlot !== undefined ? (
+          // 하단 자리는 바가 쓴다(2026-12-16) — 다 했으면 바 위에 떠오르고, 남았으면 목록 끝에서 남기고 제출한다
+          remaining === 0 && card.items.length > 0 ? (
+            submitSlot && createPortal(<button type="button" className="ta-fab-sub" onClick={() => setConfirming(true)}>{card.shiftName} 제출하기</button>, submitSlot)
+          ) : (
+            <button type="button" className="ta-btn mt-10 h-12 w-full" onClick={() => setConfirming(true)} disabled={card.items.length === 0}>
+              {card.shiftName} 제출하기 · {remaining}개 남음
+            </button>
+          )
         ) : hideTitle ? (
           // 2026-12-12 디자인 시스템 v2(D7): 카드 한 장을 볼 때 「체크리스트 완료」는 하단 고정 알약. 전체(여러 장) 보기는 장마다 테두리 알약
           <Dock>

@@ -16,21 +16,20 @@ export async function GET(req: Request) {
   const svc = serviceClient();
   if (!svc) return NextResponse.json({ error: '서버 설정 누락' }, { status: 500 });
 
-  const { data, error } = await svc
-    .from('checklist_checks')
-    .select('id, photo_path')
-    .not('photo_path', 'is', null)
-    .lt('photo_taken_at', photoCutoff(new Date()))
-    .limit(200);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  if (!data?.length) return NextResponse.json({ ok: true, deleted: 0 });
-
-  // 사진을 먼저 지운다 — 실패하면 기록을 그대로 두어 다음 날 다시 시도한다
-  await del(data.map((c) => c.photo_path as string));
-  const { error: upErr } = await svc
-    .from('checklist_checks')
-    .update({ photo_path: null, photo_deleted_at: new Date().toISOString() })
-    .in('id', data.map((c) => c.id));
-  if (upErr) return NextResponse.json({ error: upErr.message }, { status: 500 });
-  return NextResponse.json({ ok: true, deleted: data.length });
+  // 오늘 업무와 주간 · 월간 업무(2026-12-16)의 사진을 같은 규칙으로 지운다
+  let deleted = 0;
+  for (const table of ['checklist_checks', 'checklist_period_checks']) {
+    const { data, error } = await svc.from(table).select('id, photo_path').not('photo_path', 'is', null).lt('photo_taken_at', photoCutoff(new Date())).limit(200);
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    if (!data?.length) continue;
+    // 사진을 먼저 지운다 — 실패하면 기록을 그대로 두어 다음 날 다시 시도한다
+    await del(data.map((c) => c.photo_path as string));
+    const { error: upErr } = await svc
+      .from(table)
+      .update({ photo_path: null, photo_deleted_at: new Date().toISOString() })
+      .in('id', data.map((c) => c.id));
+    if (upErr) return NextResponse.json({ error: upErr.message }, { status: 500 });
+    deleted += data.length;
+  }
+  return NextResponse.json({ ok: true, deleted });
 }

@@ -15,11 +15,13 @@ export default function ChecklistHero<T extends string>({
   total,
   deadline,
   closed,
-  shifts,
+  shifts = [],
   shift,
   onShift,
   actions,
+  title,
 }: {
+  title?: string; // 조를 고르지 않는 화면(주간 · 월간) — 조 알약 자리에 기간을 적는다
   storeLabel?: string | null; // 지점 탭이 없는 화면(지점이 하나)에서만 — 어느 지점인지 라벨로 보여 준다
   pct: number;
   leftLabel: string;
@@ -27,31 +29,35 @@ export default function ChecklistHero<T extends string>({
   total: number;
   deadline: string | null;
   closed: boolean;
-  shifts: { id: T; label: string }[];
-  shift: T;
-  onShift: (s: T) => void;
+  shifts?: { id: T; label: string }[];
+  shift?: T;
+  onShift?: (s: T) => void;
   actions?: ReactNode;
 }) {
   return (
     <section className="rounded-surface bg-muted/50 px-5 pb-5 pt-4">
       <div className="flex items-center justify-between gap-3">
-        <div role="tablist" aria-label="조" className="-ml-1 flex items-center gap-0.5">
-          {shifts.map((s) => {
-            const on = s.id === shift;
-            return (
-              <button
-                key={s.id}
-                type="button"
-                role="tab"
-                aria-selected={on}
-                onClick={() => onShift(s.id)}
-                className={`h-9 rounded-full px-4 text-body ${on ? 'text-foreground ring-1 ring-inset ring-foreground' : 'text-muted-foreground hover:text-foreground'}`}
-              >
-                {s.label}
-              </button>
-            );
-          })}
-        </div>
+        {title ? (
+          <h2 className="flex h-9 min-w-0 items-center text-body">{title}</h2>
+        ) : (
+          <div role="tablist" aria-label="조" className="-ml-1 flex items-center gap-0.5">
+            {shifts.map((s) => {
+              const on = s.id === shift;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  onClick={() => onShift?.(s.id)}
+                  className={`h-9 rounded-full px-4 text-body ${on ? 'text-foreground ring-1 ring-inset ring-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                >
+                  {s.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
         <div className="-mr-2 flex shrink-0 items-center">{actions}</div>
       </div>
       <div className="mt-6 flex items-end justify-between gap-4">

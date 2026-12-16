@@ -1,11 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import PageShell from '@/components/PageShell';
 import GardenNav from '@/components/garden/GardenNav';
 import NotifySettings from '@/components/NotifySettings';
 import ChecklistItemManager from '@/components/garden/checklist/ChecklistItemManager';
+import PeriodManager from '@/components/garden/checklist/PeriodManager';
 import StoreDropdown from '@/components/garden/checklist/StoreDropdown';
+import UnderlineTabs from '@/components/garden/checklist/UnderlineTabs';
+import { hasPeriod, isPeriod, type Period } from '@/lib/checklist/period';
 import { SUBMIT_ALERT_TEST } from '@/lib/checklist/submit-alert';
 import { useInitialStore } from '@/lib/garden/home-store-client';
 import type { StoreId } from '@/lib/types';
@@ -15,6 +18,16 @@ import type { StoreId } from '@/lib/types';
 export default function GardenChecklistItemsPage() {
   const { store, setStore, ready } = useInitialStore('pangyo');
   const [stores, setStores] = useState<StoreId[]>([]);
+  // 오늘 · 주간 · 월간(2026-12-16) — 체크 화면 하단 바와 같은 순서. 쓰는 지점에서만 보인다
+  const [tab, setTab] = useState<'today' | Period>('today');
+  const [adding, setAdding] = useState(false);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const asked = q.get('period');
+    if (isPeriod(asked)) setTab(asked);
+    setAdding(q.get('add') === '1'); // 체크 화면의 「업무 추가」로 들어오면 입력 시트를 바로 연다
+  }, []);
+  const periods = stores.includes(store) && hasPeriod(store);
   return (
     <PageShell
       nav={<GardenNav />}
@@ -30,7 +43,24 @@ export default function GardenChecklistItemsPage() {
           <NotifySettings variant="requester" bare />
         </section>
       )}
-      {ready && <ChecklistItemManager store={store} onStore={setStore} onManageStores={setStores} />}
+      {periods && (
+        <div className="mb-6">
+          <UnderlineTabs<'today' | Period>
+            ariaLabel="업무 종류"
+            items={[
+              { id: 'today', label: '오늘' },
+              { id: 'week', label: '주간' },
+              { id: 'month', label: '월간' },
+            ]}
+            value={tab}
+            onSelect={(t) => {
+              setAdding(false);
+              setTab(t);
+            }}
+          />
+        </div>
+      )}
+      {!ready ? null : periods && tab !== 'today' ? <PeriodManager store={store} period={tab} onPeriod={setTab} startAdding={adding} /> : <ChecklistItemManager store={store} onStore={setStore} onManageStores={setStores} />}
     </PageShell>
   );
 }
