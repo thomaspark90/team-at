@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import SegmentControl from '@/components/nav/SegmentControl';
+import { useInitialStore } from '@/lib/garden/home-store-client';
 import { kstToday } from '@/lib/teaching/kst';
 import { EMPLOYMENT_LABEL, type Employment } from '@/lib/schedule/types';
 import { STORES, type StoreId } from '@/lib/types';
@@ -17,17 +18,18 @@ const addMonth = (ym: string, n: number) => {
 };
 
 export default function MonthlyReport() {
-  const [store, setStore] = useState<StoreId>('yangjae');
+  const { store, setStore, ready } = useInitialStore('yangjae');
   const [month, setMonth] = useState(kstToday().slice(0, 7));
   const [rows, setRows] = useState<Row[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
+    if (!ready) return; // 먼저 보여 줄 지점이 정해진 뒤에 부른다
     setRows(null);
     fetch(`/api/garden-schedule/monthly?store=${store}&month=${month}`, { cache: 'no-store' })
       .then((r) => r.json())
       .then((j) => (j.error ? setError(j.error) : setRows(j.rows)))
       .catch(() => setError('불러오지 못했습니다.'));
-  }, [store, month]);
+  }, [store, month, ready]);
   const sum = (k: 'planHours' | 'actualHours') => (rows ?? []).reduce((n, r) => n + r[k], 0);
   const pay = (rows ?? []).reduce((n, r) => n + (r.estPay ?? 0), 0);
 

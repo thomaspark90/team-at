@@ -8,6 +8,7 @@ import { unfinishedItems } from '@/lib/checklist/logic';
 import type { ChecklistCard, ChecklistDay } from '@/lib/checklist/types';
 import type { ShiftType } from '@/lib/checklist/types';
 import { STORES, type StoreId } from '@/lib/types';
+import { fetchHomeStore } from '@/lib/garden/home-store-client';
 import ChecklistCardView from './ChecklistCardView';
 import ChecklistDateStrip from './ChecklistDateStrip';
 import ChecklistHero from './ChecklistHero';
@@ -28,6 +29,14 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
   const pickerRefs = useRef<Partial<Record<StoreId, HTMLElement | null>>>({});
   const today = day?.today;
   const worker = useWorkerSession(today); // 공용 기기에서 지금 체크하는 사람 — 5분 동안 체크가 없으면 다시 묻는다
+  const [home, setHome] = useState<StoreId | null | undefined>(undefined); // 오늘 근무 지점(undefined = 묻는 중)
+  useEffect(() => {
+    let live = true;
+    fetchHomeStore().then((s) => live && setHome(s));
+    return () => {
+      live = false;
+    };
+  }, []);
   const lastStore = useRef<StoreId | undefined>(undefined); // 카드가 없는 날로 넘어가도 날짜 줄이 사라지지 않게
 
   const pick = (store: StoreId, staffId: number | null) => {
@@ -91,15 +100,17 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
   // 현황 페이지와 같은 짜임(2026-12-11 대표 지시) — 지점은 제목 줄 오른쪽 탭(페이지가 그린다), 조는 밑줄 탭, 한 번에 한 장만 본다.
   const stores = useMemo(() => STORES.map((s) => s.id).filter((id) => day?.cards.some((c) => c.store === id)), [day]);
   const storesKey = stores.join(',');
-  // 처음 여는 지점 — 공용 기기의 지점, 오늘 내가 담당인 지점 순
-  const mine = day?.deviceStores.find((s) => stores.includes(s)) ?? day?.cards.find((c) => c.onCrew)?.store ?? null;
+  // 처음 여는 지점 — 공용 기기의 지점, 오늘 내가 담당인 지점(둘이면 지금 근무 지점), 근무표 · 소속 지점 순
+  const crewStores = day?.cards.filter((c) => c.onCrew).map((c) => c.store) ?? [];
+  const homeHere = home && stores.includes(home) ? home : null;
+  const mine = day?.deviceStores.find((s) => stores.includes(s)) ?? (homeHere && crewStores.includes(homeHere) ? homeHere : crewStores[0]) ?? homeHere ?? null;
   useEffect(() => {
     onStores?.(storesKey ? (storesKey.split(',') as StoreId[]) : [], mine);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storesKey, mine]);
 
   if (error) return <p className="ta-error text-body">{error}</p>;
-  if (!day) return <p className="text-body text-muted-foreground">불러오는 중</p>;
+  if (!day || home === undefined) return <p className="text-body text-muted-foreground">불러오는 중</p>;
 
   const store = (askedStore && stores.includes(askedStore) ? askedStore : (mine ?? stores[0])) ?? lastStore.current;
   lastStore.current = store;

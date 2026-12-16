@@ -7,12 +7,13 @@ import NotifySettings from '@/components/NotifySettings';
 import ChecklistItemManager from '@/components/garden/checklist/ChecklistItemManager';
 import StoreDropdown from '@/components/garden/checklist/StoreDropdown';
 import { SUBMIT_ALERT_TEST } from '@/lib/checklist/submit-alert';
+import { useInitialStore } from '@/lib/garden/home-store-client';
 import type { StoreId } from '@/lib/types';
 
 // 체크리스트 설정(구 항목 관리, 2026-12-11 이름 변경) — 조 · 파트 · 기한과 업무 추가·삭제·시간·사진 필수·보관. 운영진(전 지점)과 지점별 '체크리스트 관리' 담당(API 가 강제).
 // 지점은 거의 안 바꾸는 값이라 제목 오른쪽의 작은 드롭다운으로 둔다(맡은 지점이 둘 이상일 때만 보인다).
 export default function GardenChecklistItemsPage() {
-  const [store, setStore] = useState<StoreId>('pangyo');
+  const { store, setStore, ready } = useInitialStore('pangyo');
   const [stores, setStores] = useState<StoreId[]>([]);
   return (
     <PageShell
@@ -29,7 +30,7 @@ export default function GardenChecklistItemsPage() {
           <NotifySettings variant="requester" bare />
         </section>
       )}
-      <ChecklistItemManager store={store} onStore={setStore} onManageStores={setStores} />
+      {ready && <ChecklistItemManager store={store} onStore={setStore} onManageStores={setStores} />}
     </PageShell>
   );
 }

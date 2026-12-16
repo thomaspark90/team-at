@@ -31,7 +31,7 @@ export default function BeanReceivePicker({
       /* 저장소 접근 불가 — 기본값 유지 */
     }
   }, []);
-  // 지점이 하나만 배정된 직원은 내 지점 화면으로 — 기기에 남은 선택보다 앞선다(lib/garden/home-store-client)
+  // 공용 기기는 그 기기의 지점, 직원은 오늘 근무 지점으로 — 기기에 남은 선택보다 앞선다(lib/garden/home-store-client)
   useHomeStore(setStore);
   const [scanning, setScanning] = useState(false);
   const [scanned, setScanned] = useState<ScanResult | null>(null);

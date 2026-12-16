@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { TEACHING_CATEGORIES, topicLabel } from '@/lib/teaching/topics';
+import { useInitialStore } from '@/lib/garden/home-store-client';
 import { STORES, type StoreId } from '@/lib/types';
 import { api, type StaffDetail, type TeachingMe } from './types';
 
@@ -16,7 +17,7 @@ const storeShort = (id: string) => STORES.find((s) => s.id === id)?.short ?? id;
 type Draft = { name: string; stores: StoreId[]; topics: Set<string>; priorities: Record<string, number | null>; note: string };
 
 export default function StaffRoster({ me, onChange }: { me: TeachingMe; onChange: () => void }) {
-  const [store, setStore] = useState<StoreId>(me.profile?.stores[0] ?? 'pangyo');
+  const { store, setStore, ready } = useInitialStore(me.profile?.stores[0] ?? 'pangyo');
   const [staff, setStaff] = useState<StaffDetail[] | null>(null);
   const [candidates, setCandidates] = useState<string[]>([]); // 직원 명부의 재직자 중 아직 교육에 없는 사람
   const [error, setError] = useState('');
@@ -41,8 +42,8 @@ export default function StaffRoster({ me, onChange }: { me: TeachingMe; onChange
   }, [store]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (ready) void load();
+  }, [load, ready]);
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);

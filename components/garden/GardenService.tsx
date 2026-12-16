@@ -63,7 +63,7 @@ export default function GardenService({
   useEffect(() => {
     if (localStorage.getItem('garden-board-store') === 'pangyo') setStore('pangyo');
   }, []);
-  // 지점이 하나만 배정된 직원은 내 지점 화면으로 — 기기에 남은 선택보다 앞선다(lib/garden/home-store-client)
+  // 공용 기기는 그 기기의 지점, 직원은 오늘 근무 지점으로 — 기기에 남은 선택보다 앞선다(lib/garden/home-store-client)
   useHomeStore(setStore);
   // 발주한 스탭이름 — 기록에 'OOO님'으로 표시
   // 드롭다운 명단(스탭이름·로스팅사) — 설정에서 관리, 새 이름 저장 시 자동 추가

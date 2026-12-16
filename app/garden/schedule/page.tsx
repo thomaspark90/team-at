@@ -6,14 +6,14 @@ import PeopleShell from '@/components/garden/people/PeopleShell';
 import MonthCalendar from '@/components/garden/schedule/MonthCalendar';
 import ScheduleBoard from '@/components/garden/schedule/ScheduleBoard';
 import SegmentControl from '@/components/nav/SegmentControl';
+import { useInitialStore } from '@/lib/garden/home-store-client';
 import { weekStartOf } from '@/lib/schedule/time';
 import { addDays, kstToday } from '@/lib/teaching/kst';
-import type { StoreId } from '@/lib/types';
 
 // 인사 › 근무표 — 운영진이 주간 계획을 작성·배포하고 실제 근무를 고친다. 직원은 배포된 계획을 본다.
 // 「주 / 월」 — 월은 보기 전용 달력(2026-12-16). 두 보기가 같은 날짜 하나를 나눠 써서 오가도 보던 자리가 이어진다.
 export default function GardenSchedulePage() {
-  const [store, setStore] = useState<StoreId>('yangjae');
+  const { store, setStore, ready } = useInitialStore('yangjae');
   const [span, setSpan] = useState<'week' | 'month'>('week');
   const [date, setDate] = useState(kstToday);
   // 이번 주로 돌아오면 오늘을, 다른 주로 가면 그 주 월요일을 고른 날로 둔다
@@ -26,7 +26,7 @@ export default function GardenSchedulePage() {
       <div className="mb-6">
         <SegmentControl ariaLabel="보기" items={[{ id: 'week', label: '주' }, { id: 'month', label: '월' }]} value={span} onSelect={(id) => setSpan(id as 'week' | 'month')} />
       </div>
-      {span === 'week' ? (
+      {!ready ? null : span === 'week' ? (
         <ScheduleBoard store={store} weekStart={weekStartOf(date)} onWeek={openWeek} />
       ) : (
         <MonthCalendar store={store} date={date} onDate={setDate} onOpenWeek={(w) => { openWeek(w); setSpan('week'); }} />

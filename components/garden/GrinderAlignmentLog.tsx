@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useInitialStore } from '@/lib/garden/home-store-client';
 import type { StoreId } from '@/lib/types';
 import { STORES } from '@/lib/types';
 import type { AlignmentEvent } from '@/lib/grinder-alignments';
@@ -14,7 +15,7 @@ const today = () => kstDate();
 
 export default function GrinderAlignmentLog() {
   const [events, setEvents] = useState<AlignmentEvent[]>([]);
-  const [store, setStore] = useState<StoreId>('pangyo');
+  const { store, setStore } = useInitialStore('pangyo');
   const [kind, setKind] = useState<'align' | 'check'>('align');
   const [date, setDate] = useState(today());
   const [memo, setMemo] = useState('');

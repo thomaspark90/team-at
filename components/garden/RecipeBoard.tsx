@@ -113,7 +113,7 @@ export default function RecipeBoard() {
     if (saved === 'pangyo' || saved === 'yangjae') setStore(saved);
     localStorage.removeItem(STAFF_KEY);
   }, []);
-  // 지점이 하나만 배정된 직원은 내 지점 화면으로 — 기기에 남은 선택보다 앞선다(lib/garden/home-store-client)
+  // 공용 기기는 그 기기의 지점, 직원은 오늘 근무 지점으로 — 기기에 남은 선택보다 앞선다(lib/garden/home-store-client)
   useHomeStore(setStore);
   // 이름은 들어올 때마다 새로 고른다 — 기기에 남기지 않고, 보드로 돌아가면 지운다
   const pickStaff = (name: string) => setStaff(name);
