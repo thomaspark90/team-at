@@ -151,7 +151,7 @@ export default function GardenOptionsManager() {
         </p>
       </div>
       <p className="text-body text-muted-foreground" style={{ margin: 0 }}>
-        스탭이름은 <Link href="/garden/schedule/staff" className="underline">스케줄 › 직원 명부</Link>의 재직자가 자동으로 나옵니다.
+        스탭이름은 <Link href="/garden/schedule/staff" className="underline">인사 › 직원 명부</Link>의 재직자가 자동으로 나옵니다.
       </p>
       <RoasteryList
         items={options.roasteries}

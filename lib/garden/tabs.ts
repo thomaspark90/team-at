@@ -28,8 +28,8 @@ export const GARDEN_TAB_GROUPS: GardenTab[][] = [
   ],
   [
     // 매니저 교육 — 스탭 위시리스트·매니저 출근 일정·교육 기록. 간편 계정 발급 시 기본 허용 탭(2026-09-07)
-    // 근무 스케줄 — 운영진 작성·배포, 직원은 배포된 계획 열람(2026-11-06)
-    { key: 'schedule', href: '/garden/schedule', label: '스케줄', desc: '주간 근무 계획 · 실제 근무 · 연차' },
+    // 인사(구 스케줄, 2026-12-16) — 근무표 · 직원 명부 · 연차 · 근무시간. 탭 구성은 lib/schedule/people.ts. 근무표는 운영진 작성·배포, 직원은 배포된 계획 열람(2026-11-06)
+    { key: 'schedule', href: '/garden/schedule', label: '인사', desc: '근무표 열람 — 직원 명부 · 연차 · 근무시간 탭은 운영진에게만 보입니다' },
     // 항목 관리(/garden/checklist/items)는 2026-12-04 화면 권한(checklist_items)에서 지점별 '체크리스트 관리' 기능 권한으로 바뀌었다.
     { key: 'checklist', href: '/garden/checklist', label: '체크리스트', desc: '오픈 · 미들 · 마감 체크' },
     // 브런치 네임택(2026-11-20) — 하위 경로라 관리 탭을 먼저 둔다(tabForPath 는 앞에서부터 찾는다).
@@ -60,7 +60,7 @@ export const GARDEN_NAV: GardenNavEntry[] = [
   { label: '필터커피', keys: ['recipes'], hidden: ['pricing', 'saleprice', 'calibration', 'beancard'] },
   { label: '발주', keys: ['reorder'] }, // 재료 반복 발주(2026-11-26). 원두 발주는 필터커피 화면 안에 있다
   { label: '분석', keys: ['sales', 'weather', 'reviews'] },
-  { label: '스케줄', keys: ['schedule'] },
+  { label: '인사', keys: ['schedule'] }, // 2026-12-16 대표 지시: 스케줄 → 인사. 사람에 관한 화면은 안의 탭으로 오간다
   { label: '체크리스트', keys: ['checklist'] }, // 항목 관리는 체크리스트 화면에서 들어간다 — 직원이 매일 쓰는 메뉴를 한 번에 열리게
   { label: '네임택', keys: ['nametags'] }, // 인쇄·메뉴 관리는 네임택 화면에서 들어간다(체크리스트 항목 관리와 같은 방식)
   { label: '교육', keys: ['teaching'], hidden: ['theory', 'beanguide', 'recommended'] }, // 읽는 자료는 화면 위 탭(EducationTabs)으로 오간다

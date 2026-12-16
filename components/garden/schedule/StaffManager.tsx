@@ -155,6 +155,7 @@ export default function StaffManager() {
         </form>
       </div>
 
+      <p className="m-0 text-caption text-muted-foreground">재직을 끄면 로그인이 막히고 선택지에서 빠집니다.</p>
       {error && <p className="m-0 text-body ta-tone-bad">{error}</p>}
 
       {(g === 'duty' || g === 'perm') &&

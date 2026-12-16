@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { fmtMd, kstToday } from '@/lib/teaching/kst';
+import { invalidatePending } from '@/lib/schedule/pending-client';
 import { LEAVE_LABEL, LEAVE_REQUEST_TYPES, type LeaveRequest, type LeaveType, type Staff } from '@/lib/schedule/types';
 
 // 연차 신청 접수·승인 — 지금은 운영진이 대신 접수한다(직원 계정이 생기면 같은 목록에 직원 신청이 올라온다).
@@ -45,6 +46,7 @@ export default function LeaveRequests({ staff, onChanged }: { staff: Staff[]; on
       return false;
     }
     load();
+    invalidatePending();
     onChanged?.(); // 승인은 연차 기록이 되므로 잔여 표도 다시 읽는다
     return true;
   };
@@ -75,8 +77,14 @@ export default function LeaveRequests({ staff, onChanged }: { staff: Staff[]; on
     <div>
       <p className="ta-label">연차 신청</p>
       <p className="m-0 mb-2 text-caption text-muted-foreground">승인하면 잔여에서 빠지고 그날 계획 근무가 지워집니다. 근무가 들어 있으면 한 번 더 묻습니다.</p>
+      {error && <p className="m-0 mt-2 text-body ta-tone-bad">{error}</p>}
+      <ul className="m-0 mt-3 list-none divide-y divide-border p-0">
+        {pending.length === 0 && <li className="py-2 text-body text-muted-foreground">대기 중인 신청이 없습니다.</li>}
+        {pending.map(row)}
+      </ul>
+      {/* 처리할 신청이 먼저, 대신 접수는 그 아래(2026-12-16) */}
       <form
-        className="flex flex-wrap items-center gap-2"
+        className="mt-3 flex flex-wrap items-center gap-2"
         onSubmit={async (e) => {
           e.preventDefault();
           if (await send('POST', { ...form, staffId: Number(form.staffId) })) setForm({ ...form, note: '' });
@@ -93,11 +101,6 @@ export default function LeaveRequests({ staff, onChanged }: { staff: Staff[]; on
         <input aria-label="신청 사유" className="ta-input min-w-[140px] flex-1" placeholder="사유(선택)" value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} />
         <button type="submit" className="ta-btn" disabled={busy || !form.staffId}>접수</button>
       </form>
-      {error && <p className="m-0 mt-2 text-body ta-tone-bad">{error}</p>}
-      <ul className="m-0 mt-3 list-none divide-y divide-border p-0">
-        {pending.length === 0 && <li className="py-2 text-body text-muted-foreground">대기 중인 신청이 없습니다.</li>}
-        {pending.map(row)}
-      </ul>
       {decided.length > 0 && (
         <>
           <button type="button" className="mt-2 text-caption text-muted-foreground underline underline-offset-2" onClick={() => setShowDecided(!showDecided)}>

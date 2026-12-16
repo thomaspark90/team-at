@@ -6,6 +6,8 @@ import { GARDEN_NAV, GARDEN_TABS, WORDS_CHANGED_EVENT, tabForPath, type GardenNa
 import { REVIEWS_CHANGED_EVENT } from '@/lib/garden/review-constants';
 import { fetchMyAccess } from '@/lib/access/tab-access-client';
 import { NAV_COUNTS_CHANGED_EVENT, fetchNavCounts } from '@/lib/garden/nav-counts-client';
+import { pendingTotal } from '@/lib/schedule/people';
+import { usePending } from '@/components/garden/people/usePending';
 import LocalNav from '@/components/nav/LocalNav';
 import NavLink from '@/components/nav/NavLink';
 import NavMenu from '@/components/nav/NavMenu';
@@ -14,7 +16,7 @@ import NavMenu from '@/components/nav/NavMenu';
 // 2026-09-09 탭 14개 나열 → 묶음으로 접음(소프트 UI 내비 통합). 권한·배지·리다이렉트 동작은 이전과 같다:
 //  · 설정의 '가든 탭 권한'에서 허용된 탭만 활성, 미허용은 흐리게 자리 유지(왜 못 가는지 보이게).
 //  · 미허용 경로 직접 접근 → 첫 허용 탭으로.
-//  · 배지: 네이버 리뷰(처리 필요)·판매가 설정(책정 대기)·필터커피(레시피 미설정 원두)·제철 단어(검수 대기). 묶음 라벨엔 합계.
+//  · 배지: 네이버 리뷰(처리 필요)·판매가 설정(책정 대기)·필터커피(레시피 미설정 원두)·제철 단어(검수 대기)·인사(처리할 신청). 묶음 라벨엔 합계.
 export default function GardenNav() {
   const pathname = usePathname();
   const router = useRouter();
@@ -25,6 +27,9 @@ export default function GardenNav() {
   const [unpricedCount, setUnpricedCount] = useState(0);
   const [pendingWords, setPendingWords] = useState(0);
   const [recipeUnsetCount, setRecipeUnsetCount] = useState(0);
+
+  // 인사 — 처리할 가입 · 연차 · 교대 신청(운영진만 센다)
+  const people = usePending(allowed === null || !!allowed?.includes('schedule'));
 
   useEffect(() => {
     // TabNav와 같은 응답을 쓰므로 공유 캐시로 중복 fetch를 없앤다
@@ -102,7 +107,9 @@ export default function GardenNav() {
             recipeUnsetCount + (visible('saleprice') ? unpricedCount : 0)
           : key === 'words'
             ? pendingWords
-            : 0;
+            : key === 'schedule' && people
+              ? pendingTotal(people)
+              : 0;
   const current = tabForPath(pathname);
 
   const itemOf = (key: string) => {

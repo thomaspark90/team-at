@@ -72,6 +72,29 @@ export function hourlyStaff(shifts: Shift[], fromHour: number, toHour: number): 
   });
 }
 
+/** 주 이름 — 두 값 모두 그 주 월요일(YYYY-MM-DD). */
+export function weekLabel(week: string, now: string): string {
+  const n = Math.round((Date.parse(week) - Date.parse(now)) / (7 * 86400000));
+  if (n === 0) return '이번 주';
+  if (n === 1) return '다음 주';
+  if (n === -1) return '지난주';
+  return n > 0 ? `${n}주 뒤` : `${-n}주 전`;
+}
+
+/** 시간대별 표에 보일 시간 — open 시부터(더 이른 출근이 있으면 그때부터, from 까지) 마지막 퇴근 시각까지. 근무가 없으면 open~to. */
+export function hourRange(shifts: Shift[], from: number, open: number, to: number): [number, number] {
+  const timed = shifts.filter(hasTime);
+  const a = Math.max(from, Math.min(open, Math.floor(Math.min(...timed.map((s) => s.start)) / 60)));
+  const b = Math.min(to, Math.ceil(Math.max(...timed.map((s) => s.end)) / 60));
+  return timed.length > 0 && a < b ? [a, b] : [open, to];
+}
+
+/** 근무표 이름 칸 폭(px) — 가장 긴 이름에 맞춘다(본문 16.5px, 영문·숫자는 좁게). 너무 긴 이름은 112px 에서 자른다. */
+export function nameColumnWidth(people: { name: string; employment?: string | null }[]): number {
+  const widths = people.map((p) => Array.from(p.name).reduce((w, c) => w + (c.charCodeAt(0) < 0x1100 ? 10 : 16), 0) + (p.employment === 'part_time' ? 20 : 0));
+  return Math.min(112, Math.max(40, ...widths) + 8);
+}
+
 /** 하루 근무자 줄 순서 — 출근 시각 빠른 사람부터, 같으면 이름순. 시간대별 표에서 사람마다 줄을 고정하는 데 쓴다. */
 export function laneOrder(shifts: Shift[], nameOf: (id: number) => string): number[] {
   const start = new Map<number, number>();

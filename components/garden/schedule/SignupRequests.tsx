@@ -3,21 +3,29 @@
 import { useCallback, useEffect, useState } from 'react';
 import { STORES, type StoreId } from '@/lib/types';
 import type { RosterMatch } from '@/lib/staff/names';
+import { approvalStore, storeMismatch } from '@/lib/account/signup-form';
+import { invalidatePending } from '@/lib/schedule/pending-client';
+import IdentityCheck from '@/components/account/IdentityCheck';
+import PillTabs from '@/components/garden/checklist/PillTabs';
 
-// 가입 신청 대기 — 운영진이 지점을 골라 승인·거절한다. 대기가 없으면 아무것도 보이지 않는다.
-type Signup = { userId: string; name: string; requestedAt: string; match: RosterMatch; homeStore: StoreId | null };
+// 가입 신청 — 직원 명부 맨 위 요약 면(2026-12-16 시안 A). 신청자가 고른 지점이 미리 골라져 있고, 본인 확인을 체크해야 승인된다.
+// 대기가 없으면 아무것도 보이지 않는다.
+type Signup = { userId: string; name: string; requestedAt: string; match: RosterMatch; homeStore: StoreId | null; requestedStore: StoreId | null };
 
 const api = '/api/garden-schedule/staff/signups';
+const STORE_ITEMS = STORES.map((s) => ({ id: s.id, label: s.short }));
+const short = (id: StoreId | null) => STORES.find((s) => s.id === id)?.short ?? '';
 
 const MATCH_LABEL: Record<RosterMatch, { text: string; cls: string }> = {
   active: { text: '명부와 일치', cls: 'ta-tone-ok' },
-  left: { text: '퇴사자와 같은 이름 · 승인하면 재직으로 바뀝니다', cls: 'ta-tone-warn' },
-  none: { text: '명부에 없음 · 승인하면 명부에 추가됩니다', cls: 'ta-tone-warn' },
+  left: { text: '퇴사자와 같은 이름 · 승인하면 재직', cls: 'ta-tone-warn' },
+  none: { text: '명부에 없음 · 승인하면 추가', cls: 'ta-tone-warn' },
 };
 
 export default function SignupRequests({ onChanged }: { onChanged: () => void }) {
   const [signups, setSignups] = useState<Signup[]>([]);
   const [stores, setStores] = useState<Record<string, StoreId>>({});
+  const [confirmed, setConfirmed] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -37,6 +45,7 @@ export default function SignupRequests({ onChanged }: { onChanged: () => void })
     const j = await r.json().catch(() => ({}));
     if (!r.ok) setError(j.error ?? '처리하지 못했습니다.');
     await load();
+    invalidatePending();
     onChanged();
     setBusy(false);
   };
@@ -44,32 +53,28 @@ export default function SignupRequests({ onChanged }: { onChanged: () => void })
   if (!signups.length) return null;
 
   return (
-    <section className="ta-panel space-y-4">
-      <div>
-        <h2 className="m-0 text-title font-medium">가입 신청 대기 <span className="tabular">{signups.length}명</span></h2>
-        <p className="m-0 mt-1 text-body text-muted-foreground">승인하면 스탭으로 로그인할 수 있습니다. 매니저 역할과 페이지 권한은 대표가 설정에서 바꿉니다.</p>
-      </div>
-      {error && <p className="m-0 text-body ta-tone-bad">{error}</p>}
-      <ul className="m-0 list-none divide-y divide-border p-0">
+    <section aria-label="가입 신청" className="ta-surface max-w-[560px]">
+      <h2 className="m-0 text-caption font-normal text-muted-foreground">가입 신청 <span className="tabular">{signups.length}</span></h2>
+      {error && <p role="alert" className="ta-error m-0 mt-2 text-body">{error}</p>}
+      <ul className="m-0 mt-2 list-none space-y-10 p-0">
         {signups.map((s) => {
-          const store = stores[s.userId] ?? s.homeStore;
+          const store = approvalStore(s, stores[s.userId]);
           const label = MATCH_LABEL[s.match];
+          const ok = !!confirmed[s.userId];
           return (
-            <li key={s.userId} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
-              <span className="text-body">{s.name}</span>
-              <span className={`text-caption ${label.cls}`}>{label.text}</span>
-              <div className="ml-auto flex items-center gap-2">
-                <select
-                  aria-label={`${s.name} 지점`}
-                  className="ta-input w-[100px]"
-                  value={store ?? ''}
-                  disabled={busy}
-                  onChange={(e) => setStores((cur) => ({ ...cur, [s.userId]: e.target.value as StoreId }))}
-                >
-                  <option value="" disabled>지점</option>
-                  {STORES.map((x) => <option key={x.id} value={x.id}>{x.short}</option>)}
-                </select>
-                <button type="button" className="ta-btn" disabled={busy || !store} onClick={() => send('POST', { userId: s.userId, store })}>승인</button>
+            <li key={s.userId}>
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <span className="text-title">{s.name}</span>
+                <span className={`text-caption ${label.cls}`}>{label.text}</span>
+              </div>
+              <div className="mt-4">
+                <PillTabs ariaLabel={`${s.name} 지점`} items={STORE_ITEMS} value={store as StoreId} onSelect={(id) => setStores((cur) => ({ ...cur, [s.userId]: id }))} />
+                {storeMismatch(s) && <span className="ta-tone-warn mt-2 inline-block text-caption">신청은 {short(s.requestedStore)} · 명부는 {short(s.homeStore)}</span>}
+              </div>
+              <div className="mt-2">
+                <IdentityCheck name={s.name} checked={ok} disabled={busy} onChange={(v) => setConfirmed((cur) => ({ ...cur, [s.userId]: v }))} />
+              </div>
+              <div className="mt-4 grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
                   className="ta-btn"
@@ -80,6 +85,7 @@ export default function SignupRequests({ onChanged }: { onChanged: () => void })
                 >
                   거절
                 </button>
+                <button type="button" className="ta-btn" disabled={busy || !store || !ok} onClick={() => send('POST', { userId: s.userId, store, identityConfirmed: true })}>승인</button>
               </div>
             </li>
           );

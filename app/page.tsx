@@ -1,7 +1,6 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { isAllowedUser } from '@/lib/finance/access';
-import LoginButton from '@/components/LoginButton';
 import SimpleLoginForm from '@/components/SimpleLoginForm';
 
 export default async function LandingPage({ searchParams }: { searchParams: { denied?: string } }) {
@@ -18,39 +17,18 @@ export default async function LandingPage({ searchParams }: { searchParams: { de
   if (userAllowed && !denied) redirect('/garden');
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-6">
-      <div className="flex w-full max-w-[360px] flex-col items-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo-team-at.png" alt="TEAM at" className="mb-12 h-auto w-[210px] dark:invert" />
-        {/* 주요 브랜드 — Staff Meal(그린, 다크에서도 그대로) · Garden Service(블랙, 다크에선 반전) */}
-        <div className="mb-4 flex items-center gap-5">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/staffmeal.png" alt="STAFF MEAL" className="h-[15px] w-auto" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/garden-service.png" alt="Garden Service" className="h-[15px] w-auto dark:invert" />
-        </div>
-        <p className="caption mb-10 text-center">F&B Brand Operations</p>
-        <LoginButton />
-        {denied ? (
-          <p className="ta-error mt-4 text-center text-body">
-            <b>@team-at.space</b> 팀 계정 또는 등록된 이메일만 이용할 수 있어요. 관리자에게 이메일 등록을 요청하세요.
-          </p>
-        ) : (
-          <p className="mt-4 text-center text-body text-muted-foreground">
-            @team-at.space 팀 구글 계정으로 로그인하세요
-          </p>
-        )}
-        {/* 간편 계정(스탭·매니저) — 대표가 설정에서 발급한 이름 + 숫자 6자리 */}
-        <div className="my-8 flex w-full items-center gap-3 text-caption uppercase tracking-[0.06em] text-muted-foreground">
-          <span className="h-px flex-1 bg-border" />
-          스탭 · 매니저
-          <span className="h-px flex-1 bg-border" />
-        </div>
-        <SimpleLoginForm />
-        <a href="/install" className="mt-8 text-caption text-muted-foreground underline hover:text-foreground">
-          휴대폰·PC에 앱 설치하는 방법
-        </a>
-      </div>
-    </div>
+    <main className="mx-auto flex min-h-screen w-full max-w-[408px] flex-col bg-background px-6 text-foreground">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/logo-team-at.png" alt="TEAM at" className="mx-auto mb-16 mt-28 h-auto w-[150px] dark:invert" />
+      {denied && (
+        <p className="ta-error mb-7 mt-0 text-body">
+          <b>@team-at.space</b> 팀 계정 또는 등록된 이메일만 이용할 수 있어요. 관리자에게 이메일 등록을 요청하세요.
+        </p>
+      )}
+      <SimpleLoginForm />
+      <a href="/install" className="mt-5 inline-flex h-10 items-center self-start text-caption text-muted-foreground hover:text-foreground">
+        앱 설치하는 방법 ›
+      </a>
+    </main>
   );
 }

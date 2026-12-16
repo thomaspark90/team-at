@@ -1,7 +1,7 @@
 'use client';
 
 import { dowOf, fmtMd } from '@/lib/teaching/kst';
-import { fmtSegment, hoursOf } from '@/lib/schedule/time';
+import { fmtSegment, hoursOf, nameColumnWidth } from '@/lib/schedule/time';
 import { STORES } from '@/lib/types';
 import type { Shift, Staff, WeekData } from '@/lib/schedule/types';
 
@@ -46,10 +46,12 @@ export default function WeekGrid({
   const label = (list: Shift[]) =>
     list.filter((s) => s.start != null && s.end != null).map((s) => fmtSegment({ start: s.start!, end: s.end! })).join(', ');
 
+  const nameW = nameColumnWidth(rows); // 이름 칸은 가장 긴 이름에 맞춘다 — 남는 폭은 근무에
+  // 휴대폰에선 숨긴다(위의 주 이동을 쓴다) — 양쪽 80px 을 표에 준다.
   // 표 양옆 화살표 — 표 높이만큼 길게 눌리고, 화살표는 스크롤해도 화면 가운데에 머문다.
   const arrow = (label: string, glyph: string, onClick?: () => void) =>
     onClick && (
-      <button type="button" aria-label={label} title={label} className="w-9 shrink-0 self-stretch rounded-md text-title text-muted-foreground hover:bg-accent hover:text-foreground" onClick={onClick}>
+      <button type="button" aria-label={label} title={label} className="hidden w-9 shrink-0 self-stretch sm:block rounded-md text-title text-muted-foreground hover:bg-accent hover:text-foreground" onClick={onClick}>
         <span className="sticky top-1/2 block">{glyph}</span>
       </button>
     );
@@ -58,10 +60,10 @@ export default function WeekGrid({
     <div className="flex gap-1">
       {arrow('지난주', '‹', onPrevWeek)}
     <div className="min-w-0 flex-1 overflow-x-auto">
-      <table className="w-full min-w-[880px] table-fixed border-collapse">
+      <table className="w-full table-fixed border-collapse" style={{ minWidth: nameW + 784 }}>
         <thead>
           <tr className="border-b border-foreground">
-            <th className="w-[96px] px-3 py-2 text-left text-caption font-normal text-muted-foreground">이름</th>
+            <th style={{ width: nameW }} className="py-2 pr-2 text-left text-caption font-normal text-muted-foreground">이름</th>
             {week.days.map((d) => (
               <th key={d} className={`px-1 py-2 text-left text-caption font-normal tabular ${dowOf(d) === '월' ? 'text-muted-foreground/60' : 'text-muted-foreground'}`}>
                 <span className="flex items-center gap-2">
@@ -86,7 +88,7 @@ export default function WeekGrid({
         <tbody>
           {rows.map((p) => (
             <tr key={p.id} className="border-t border-border">
-              <td className="whitespace-nowrap px-3 py-1 text-body">
+              <td className="truncate py-1 pr-2 text-body" title={p.name}>
                 {p.name}
                 {p.employment === 'part_time' && <span className="ml-1 text-caption text-muted-foreground" title="파트타임">PT</span>}
               </td>
@@ -130,7 +132,7 @@ export default function WeekGrid({
           ))}
           {week.editor && (
             <tr className="border-t border-border align-top">
-              <td className="px-3 py-2 text-caption text-muted-foreground">메모</td>
+              <td className="py-2 pr-2 text-caption text-muted-foreground">메모</td>
               {week.days.map((d) => (
                 <td key={d} className="p-0">
                   <button type="button" className="block min-h-[44px] w-full whitespace-pre-line break-words rounded-md px-1 py-2 text-left text-caption text-muted-foreground hover:bg-accent" onClick={() => onNote?.(d)}>

@@ -1,6 +1,6 @@
 import { callName, honorific, rosterMatch, staffLabel } from '@/lib/staff/names';
 import { describe, it, expect } from 'vitest';
-import { effectiveActual, fmtSegment, hourlyStaff, hoursOf, laneOrder, roleCountsOf, leaveRemaining, needsActiveCheck, segmentError, substituteBalance, weekDays, weekStartOf } from '@/lib/schedule/time';
+import { effectiveActual, fmtSegment, hourRange, hourlyStaff, hoursOf, laneOrder, roleCountsOf, leaveRemaining, nameColumnWidth, needsActiveCheck, segmentError, substituteBalance, weekDays, weekLabel, weekStartOf } from '@/lib/schedule/time';
 import { namesInCell, parseCsv, parseGrid, parseJoined, parseLeave, segmentsByName } from '@/lib/schedule/sheet-parse';
 import type { Shift } from '@/lib/schedule/types';
 
@@ -351,5 +351,28 @@ describe('직원 링크 열람 요약', () => {
     ]);
     expect(out.yangjae).toEqual({ views: 3, visitors: 2, lastAt: '2026-11-26T03:00:00Z' });
     expect(out.pangyo).toEqual({ views: 1, visitors: 1, lastAt: '2026-11-24T03:00:00Z' });
+  });
+});
+
+describe('근무표 왼쪽 칸 폭', () => {
+  it('7시부터 마지막 퇴근까지, 더 이른 출근이 있으면 그때부터', () => {
+    expect(hourRange([shift({ start: 480, end: 1020 }), shift({ id: 2, start: 720, end: 1260 })], 6, 7, 22)).toEqual([7, 21]);
+    expect(hourRange([shift({ start: 390, end: 540 })], 6, 7, 22)).toEqual([6, 9]);
+    expect(hourRange([shift({ start: 300, end: 1400 })], 6, 7, 22)).toEqual([6, 22]);
+  });
+  it('근무가 없으면 7시부터 전체', () => {
+    expect(hourRange([], 6, 7, 22)).toEqual([7, 22]);
+  });
+  it('이름 칸은 가장 긴 이름에 맞추고 상한이 있다', () => {
+    expect(nameColumnWidth([{ name: '김예시' }])).toBe(56);
+    expect(nameColumnWidth([{ name: '김예시' }, { name: '김예시', employment: 'part_time' }])).toBe(76);
+    expect(nameColumnWidth([{ name: 'very.long.account.name' }])).toBe(112);
+  });
+});
+
+describe('주 이름', () => {
+  it('이번 주 기준으로 부른다(해가 바뀌어도)', () => {
+    const now = '2026-12-14';
+    expect(['2026-11-30', '2026-12-07', now, '2026-12-21', '2027-01-04'].map((w) => weekLabel(w, now))).toEqual(['2주 전', '지난주', '이번 주', '다음 주', '3주 뒤']);
   });
 });

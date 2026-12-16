@@ -1,9 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
 import SegmentControl from '@/components/nav/SegmentControl';
-import UnderlineTabs from '@/components/garden/checklist/UnderlineTabs';
+import { usePending } from '@/components/garden/people/usePending';
 import Dock from '@/components/ui/Dock';
 import { addDays, fmtMd, kstToday } from '@/lib/teaching/kst';
 import { effectiveActual, fmtSegment, weekStartOf } from '@/lib/schedule/time';
@@ -12,10 +11,10 @@ import { LEAVE_LABEL } from '@/lib/schedule/types';
 import { STORES, type StoreId } from '@/lib/types';
 import type { Segment, ShiftKind, ShiftPreset, Staff, WeekData } from '@/lib/schedule/types';
 import WeekGrid from './WeekGrid';
+import WeekPicker from './WeekPicker';
 import ShiftEditor, { type CellTarget } from './ShiftEditor';
 import PresetEditor from './PresetEditor';
 import HourlyStrip from './HourlyStrip';
-import LeavePanel from './LeavePanel';
 import ShareLinkPanel from './ShareLinkPanel';
 import TemplateMenu from './TemplateMenu';
 import LeaveExpiryNotice from './LeaveExpiryNotice';
@@ -30,8 +29,8 @@ import { CREW_ASSIGNMENT } from '@/lib/checklist/logic';
 const post = (path: string, method: string, body: unknown) =>
   fetch(`/api/garden-schedule${path}`, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
-export default function ScheduleBoard() {
-  const [store, setStore] = useState<StoreId>('yangjae');
+// 지점은 제목 오른쪽 위 드롭다운(페이지)이 정한다.
+export default function ScheduleBoard({ store }: { store: StoreId }) {
   const [weekStart, setWeekStart] = useState(() => weekStartOf(kstToday()));
   const [view, setView] = useState<ShiftKind>('plan');
   const [week, setWeek] = useState<WeekData | null>(null);
@@ -45,6 +44,12 @@ export default function ScheduleBoard() {
   const [copyDay, setCopyDay] = useState<string | null>(null); // 표 머리에서 복사해 둔 날
   const [editingPresets, setEditingPresets] = useState(false); // 근무 파트 편집 창
   const [showWarnings, setShowWarnings] = useState(false); // 경고 목록 펼침
+  // 교대 요청 — 처리할 게 있으면 펼쳐 둔다. 마지막 건을 처리해도 결과가 보이게 저절로 접지는 않는다
+  const swaps = usePending()?.swaps ?? 0;
+  const [swapsOpen, setSwapsOpen] = useState(false);
+  useEffect(() => {
+    if (swaps > 0) setSwapsOpen(true);
+  }, [swaps]);
 
   const load = useCallback(async () => {
     const r = await fetch(`/api/garden-schedule?store=${store}&week=${weekStart}`, { cache: 'no-store' });
@@ -194,17 +199,11 @@ export default function ScheduleBoard() {
   return (
     <div className="space-y-12">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <UnderlineTabs ariaLabel="지점" items={STORES.map((s) => ({ id: s.id, label: s.short }))} value={store} onSelect={(id) => setStore(id as StoreId)} />
-        <div className="flex items-center gap-3 text-body">
-          <button type="button" aria-label="지난주" className="ta-btn" onClick={() => setWeekStart(addDays(weekStart, -7))}>‹</button>
-          <span className="tabular">{fmtMd(weekStart)} ~ {fmtMd(addDays(weekStart, 6))}</span>
-          <button type="button" aria-label="다음주" className="ta-btn" onClick={() => setWeekStart(addDays(weekStart, 7))}>›</button>
-          <button type="button" className="text-muted-foreground" onClick={() => setWeekStart(weekStartOf(kstToday()))}>이번 주</button>
-        </div>
+        <WeekPicker week={weekStart} onChange={setWeekStart} />
         {editor && (
           <>
             <SegmentControl ariaLabel="계획/실제" items={[{ id: 'plan', label: '계획' }, { id: 'actual', label: '실제' }]} value={view} onSelect={(id) => setView(id as ShiftKind)} />
-            <div className="ml-auto flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3 sm:ml-auto">
               <button type="button" className="ta-btn" onClick={() => copyPrev()}>지난주 복사</button>
               <TemplateMenu store={store} weekStart={weekStart} hasPlan={planShifts.some((s) => s.store === store)} onApplied={(n) => { setNotice(n); setView('plan'); load(); }} />
               {week && (
@@ -313,16 +312,10 @@ export default function ScheduleBoard() {
             <summary className="cursor-pointer text-body">직원 공유 링크 ›</summary>
             <div className="mt-4"><ShareLinkPanel /></div>
           </details>
-          <details className="ta-panel">
-            <summary className="cursor-pointer text-body">교대 요청 ›</summary>
+          <details className="ta-panel" open={swapsOpen} onToggle={(e) => setSwapsOpen(e.currentTarget.open)}>
+            <summary className="cursor-pointer text-body">교대 요청 {swaps > 0 && <span className="ta-tone-warn tabular">{swaps}</span>} ›</summary>
             <div className="mt-4"><SwapRequests staff={week.staff} onChanged={load} /></div>
           </details>
-          <details className="ta-panel">
-            <summary className="cursor-pointer text-body">연차·휴무 ›</summary>
-            <div className="mt-4 overflow-x-auto"><LeavePanel staff={week.staff} onWeekChanged={load} /></div>
-          </details>
-          <Link href="/garden/schedule/monthly" className="ta-panel block text-body">월 근무시간 집계 · 예상 인건비 ›</Link>
-          <Link href="/garden/schedule/staff" className="ta-panel block text-body">직원 명부 · 재직 관리 ›</Link>
         </div>
       )}
 

@@ -1,0 +1,15 @@
+// 인사 메뉴(2026-12-16 대표 지시) — 사람에 관한 화면을 한 묶음으로. 권한 키(schedule)와 주소(/garden/schedule/*)는 예전 그대로라
+// 저장된 권한 · 메일 링크 · 즐겨찾기가 바뀌지 않는다. 근무표는 이 메뉴가 열린 사람 모두, 나머지는 운영진만 본다(API 가 강제).
+export type PeoplePending = { editor: boolean; signups: number; leaves: number; swaps: number };
+export const NO_PENDING: PeoplePending = { editor: false, signups: 0, leaves: 0, swaps: 0 };
+
+export type PeopleTab = { href: string; label: string; count: (p: PeoplePending) => number };
+export const PEOPLE_TABS: PeopleTab[] = [
+  { href: '/garden/schedule', label: '근무표', count: (p) => p.swaps }, // 교대 요청은 근무표를 바꾸는 일이라 여기서 처리한다
+  { href: '/garden/schedule/staff', label: '직원 명부', count: (p) => p.signups },
+  { href: '/garden/schedule/leave', label: '연차', count: (p) => p.leaves },
+  { href: '/garden/schedule/monthly', label: '근무시간', count: () => 0 },
+];
+
+/** 메뉴 배지 — 탭마다의 숫자를 더한 값과 늘 같다 */
+export const pendingTotal = (p: PeoplePending) => PEOPLE_TABS.reduce((n, t) => n + t.count(p), 0);

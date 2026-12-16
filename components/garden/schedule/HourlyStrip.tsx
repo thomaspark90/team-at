@@ -2,18 +2,19 @@
 
 import { useEffect, useState } from 'react';
 import { fmtMd } from '@/lib/teaching/kst';
-import { hourlyStaff, laneOrder, roleCountsOf } from '@/lib/schedule/time';
+import { hourRange, hourlyStaff, laneOrder, roleCountsOf } from '@/lib/schedule/time';
 import type { Shift, Staff, TagDef } from '@/lib/schedule/types';
 import type { StoreId } from '@/lib/types';
 import RoleEditor from './RoleEditor';
 
-// 시간대별 인원 — 날짜마다 6~22시 칸에 인원수 · 역할별 요약(색 점+수) · 이름(옆에 역할 색 점).
+// 시간대별 인원 — 날짜마다 시간 칸에(7시부터 마지막 퇴근까지, 더 이른 출근이 있으면 6시부터) 인원수 · 역할별 요약(색 점+수) · 이름(옆에 역할 색 점).
 // 이름은 사람마다 한 줄만 쓰고(두 역할이어도 중복 없음), 출근 시각 순으로 줄을 고정한다 —
 // 먼저 퇴근한 사람 자리는 비워 두어 다른 이름이 위로 밀려 올라가지 않는다(2026-11-06 대표 지시).
 // 역할 표시는 우측 상단 버튼으로 숨길 수 있다(브라우저에 기억). 범례도 같은 자리. 운영진은 '역할 편집'으로 그 자리에서 역할을 고친다.
-const FROM = 6;
-const TO = 22;
-const HOURS = Array.from({ length: TO - FROM }, (_, i) => FROM + i);
+const EARLIEST = 6;
+const OPEN = 7; // 근무가 7시부터 있어 7시는 늘 보인다(2026-12-16 대표 지시)
+const CLOSE = 22;
+const DATE_W = 56; // 날짜 칸 — '12/14(월)'에 딱 맞춘 폭
 const NONE_COLOR = 'transparent';
 // 범례 — 같은 색(제빵·제과)은 한 항목으로
 const legendOf = (roles: TagDef[]) =>
@@ -73,6 +74,8 @@ export default function HourlyStrip({
   const LEGEND = legendOf(roles);
   const roleKeys = roles.map((r) => r.key);
   const hasLead = new Set(staff.filter((s) => s.dutyTag).map((s) => s.id));
+  const [FROM, TO] = hourRange(shifts, EARLIEST, OPEN, CLOSE);
+  const HOURS = Array.from({ length: TO - FROM }, (_, i) => FROM + i);
   let noLeadCells = 0;
   const rows = days.map((d) => {
     const dayShifts = shifts.filter((s) => s.date === d);
@@ -126,10 +129,10 @@ export default function HourlyStrip({
       </div>
       {editingRoles && onStaffChanged && <RoleEditor staff={staff} roles={roles} store={store} onChanged={onStaffChanged} onClose={() => setEditingRoles(false)} />}
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[1120px] table-fixed border-collapse">
+        <table className="w-full table-fixed border-collapse" style={{ minWidth: DATE_W + HOURS.length * 65 }}>
           <thead>
             <tr className="border-b border-foreground">
-              <th className="w-[72px]" />
+              <th style={{ width: DATE_W }} />
               {HOURS.map((h) => (
                 <th key={h} className="px-1 pb-1 text-left text-caption font-normal tabular text-muted-foreground">{h}</th>
               ))}
@@ -138,7 +141,7 @@ export default function HourlyStrip({
           <tbody>
             {rows.map(({ d, cells }) => (
               <tr key={d} className="border-t border-border">
-                <td className="py-2 pr-2 align-top text-caption tabular text-foreground">{fmtMd(d)}</td>
+                <td className="whitespace-nowrap py-2 align-top text-caption tabular text-foreground">{fmtMd(d)}</td>
                 {cells.map((c, i) => (
                   <td key={i} className={`px-1 py-2 align-top whitespace-nowrap ${c.noLead ? 'bg-tone-warn/45' : ''}`} title={c.ids.length ? `${HOURS[i]}시 ${c.ids.length}명${c.noLead ? ' · 책임자 없음' : ''}` : undefined}>
                     {c.ids.length > 0 && (

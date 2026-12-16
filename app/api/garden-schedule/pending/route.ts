@@ -1,0 +1,18 @@
+import { NextResponse } from 'next/server';
+import { dbError, requireScheduleActor } from '@/lib/schedule/access';
+import { NO_PENDING, type PeoplePending } from '@/lib/schedule/people';
+
+export const runtime = 'nodejs';
+
+// 인사 메뉴의 처리할 신청 수 — 가입 신청 · 연차 신청 · 교대 요청. 운영진이 아니면 세지 않고 editor: false 만 알린다(탭을 감추는 데 쓴다).
+export async function GET() {
+  const a = await requireScheduleActor();
+  if (a instanceof NextResponse) return a;
+  if (!a.editor) return NextResponse.json(NO_PENDING);
+  const count = (table: string) => a.svc.from(table).select('*', { count: 'exact', head: true }).eq('status', 'pending');
+  const [signups, leaves, swaps] = await Promise.all([count('profiles'), count('leave_requests'), count('schedule_swap_requests')]);
+  const failed = signups.error ?? leaves.error ?? swaps.error;
+  if (failed) return dbError(failed);
+  const body: PeoplePending = { editor: true, signups: signups.count ?? 0, leaves: leaves.count ?? 0, swaps: swaps.count ?? 0 };
+  return NextResponse.json(body);
+}

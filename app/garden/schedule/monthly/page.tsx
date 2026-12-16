@@ -1,14 +1,13 @@
 'use client';
 
-import PageShell from '@/components/PageShell';
-import GardenNav from '@/components/garden/GardenNav';
+import PeopleShell from '@/components/garden/people/PeopleShell';
 import MonthlyReport from '@/components/garden/schedule/MonthlyReport';
 
-// 월 근무시간 집계(운영진 전용, API 가 강제) — 급여 담당이 시트에 다시 옮기지 않도록.
+// 인사 › 근무시간 — 월 근무시간 집계 · 예상 인건비(운영진 전용, API 가 강제). 급여 담당이 시트에 다시 옮기지 않도록.
 export default function GardenScheduleMonthlyPage() {
   return (
-    <PageShell nav={<GardenNav />} title="월 근무시간 집계" close={{ href: "/garden/schedule", label: "스케줄로 돌아가기" }}>
+    <PeopleShell>
       <MonthlyReport />
-    </PageShell>
+    </PeopleShell>
   );
 }

@@ -40,7 +40,7 @@ export default function MonthlyReport() {
           <span className="tabular">{month.replace('-', '년 ')}월</span>
           <button type="button" aria-label="다음달" className="ta-btn" onClick={() => setMonth(addMonth(month, 1))}>›</button>
         </div>
-        <Link href="/garden/schedule/staff" className="ml-auto text-caption text-muted-foreground">시급은 직원 명부에서 ›</Link>
+        <Link href="/garden/schedule/staff?g=work" className="ml-auto text-caption text-muted-foreground">시급은 직원 명부에서 ›</Link>
       </div>
       <section className="ta-panel">
         {error && <p className="m-0 text-body ta-tone-bad">{error}</p>}

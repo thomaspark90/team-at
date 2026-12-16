@@ -22,17 +22,18 @@ async function signupRecipients(supabase: SupabaseClient): Promise<string[]> {
 
 const wrap = (inner: string) => `<div style="font-family:sans-serif;font-size:14px;line-height:1.7">${inner}</div>`;
 
-export async function notifySignupRequest(supabase: SupabaseClient, name: string, contactEmail?: string | null) {
+export async function notifySignupRequest(supabase: SupabaseClient, { name, store, contactEmail }: { name: string; store: string; contactEmail: string | null }) {
   const approveUrl = `${APP_URL}/garden/schedule/staff`;
   await notifyGardenEvent(supabase, {
     emails: await signupRecipients(supabase),
-    subject: `[가입 신청] ${name} — 지점 지정 필요`,
+    subject: `[가입 신청] ${name} · ${store}`,
     html: wrap(`
         <p><strong>${name}</strong>님이 간편 계정 가입을 신청했어요.</p>
+        <p>일하는 지점: ${store}</p>
         ${contactEmail ? `<p>연락 이메일: ${contactEmail}</p>` : '<p>연락 이메일: 미기재</p>'}
-        <p>직원 명부에서 지점을 골라 승인하면 로그인이 열립니다.</p>
+        <p>본인이 신청한 게 맞는지 확인한 뒤, 인사 › 직원 명부에서 승인하면 로그인이 열립니다.</p>
         <p><a href="${approveUrl}">직원 명부에서 승인하기 →</a></p>`),
-    push: { title: `가입 신청 · ${name}`, body: '직원 명부에서 지점을 골라 승인해 주세요', url: '/garden/schedule/staff' },
+    push: { title: `가입 신청 · ${name} · ${store}`, body: '본인에게 확인한 뒤 직원 명부에서 승인해 주세요', url: '/garden/schedule/staff' },
   });
 }
 

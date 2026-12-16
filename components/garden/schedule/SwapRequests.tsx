@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { fmtMd } from '@/lib/teaching/kst';
+import { invalidatePending } from '@/lib/schedule/pending-client';
 import type { Staff } from '@/lib/schedule/types';
 import { STORES } from '@/lib/types';
 
@@ -27,6 +28,7 @@ export default function SwapRequests({ staff, onChanged }: { staff: Staff[]; onC
     setBusy(false);
     if (!r.ok) return setError(j.error ?? '처리하지 못했습니다.');
     load();
+    invalidatePending();
     onChanged?.();
   };
   const nameOf = new Map(staff.map((s) => [s.id, s.name]));

@@ -1,14 +1,17 @@
 'use client';
 
-import PageShell from '@/components/PageShell';
-import GardenNav from '@/components/garden/GardenNav';
+import { useState } from 'react';
+import StoreDropdown from '@/components/garden/checklist/StoreDropdown';
+import PeopleShell from '@/components/garden/people/PeopleShell';
 import ScheduleBoard from '@/components/garden/schedule/ScheduleBoard';
+import type { StoreId } from '@/lib/types';
 
-// 근무 스케줄 — 운영진이 주간 계획을 작성·배포하고 실제 근무를 고친다. 직원은 배포된 계획을 본다.
+// 인사 › 근무표 — 운영진이 주간 계획을 작성·배포하고 실제 근무를 고친다. 직원은 배포된 계획을 본다.
 export default function GardenSchedulePage() {
+  const [store, setStore] = useState<StoreId>('yangjae');
   return (
-    <PageShell nav={<GardenNav />} title="근무 스케줄">
-      <ScheduleBoard />
-    </PageShell>
+    <PeopleShell actions={<StoreDropdown value={store} onChange={setStore} />}>
+      <ScheduleBoard store={store} />
+    </PeopleShell>
   );
 }
