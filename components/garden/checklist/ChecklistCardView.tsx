@@ -14,7 +14,7 @@ import ItemGuide from './ItemGuide';
 import SuggestBox from './SuggestBox';
 import { useSwipe } from './useSwipe';
 
-// 체크리스트 한 장 — 항목 체크·사진·제안·확정(2026-12-11: 못 한 사유는 받지 않는다 — 체크하지 않은 항목은 제출 후 '안 함'으로 남는다)(진행 상황 확인 후 제출)·책임 넘기기·다시 열기. 읽기 전용(지난날·제출 후)도 같은 화면.
+// 체크리스트 한 장 — 항목 체크·사진·제안·확정(2026-12-11: 못 한 사유는 받지 않는다 — 체크하지 않은 항목은 제출 후 '미완료'로 남는다)(진행 상황 확인 후 제출)·책임 넘기기·다시 열기. 읽기 전용(지난날·제출 후)도 같은 화면.
 // 공용 기기(device)면 체크·확정·제안 전에 근무자 이름을 골라야 한다 — 고른 사람(worker)은 보드가 지점 단위로 들고 있다(2026-12-11).
 
 const kstTime = (iso: string) =>
@@ -195,7 +195,7 @@ export default function ChecklistCardView({
         {card.submittedAt ? (
           <p className={`text-body ${remaining > 0 ? 'ta-tone-warn' : 'ta-tone-ok'}`}>
             {card.submittedByName} · {kstTime(card.submittedAt)} 제출
-            {remaining > 0 && ` · ${remaining}개 안 함`}
+            {remaining > 0 && ` · 미완료 ${remaining}개`}
           </p>
         ) : hideTitle && !card.missed && !card.closed ? null : (
           <p className={`text-body ${card.missed || card.closed ? 'ta-tone-warn' : 'text-muted-foreground'}`}>
@@ -316,7 +316,7 @@ export default function ChecklistCardView({
                           )}
                         </span>
                         {/* 체크한 사람·시각은 오른쪽에 — 체크해도 줄 높이가 바뀌지 않게(2026-12-11) */}
-                        {!check && (card.submittedAt || card.missed || card.closed) && <span className="shrink-0 text-caption ta-tone-warn">안 함</span>}
+                        {!check && (card.submittedAt || card.missed || card.closed) && <span className="shrink-0 text-caption ta-tone-warn">미완료</span>}
                         {check && (
                           <span className="max-w-[7.5rem] shrink-0 text-right text-caption leading-tight text-muted-foreground">
                             <span className="block truncate">{check.doneByName}</span>

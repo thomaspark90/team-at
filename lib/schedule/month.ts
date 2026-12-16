@@ -1,0 +1,41 @@
+import { addDays } from '@/lib/teaching/kst';
+import { effectiveActual, fmtSegment, weekStartOf } from './time';
+import type { Shift, WeekData } from './types';
+import type { StoreId } from '@/lib/types';
+
+// 근무표 월 보기(2026-12-16 대표 선택 A안) — 주 API 응답을 달력 한 장으로 모은다. 순수 함수.
+
+/** 'YYYY-MM' 을 n 달 옮긴다. */
+export const shiftMonth = (month: string, n: number): string =>
+  new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1 + n, 1)).toISOString().slice(0, 7);
+
+/** 그 달이 걸치는 주들의 월요일. */
+export function monthWeeks(month: string): string[] {
+  const end = `${shiftMonth(month, 1)}-01`;
+  const out: string[] = [];
+  for (let w = weekStartOf(`${month}-01`); w < end; w = addDays(w, 7)) out.push(w);
+  return out;
+}
+
+export interface DayPerson {
+  staffId: number;
+  name: string;
+  time: string; // '8–17', 나눠 일하면 '8–12, 17–21'
+}
+
+/** 날짜별 근무자 — 출근이 빠른 순. 실제 기록이 있으면 그것, 없으면 계획(직원 응답에는 배포된 계획만 온다). */
+export function peopleByDay(weeks: WeekData[], store: StoreId): Map<string, DayPerson[]> {
+  const out = new Map<string, DayPerson[]>();
+  for (const w of weeks) {
+    const nameOf = new Map(w.staff.map((s) => [s.id, s.name]));
+    const shifts = effectiveActual(w.shifts.filter((s) => s.store === store), () => true).filter(
+      (s): s is Shift & { start: number; end: number } => !s.isOff && s.start != null && s.end != null,
+    );
+    for (const d of w.days) {
+      const day = shifts.filter((s) => s.date === d).sort((a, b) => a.start - b.start);
+      const ids = Array.from(new Set(day.map((s) => s.staffId)));
+      out.set(d, ids.map((id) => ({ staffId: id, name: nameOf.get(id) ?? '', time: day.filter((s) => s.staffId === id).map((s) => fmtSegment(s)).join(', ') })));
+    }
+  }
+  return out;
+}

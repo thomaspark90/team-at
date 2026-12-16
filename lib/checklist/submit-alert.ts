@@ -17,6 +17,6 @@ export function submitAlertText(n: { store: StoreId; shiftName: string; byName: 
   const more = n.left.length > SHOWN ? ` 외 ${n.left.length - SHOWN}개` : '';
   return {
     title: `${storeLabel} ${n.shiftName} 제출`,
-    body: n.left.length ? `${head} · 안 함: ${n.left.slice(0, SHOWN).join(', ')}${more}` : `${head} · 모두 완료`,
+    body: n.left.length ? `${head} · 미완료: ${n.left.slice(0, SHOWN).join(', ')}${more}` : `${head} · 모두 완료`,
   };
 }

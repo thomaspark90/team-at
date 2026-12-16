@@ -5,7 +5,7 @@ import SegmentControl from '@/components/nav/SegmentControl';
 import { usePending } from '@/components/garden/people/usePending';
 import Dock from '@/components/ui/Dock';
 import { addDays, fmtMd, kstToday } from '@/lib/teaching/kst';
-import { effectiveActual, fmtSegment, weekStartOf } from '@/lib/schedule/time';
+import { effectiveActual, fmtSegment } from '@/lib/schedule/time';
 import { warningsByCell, weekWarnings } from '@/lib/schedule/warnings';
 import { LEAVE_LABEL } from '@/lib/schedule/types';
 import { STORES, type StoreId } from '@/lib/types';
@@ -29,9 +29,8 @@ import { CREW_ASSIGNMENT } from '@/lib/checklist/logic';
 const post = (path: string, method: string, body: unknown) =>
   fetch(`/api/garden-schedule${path}`, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
-// 지점은 제목 오른쪽 위 드롭다운(페이지)이 정한다.
-export default function ScheduleBoard({ store }: { store: StoreId }) {
-  const [weekStart, setWeekStart] = useState(() => weekStartOf(kstToday()));
+// 지점(제목 오른쪽 위 드롭다운)과 주는 페이지가 정한다 — 월 보기에서 고른 주로 넘어오고, 다녀와도 보던 주가 남는다.
+export default function ScheduleBoard({ store, weekStart, onWeek: setWeekStart }: { store: StoreId; weekStart: string; onWeek: (week: string) => void }) {
   const [view, setView] = useState<ShiftKind>('plan');
   const [week, setWeek] = useState<WeekData | null>(null);
   const [error, setError] = useState<string | null>(null);

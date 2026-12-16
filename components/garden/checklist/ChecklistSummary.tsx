@@ -7,7 +7,7 @@ import { progressTone } from './progressTone';
 
 // 확정 단계(2026-12-11) — 체크는 누를 때마다 저장되고, [확정]을 누르면 여기서 진행 상황을 확인한 뒤 제출한다.
 // 구역별 완료 수 · 남은 항목 · 못 한 항목(사유) · 체크한 사람을 한 장에 보여 준다.
-// 다 하지 않아도 제출할 수 있다 — 체크하지 않은 항목은 '안 함'으로 남는다(2026-12-11 대표 결정, 못 한 사유는 받지 않는다).
+// 다 하지 않아도 제출할 수 있다 — 체크하지 않은 항목은 '미완료'로 남는다(2026-12-11 대표 결정, 못 한 사유는 받지 않는다).
 
 export default function ChecklistSummary({
   card,
@@ -86,7 +86,7 @@ export default function ChecklistSummary({
       {remaining.length > 0 && (
         <div className="px-1 pt-8">
           <p className="mb-1 text-caption text-muted-foreground">안 한 업무 {remaining.length}</p>
-          <p className="text-caption text-muted-foreground">이대로 제출하면 아래 업무는 &apos;안 함&apos;으로 남습니다.</p>
+          <p className="text-caption text-muted-foreground">이대로 제출하면 아래 업무는 &apos;미완료&apos;로 남습니다.</p>
           <ul className="mt-2">
             {remaining.map((i) => (
               <li key={i.id} className="flex items-center gap-3 py-2 text-body">
