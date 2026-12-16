@@ -2,11 +2,12 @@
 
 import { useRef, useState } from 'react';
 import type { ChecklistItem } from '@/lib/checklist/types';
+import { CloseButton } from '@/components/nav/CloseLink';
 import TimeSelect from './TimeSelect';
 
 // 카테고리 · 업무 입력 — 아래 시트(2026-12-11 시안 C1). 새 카테고리(오른쪽 위 +) · 업무 추가(카테고리 머리의 +) · 업무 수정(⋯)이 같이 쓴다.
 // 작은 회색 라벨 아래 밑줄 입력. 카테고리는 입력칸 아래 알약으로 있는 것을 바로 고른다(2026-12-16 시안 B).
-// 버튼은 디자인 시스템 v2 — 「저장」 검은 알약 · 「다음 업무 추가」 테두리 알약 · 「취소」 글자. 바깥을 눌러도 닫힌다.
+// 버튼은 아래에 반반 넓게(2026-12-16 버튼 시안 2) — 「다음 업무 추가」 테두리 알약 · 「저장」 검은 알약. 닫기는 제목 줄 오른쪽 위 ×, 바깥을 눌러도 닫힌다.
 // 새로 넣을 때는 「다음 업무 추가」도 있다(2026-12-16) — 저장하고 시트를 연 채 카테고리만 남기고 비운다.
 // 반복(매일 · 매주 · 매월)은 여기서 고르지 않고 업무 줄의 「⋯」 시트에서만 고른다. 새 업무는 매일로 만들어진다.
 
@@ -76,7 +77,12 @@ export default function ItemForm({
         }}
       >
         <div aria-hidden className="mx-auto mb-4 h-1 w-9 rounded-full bg-border" />
-        <h3 className="text-title">{title}</h3>
+        <div className="flex items-center justify-between">
+          <h3 className="text-title">{title}</h3>
+          <span className="-mr-3">
+            <CloseButton onClick={onCancel} label="닫기" />
+          </span>
+        </div>
         <label className="mt-4 block">
           <span className="block text-caption text-muted-foreground">카테고리</span>
           <input className={FIELD} value={section} onChange={(e) => setSection(e.target.value)} placeholder="이름" maxLength={120} autoComplete="off" autoFocus={!item && choices.length === 0} />
@@ -118,16 +124,13 @@ export default function ItemForm({
             {failed ? '저장하지 못했습니다. 입력한 내용과 연결을 확인해 주세요.' : `'${savedLabel}' 업무를 저장했습니다.`}
           </p>
         )}
-        <div className="mt-4 flex items-center justify-end gap-2 text-body">
-          <button type="button" className="mr-2 min-h-11 px-2 text-muted-foreground hover:text-foreground" onClick={onCancel} disabled={saving}>
-            취소
-          </button>
+        <div className="mt-5 flex gap-2">
           {!item && (
-            <button type="button" className="ta-btn" onClick={saveNext} disabled={saving || !section.trim() || !label.trim()}>
+            <button type="button" className="ta-btn h-12 flex-1" onClick={saveNext} disabled={saving || !section.trim() || !label.trim()}>
               다음 업무 추가
             </button>
           )}
-          <button type="submit" className="ta-btn-primary" disabled={saving}>
+          <button type="submit" className="ta-btn-primary h-12 flex-1" disabled={saving || !section.trim() || !label.trim()}>
             저장
           </button>
         </div>
