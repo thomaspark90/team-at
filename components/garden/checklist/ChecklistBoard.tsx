@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { fmtMd, kstToday } from '@/lib/teaching/kst';
 import { draftCheck, overlayCards, withCheck } from '@/lib/checklist/check-queue';
 import { unfinishedItems } from '@/lib/checklist/logic';
-import { hasPeriod } from '@/lib/checklist/period';
-import type { ChecklistCard, ChecklistDay } from '@/lib/checklist/types';
+import { hasPeriod, type PeriodCheck, type PeriodData, type PeriodTask } from '@/lib/checklist/period';
+import type { ChecklistCard, ChecklistCheck, ChecklistDay } from '@/lib/checklist/types';
 import type { ShiftType } from '@/lib/checklist/types';
 import { STORES, type StoreId } from '@/lib/types';
 import { fetchHomeStore } from '@/lib/garden/home-store-client';
@@ -23,6 +23,22 @@ import WorkerPicker from './WorkerPicker';
 // 체크리스트 화면의 상태만 담당한다. 누구나 전 지점 · 전 조를 보고, 체크는 그날 그 조 사람만 한다(2026-12-15). 공용 기기는 이름을 고르면 모든 조를 체크한다(2026-12-16). 다른 기기의 체크는 30초마다 가져온다. 날짜 줄로 지난 날을 누구나 볼 수 있고 체크는 당일만 된다. 항목 관리는 별도 페이지.
 
 const storeLabel = (id: StoreId) => STORES.find((s) => s.id === id)?.label ?? id;
+
+const toCardCheck = (t: PeriodTask, c: PeriodCheck): ChecklistCheck => ({ id: c.id, itemId: t.itemId, status: 'done', skipReason: null, hasPhoto: c.hasPhoto, photoExpired: c.photoExpired, photoTakenAt: null, doneByName: c.byName, doneAt: c.doneAt });
+
+/** 오늘 업무는 지금 화면의 장이 기준 — 오늘 목록에서 방금 한 체크가 주간 · 월간 숫자에도 바로 보이게 */
+function withToday(data: PeriodData, day: ChecklistDay | null, cards: ChecklistCard[]): PeriodData {
+  if (!day || day.date !== data.today) return data;
+  const sync = (t: PeriodTask): PeriodTask => {
+    const card = t.due === data.today ? cards.find((c) => c.store === data.store && c.shiftType === t.shiftType) : undefined;
+    if (!card || t.check?.pending || t.check?.source === 'late') return t;
+    const c = card.checks.find((x) => x.itemId === t.itemId && x.status === 'done');
+    if (!c) return t.check ? { ...t, check: null } : t;
+    if (t.check) return t;
+    return { ...t, check: { id: c.id, source: 'run', byName: c.doneByName, doneAt: c.doneAt, doneOn: data.today, hasPhoto: c.hasPhoto, photoExpired: c.photoExpired, clearable: !card.submittedAt && !card.closed } };
+  };
+  return { ...data, week: { ...data.week, tasks: data.week.tasks.map(sync) }, month: { ...data.month, tasks: data.month.tasks.map(sync) } };
+}
 
 export default function ChecklistBoard({ store: askedStore, onStores }: { store?: StoreId; onStores?: (stores: StoreId[], mine: StoreId | null) => void }) {
   const [shift, setShift] = useState<ShiftType | 'all' | null>(null); // 'all' = 그 지점의 모든 조를 이어서 본다(2026-12-11)
@@ -124,7 +140,12 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
   // 휴무일처럼 오늘 장이 없어도 주간 · 월간은 볼 수 있게 지점을 정한다
   const shownStore: StoreId | undefined = !day || home === undefined ? undefined : (askedStore && stores.includes(askedStore) ? askedStore : (mine ?? stores[0])) ?? lastStore.current ?? (askedStore ?? day?.deviceStores[0] ?? home ?? 'pangyo');
   const tabbed = !!shownStore && hasPeriod(shownStore);
-  const period = usePeriod(shownStore, tabbed);
+  const period = usePeriod(shownStore, tabbed, (t, check) => {
+    // 오늘 업무를 주간 · 월간에서 체크하면 그 조의 장에도 바로 — 제출 뒤에 한 기록(late)은 장을 바꾸지 않는다
+    if (!shownStore || t.due !== today || (check && check.source !== 'run')) return;
+    updateCard({ store: shownStore, date: t.due, shiftType: t.shiftType }, (cur) => (cur.submittedAt ? cur : withCheck(cur, t.itemId, check && toCardCheck(t, check))));
+  });
+  const periodData = useMemo(() => period.data && withToday(period.data, day, cards), [period.data, day, cards]);
 
   if (error) return <p className="ta-error text-body">{error}</p>;
   if (!day || home === undefined) return <p className="text-body text-muted-foreground">불러오는 중</p>;
@@ -151,7 +172,7 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
   const pct = total ? Math.round(((total - left) / total) * 100) : 0;
 
   if (day.date === day.today) todayCount.current = { done: total - left, total };
-  const countOf = (p: 'week' | 'month'): BarCount | null => period.data && { done: period.data[p].tasks.filter((t) => t.check).length, total: period.data[p].tasks.length };
+  const countOf = (p: 'week' | 'month'): BarCount | null => periodData && { done: periodData[p].tasks.filter((t) => t.check).length, total: periodData[p].tasks.length };
   const selectTab = (t: BoardTab) => {
     if (t === 'today') setDate(day.today); // 지난 날을 보다가 눌러도 오늘로
     setTab(t);
@@ -211,11 +232,11 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
       <div className="space-y-5">
         {workerPicker(shownStore)}
         {period.error && <p className="ta-error text-body">{period.error}</p>}
-        {!period.data && !period.error && <p className="text-body text-muted-foreground">불러오는 중</p>}
-        {period.data && (
+        {!periodData && !period.error && <p className="text-body text-muted-foreground">불러오는 중</p>}
+        {periodData && (
           <PeriodPanel
             key={tab}
-            data={period.data}
+            data={periodData}
             period={tab}
             storeLabel={stores.length > 1 ? null : storeLabel(shownStore)}
             failed={period.failed}
@@ -227,7 +248,7 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
             workerId={who?.id}
             onTap={(t) => {
               worker.touch(shownStore);
-              void period.toggle(t, { name: who?.name ?? day.myName, staffId: who?.id }, period.data!.today);
+              void period.toggle(t, { name: who?.name ?? day.myName, staffId: who?.id }, periodData.today);
             }}
             onPhoto={(t, photo, staffId) => {
               worker.touch(shownStore);
@@ -322,6 +343,7 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
                 onChange={(update) => updateCard(card, update)}
                 onSubmitted={() => {
                   if (all) return;
+                  void period.reload(true); // 제출하면 남은 업무를 나중 기록으로 남긴다
                   setShift(card.shiftType); // 제출한 조에 머물러 「제출됨」을 보여 준다
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}

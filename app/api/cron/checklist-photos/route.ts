@@ -16,9 +16,9 @@ export async function GET(req: Request) {
   const svc = serviceClient();
   if (!svc) return NextResponse.json({ error: '서버 설정 누락' }, { status: 500 });
 
-  // 오늘 업무와 주간 · 월간 업무(2026-12-16)의 사진을 같은 규칙으로 지운다
+  // 그날 체크와 주간 · 월간 업무를 나중에 한 기록(2026-12-16)의 사진을 같은 규칙으로 지운다
   let deleted = 0;
-  for (const table of ['checklist_checks', 'checklist_period_checks']) {
+  for (const table of ['checklist_checks', 'checklist_late_checks']) {
     const { data, error } = await svc.from(table).select('id, photo_path').not('photo_path', 'is', null).lt('photo_taken_at', photoCutoff(new Date())).limit(200);
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
     if (!data?.length) continue;

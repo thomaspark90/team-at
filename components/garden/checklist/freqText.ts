@@ -1,5 +1,5 @@
 import type { Frequency } from '@/lib/checklist/types';
-import { WEEKDAYS } from './ItemForm';
+import { WEEKDAYS } from './weekdays';
 
 /** 「매일」 · 「매주 수」 · 「매월 첫 화」 */
 export const freqText = (i: { frequency: Frequency; weekday: number | null; monthWeek?: number }) =>

@@ -1,25 +1,31 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import type { ChecklistItem } from '@/lib/checklist/types';
+import type { ChecklistItem, ChecklistShift, ShiftType } from '@/lib/checklist/types';
 import { CloseButton } from '@/components/nav/CloseLink';
-import type { Period } from '@/lib/checklist/period';
+import { FREQUENCY, type Period } from '@/lib/checklist/period';
 import PillTabs from './PillTabs';
+import ScheduleFields, { type Schedule } from './ScheduleFields';
 import TimeSelect from './TimeSelect';
 
 // 카테고리 · 업무 입력 — 아래 시트(2026-12-11 시안 C1). 새 카테고리(오른쪽 위 +) · 업무 추가(카테고리 머리의 +) · 업무 수정(⋯)이 같이 쓴다.
 // 작은 회색 라벨 아래 밑줄 입력. 카테고리는 입력칸 아래 알약으로 있는 것을 바로 고른다(2026-12-16 시안 B).
 // 버튼은 아래에 반반 넓게(2026-12-16 버튼 시안 2) — 「다음 업무 추가」 테두리 알약 · 「저장」 검은 알약. 닫기는 제목 줄 오른쪽 위 ×, 바깥을 눌러도 닫힌다.
 // 새로 넣을 때는 「다음 업무 추가」도 있다(2026-12-16) — 저장하고 시트를 연 채 카테고리만 남기고 비운다.
-// 반복(매일 · 매주 · 매월)은 여기서 고르지 않고 업무 줄의 「⋯」 시트에서만 고른다. 새 업무는 매일로 만들어진다.
+// schedule 을 주면(주간 · 월간을 쓰는 지점, 2026-12-16) 맨 위에서 오늘 · 주간 · 월간을 고르고, 주간 · 월간은 요일 · 조 · 시간을 정한다(ScheduleFields).
+// 주지 않으면 매일 업무만 — 반복은 업무 줄의 「⋯」 시트에서 고른다.
 
-export const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
-
-const KINDS: { id: 'today' | Period; label: string }[] = [
-  { id: 'today', label: '오늘' },
-  { id: 'week', label: '주간' },
-  { id: 'month', label: '월간' },
-];
+export type Kind = 'today' | Period;
+const KIND_LABEL: Record<Kind, string> = { today: '오늘', week: '주간', month: '월간' };
+export interface ScheduleSetup {
+  kinds: Kind[];
+  initial: Kind;
+  shifts: ChecklistShift[];
+  shiftType: ShiftType; // 처음 고른 조
+  items: ChecklistItem[]; // 그 지점 업무 — 카테고리 목록과 날마다 몇 개인지
+  today: string;
+}
+export type ItemBody = { section: string; label: string; detail: string; dueTime: string | null; photoRequired?: boolean; shiftType?: ShiftType; frequency?: 'weekly' | 'monthly'; weekday?: number | null; monthWeek?: number };
 
 const FIELD = 'h-10 w-full border-b border-border bg-transparent text-body outline-none placeholder:text-muted-foreground/60 focus:border-foreground';
 
@@ -28,13 +34,16 @@ export default function ItemForm({
   defaultSection = '',
   sections,
   onSave,
-  onSavePeriod,
+  schedule,
+  onRemove,
   onCancel,
 }: {
   item?: ChecklistItem;
   defaultSection?: string;
   sections: string[];
-  onSave: (body: { section: string; label: string; detail: string; dueTime: string | null; photoRequired?: boolean }, keepOpen?: boolean) => Promise<boolean>;
+  onSave: (body: ItemBody, keepOpen?: boolean) => Promise<boolean>;
+  schedule?: ScheduleSetup;
+  onRemove?: () => void;
   onSavePeriod?: (period: Period, body: { label: string; detail: string; photoRequired: boolean }, keepOpen: boolean) => Promise<boolean>; // 주간 · 월간을 쓰는 지점에서만 — 새 업무를 넣을 때 종류를 고른다(2026-12-16)
   onCancel: () => void;
 }) {
@@ -42,8 +51,9 @@ export default function ItemForm({
   const [label, setLabel] = useState(item?.label ?? '');
   const [detail, setDetail] = useState(item?.detail ?? '');
   const [dueTime, setDueTime] = useState<string | null>(item?.dueTime ?? null);
-  const [photoRequired, setPhotoRequired] = useState(false);
-  const [kind, setKind] = useState<'today' | Period>('today');
+  const [photoRequired, setPhotoRequired] = useState(item?.photoRequired ?? false);
+  const [kind, setKind] = useState<Kind>(schedule?.initial ?? 'today');
+  const [when, setWhen] = useState<Omit<Schedule, 'dueTime' | 'section'>>({ weekday: item?.weekday ?? null, monthWeek: item?.monthWeek ?? 1, shiftType: item?.shiftType ?? schedule?.shiftType ?? 'open' });
   const [saving, setSaving] = useState(false);
 
   const [savedLabel, setSavedLabel] = useState<string | null>(null); // 「다음 업무 추가」로 방금 저장한 업무
@@ -58,8 +68,8 @@ export default function ItemForm({
   };
 
   const send = (keepOpen: boolean) =>
-    kind !== 'today' && onSavePeriod ? onSavePeriod(kind, { label, detail, photoRequired }, keepOpen) : onSave({ section, label, detail, dueTime, ...(item ? {} : { photoRequired }) }, keepOpen);
-  const ready = !!label.trim() && (kind !== 'today' || !!section.trim()); // 주간 · 월간은 카테고리가 없다
+    onSave({ section, label, detail, dueTime, ...(item && !schedule ? {} : { photoRequired }), ...(kind === 'today' ? {} : { ...when, frequency: FREQUENCY[kind] }) }, keepOpen);
+  const ready = !!label.trim() && !!section.trim() && (kind === 'today' || when.weekday != null);
 
   const save = async () => {
     setSaving(true);
@@ -99,10 +109,9 @@ export default function ItemForm({
             <CloseButton onClick={onCancel} label="닫기" />
           </span>
         </div>
-        {!item && onSavePeriod && (
+        {schedule && (
           <div className="mt-4">
-            <PillTabs<'today' | Period> ariaLabel="업무 종류" items={KINDS} value={kind} onSelect={setKind} />
-            {kind !== 'today' && <p className="mt-2 text-caption text-muted-foreground">{kind === 'week' ? '월요일부터 일요일 사이에 한 번 하면 됩니다.' : '1일부터 말일 사이에 한 번 하면 됩니다.'}</p>}
+            <PillTabs<Kind> ariaLabel="업무 종류" items={schedule.kinds.map((id) => ({ id, label: KIND_LABEL[id] }))} value={kind} onSelect={setKind} />
           </div>
         )}
         {kind === 'today' && (
@@ -127,8 +136,23 @@ export default function ItemForm({
         )}
         <label className="mt-3 block">
           <span className="block text-caption text-muted-foreground">업무</span>
-          <input ref={labelRef} className={FIELD} value={label} onChange={(e) => setLabel(e.target.value)} placeholder="업무" maxLength={120} autoFocus={!!item || !!defaultSection} />
+          <input ref={labelRef} className={FIELD} value={label} onChange={(e) => setLabel(e.target.value)} placeholder="업무" maxLength={120} autoFocus={!!item || !!defaultSection || kind !== 'today'} />
         </label>
+        {schedule && kind !== 'today' && (
+          <ScheduleFields
+            key={kind}
+            period={kind}
+            value={{ ...when, dueTime, section }}
+            onChange={({ dueTime: time, section: name, ...rest }) => {
+              if (time !== undefined) setDueTime(time);
+              if (name !== undefined) setSection(name);
+              if (Object.keys(rest).length) setWhen((w) => ({ ...w, ...rest }));
+            }}
+            items={schedule.items.filter((i) => i.id !== item?.id)}
+            shifts={schedule.shifts}
+            today={schedule.today}
+          />
+        )}
         {kind === 'today' && (
           <label className="mt-3 block">
             <span className="block text-caption text-muted-foreground">시간 (선택 · 5분 단위)</span>
@@ -139,7 +163,7 @@ export default function ItemForm({
           <span className="block text-caption text-muted-foreground">하는 방법 (선택)</span>
           <textarea className="min-h-24 w-full resize-y border-b border-border bg-transparent py-2 text-body outline-none focus:border-foreground" value={detail} onChange={(e) => setDetail(e.target.value)} maxLength={1000} />
         </label>
-        {!item && (
+        {(!item || schedule) && (
           <button type="button" role="switch" aria-checked={photoRequired} onClick={() => setPhotoRequired((v) => !v)} className="mt-4 flex min-h-11 w-full items-center justify-between text-body">
             사진 필수
             <span aria-hidden className={`relative h-6 w-10 rounded-full transition-colors ${photoRequired ? 'bg-foreground' : 'bg-border'}`}>
@@ -156,6 +180,11 @@ export default function ItemForm({
           {!item && (
             <button type="button" className="ta-btn h-12 flex-1" onClick={saveNext} disabled={saving || !ready}>
               다음 업무 추가
+            </button>
+          )}
+          {item && onRemove && (
+            <button type="button" className="ta-btn h-12 flex-1" onClick={onRemove} disabled={saving}>
+              삭제
             </button>
           )}
           <button type="submit" className="ta-btn-primary h-12 flex-1" disabled={saving || !ready}>
