@@ -157,11 +157,16 @@ describe('그날 그 조 사람만 체크한다(openRun)', () => {
     expect(await run(actor(null), 'open')).toMatchObject({ status: 403 });
     expect(await run(actor(2, { editor: true }), 'open')).toMatchObject({ status: 403 });
   });
-  it('공용 기기는 고른 사람으로 판정한다', async () => {
+  it('공용 기기는 이름을 고르면 조와 무관하게 체크한다 — 고르지 않았거나 다른 지점 사람이면 막는다', async () => {
     const tablet = actor(null, { deviceStores: ['pangyo'] });
     expect(await run(tablet, 'open', true, 1)).toMatchObject({ runId: 50 });
-    expect(await run(tablet, 'open', true, 2)).toMatchObject({ status: 403 });
+    expect(await run(tablet, 'open', true, 2)).toMatchObject({ runId: 50 });
+    expect(await run(tablet, 'open', false, 2)).toMatchObject({ runId: 50 }); // 근무표 배포 전
+    expect(await run(tablet, 'open', true, 3)).toMatchObject({ status: 403 });
     expect(await run(tablet, 'open', true, null)).toMatchObject({ status: 403 });
+  });
+  it('다른 지점의 공용 기기로는 체크할 수 없다', async () => {
+    expect(await run(actor(null, { deviceStores: ['yangjae'] }), 'open', true, 1)).toMatchObject({ status: 403 });
   });
   it('배포 전이면 아무도 담당이 아니고 맡기를 안내한다', async () => {
     const r = await run(actor(1), 'open', false);

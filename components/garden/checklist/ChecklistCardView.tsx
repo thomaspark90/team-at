@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { withCheck } from '@/lib/checklist/check-queue';
 import { categoryOf, categoryTabs, groupBySection, LEAD_ONLY_SUBMIT, unfinishedItems } from '@/lib/checklist/logic';
 import { type ChecklistCard, type ChecklistCategory, type ChecklistCheck, type ChecklistItem } from '@/lib/checklist/types';
 import { STORES } from '@/lib/types';
@@ -32,12 +33,15 @@ export default function ChecklistCardView({
   device = false,
   worker = null,
   onNeedWorker,
+  onCheck,
+  checkError,
+  onFlush,
   onChange,
   onReload,
   hideTitle,
 }: {
   card: ChecklistCard;
-  canAct: boolean; // 오늘 + 그 조 사람(공용 기기는 고른 사람이 그 조)
+  canAct: boolean; // 오늘 + 그 조 사람(공용 기기는 모든 조)
   editor: boolean;
   assignment?: boolean; // 담당 지정 사용 여부 — 꺼져 있으면 조·책임자 표시와 조 수정을 숨기고 누구나 제출
   today: string;
@@ -45,11 +49,13 @@ export default function ChecklistCardView({
   device?: boolean; // 공용 기기 — 이름을 골라야 기록된다
   worker?: { id: number; name: string } | null; // 지금 체크하는 사람(공용 기기)
   onNeedWorker?: () => void; // 이름을 고르지 않고 누름 — 보드가 고르기 창으로 안내
+  onCheck: (itemId: number, done: boolean) => void; // 체크 · 취소 — 바로 보이고 저장은 뒤에서 한다
+  checkError: (itemId: number) => string | undefined; // 저장하지 못해 되돌린 업무의 문구
+  onFlush: () => Promise<boolean>; // 저장 중인 체크가 모두 끝날 때까지 기다린다. 실패가 있으면 false
   onChange: (update: (cur: ChecklistCard) => ChecklistCard) => void; // 바뀐 부분만 — 그사이 다른 기기에서 온 체크를 덮지 않게
   hideTitle?: boolean; // 화면 머리(ChecklistHero)가 제목을 이미 보여 줄 때
   onReload: () => void; // 조·책임자·제출 상태가 바뀌어 하루치를 다시 읽는다
 }) {
-  const [busy, setBusy] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [camera, setCamera] = useState<ChecklistItem | null>(null);
   const [viewPhoto, setViewPhoto] = useState<number | null>(null);
@@ -88,27 +94,10 @@ export default function ChecklistCardView({
   };
 
   const merge = (itemId: number, check: ChecklistCheck | null) =>
-    onChange((cur) => ({ ...cur, checks: [...cur.checks.filter((c) => c.itemId !== itemId), ...(check ? [check] : [])] }));
-
-  const send = async (itemId: number, action: 'done' | 'skip' | 'clear', why?: string) => {
-    setBusy(itemId);
-    setError(null);
-    const r = await fetch('/api/garden-checklist/check', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...base, itemId, action, reason: why }),
-    }).catch(() => null);
-    const j = await r?.json().catch(() => null);
-    setBusy(null);
-    if (!r?.ok) {
-      setError(j?.error ?? '저장하지 못했습니다. 연결을 확인해 주세요.');
-      return false;
-    }
-    merge(itemId, j.check);
-    return true;
-  };
+    onChange((cur) => withCheck(cur, itemId, check));
 
   const uploadPhoto = async (item: ChecklistItem, photo: Blob): Promise<string | null> => {
+    await onFlush(); // 방금 취소한 저장이 새 사진을 지우지 않게
     const form = new FormData();
     form.append('photo', new File([photo], 'photo.jpg', { type: 'image/jpeg' }));
     form.append('store', card.store);
@@ -127,6 +116,12 @@ export default function ChecklistCardView({
   const submit = async () => {
     setSubmitting(true);
     setError(null);
+    // 아직 저장 중인 체크가 '미완료'로 굳지 않게 먼저 다 저장한다
+    if (!(await onFlush())) {
+      setSubmitting(false);
+      setConfirming(false);
+      return setError('저장되지 않은 업무가 있어 제출하지 않았습니다. 표시된 업무를 다시 눌러 주세요.');
+    }
     const r = await fetch('/api/garden-checklist/submit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -169,11 +164,12 @@ export default function ChecklistCardView({
   };
 
   const tap = (item: ChecklistItem, check?: ChecklistCheck) => {
-    if (!editable || busy != null) return;
+    if (!editable || submitting) return;
     if (needsWorker()) return;
-    if (check) return void send(item.id, 'clear');
+    setError(null);
+    if (check) return onCheck(item.id, false);
     if (item.photoRequired) return setCamera(item);
-    void send(item.id, 'done');
+    onCheck(item.id, true);
   };
 
 
@@ -281,15 +277,16 @@ export default function ChecklistCardView({
                 const isDone = check?.status === 'done';
                 const isSkipped = check?.status === 'skipped';
                 const tag = FREQ_TAG(item);
+                const failed = checkError(item.id);
                 return (
                   <li key={item.id} className="py-1">
                     <div className="flex items-start gap-2">
                       <button
                         type="button"
                         onClick={() => tap(item, check)}
-                        disabled={!editable || busy === item.id}
+                        disabled={!editable}
                         aria-pressed={!!check}
-                        className="flex min-h-12 min-w-0 flex-1 items-start gap-3 py-2 text-left disabled:cursor-default"
+                        className="flex min-h-12 min-w-0 flex-1 touch-manipulation items-start gap-3 py-2 text-left disabled:cursor-default"
                       >
                         {/* 하는 시각 — 맨 왼쪽(2026-12-11). 시각이 있는 업무가 하나라도 있을 때만 자리를 잡는다 */}
                         {timed && <span className="mt-1 w-10 shrink-0 text-caption tabular-nums text-muted-foreground">{item.dueTime ?? ''}</span>}
@@ -307,6 +304,7 @@ export default function ChecklistCardView({
                             {tag && <span className="ml-2 text-caption text-muted-foreground">{tag}</span>}
                             {item.photoRequired && <span className="ml-2 text-caption ta-tone-warn">사진</span>}
                           </span>
+                          {failed && <span role="alert" className="block w-fit text-caption ta-tone-bad">{failed}</span>}
                           {(isSkipped || check?.photoExpired) && (
                             <span className="block w-fit text-caption ta-tone-warn">
                               {isSkipped && `못 함: ${check?.skipReason}`}

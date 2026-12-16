@@ -120,6 +120,7 @@ export interface ChecklistDay {
   workers: Partial<Record<StoreId, Worker[]>>; // 공용 기기의 이름 고르기 목록(오늘 근무자 먼저)
   assignment: boolean; // 담당 지정 사용 여부(CREW_ASSIGNMENT) — 꺼져 있으면 지점 직원 누구나
   canAct: boolean; // 오늘 자리에서 체크할 수 있는 날인가
+  myName: string; // 체크하면 남을 내 이름 — 저장 전에 먼저 보여 준다
   linked: boolean; // 내 계정이 근무자 명부에 연결돼 있는가
   closedStores: StoreId[]; // 정기 휴무
   unpublishedStores: StoreId[]; // 그날의 주간 스케줄이 배포되지 않아 자동 제안을 못 한 지점

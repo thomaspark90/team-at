@@ -80,5 +80,9 @@ export function canTakeOver(
   return actor.editor || actor.staff.stores.includes(store) || actor.stores.includes(store);
 }
 
+/** 공용 기기에서 고를 수 있는 사람 — 그 지점 재직자 + 오늘 그 지점 조에 든 사람(지원 온 사람). 고르면 조를 따지지 않고 체크 · 제출한다(2026-12-16). */
+export const canPickOnDevice = (p: { id: number; active: boolean; stores: StoreId[] }, store: StoreId, onDuty: ReadonlySet<number>): boolean =>
+  onDuty.has(p.id) || (p.active && p.stores.includes(store));
+
 /** 조가 정해졌는가 — 근무표에서 나온 사람이 있거나 운영진이 조를 고쳤다. 정해지지 않은 날만 지점 직원이 직접 맡을 수 있다. */
 export const isCrewDecided = (autoIds: number[], override: CrewOverride): boolean => autoIds.length > 0 || override.added.length > 0;

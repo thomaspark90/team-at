@@ -71,7 +71,7 @@ export const canManageStore = (a: Pick<ChecklistActor, 'manageStores'>, store: u
 
 /**
  * 기록에 남길 이름 — 개인 계정은 자기 이름, 공용 기기는 고른 근무자(그 지점 재직자만).
- * 공용 기기인데 고르지 않았거나 다른 지점 사람이면 문구를 돌려준다. 체크·제출은 openRun 이 그날 조인지 보므로 지점을 따지지 않는다(anyStore) — 다른 지점에서 지원 온 사람도 체크한다.
+ * 공용 기기인데 고르지 않았거나 다른 지점 사람이면 문구를 돌려준다. 체크·제출은 openRun 이 고를 수 있는 사람인지 다시 보므로 지점을 따지지 않는다(anyStore) — 다른 지점에서 지원 온 사람도 체크한다.
  */
 export async function recordedBy(
   a: Pick<ChecklistActor, 'deviceStores' | 'name' | 'svc'>,

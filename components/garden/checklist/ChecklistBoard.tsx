@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { fmtMd, kstToday } from '@/lib/teaching/kst';
+import { draftCheck, overlayCards, withCheck } from '@/lib/checklist/check-queue';
 import { unfinishedItems } from '@/lib/checklist/logic';
 import type { ChecklistCard, ChecklistDay } from '@/lib/checklist/types';
 import type { ShiftType } from '@/lib/checklist/types';
@@ -10,6 +11,7 @@ import { STORES, type StoreId } from '@/lib/types';
 import ChecklistCardView from './ChecklistCardView';
 import ChecklistDateStrip from './ChecklistDateStrip';
 import ChecklistHero from './ChecklistHero';
+import { useCheckQueue } from './useCheckQueue';
 import WorkerPicker from './WorkerPicker';
 
 // 공용 기기(매장 태블릿)는 지점마다 '지금 체크하는 사람'을 한 번 고르고, 바꿀 때까지 그 이름으로 기록한다(2026-12-11).
@@ -25,7 +27,7 @@ const readPicked = (today: string): Picked => {
   }
 };
 
-// 체크리스트 화면의 상태만 담당한다. 누구나 전 지점 · 전 조를 보고, 체크는 그날 그 조 사람만 한다(2026-12-15). 다른 기기의 체크는 30초마다 가져온다. 날짜 줄로 지난 날을 누구나 볼 수 있고 체크는 당일만 된다. 항목 관리는 별도 페이지.
+// 체크리스트 화면의 상태만 담당한다. 누구나 전 지점 · 전 조를 보고, 체크는 그날 그 조 사람만 한다(2026-12-15). 공용 기기는 이름을 고르면 모든 조를 체크한다(2026-12-16). 다른 기기의 체크는 30초마다 가져온다. 날짜 줄로 지난 날을 누구나 볼 수 있고 체크는 당일만 된다. 항목 관리는 별도 페이지.
 
 const storeLabel = (id: StoreId) => STORES.find((s) => s.id === id)?.label ?? id;
 
@@ -100,10 +102,14 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
     };
   }, [viewingToday, load]);
 
-  const updateCard = (of: ChecklistCard, update: (cur: ChecklistCard) => ChecklistCard) => {
+  const updateCard = (of: Pick<ChecklistCard, 'store' | 'date' | 'shiftType'>, update: (cur: ChecklistCard) => ChecklistCard) => {
     version.current++;
     setDay((d) => d && d.date === of.date ? { ...d, cards: d.cards.map((c) => (c.store === of.store && c.shiftType === of.shiftType ? update(c) : c)) } : d);
   };
+
+  // 체크는 누르는 즉시 보이고 저장은 뒤에서 한다(2026-12-16)
+  const checks = useCheckQueue((of, itemId, check) => updateCard(of, (cur) => withCheck(cur, itemId, check)));
+  const cards = useMemo(() => overlayCards(day?.cards ?? [], checks.pending), [day, checks.pending]);
 
   // 현황 페이지와 같은 짜임(2026-12-11 대표 지시) — 지점은 제목 줄 오른쪽 탭(페이지가 그린다), 조는 밑줄 탭, 한 번에 한 장만 본다.
   const stores = useMemo(() => STORES.map((s) => s.id).filter((id) => day?.cards.some((c) => c.store === id)), [day]);
@@ -120,17 +126,17 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
 
   const store = (askedStore && stores.includes(askedStore) ? askedStore : (mine ?? stores[0])) ?? lastStore.current;
   lastStore.current = store;
-  const storeCards = day.cards.filter((c) => c.store === store);
+  const storeCards = cards.filter((c) => c.store === store);
   const workerId = store ? picked[store] : undefined;
-  /** 체크할 수 있는 장 — 공용 기기는 고른 사람이 그 조일 때. 이름을 고르기 전에는 눌러야 고르기로 안내된다 */
+  /** 체크할 수 있는 장 — 내 조. 공용 기기는 이름만 고르면 모든 조(2026-12-16). 고르기 전에 누르면 고르기로 안내한다 */
   const canCheck = (c: ChecklistCard) => {
     if (!day.canAct) return false;
-    if (!day.deviceStores.includes(c.store)) return c.onCrew;
-    if (!day.assignment) return true;
-    return workerId == null ? c.crewDecided : c.members.some((m) => m.id === workerId);
+    return c.onCrew || day.deviceStores.includes(c.store);
   };
-  // 고른 조가 없으면 내가 체크할 첫 장, 그다음 아직 제출하지 않은 첫 장(오픈 → 미들 → 마감), 다 제출했으면 마지막 장
-  const card = storeCards.find((c) => c.shiftType === shift) ?? (store && day.deviceStores.includes(store) && workerId == null ? undefined : storeCards.find((c) => canCheck(c) && !c.submittedAt)) ?? storeCards.find((c) => !c.submittedAt && !c.missed) ?? storeCards[storeCards.length - 1] ?? null;
+  /** 처음 펼칠 내 장 — 공용 기기는 고른 사람이 오늘 담당인 조 */
+  const isMine = (c: ChecklistCard) => (day.deviceStores.includes(c.store) ? c.members.some((m) => m.id === workerId) : canCheck(c));
+  // 고른 조가 없으면 내 첫 장, 그다음 아직 제출하지 않은 첫 장(오픈 → 미들 → 마감), 다 제출했으면 마지막 장
+  const card = storeCards.find((c) => c.shiftType === shift) ?? storeCards.find((c) => isMine(c) && !c.submittedAt) ?? storeCards.find((c) => !c.submittedAt && !c.missed) ?? storeCards[storeCards.length - 1] ?? null;
   const pctOf = (c: ChecklistCard) => (c.items.length ? Math.round(((c.items.length - unfinishedItems(c.items, c.checks).length) / c.items.length) * 100) : 0);
   // 전체 — 조가 둘 이상일 때만. 숫자는 조를 합치고, 아래에는 조마다 한 장씩 이어서 보여 준다(제출은 조별로 따로).
   const all = shift === 'all' && storeCards.length > 1;
@@ -245,6 +251,13 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
                 device={day.deviceStores.includes(card.store)}
                 worker={(day.workers[card.store] ?? []).find((w) => w.id === picked[card.store]) ?? null}
                 onNeedWorker={() => needWorker(card.store)}
+                onCheck={(itemId, done) => {
+                  const { store, date, shiftType } = card;
+                  const who = day.deviceStores.includes(store) ? (day.workers[store] ?? []).find((w) => w.id === picked[store]) : undefined;
+                  checks.save({ card: { store, date, shiftType }, itemId, check: done ? draftCheck(itemId, who?.name ?? day.myName, new Date()) : null, staffId: who?.id });
+                }}
+                checkError={(itemId) => checks.failedOf(card, itemId)}
+                onFlush={() => checks.flush(card)}
                 onChange={(update) => updateCard(card, update)}
                 onReload={load}
               />

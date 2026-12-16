@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { kstToday } from '@/lib/teaching/kst';
 import { STORES, type StoreId } from '@/lib/types';
-import { canTakeOver, isCrewDecided, NO_OVERRIDE } from './assignment';
+import { canPickOnDevice, canTakeOver, isCrewDecided, NO_OVERRIDE } from './assignment';
 import type { ChecklistActor } from './access';
 import { loadCrews, type Crew } from './crew';
 import { loadRules } from './hours';
@@ -156,7 +156,7 @@ export async function loadDay(svc: SupabaseClient, date: string, actor: Checklis
   for (const store of actor.deviceStores) {
     const onDuty = new Set(crews.shifts.filter((d) => d.store === store && !d.deleted).flatMap((d) => crews.of(store, d.key).memberIds));
     workers[store] = Array.from(crews.people.values())
-      .filter((p) => onDuty.has(p.id) || (p.active && p.stores.includes(store)))
+      .filter((p) => canPickOnDevice(p, store, onDuty))
       .map((p) => ({ id: p.id, name: p.name, onDuty: onDuty.has(p.id) }))
       .sort((a, b) => Number(b.onDuty) - Number(a.onDuty) || a.name.localeCompare(b.name, 'ko'));
   }
@@ -172,6 +172,7 @@ export async function loadDay(svc: SupabaseClient, date: string, actor: Checklis
     manageStores: actor.manageStores,
     assignment: CREW_ASSIGNMENT,
     canAct: date === today,
+    myName: actor.name,
     linked: staffId != null,
     closedStores: openStores.filter((s) => isClosedDay(s, date, closed)),
     unpublishedStores: CREW_ASSIGNMENT && date === today ? openStores.filter((s) => cards.some((c) => c.store === s && !c.crewDecided)) : [],
@@ -213,7 +214,7 @@ export async function loadCrewPlan(svc: SupabaseClient, store: StoreId, date: st
   };
 }
 
-/** 체크 대상 항목 + 쓸 수 있는 run — 오늘·운영 지점·그 조 사람(운영진도 예외 없음, 담당 지정이 꺼져 있으면 지점 직원)·미제출만 통과. 실패 시 문구.
+/** 체크 대상 항목 + 쓸 수 있는 run — 오늘·운영 지점·그 조 사람(운영진도 예외 없음, 담당 지정이 꺼져 있으면 지점 직원. 공용 기기는 고른 근무자면 조와 무관)·미제출만 통과. 실패 시 문구.
  *  pickedStaffId = 공용 기기에서 고른 사람(recordedBy 의 staffId). 개인 계정은 명부에 연결된 자기 자신. */
 export async function openRun(
   svc: SupabaseClient,
@@ -236,12 +237,17 @@ export async function openRun(
   if (isPastDeadline(limit, input.date, input.date, kstHm())) return { error: `오늘 ${def.name} 체크 기한(${limit})이 지났습니다.`, status: 400 };
   const device = isDeviceFor(actor, input.store);
   if ((!isEnabledStore(input.store) && !actor.editor && !device) || isClosedDay(input.store, input.date, closed)) return { error: '오늘 이 지점은 체크리스트가 없습니다.', status: 400 };
-  if (CREW_ASSIGNMENT) {
-    const who = device ? input.pickedStaffId : actor.staffId;
+  if (device) {
+    // 공용 기기는 이름만 고르면 조를 따지지 않는다(2026-12-16 대표 지시) — 고르기 목록에 있는 사람인지만 본다
+    const who = input.pickedStaffId == null ? undefined : crews.people.get(input.pickedStaffId);
+    const onDuty = new Set(crews.shifts.filter((d) => d.store === input.store && !d.deleted).flatMap((d) => crews.of(input.store, d.key).memberIds));
+    if (!who || !canPickOnDevice(who, input.store, onDuty)) return { error: '이 지점 근무자 이름을 먼저 골라 주세요.', status: 403 };
+  } else if (CREW_ASSIGNMENT) {
+    const who = actor.staffId;
     if (who == null || !crew.memberIds.includes(who)) {
       return { error: isCrewDecided(crew.autoIds, crew.override) ? `오늘 ${def.name} 담당만 체크할 수 있습니다.` : `오늘 ${def.name} 담당이 정해지지 않았습니다. 「맡기」를 먼저 눌러 주세요.`, status: 403 };
     }
-  } else if (!actor.editor && !device && !canTakeOver(actor, input.store)) return { error: '이 지점 직원만 기록할 수 있습니다.', status: 403 };
+  } else if (!actor.editor && !canTakeOver(actor, input.store)) return { error: '이 지점 직원만 기록할 수 있습니다.', status: 403 };
   const { data, error } = await svc
     .from('checklist_runs')
     .upsert({ store: input.store, work_date: input.date, shift_type: input.shiftType }, { onConflict: 'store,work_date,shift_type' })
