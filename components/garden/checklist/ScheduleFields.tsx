@@ -26,15 +26,15 @@ export default function ScheduleFields({ period, value: v, onChange, items, shif
   const sections = Array.from(new Set([...items.filter((i) => i.shiftType === v.shiftType), ...items].filter((i) => i.active).map((i) => i.section)));
   const [typing, setTyping] = useState(sections.length === 0);
   const dates = v.weekday == null ? [] : upcoming(period, v.weekday, v.monthWeek, today);
-  const row = 'flex min-h-12 items-center justify-between gap-4 text-body';
+  const row = 'flex min-h-12 short:min-h-10 items-center justify-between gap-4 text-body';
 
   return (
-    <div className="mt-4">
+    <div className="mt-4 tablet:mt-3">
       <span className="block text-caption text-muted-foreground">{period === 'week' ? '요일 · 작은 숫자는 이미 있는 주간 업무' : '몇째 무슨 요일 · 점은 이미 있는 월간 업무'}</span>
       {period === 'week' ? (
         <div role="group" aria-label="요일" className="mt-2 grid grid-cols-7">
           {WEEK_ORDER.map((d) => (
-            <button key={d} type="button" aria-label={`${WEEKDAYS[d]}요일`} aria-pressed={v.weekday === d} onClick={() => onChange({ weekday: d })} className={`mx-auto flex h-14 w-11 flex-col items-center justify-center rounded-full text-body leading-tight ${v.weekday === d ? on : 'text-muted-foreground hover:text-foreground'}`}>
+            <button key={d} type="button" aria-label={`${WEEKDAYS[d]}요일`} aria-pressed={v.weekday === d} onClick={() => onChange({ weekday: d })} className={`mx-auto flex h-14 w-11 short:h-12 flex-col items-center justify-center rounded-full text-body leading-tight ${v.weekday === d ? on : 'text-muted-foreground hover:text-foreground'}`}>
               {WEEKDAYS[d]}
               <span className="tabular text-caption leading-tight">{count(d)}</span>
             </button>
@@ -57,15 +57,15 @@ export default function ScheduleFields({ period, value: v, onChange, items, shif
             ...WEEK_ORDER.map((d) => {
               const picked = v.weekday === d && v.monthWeek === i + 1;
               return (
-                <button key={`${name}${d}`} type="button" aria-label={`${name} ${WEEKDAYS[d]}요일`} aria-pressed={picked} onClick={() => onChange({ weekday: d, monthWeek: i + 1 })} className="flex h-10 items-center justify-center">
-                  <span className={`flex h-8 w-8 items-center justify-center rounded-full text-caption ${picked ? on : 'ring-1 ring-inset ring-border'}`}>{picked ? '✓' : count(d, i + 1) > 0 && <span className="h-2 w-2 rounded-full bg-tone-ok" />}</span>
+                <button key={`${name}${d}`} type="button" aria-label={`${name} ${WEEKDAYS[d]}요일`} aria-pressed={picked} onClick={() => onChange({ weekday: d, monthWeek: i + 1 })} className="flex h-10 items-center justify-center short:h-7">
+                  <span className={`flex h-8 w-8 items-center justify-center rounded-full text-caption short:h-[26px] short:w-[26px] ${picked ? on : 'ring-1 ring-inset ring-border'}`}>{picked ? '✓' : count(d, i + 1) > 0 && <span className="h-2 w-2 rounded-full bg-tone-ok" />}</span>
                 </button>
               );
             }),
           ])}
         </div>
       )}
-      <p role="status" className="mt-3 text-caption text-muted-foreground">
+      <p role="status" className="mt-3 text-caption short:mt-1 text-muted-foreground">
         {v.weekday == null ? (
           '요일을 골라 주세요.'
         ) : (

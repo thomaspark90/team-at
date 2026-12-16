@@ -329,7 +329,7 @@ export default function ScheduleBoard({ store, weekStart, onWeek: setWeekStart }
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/20 p-4" onClick={() => setNoteDate(null)}>
           <div role="dialog" aria-modal="true" className="ta-card w-full max-w-[420px]" onClick={(e) => e.stopPropagation()}>
             <h2 className="m-0 text-title">{fmtMd(noteDate)} 메모</h2>
-            <textarea aria-label="메모" className="ta-input mt-4 h-[140px] w-full py-2" value={noteText} onChange={(e) => setNoteText(e.target.value)} />
+            <textarea aria-label="메모" className="ta-input mt-4 h-[140px] w-full py-2 short:mt-2" value={noteText} onChange={(e) => setNoteText(e.target.value)} />
             <div className="mt-4 flex justify-end gap-2">
               <button type="button" className="ta-btn" onClick={() => setNoteDate(null)}>닫기</button>
               <button type="button" className="ta-btn-primary" onClick={saveNote}>저장</button>

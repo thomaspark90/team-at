@@ -249,7 +249,7 @@ export default function BeanReceiveDialog({
               </p>
             )}
 
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div className="ta-sheet-foot" style={{ display: 'flex', gap: 8 }}>
               <button onClick={onClose} className="ta-btn" style={{ flex: 1 }}>
                 닫기
               </button>

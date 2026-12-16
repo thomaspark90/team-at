@@ -105,15 +105,15 @@ export default function FillSheet({
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true" aria-label={`${shiftName}에 업무 여러 개 넣기`}>
       <button type="button" aria-label="닫기" className="absolute inset-0 bg-black/30" onClick={() => !text && onClose()} />
-      <div className="relative flex max-h-[90dvh] w-full max-w-[640px] flex-col rounded-t-sheet bg-background px-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3 shadow-float sm:mb-6 sm:rounded-sheet">
-        <div aria-hidden className="mx-auto mb-4 h-1 w-9 shrink-0 rounded-full bg-border" />
+      <div className="relative flex max-h-[90dvh] w-full max-w-[640px] flex-col rounded-t-sheet bg-background px-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3 shadow-float sm:mb-6 sm:rounded-sheet short:mb-0 short:max-h-[calc(100dvh-8px)] short:rounded-b-none short:sm:mb-2 short:sm:max-h-[calc(100dvh-16px)] short:sm:rounded-sheet short:pb-2 short:pt-1 short:sm:pb-3 tablet:max-w-[1040px]">
+        <div aria-hidden className="mx-auto mb-4 h-1 w-9 shrink-0 rounded-full bg-border short:hidden" />
         <div className="flex shrink-0 items-center justify-between">
           <h3 className="text-title">{shiftName}에 여러 개 넣기</h3>
           <span className="-mr-3">
             <CloseButton onClick={onClose} label="닫기" />
           </span>
         </div>
-        <div className="mt-3">
+        <div className="mt-3 shrink-0 short:mt-0">
           <PillTabs<Mode>
             ariaLabel="넣는 방법"
             items={[
@@ -179,7 +179,7 @@ export default function FillSheet({
             <>
               <textarea
                 aria-label="붙여넣을 업무"
-                className="min-h-44 w-full resize-y border-b border-border bg-transparent py-2 text-body outline-none placeholder:text-muted-foreground/60 focus:border-foreground"
+                className="min-h-44 w-full resize-y short:min-h-20 border-b border-border bg-transparent py-2 text-body outline-none placeholder:text-muted-foreground/60 focus:border-foreground"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 placeholder={PLACEHOLDER}
@@ -210,7 +210,7 @@ export default function FillSheet({
         {error && <p className="ta-error mt-3 text-body">{error}</p>}
         {tooMany && <p className="mt-3 text-caption ta-tone-warn">한 번에 {MAX_DRAFTS}개까지 넣을 수 있습니다</p>}
         {/* 버튼은 업무 시트와 같은 모양(2026-12-16) — 넓은 알약, 닫기는 오른쪽 위 × */}
-        <button type="button" className="ta-btn-primary mt-4 h-12 w-full shrink-0" disabled={saving || chosen.length === 0 || tooMany} onClick={() => void save()}>
+        <button type="button" className="ta-btn-primary mt-4 h-12 w-full shrink-0 short:mt-2 short:h-11" disabled={saving || chosen.length === 0 || tooMany} onClick={() => void save()}>
           {saving ? '넣는 중' : chosen.length ? `${chosen.length}개 넣기` : '넣기'}
         </button>
       </div>

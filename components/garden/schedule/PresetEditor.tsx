@@ -47,9 +47,9 @@ export default function PresetEditor({
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-foreground/20 p-4" onClick={onClose}>
       <div role="dialog" aria-modal="true" className="ta-card flex max-h-[85vh] w-full max-w-[520px] flex-col" onClick={(e) => e.stopPropagation()}>
         <h2 className="m-0 text-title">근무 파트 수정 · {storeLabel}</h2>
-        <p className="m-0 mt-1 text-caption text-muted-foreground">칸 편집기의 버튼이 됩니다. 지점마다 따로 저장되고, 이미 넣은 근무는 바뀌지 않습니다.</p>
+        <p className="m-0 mt-1 text-caption text-muted-foreground short:hidden">칸 편집기의 버튼이 됩니다. 지점마다 따로 저장되고, 이미 넣은 근무는 바뀌지 않습니다.</p>
 
-        <div className="mt-4 min-h-0 space-y-2 overflow-y-auto">
+        <div className="mt-4 min-h-0 space-y-2 short:mt-2 overflow-y-auto">
           {list.map((p, i) => (
             <div key={i} className="flex flex-wrap items-center gap-2">
               <input
@@ -84,7 +84,7 @@ export default function PresetEditor({
 
         {error && <p className="m-0 mt-3 text-body ta-tone-bad">{error}</p>}
 
-        <div className="mt-6 flex justify-end gap-2">
+        <div className="mt-6 flex shrink-0 justify-end gap-2 short:mt-2">
           <button type="button" className="ta-btn" onClick={onClose}>닫기</button>
           <button type="button" className="ta-btn-primary" disabled={busy} onClick={save}>저장</button>
         </div>

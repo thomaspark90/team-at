@@ -76,7 +76,7 @@ export default function TemplateMenu({
       <button type="button" className="ta-btn" onClick={() => setOpen(true)}>주 템플릿</button>
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/20 p-4" onClick={() => setOpen(false)}>
-          <div role="dialog" aria-modal="true" className="ta-card w-full max-w-[460px]" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-modal="true" className="ta-card max-h-[92vh] w-full max-w-[460px] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <h2 className="m-0 text-title">주 템플릿</h2>
             <p className="m-0 mt-1 text-caption text-muted-foreground">한 주 계획을 통째로 저장해 두고 다른 주에 불러옵니다. 지점별로 따로 저장됩니다.</p>
 

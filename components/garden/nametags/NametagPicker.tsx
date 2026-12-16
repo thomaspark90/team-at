@@ -238,9 +238,9 @@ export default function NametagPicker() {
       {lines.length > 0 && (
         // 2026-12-12 디자인 시스템 v2: 아래 트레이는 떠 있는 시트(rounded-t-sheet + shadow-float, 괘선 없음)
         <div className="fixed inset-x-0 bottom-0 z-20">
-          <div className="mx-auto max-w-[720px] rounded-t-sheet bg-background px-6 pb-6 pt-4 shadow-float">
+          <div className="mx-auto max-w-[720px] rounded-t-sheet bg-background px-6 pb-6 pt-4 shadow-float short:pb-2 short:pt-2 short:sm:mb-2 short:sm:rounded-sheet">
             {reviewing && (
-              <div className="mb-4 max-h-[62vh] space-y-3 overflow-y-auto">
+              <div className="mb-4 max-h-[62vh] space-y-3 short:mb-2 overflow-y-auto">
                 {/* 오른쪽 위 ✕ — 고른 메뉴는 그대로 두고 고르는 화면으로 돌아간다 */}
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="text-caption text-muted-foreground">요청 확인</span>

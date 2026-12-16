@@ -1147,3 +1147,25 @@ button.fc-need:hover {
   background: hsl(var(--primary));
   color: hsl(var(--primary-foreground));
 }
+
+/* 키보드가 뜬 화면(2026-12-16) — 가로 태블릿은 키보드 위로 320px 남짓만 남는다(app/layout.tsx interactiveWidget).
+   모달은 남은 높이를 다 쓰고, 길면 안에서 스크롤하며 버튼 줄(.ta-sheet-foot)은 아래에 붙는다. 글자를 넣는 동안 하단 고정 버튼은 비켜 준다. */
+@media (max-height: 480px) {
+  [aria-modal='true'].ta-card,
+  [aria-modal='true'] > .ta-card {
+    max-height: calc(100dvh - 12px);
+    padding: 14px 20px;
+    overflow-y: auto;
+  }
+  .ta-sheet-foot {
+    position: sticky;
+    bottom: -14px;
+    z-index: 1;
+    margin-bottom: -14px;
+    padding: 8px 0;
+    background: hsl(var(--background));
+  }
+  body:has(input:focus, textarea:focus) :is(.ta-dock, .fc-dock) {
+    display: none;
+  }
+}
