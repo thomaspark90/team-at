@@ -32,6 +32,7 @@ export default function ChecklistCardView({
   categories = [],
   device = false,
   worker = null,
+  workerExpired,
   onNeedWorker,
   onCheck,
   checkError,
@@ -48,6 +49,7 @@ export default function ChecklistCardView({
   categories?: ChecklistCategory[]; // 이 지점의 카테고리 — 헤더 탭(누르거나 좌우로 밀어 넘긴다)
   device?: boolean; // 공용 기기 — 이름을 골라야 기록된다
   worker?: { id: number; name: string } | null; // 지금 체크하는 사람(공용 기기)
+  workerExpired?: () => boolean; // 고른 지 5분이 지나 다시 물어야 하는가(공용 기기)
   onNeedWorker?: () => void; // 이름을 고르지 않고 누름 — 보드가 고르기 창으로 안내
   onCheck: (itemId: number, done: boolean) => void; // 체크 · 취소 — 바로 보이고 저장은 뒤에서 한다
   checkError: (itemId: number) => string | undefined; // 저장하지 못해 되돌린 업무의 문구
@@ -57,7 +59,7 @@ export default function ChecklistCardView({
   onReload: () => void; // 조·책임자·제출 상태가 바뀌어 하루치를 다시 읽는다
 }) {
   const [error, setError] = useState<string | null>(null);
-  const [camera, setCamera] = useState<ChecklistItem | null>(null);
+  const [camera, setCamera] = useState<{ item: ChecklistItem; staffId?: number } | null>(null); // staffId = 카메라를 연 사람 — 찍는 사이 5분이 지나도 그 이름으로
   const [viewPhoto, setViewPhoto] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [editingCrew, setEditingCrew] = useState(false);
@@ -87,7 +89,7 @@ export default function ChecklistCardView({
   const base = { store: card.store, date: card.date, shiftType: card.shiftType, staffId: worker?.id };
   /** 공용 기기인데 이름을 고르지 않았으면 고르기 창으로 보내고 멈춘다 */
   const needsWorker = () => {
-    if (!device || worker) return false;
+    if (!device || (worker && !workerExpired?.())) return false;
     setError('체크하는 사람 이름을 먼저 골라 주세요.');
     onNeedWorker?.();
     return true;
@@ -96,7 +98,7 @@ export default function ChecklistCardView({
   const merge = (itemId: number, check: ChecklistCheck | null) =>
     onChange((cur) => withCheck(cur, itemId, check));
 
-  const uploadPhoto = async (item: ChecklistItem, photo: Blob): Promise<string | null> => {
+  const uploadPhoto = async (item: ChecklistItem, staffId: number | undefined, photo: Blob): Promise<string | null> => {
     await onFlush(); // 방금 취소한 저장이 새 사진을 지우지 않게
     const form = new FormData();
     form.append('photo', new File([photo], 'photo.jpg', { type: 'image/jpeg' }));
@@ -104,7 +106,7 @@ export default function ChecklistCardView({
     form.append('date', card.date);
     form.append('shiftType', card.shiftType);
     form.append('itemId', String(item.id));
-    if (worker) form.append('staffId', String(worker.id));
+    if (staffId) form.append('staffId', String(staffId));
     const r = await fetch('/api/garden-checklist/photo', { method: 'POST', body: form }).catch(() => null);
     const j = await r?.json().catch(() => null);
     if (!r?.ok) return j?.error ?? '사진을 올리지 못했습니다. 연결을 확인해 주세요.';
@@ -168,7 +170,7 @@ export default function ChecklistCardView({
     if (needsWorker()) return;
     setError(null);
     if (check) return onCheck(item.id, false);
-    if (item.photoRequired) return setCamera(item);
+    if (item.photoRequired) return setCamera({ item, staffId: worker?.id });
     onCheck(item.id, true);
   };
 
@@ -412,7 +414,7 @@ export default function ChecklistCardView({
         </button>
       )}
 
-      {camera && <CameraCapture title={camera.label} onClose={() => setCamera(null)} onUse={(p) => uploadPhoto(camera, p)} />}
+      {camera && <CameraCapture title={camera.item.label} onClose={() => setCamera(null)} onUse={(p) => uploadPhoto(camera.item, camera.staffId, p)} />}
     </section>
   );
 }

@@ -33,21 +33,27 @@ async function post(job: CheckJob): Promise<SaveResult | null> {
 
 const send = async (job: CheckJob): Promise<SaveResult> => (await post(job)) ?? (await post(job)) ?? { ok: false, error: OFFLINE };
 
-export function useCheckQueue(onSaved: (card: CheckJob['card'], itemId: number, check: ChecklistCheck | null) => void) {
+export function useCheckQueue(onSaved: (card: CheckJob['card'], itemId: number, check: ChecklistCheck | null) => void, onFailed: () => void) {
   const [pending, setPending] = useState<CheckJob[]>([]);
-  const [failed, setFailed] = useState<Record<string, string>>({}); // 장|업무 → 문구
-  const saved = useRef(onSaved);
-  saved.current = onSaved;
+  const [failed, setFailed] = useState<Record<string, { error: string; done: boolean }>>({}); // 장|업무 → 문구, 하려던 것(체크 · 취소)
+  const on = useRef({ onSaved, onFailed });
+  on.current = { onSaved, onFailed };
   const queue = useRef<CheckQueue | null>(null);
   queue.current ??= new CheckQueue(send, {
     change: setPending,
-    saved: (job, check) => saved.current(job.card, job.itemId, check),
-    failed: (job, error) => setFailed((cur) => ({ ...cur, [`${cardKey(job.card)}|${job.itemId}`]: error })),
+    saved: (job, check) => on.current.onSaved(job.card, job.itemId, check),
+    failed: (job, error) => {
+      setFailed((cur) => ({ ...cur, [`${cardKey(job.card)}|${job.itemId}`]: { error, done: !!job.check } }));
+      on.current.onFailed(); // 응답만 못 받고 실제로는 저장됐을 수 있다 — 서버의 모습을 다시 가져온다
+    },
   });
   return {
     pending,
-    /** 이 장에서 저장하지 못한 업무의 문구 */
-    failedOf: (card: ChecklistCard, itemId: number): string | undefined => failed[`${cardKey(card)}|${itemId}`],
+    /** 이 장에서 저장하지 못한 업무의 문구. 다시 가져와 보니 하려던 대로 돼 있으면 숨긴다 */
+    failedOf: (card: ChecklistCard, itemId: number): string | undefined => {
+      const f = failed[`${cardKey(card)}|${itemId}`];
+      return f && f.done !== card.checks.some((c) => c.itemId === itemId && c.status === 'done') ? f.error : undefined;
+    },
     save: (job: CheckJob) => {
       setFailed((cur) => {
         const next = { ...cur };

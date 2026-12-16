@@ -12,20 +12,8 @@ import ChecklistCardView from './ChecklistCardView';
 import ChecklistDateStrip from './ChecklistDateStrip';
 import ChecklistHero from './ChecklistHero';
 import { useCheckQueue } from './useCheckQueue';
+import { useWorkerSession } from './useWorkerSession';
 import WorkerPicker from './WorkerPicker';
-
-// 공용 기기(매장 태블릿)는 지점마다 '지금 체크하는 사람'을 한 번 고르고, 바꿀 때까지 그 이름으로 기록한다(2026-12-11).
-// 고른 사람은 이 기기에만(localStorage) 날짜와 함께 기억해 새로고침에도 남고, 날이 바뀌면 다시 고른다.
-const WORKER_KEY = 'ta.checklist.worker';
-type Picked = Partial<Record<StoreId, number>>;
-const readPicked = (today: string): Picked => {
-  try {
-    const v = JSON.parse(localStorage.getItem(WORKER_KEY) ?? 'null');
-    return v?.date === today ? (v.picked ?? {}) : {};
-  } catch {
-    return {};
-  }
-};
 
 // 체크리스트 화면의 상태만 담당한다. 누구나 전 지점 · 전 조를 보고, 체크는 그날 그 조 사람만 한다(2026-12-15). 공용 기기는 이름을 고르면 모든 조를 체크한다(2026-12-16). 다른 기기의 체크는 30초마다 가져온다. 날짜 줄로 지난 날을 누구나 볼 수 있고 체크는 당일만 된다. 항목 관리는 별도 페이지.
 
@@ -36,29 +24,15 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
   const [date, setDate] = useState(() => kstToday());
   const [day, setDay] = useState<ChecklistDay | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [picked, setPicked] = useState<Picked>({});
   const [nudge, setNudge] = useState<StoreId | null>(null); // 이름을 고르지 않고 체크하려 한 지점
   const pickerRefs = useRef<Partial<Record<StoreId, HTMLElement | null>>>({});
   const today = day?.today;
+  const worker = useWorkerSession(today); // 공용 기기에서 지금 체크하는 사람 — 5분 동안 체크가 없으면 다시 묻는다
   const lastStore = useRef<StoreId | undefined>(undefined); // 카드가 없는 날로 넘어가도 날짜 줄이 사라지지 않게
-
-  useEffect(() => {
-    if (today) setPicked(readPicked(today));
-  }, [today]);
 
   const pick = (store: StoreId, staffId: number | null) => {
     setNudge(null);
-    setPicked((cur) => {
-      const next = { ...cur };
-      if (staffId == null) delete next[store];
-      else next[store] = staffId;
-      try {
-        localStorage.setItem(WORKER_KEY, JSON.stringify({ date: today, picked: next }));
-      } catch {
-        // 저장이 막힌 브라우저 — 새로고침하면 다시 고른다
-      }
-      return next;
-    });
+    worker.pick(store, staffId);
   };
 
   const needWorker = (store: StoreId) => {
@@ -108,7 +82,10 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
   };
 
   // 체크는 누르는 즉시 보이고 저장은 뒤에서 한다(2026-12-16)
-  const checks = useCheckQueue((of, itemId, check) => updateCard(of, (cur) => withCheck(cur, itemId, check)));
+  const checks = useCheckQueue(
+    (of, itemId, check) => updateCard(of, (cur) => withCheck(cur, itemId, check)),
+    () => void load(true),
+  );
   const cards = useMemo(() => overlayCards(day?.cards ?? [], checks.pending), [day, checks.pending]);
 
   // 현황 페이지와 같은 짜임(2026-12-11 대표 지시) — 지점은 제목 줄 오른쪽 탭(페이지가 그린다), 조는 밑줄 탭, 한 번에 한 장만 본다.
@@ -127,7 +104,7 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
   const store = (askedStore && stores.includes(askedStore) ? askedStore : (mine ?? stores[0])) ?? lastStore.current;
   lastStore.current = store;
   const storeCards = cards.filter((c) => c.store === store);
-  const workerId = store ? picked[store] : undefined;
+  const workerId = store ? worker.workerOf(store) : undefined;
   /** 체크할 수 있는 장 — 내 조. 공용 기기는 이름만 고르면 모든 조(2026-12-16). 고르기 전에 누르면 고르기로 안내한다 */
   const canCheck = (c: ChecklistCard) => {
     if (!day.canAct) return false;
@@ -232,7 +209,7 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
                   }}
                   title={storeLabel(s)}
                   workers={day.workers[s] ?? []}
-                  value={picked[s] ?? null}
+                  value={worker.workerOf(s) ?? null}
                   onChange={(id) => pick(s, id)}
                   highlight={nudge === s}
                 />
@@ -249,15 +226,20 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
                 today={day.today}
                 categories={day.categories.filter((c) => c.store === card.store)}
                 device={day.deviceStores.includes(card.store)}
-                worker={(day.workers[card.store] ?? []).find((w) => w.id === picked[card.store]) ?? null}
+                worker={(day.workers[card.store] ?? []).find((w) => w.id === worker.workerOf(card.store)) ?? null}
                 onNeedWorker={() => needWorker(card.store)}
                 onCheck={(itemId, done) => {
                   const { store, date, shiftType } = card;
-                  const who = day.deviceStores.includes(store) ? (day.workers[store] ?? []).find((w) => w.id === picked[store]) : undefined;
+                  const who = day.deviceStores.includes(store) ? (day.workers[store] ?? []).find((w) => w.id === worker.workerOf(store)) : undefined;
+                  worker.touch(store);
                   checks.save({ card: { store, date, shiftType }, itemId, check: done ? draftCheck(itemId, who?.name ?? day.myName, new Date()) : null, staffId: who?.id });
                 }}
                 checkError={(itemId) => checks.failedOf(card, itemId)}
-                onFlush={() => checks.flush(card)}
+                onFlush={() => {
+                  worker.touch(card.store); // 사진 올리기 · 제출도 체크로 친다
+                  return checks.flush(card);
+                }}
+                workerExpired={() => worker.expired(card.store)}
                 onChange={(update) => updateCard(card, update)}
                 onReload={load}
               />

@@ -2,8 +2,9 @@
 
 import { forwardRef, useState } from 'react';
 import type { Worker } from '@/lib/checklist/types';
+import { WORKER_IDLE_MIN } from '@/lib/checklist/worker-session';
 
-// 공용 태블릿의 '지금 체크하는 사람' 고르기(2026-12-11) — 한 번 고르면 바꿀 때까지 그 이름으로 체크·확정·제안이 남는다.
+// 공용 태블릿의 '지금 체크하는 사람' 고르기(2026-12-11) — 고른 이름으로 체크·확정·제안이 남고, 5분 동안 체크가 없으면 다시 묻는다(2026-12-16).
 // 오늘 근무표에 있는 사람을 먼저 보여 주고, 대타는 '다른 직원'을 펼쳐 고른다.
 
 const WorkerPicker = forwardRef<HTMLElement, {
@@ -49,7 +50,7 @@ const WorkerPicker = forwardRef<HTMLElement, {
   return (
     <section ref={ref} className={`ta-panel ${highlight ? 'ring-2 ring-tone-warn' : ''}`}>
       <h2 className="text-body">{title} · 누가 체크하나요?</h2>
-      <p className="mt-1 text-caption text-muted-foreground">이름을 고르면 바꿀 때까지 그 이름으로 체크가 남습니다.</p>
+      <p className="mt-1 text-caption text-muted-foreground">고른 이름으로 체크가 남습니다. {WORKER_IDLE_MIN}분 동안 체크하지 않으면 다시 묻습니다.</p>
       {onDuty.length > 0 ? (
         <>
           <p className="ta-label !mb-1 mt-4 normal-case tracking-normal">오늘 근무</p>
