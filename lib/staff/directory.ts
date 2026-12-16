@@ -45,16 +45,16 @@ export const activeNames = (rows: StaffNameRow[]) =>
 /** 계정을 명부에 연결 — 같은 이름이 있으면 연결, 없으면 create 일 때 새로 만든다. 승인·등록을 막지 않게 실패는 로그만. */
 export async function ensureStaffLink(
   svc: SupabaseClient,
-  a: { userId: string; name: string; store: StoreId | undefined; create?: boolean },
+  a: { userId: string; name: string; store: StoreId | undefined; stores?: StoreId[]; create?: boolean }, // stores = 승인자가 고른 근무 지점(명부에도 적는다)
 ): Promise<void> {
   const { data: linked } = await svc.from('schedule_staff').select('id').eq('user_id', a.userId).maybeSingle();
   if (linked) return;
   const { data: row } = await svc.from('schedule_staff').select('id, user_id').eq('name', a.name).maybeSingle();
   if (row?.user_id) return; // 같은 이름이 다른 계정에 연결돼 있음 — 임의로 옮기지 않는다
   const { error } = row
-    ? await svc.from('schedule_staff').update({ user_id: a.userId, active: true }).eq('id', row.id)
+    ? await svc.from('schedule_staff').update({ user_id: a.userId, active: true, ...(a.stores?.length && a.store ? { home_store: a.store, stores: a.stores } : {}) }).eq('id', row.id)
     : a.create !== false && a.store
-      ? await svc.from('schedule_staff').insert({ name: a.name, home_store: a.store, stores: [a.store], user_id: a.userId })
+      ? await svc.from('schedule_staff').insert({ name: a.name, home_store: a.store, stores: a.stores?.length ? a.stores : [a.store], user_id: a.userId })
       : { error: null };
   if (error) console.error('직원 명부 연결 실패:', a.name, error.message);
 }

@@ -37,6 +37,7 @@ export default function ChecklistCardView({
   onCheck,
   checkError,
   onFlush,
+  onSubmitted,
   onChange,
   onReload,
   hideTitle,
@@ -54,6 +55,7 @@ export default function ChecklistCardView({
   onCheck: (itemId: number, done: boolean) => void; // 체크 · 취소 — 바로 보이고 저장은 뒤에서 한다
   checkError: (itemId: number) => string | undefined; // 저장하지 못해 되돌린 업무의 문구
   onFlush: () => Promise<boolean>; // 저장 중인 체크가 모두 끝날 때까지 기다린다. 실패가 있으면 false
+  onSubmitted?: () => void; // 제출을 마쳤다 — 이 장을 계속 보여 준다
   onChange: (update: (cur: ChecklistCard) => ChecklistCard) => void; // 바뀐 부분만 — 그사이 다른 기기에서 온 체크를 덮지 않게
   hideTitle?: boolean; // 화면 머리(ChecklistHero)가 제목을 이미 보여 줄 때
   onReload: () => void; // 조·책임자·제출 상태가 바뀌어 하루치를 다시 읽는다
@@ -134,6 +136,7 @@ export default function ChecklistCardView({
     if (!r?.ok) return setError(j?.error ?? '제출하지 못했습니다.');
     setConfirming(false);
     onChange((cur) => ({ ...cur, submittedAt: j.submittedAt, submittedByName: j.submittedByName }));
+    onSubmitted?.();
   };
 
   /** 항목 제안 — 체크와 무관하게 관리 담당·운영진에게 보낸다. 실패하면 문구를 돌려준다. */
@@ -192,7 +195,7 @@ export default function ChecklistCardView({
         )}
         {card.submittedAt ? (
           <p className={`text-body ${remaining > 0 ? 'ta-tone-warn' : 'ta-tone-ok'}`}>
-            {card.submittedByName} · {kstTime(card.submittedAt)} 제출
+            제출됨 · {card.submittedByName} {kstTime(card.submittedAt)}
             {remaining > 0 && ` · 미완료 ${remaining}개`}
           </p>
         ) : hideTitle && !card.missed && !card.closed ? null : (

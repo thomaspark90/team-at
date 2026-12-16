@@ -1,14 +1,14 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { serviceClient } from '@/lib/supabase/service';
-import { LOOKAHEAD_DAYS, resolveHomeStore } from '@/lib/garden/home-store';
+import { resolveHomeStore } from '@/lib/garden/home-store';
 import { weekStartOf } from '@/lib/schedule/time';
 import type { Shift } from '@/lib/schedule/types';
-import { addDays, kstToday } from '@/lib/teaching/kst';
+import { kstToday } from '@/lib/teaching/kst';
 
 // 먼저 보여 줄 지점 — 지점을 고르는 화면들이 처음 열릴 때 이 지점으로 맞춘다.
 // 2026-11-29: 지점이 하나만 배정된 계정은 그 지점(판교점 직원이 양재천 화면에서 잘못 조작하는 일 방지).
-// 2026-12-16: 공용 기기는 그 기기의 지점, 직원은 오늘 근무표의 지점이 앞선다. 순서는 lib/garden/home-store.
+// 2026-12-16: 공용 기기는 그 기기의 지점, 직원은 오늘 근무표의 지점이 앞선다. 근무표에 없으면 주로 근무하는 지점. 순서는 lib/garden/home-store.
 // 본인 계정의 지점 하나만 돌려준다 — 근무표 내용은 싣지 않는다.
 export const dynamic = 'force-dynamic';
 
@@ -26,7 +26,6 @@ export async function GET() {
 
   const now = new Date();
   const today = kstToday(now);
-  const until = addDays(today, LOOKAHEAD_DAYS);
   const [{ data: profile }, { data: devices }, { data: staff }] = await Promise.all([
     svc.from('profiles').select('stores').eq('user_id', user.id).maybeSingle(),
     svc.from('checklist_devices').select('store').eq('email', (user.email ?? '').toLowerCase()),
@@ -37,8 +36,8 @@ export async function GET() {
   let published = new Set<string>();
   if (staff) {
     const [weekRes, shiftRes] = await Promise.all([
-      svc.from('schedule_weeks').select('store, week_start').eq('status', 'published').gte('week_start', weekStartOf(today)).lte('week_start', until),
-      svc.from('schedule_shifts').select('id, work_date, store, staff_id, kind, start_min, end_min, is_off').eq('staff_id', staff.id).gte('work_date', today).lte('work_date', until),
+      svc.from('schedule_weeks').select('store, week_start').eq('status', 'published').eq('week_start', weekStartOf(today)),
+      svc.from('schedule_shifts').select('id, work_date, store, staff_id, kind, start_min, end_min, is_off').eq('staff_id', staff.id).eq('work_date', today),
     ]);
     published = new Set((weekRes.data ?? []).map((w) => `${w.store}|${w.week_start}`));
     shifts = (shiftRes.data ?? []).map((r) => ({
@@ -59,6 +58,7 @@ export async function GET() {
   const store = resolveHomeStore({
     deviceStores: (devices ?? []).map((d) => String(d.store)),
     assignedStores: assigned.length ? assigned : roster,
+    primaryStore: (staff?.home_store as string | undefined) ?? null,
     shifts,
     isPublished: (s) => published.has(`${s.store}|${weekStartOf(s.date)}`),
     today,

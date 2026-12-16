@@ -29,7 +29,7 @@ export async function notifySignupRequest(supabase: SupabaseClient, { name, stor
     subject: `[가입 신청] ${name} · ${store}`,
     html: wrap(`
         <p><strong>${name}</strong>님이 간편 계정 가입을 신청했어요.</p>
-        <p>일하는 지점: ${store}</p>
+        <p>주로 근무하는 지점: ${store}</p>
         ${contactEmail ? `<p>연락 이메일: ${contactEmail}</p>` : '<p>연락 이메일: 미기재</p>'}
         <p>본인이 신청한 게 맞는지 확인한 뒤, 인사 › 직원 명부에서 승인하면 로그인이 열립니다.</p>
         <p><a href="${approveUrl}">직원 명부에서 승인하기 →</a></p>`),

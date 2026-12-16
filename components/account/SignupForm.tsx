@@ -66,8 +66,8 @@ export default function SignupForm() {
       ) : (
         <form id="signup-form" onSubmit={submit} className="space-y-7">
           <div>
-            <span className="mb-1 block text-caption text-muted-foreground">일하는 지점</span>
-            <PillTabs ariaLabel="일하는 지점" items={STORE_ITEMS} value={store as StoreId} onSelect={setStore} />
+            <span className="mb-1 block text-caption text-muted-foreground">주로 근무하는 지점</span>
+            <PillTabs ariaLabel="주로 근무하는 지점" items={STORE_ITEMS} value={store as StoreId} onSelect={setStore} />
           </div>
           <Field label="이름 (성 포함)" autoComplete="username" maxLength={12} value={name} onValue={setName} onBlur={() => setLeft((c) => ({ ...c, name: !!name }))} error={left.name ? nameProblem(name) : null} />
           <PinField label="비밀번호 (숫자 6자리)" autoComplete="new-password" value={pin} onValue={setPin} error={pinProblem(pin)} />

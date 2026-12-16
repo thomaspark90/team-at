@@ -4,7 +4,7 @@ import type { Shift } from '@/lib/schedule/types';
 
 const T = '2026-12-16';
 const shift = (o: Partial<Shift>): Shift => ({ id: 1, date: T, store: 'pangyo', staffId: 1, kind: 'plan', start: 420, end: 960, isOff: false, ...o }) as Shift;
-const run = (o: Partial<HomeStoreInput>) => resolveHomeStore({ deviceStores: [], assignedStores: [], shifts: [], isPublished: () => true, today: T, nowMin: 600, ...o });
+const run = (o: Partial<HomeStoreInput>) => resolveHomeStore({ deviceStores: [], assignedStores: [], primaryStore: null, shifts: [], isPublished: () => true, today: T, nowMin: 600, ...o });
 
 describe('먼저 보여 줄 지점', () => {
   it('공용 기기는 그 기기의 지점이 가장 앞선다', () => {
@@ -25,10 +25,15 @@ describe('먼저 보여 줄 지점', () => {
     expect(run({ shifts: [shift({ isOff: true, start: undefined, end: undefined })] })).toBeNull();
     expect(run({ shifts: [shift({}), shift({ id: 2, kind: 'actual', isOff: true, start: undefined, end: undefined })] })).toBeNull();
   });
-  it('오늘 근무가 없으면 소속이 하나일 때 그 지점, 겸직이면 다음 근무 지점', () => {
-    const next = [shift({ date: '2026-12-18' })];
-    expect(run({ assignedStores: ['yangjae'], shifts: next })).toBe('yangjae');
-    expect(run({ assignedStores: ['yangjae', 'pangyo'], shifts: next })).toBe('pangyo');
+  it('오늘 근무표에 없으면 주로 근무하는 지점 — 두 지점에서 일해도 같다', () => {
+    const both = ['yangjae', 'pangyo'];
+    expect(run({ assignedStores: both, primaryStore: 'pangyo' })).toBe('pangyo');
+    expect(run({ assignedStores: both, primaryStore: 'pangyo', shifts: [shift({ date: '2026-12-18', store: 'yangjae' })] })).toBe('pangyo');
+    expect(run({ assignedStores: both, primaryStore: 'pangyo', shifts: [shift({ store: 'yangjae' })] })).toBe('yangjae');
+  });
+  it('명부에 없는 계정은 배정 지점이 하나일 때만, 명부와 계정이 어긋나면 계정을 따른다', () => {
+    expect(run({ assignedStores: ['yangjae'] })).toBe('yangjae');
     expect(run({ assignedStores: ['yangjae', 'pangyo'] })).toBeNull();
+    expect(run({ assignedStores: ['yangjae'], primaryStore: 'pangyo' })).toBe('yangjae');
   });
 });

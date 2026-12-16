@@ -3,14 +3,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { STORES, type StoreId } from '@/lib/types';
 import type { RosterMatch } from '@/lib/staff/names';
-import { approvalStore, storeMismatch } from '@/lib/account/signup-form';
+import { approvalStore, approvalStores, storeMismatch } from '@/lib/account/signup-form';
 import { invalidatePending } from '@/lib/schedule/pending-client';
 import IdentityCheck from '@/components/account/IdentityCheck';
+import CheckRow from '@/components/ui/CheckRow';
 import PillTabs from '@/components/garden/checklist/PillTabs';
 
-// 가입 신청 — 직원 명부 맨 위 요약 면(2026-12-16 시안 A). 신청자가 고른 지점이 미리 골라져 있고, 본인 확인을 체크해야 승인된다.
+// 가입 신청 — 직원 명부 맨 위 요약 면(2026-12-16 시안 A). 신청자가 고른 주로 근무하는 지점이 미리 골라져 있고, 두 지점에서 일하면 함께 고른다. 본인 확인을 체크해야 승인된다.
 // 대기가 없으면 아무것도 보이지 않는다.
-type Signup = { userId: string; name: string; requestedAt: string; match: RosterMatch; homeStore: StoreId | null; requestedStore: StoreId | null };
+type Signup = { userId: string; name: string; requestedAt: string; match: RosterMatch; homeStore: StoreId | null; rosterStores: StoreId[]; requestedStore: StoreId | null };
 
 const api = '/api/garden-schedule/staff/signups';
 const STORE_ITEMS = STORES.map((s) => ({ id: s.id, label: s.short }));
@@ -25,6 +26,7 @@ const MATCH_LABEL: Record<RosterMatch, { text: string; cls: string }> = {
 export default function SignupRequests({ onChanged }: { onChanged: () => void }) {
   const [signups, setSignups] = useState<Signup[]>([]);
   const [stores, setStores] = useState<Record<string, StoreId>>({});
+  const [both, setBoth] = useState<Record<string, boolean>>({}); // 다른 지점에서도 근무하는가 — 고르기 전에는 명부대로
   const [confirmed, setConfirmed] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -59,6 +61,8 @@ export default function SignupRequests({ onChanged }: { onChanged: () => void })
       <ul className="m-0 mt-2 list-none space-y-10 p-0">
         {signups.map((s) => {
           const store = approvalStore(s, stores[s.userId]);
+          const other = STORES.find((x) => x.id !== store);
+          const worksBoth = both[s.userId] ?? s.rosterStores.length > 1;
           const label = MATCH_LABEL[s.match];
           const ok = !!confirmed[s.userId];
           return (
@@ -68,10 +72,16 @@ export default function SignupRequests({ onChanged }: { onChanged: () => void })
                 <span className={`text-caption ${label.cls}`}>{label.text}</span>
               </div>
               <div className="mt-4">
-                <PillTabs ariaLabel={`${s.name} 지점`} items={STORE_ITEMS} value={store as StoreId} onSelect={(id) => setStores((cur) => ({ ...cur, [s.userId]: id }))} />
+                <span className="mb-1 block text-caption text-muted-foreground">주로 근무하는 지점</span>
+                <PillTabs ariaLabel={`${s.name} 주로 근무하는 지점`} items={STORE_ITEMS} value={store as StoreId} onSelect={(id) => setStores((cur) => ({ ...cur, [s.userId]: id }))} />
                 {storeMismatch(s) && <span className="ta-tone-warn mt-2 inline-block text-caption">신청은 {short(s.requestedStore)} · 명부는 {short(s.homeStore)}</span>}
               </div>
-              <div className="mt-2">
+              {store && other && (
+                <div className="mt-2">
+                  <CheckRow label={`${other.short}에서도 근무해요`} ariaLabel={`${s.name}님은 ${other.short}에서도 근무해요`} checked={worksBoth} disabled={busy} onChange={(v) => setBoth((cur) => ({ ...cur, [s.userId]: v }))} />
+                </div>
+              )}
+              <div>
                 <IdentityCheck name={s.name} checked={ok} disabled={busy} onChange={(v) => setConfirmed((cur) => ({ ...cur, [s.userId]: v }))} />
               </div>
               <div className="mt-4 grid grid-cols-2 gap-2.5">
@@ -85,7 +95,7 @@ export default function SignupRequests({ onChanged }: { onChanged: () => void })
                 >
                   거절
                 </button>
-                <button type="button" className="ta-btn" disabled={busy || !store || !ok} onClick={() => send('POST', { userId: s.userId, store, identityConfirmed: true })}>승인</button>
+                <button type="button" className="ta-btn" disabled={busy || !store || !ok} onClick={() => store && send('POST', { userId: s.userId, stores: approvalStores(store, worksBoth), identityConfirmed: true })}>승인</button>
               </div>
             </li>
           );

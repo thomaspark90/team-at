@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { approvalStore, confirmProblem, emailProblem, nameProblem, pinProblem, signupReady, storeMismatch } from '@/lib/account/signup-form';
+import { approvalStore, approvalStores, confirmProblem, emailProblem, nameProblem, pinProblem, signupReady, storeMismatch } from '@/lib/account/signup-form';
 
 const ok = { name: '홍길동', store: 'pangyo' as const, pin: '482915', confirm: '482915', email: '' };
 
@@ -30,6 +30,11 @@ describe('승인 화면 지점', () => {
     expect(approvalStore({ requestedStore: 'pangyo', homeStore: 'yangjae' })).toBe('pangyo');
     expect(approvalStore({ requestedStore: null, homeStore: 'yangjae' })).toBe('yangjae');
     expect(approvalStore({ requestedStore: null, homeStore: null })).toBeNull();
+  });
+  it('주로 근무하는 지점이 맨 앞에 온다', () => {
+    expect(approvalStores('pangyo', false)).toEqual(['pangyo']);
+    expect(approvalStores('pangyo', true)).toEqual(['pangyo', 'yangjae']);
+    expect(approvalStores('yangjae', true)).toEqual(['yangjae', 'pangyo']);
   });
   it('신청 지점과 명부가 다를 때만 알린다', () => {
     expect(storeMismatch({ requestedStore: 'pangyo', homeStore: 'yangjae' })).toBe(true);

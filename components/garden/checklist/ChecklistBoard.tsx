@@ -60,7 +60,10 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
     setError(null);
     setDay(j);
     // 켜 둔 채 날이 바뀌면 오늘로 넘긴다(매장 태블릿)
-    if (quiet && shownToday.current && j.today !== shownToday.current && date === shownToday.current) setDate(j.today);
+    if (quiet && shownToday.current && j.today !== shownToday.current && date === shownToday.current) {
+      setDate(j.today);
+      setShift(null); // 어제 보던 조에 머물지 않게
+    }
     shownToday.current = j.today;
   }, [date]);
   const shownToday = useRef<string | null>(null);
@@ -123,8 +126,8 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
   };
   /** 처음 펼칠 내 장 — 공용 기기는 고른 사람이 오늘 담당인 조 */
   const isMine = (c: ChecklistCard) => (day.deviceStores.includes(c.store) ? c.members.some((m) => m.id === workerId) : canCheck(c));
-  // 고른 조가 없으면 내 첫 장, 그다음 아직 제출하지 않은 첫 장(오픈 → 미들 → 마감), 다 제출했으면 마지막 장
-  const card = storeCards.find((c) => c.shiftType === shift) ?? storeCards.find((c) => isMine(c) && !c.submittedAt) ?? storeCards.find((c) => !c.submittedAt && !c.missed) ?? storeCards[storeCards.length - 1] ?? null;
+  // 고른 조가 없으면 내가 아직 제출하지 않은 첫 장, 다 제출했으면 제출한 내 장(2026-12-16 — 남의 조로 넘어가지 않게), 그다음 아직 제출하지 않은 첫 장(오픈 → 미들 → 마감), 다 제출했으면 마지막 장
+  const card = storeCards.find((c) => c.shiftType === shift) ?? storeCards.find((c) => isMine(c) && !c.submittedAt) ?? storeCards.filter(isMine).pop() ?? storeCards.find((c) => !c.submittedAt && !c.missed) ?? storeCards[storeCards.length - 1] ?? null;
   const pctOf = (c: ChecklistCard) => (c.items.length ? Math.round(((c.items.length - unfinishedItems(c.items, c.checks).length) / c.items.length) * 100) : 0);
   // 전체 — 조가 둘 이상일 때만. 숫자는 조를 합치고, 아래에는 조마다 한 장씩 이어서 보여 준다(제출은 조별로 따로).
   const all = shift === 'all' && storeCards.length > 1;
@@ -221,7 +224,10 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
                   title={storeLabel(s)}
                   workers={day.workers[s] ?? []}
                   value={worker.workerOf(s) ?? null}
-                  onChange={(id) => pick(s, id)}
+                  onChange={(id) => {
+                    if (id != null && card?.submittedAt) setShift(null); // 제출한 장을 보던 중이면 고른 사람의 조로
+                    pick(s, id);
+                  }}
                   highlight={nudge === s}
                 />
               ))}
@@ -252,6 +258,11 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
                 }}
                 workerExpired={() => worker.expired(card.store)}
                 onChange={(update) => updateCard(card, update)}
+                onSubmitted={() => {
+                  if (all) return;
+                  setShift(card.shiftType); // 제출한 조에 머물러 「제출됨」을 보여 준다
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
                 onReload={load}
               />
             ))}

@@ -1,4 +1,4 @@
-import type { StoreId } from '@/lib/types';
+import { STORES, type StoreId } from '@/lib/types';
 
 // 가입 신청 입력 검사 — 화면이 틀린 칸 바로 아래에 보여 줄 문구. 서버(api/simple-signup)도 같은 규칙으로 다시 막는다.
 const NAME = /^(?=.{2,12}$)[가-힣a-zA-Z]+(?: [가-힣a-zA-Z]+)*$/;
@@ -18,6 +18,9 @@ export const signupReady = (i: SignupInput) =>
 /** 승인 화면에 미리 골라 둘 지점 — 승인자가 고른 값 › 신청자가 고른 지점 › 명부의 기본 지점 */
 export const approvalStore = (s: { requestedStore: StoreId | null; homeStore: StoreId | null }, picked?: StoreId): StoreId | null =>
   picked ?? s.requestedStore ?? s.homeStore;
+
+/** 승인할 지점들 — 주로 근무하는 지점이 맨 앞, 다른 지점에서도 근무하면 그 뒤 */
+export const approvalStores = (primary: StoreId, both: boolean): StoreId[] => [primary, ...(both ? STORES.map((x) => x.id).filter((id) => id !== primary) : [])];
 
 /** 신청자가 고른 지점이 명부와 다른가 — 사칭·착오를 알아챌 단서라 승인 화면에 보여 준다 */
 export const storeMismatch = (s: { requestedStore: StoreId | null; homeStore: StoreId | null }) =>
