@@ -151,10 +151,10 @@ export async function loadDay(svc: SupabaseClient, date: string, actor: Checklis
     }
   }
 
-  // 공용 기기의 이름 고르기 목록 — 그 지점 재직자 + 오늘 조에 든 사람(다른 지점에서 지원 온 사람 포함), 조에 든 사람이 앞
+  // 공용 기기의 이름 고르기 목록 — 그 지점 재직자 + 오늘 근무자(다른 지점에서 지원 온 사람 포함), 오늘 근무자가 앞
   const workers: ChecklistDay['workers'] = {};
   for (const store of actor.deviceStores) {
-    const onDuty = new Set(crews.shifts.filter((d) => d.store === store && !d.deleted).flatMap((d) => crews.of(store, d.key).memberIds));
+    const onDuty = crews.onDuty(store);
     workers[store] = Array.from(crews.people.values())
       .filter((p) => canPickOnDevice(p, store, onDuty))
       .map((p) => ({ id: p.id, name: p.name, onDuty: onDuty.has(p.id) }))
@@ -240,8 +240,7 @@ export async function openRun(
   if (device) {
     // 공용 기기는 이름만 고르면 조를 따지지 않는다(2026-12-16 대표 지시) — 고르기 목록에 있는 사람인지만 본다
     const who = input.pickedStaffId == null ? undefined : crews.people.get(input.pickedStaffId);
-    const onDuty = new Set(crews.shifts.filter((d) => d.store === input.store && !d.deleted).flatMap((d) => crews.of(input.store, d.key).memberIds));
-    if (!who || !canPickOnDevice(who, input.store, onDuty)) return { error: '이 지점 근무자 이름을 먼저 골라 주세요.', status: 403 };
+    if (!who || !canPickOnDevice(who, input.store, crews.onDuty(input.store))) return { error: '이 지점 근무자 이름을 먼저 골라 주세요.', status: 403 };
   } else if (CREW_ASSIGNMENT) {
     const who = actor.staffId;
     if (who == null || !crew.memberIds.includes(who)) {

@@ -7,6 +7,7 @@ import { MAX_DRAFTS, mergeOrder, parsePaste, splitDuplicates } from '@/lib/check
 import { daysToFreeze } from '@/lib/checklist/freeze';
 import { toColumns } from '@/lib/checklist/item-columns';
 import { buildOverview } from '@/lib/checklist/overview';
+import { loadCrews } from '@/lib/checklist/crew';
 import { openRun } from '@/lib/checklist/queries';
 import type { ChecklistItem } from '@/lib/checklist/types';
 import { STORES } from '@/lib/types';
@@ -164,6 +165,15 @@ describe('그날 그 조 사람만 체크한다(openRun)', () => {
     expect(await run(tablet, 'open', false, 2)).toMatchObject({ runId: 50 }); // 근무표 배포 전
     expect(await run(tablet, 'open', true, 3)).toMatchObject({ status: 403 });
     expect(await run(tablet, 'open', true, null)).toMatchObject({ status: 403 });
+  });
+  it('오픈도 마감도 아닌 중간 근무자도 오늘 근무에 들어간다 — 배포 전 근무표는 세지 않는다', async () => {
+    const withMiddle = (published: boolean) => {
+      const t = tables(published);
+      t.schedule_shifts.push(work(3, 3, 540, 1020)); // 양재 사람이 판교에 지원 온 중간 근무
+      return fakeDb(t);
+    };
+    expect(Array.from((await loadCrews(withMiddle(true), '2026-12-15')).onDuty('pangyo')).sort()).toEqual([1, 2, 3]);
+    expect((await loadCrews(withMiddle(false), '2026-12-15')).onDuty('pangyo').size).toBe(0);
   });
   it('다른 지점의 공용 기기로는 체크할 수 없다', async () => {
     expect(await run(actor(null, { deviceStores: ['yangjae'] }), 'open', true, 1)).toMatchObject({ status: 403 });
