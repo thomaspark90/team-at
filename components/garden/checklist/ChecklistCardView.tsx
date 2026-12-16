@@ -11,6 +11,7 @@ import CameraCapture from './CameraCapture';
 import CategoryTabs from './CategoryTabs';
 import Chevron from './Chevron';
 import ChecklistSummary from './ChecklistSummary';
+import { freqTone } from './freqText';
 import CrewEditor from './CrewEditor';
 import ItemGuide from './ItemGuide';
 import SuggestBox from './SuggestBox';
@@ -318,7 +319,7 @@ export default function ChecklistCardView({
                         <span className="min-w-0 flex-1">
                           <span className={`block text-body ${isDone ? 'text-muted-foreground' : ''}`}>
                             {item.label}
-                            {tag && <span className="ml-2 text-caption text-muted-foreground">{tag}</span>}
+                            {tag && <span className={`ml-2 text-caption ${freqTone(item.frequency)}`}>{tag}</span>}
                             {item.photoRequired && <span className="ml-2 text-caption ta-tone-warn">사진</span>}
                           </span>
                           {failed && <span role="alert" className="block w-fit text-caption ta-tone-bad">{failed}</span>}

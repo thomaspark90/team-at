@@ -13,7 +13,7 @@ import DeadlineEditor from './DeadlineEditor';
 import BulkSheet from './BulkSheet';
 import CheckDot from './CheckDot';
 import FillSheet from './FillSheet';
-import { freqText } from './freqText';
+import { freqText, freqTone } from './freqText';
 import ItemForm from './ItemForm';
 import Dock from '@/components/ui/Dock';
 import Chevron from './Chevron';
@@ -415,7 +415,7 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
                       </div>
                       {/* 반복 · 사진은 이름과 ⋯ 사이 — 누르면 ⋯ 와 같은 시트 */}
                       <button type="button" className="min-h-10 shrink-0 whitespace-nowrap text-caption text-muted-foreground hover:text-foreground" title="반복 바꾸기" onClick={() => setSheetId(item.id)}>
-                        {freqText(item)}
+                        <span className={freqTone(item.frequency)}>{freqText(item)}</span>
                         {item.photoRequired && ' · 사진'}
                       </button>
                       <button type="button" aria-label={`${item.label} 설정`} title="설정" className="flex h-10 w-10 shrink-0 items-center justify-center text-title leading-none text-muted-foreground hover:text-foreground" onClick={() => setSheetId(item.id)}>

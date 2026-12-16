@@ -169,7 +169,7 @@ export default function ItemForm({
           </div>
           <div className="tablet:col-start-1 tablet:row-start-3">
             <label className="mt-3 block">
-              <span className="block text-caption text-muted-foreground">하는 방법 (선택)</span>
+              <span className="block text-caption text-muted-foreground">구체적인 방법</span>
               <textarea className="min-h-24 w-full short:min-h-16 resize-y border-b border-border bg-transparent py-2 text-body outline-none focus:border-foreground" value={detail} onChange={(e) => setDetail(e.target.value)} maxLength={1000} />
             </label>
             {(!item || schedule) && (

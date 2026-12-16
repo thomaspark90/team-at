@@ -23,6 +23,7 @@ const md = (ymd: string) => `${Number(ymd.slice(5, 7))}/${Number(ymd.slice(8, 10
 export default function ScheduleFields({ period, value: v, onChange, items, shifts, today }: { period: Period; value: Schedule; onChange: (p: Partial<Schedule>) => void; items: ChecklistItem[]; shifts: ChecklistShift[]; today: string }) {
   const own = items.filter((i) => i.active && i.frequency === FREQUENCY[period]); // 고치는 업무 자신은 빼고 받는다
   const count = (weekday: number, monthWeek?: number) => own.filter((i) => i.weekday === weekday && (monthWeek == null || (i.monthWeek ?? 1) === monthWeek)).length;
+  const weekly = new Set(items.filter((i) => i.active && i.frequency === 'weekly').map((i) => i.weekday)); // 월간 달력에서 주간 업무가 있는 요일을 파랑으로, 월간 업무는 빨간 점
   const sections = Array.from(new Set([...items.filter((i) => i.shiftType === v.shiftType), ...items].filter((i) => i.active).map((i) => i.section)));
   const [typing, setTyping] = useState(sections.length === 0);
   const dates = v.weekday == null ? [] : upcoming(period, v.weekday, v.monthWeek, today);
@@ -30,7 +31,19 @@ export default function ScheduleFields({ period, value: v, onChange, items, shif
 
   return (
     <div className="mt-4 tablet:mt-3">
-      <span className="block text-caption text-muted-foreground">{period === 'week' ? '요일 · 작은 숫자는 이미 있는 주간 업무' : '몇째 무슨 요일 · 점은 이미 있는 월간 업무'}</span>
+      <span className="flex items-center gap-1.5 text-caption text-muted-foreground">
+        {period === 'week' ? (
+          '요일 · 작은 숫자는 이미 있는 주간 업무'
+        ) : (
+          <>
+            몇째 무슨 요일
+            <span aria-hidden className="ml-2 h-3 w-3 rounded-full bg-tone-info" />
+            주간 업무
+            <span aria-hidden className="ml-2 h-2 w-2 rounded-full bg-destructive" />
+            월간 업무
+          </>
+        )}
+      </span>
       {period === 'week' ? (
         <div role="group" aria-label="요일" className="mt-2 grid grid-cols-7">
           {WEEK_ORDER.map((d) => (
@@ -56,9 +69,10 @@ export default function ScheduleFields({ period, value: v, onChange, items, shif
             </span>,
             ...WEEK_ORDER.map((d) => {
               const picked = v.weekday === d && v.monthWeek === i + 1;
+              const has = count(d, i + 1) > 0;
               return (
-                <button key={`${name}${d}`} type="button" aria-label={`${name} ${WEEKDAYS[d]}요일`} aria-pressed={picked} onClick={() => onChange({ weekday: d, monthWeek: i + 1 })} className="flex h-10 items-center justify-center short:h-7">
-                  <span className={`flex h-8 w-8 items-center justify-center rounded-full text-caption short:h-[26px] short:w-[26px] ${picked ? on : 'ring-1 ring-inset ring-border'}`}>{picked ? '✓' : count(d, i + 1) > 0 && <span className="h-2 w-2 rounded-full bg-tone-ok" />}</span>
+                <button key={`${name}${d}`} type="button" aria-label={`${name} ${WEEKDAYS[d]}요일`} aria-description={[weekly.has(d) && '주간 업무 있음', has && '월간 업무 있음'].filter(Boolean).join(', ') || undefined} aria-pressed={picked} onClick={() => onChange({ weekday: d, monthWeek: i + 1 })} className="flex h-10 items-center justify-center short:h-7">
+                  <span className={`flex h-8 w-8 items-center justify-center rounded-full text-caption short:h-[26px] short:w-[26px] ${picked ? on : weekly.has(d) ? 'bg-tone-info' : 'ring-1 ring-inset ring-border'}`}>{picked ? '✓' : has && <span className="h-2 w-2 rounded-full bg-destructive" />}</span>
                 </button>
               );
             }),
