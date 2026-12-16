@@ -225,7 +225,7 @@ export default function ScheduleBoard({ store }: { store: StoreId }) {
       <section className="ta-panel space-y-4">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-muted-foreground">
           {week && view === 'plan' && (
-            <span className={week.published ? 'ta-tone-ok' : 'ta-tone-warn'}>{week.published ? '배포됨' : editor ? '작성 중 · 직원에게 안 보임' : '아직 배포되지 않음'}</span>
+            <span className={week.published ? 'ta-tone-ok' : 'ta-tone-warn'}>{week.published ? '배포됨' : editor ? '작성 중 · 직원에게 안 보임' : '배포 전'}</span>
           )}
           {week && editor && view === 'plan' && week.published && week.unpublishedChanges > 0 && (
             <span className="ta-tone-warn">배포 후 고친 칸 {week.unpublishedChanges} · 다시 배포해야 직원에게 보입니다</span>
