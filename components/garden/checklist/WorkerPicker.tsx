@@ -33,7 +33,7 @@ const WorkerPicker = forwardRef<HTMLElement, {
     return (
       <section ref={ref} className="ta-panel flex flex-wrap items-center justify-between gap-3">
         <p className="text-body">
-          <span className="text-muted-foreground">{title} · 체크하는 분을 알려주세요 </span>
+          <span className="text-muted-foreground">{title} · 체크하는 분 </span>
           <span className="text-body">{picked.name}</span>
         </p>
         <button type="button" className="ta-btn h-12" onClick={() => onChange(null)}>
@@ -44,7 +44,7 @@ const WorkerPicker = forwardRef<HTMLElement, {
 
   return (
     <section ref={ref} className={`ta-panel ${highlight ? 'ring-2 ring-tone-warn' : ''}`}>
-      <h2 className="text-body">{title} · 누가 체크하나요?</h2>
+      <h2 className="text-body">{title} · 체크하는 분을 알려주세요</h2>
       <p className="mt-1 text-caption text-muted-foreground">선택된 이름으로 체크가 남습니다. {WORKER_IDLE_MIN}분 동안 유효합니다.</p>
       {onDuty.length > 0 ? (
         <>
