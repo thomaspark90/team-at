@@ -28,9 +28,14 @@ describe('여러 줄 붙여넣기', () => {
     ]);
   });
   it('모르는 괄호는 이름에 남기고, 카테고리가 없거나 시간이 어긋난 줄은 알려 준다', () => {
-    const r = parsePaste('이름만\n# 바\n07:35 원두\n우유 채우기 (냉장고)', '');
+    const r = parsePaste('이름만\n# 바\n07:33 원두\n우유 채우기 (냉장고)', '');
     expect(r.drafts.map((d) => d.label)).toEqual(['우유 채우기 (냉장고)']);
     expect(r.problems.map((p) => p.line)).toEqual([1, 3]);
+  });
+  it('시간은 5분 단위까지 받는다', () => {
+    const r = parsePaste('# 바\n7:35 원두\n07:05 우유', '');
+    expect(r.problems).toEqual([]);
+    expect(r.drafts.map((d) => d.dueTime)).toEqual(['07:35', '07:05']);
   });
 });
 

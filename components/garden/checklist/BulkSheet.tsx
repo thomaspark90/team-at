@@ -37,7 +37,7 @@ export default function BulkSheet({ count, onSave, onClose }: { count: number; o
         <p className="mt-0.5 text-caption text-muted-foreground">고른 것만 바뀝니다</p>
         <p className="mt-5 text-caption text-muted-foreground">시간</p>
         <div className="flex items-center justify-between gap-4">
-          <TimeSelect label="시간" value={time ?? null} onChange={setTime} className="h-10 w-24 text-body" />
+          <TimeSelect label="시간" step={5} value={time ?? null} onChange={setTime} className="h-10 w-24 text-body" />
           <button type="button" aria-pressed={time === null} className={pill(time === null)} onClick={() => setTime(time === null ? undefined : null)}>
             시간 지우기
           </button>

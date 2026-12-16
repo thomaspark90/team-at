@@ -134,15 +134,18 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
     return true;
   };
 
-  const add = async (body: Record<string, unknown>) => {
+  /** 업무 추가 — keepOpen 이면 시트를 닫지 않는다(다음 업무를 이어서 넣기) */
+  const add = async (body: Record<string, unknown>, keepOpen = false) => {
     const r = await fetch(API, json('POST', { store, shiftType, ...body })).catch(() => null);
     const j = await r?.json().catch(() => null);
     if (!r?.ok) {
       setError(j?.error ?? '추가하지 못했습니다.');
       return false;
     }
-    setAdding(null);
-    return saveOrder(insertAtSectionEnd(shown, j.item as ChecklistItem));
+    if (!keepOpen) setAdding(null);
+    // 업무는 이미 저장됐다 — 순서 저장만 실패해도 성공으로 돌려준다(다시 눌러 같은 업무가 두 번 들어가지 않게)
+    await saveOrder(insertAtSectionEnd(shown, j.item as ChecklistItem));
+    return true;
   };
 
   /** 여러 개 넣기 · 바꾸기 — 서버가 그 지점 업무를 통째로 돌려준다 */
@@ -391,7 +394,7 @@ export default function ChecklistItemManager({ store, onStore: setStore, onManag
                         ≡
                       </button>
                       )}
-                      <TimeSelect label={`${item.label} 시간`} value={item.dueTime} onChange={(v) => void patch(item.id, { dueTime: v })} className="h-10 w-11 shrink-0 text-caption" />
+                      <TimeSelect label={`${item.label} 시간`} step={5} value={item.dueTime} onChange={(v) => void patch(item.id, { dueTime: v })} className="h-10 w-11 shrink-0 text-caption" />
                       <div className="min-w-0 flex-1">
                         <p className="text-body">
                           {item.label}

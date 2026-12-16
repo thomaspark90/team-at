@@ -32,11 +32,14 @@ export const closedDaysOf = (hours: StoreHours): ClosedDays => {
   return { pangyo: of('pangyo'), yangjae: of('yangjae') };
 };
 
+/** 운영시간은 10분 단위 그대로(store_hours 제약) — 업무 시각만 5분 단위다(2026-12-16) */
+const isHourTime = (v: unknown): v is string => isDueTime(v) && v.endsWith('0');
+
 /** 화면 · API 입력 → 저장값. 잘못되면 문구. */
 export function parseHours(b: Record<string, unknown>): DayHours | string {
   if (b.closed === true) return { closed: true, prep: null, open: null, close: null, wrap: null };
   const { prep, open, close, wrap } = b;
-  if (!isDueTime(prep) || !isDueTime(open) || !isDueTime(close) || !isDueTime(wrap)) return '네 시각을 모두 골라 주세요.';
+  if (!isHourTime(prep) || !isHourTime(open) || !isHourTime(close) || !isHourTime(wrap)) return '네 시각을 모두 골라 주세요.';
   if (!(prep <= open && open < close && close <= wrap)) return '오픈 준비, 영업 시작, 영업 종료, 마감 종료 순서가 맞는지 봐 주세요.';
   return { closed: false, prep, open, close, wrap };
 }

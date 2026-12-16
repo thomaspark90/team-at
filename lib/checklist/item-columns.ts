@@ -16,11 +16,11 @@ export function toColumns(b: Record<string, unknown>): Record<string, unknown> |
   }
   if ('detail' in b) out.detail = typeof b.detail === 'string' ? b.detail.trim().slice(0, DETAIL_MAX) : '';
   if ('photoRequired' in b) out.photo_required = b.photoRequired === true;
-  // 하는 시각 — 10분 단위, 빈 값이면 지운다
+  // 하는 시각 — 5분 단위, 빈 값이면 지운다
   if ('dueTime' in b) {
     if (b.dueTime == null || b.dueTime === '') out.due_time = null;
     else if (isDueTime(b.dueTime)) out.due_time = b.dueTime;
-    else return '시간은 10분 단위로 골라 주세요.';
+    else return '시간은 5분 단위로 골라 주세요.';
   }
   if ('active' in b) out.active = b.active === true;
   if (b.deleted === false) {
