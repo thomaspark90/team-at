@@ -165,7 +165,7 @@ export async function loadDay(svc: SupabaseClient, date: string, actor: Checklis
     date,
     today,
     editor,
-    canManageItems: actor.canManageItems,
+    canManageItems: actor.canManageItems || actor.lockedStores.length > 0, // 잠긴 공용 기기도 설정으로 들어가 4자리를 넣는다
     deviceStores: actor.deviceStores,
     categories,
     workers,

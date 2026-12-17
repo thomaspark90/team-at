@@ -5,27 +5,45 @@ import { serviceClient } from '@/lib/supabase/service';
 import { isOwner } from '@/lib/finance/access';
 import { requireGardenTab } from '@/lib/access/guard';
 import { STORES, type StoreId } from '@/lib/types';
+import { cookies } from 'next/headers';
 import { isDeviceFor } from './logic';
+import { GRANT_COOKIE, readGrant, UNLOCK_MINUTES } from './manage-lock';
 
 export { isDeviceFor };
 
 // 체크리스트 권한 — 탭(checklist)이 있으면 자기 배정분, 운영진(대표 + schedule_editors)은 전체 열람·조 수정·항목 관리·대리 체크.
 // 항목 관리는 운영진(전 지점) 또는 지점별 관리 담당(finance.checklist_managers, 2026-12-04 — 지정된 지점만).
 // 공용 기기(finance.checklist_devices, 2026-12-11)는 그 지점 체크리스트를 쓰되, 체크·제출·제안마다 고른 근무자 이름으로 남긴다.
+// 공용 기기에서는 설정이 잠겨 있다(2026-12-17) — 매니저 · 운영진의 4자리로 연 동안에만 그 지점을 관리한다(manage-lock.ts). 관리 담당 지정은 공용 기기에 통하지 않는다.
 // 근무자와 로그인 계정은 명부의 연결 값(schedule_staff.user_id)으로만 잇는다. 이름으로 판정하지 않는다.
 // RLS 는 정책 없이 닫혀 있어 모든 접근이 이 판정 뒤의 service role 로만 일어난다.
 
 export interface ChecklistActor {
   userId: string;
+  email: string;
   name: string;
   editor: boolean;
   canManageItems: boolean;
   manageStores: StoreId[]; // 항목을 관리할 수 있는 지점
+  lockedStores: StoreId[]; // 공용 기기인데 아직 열지 않은 지점 — 4자리를 넣으면 manageStores 로 옮겨 간다
+  unlockedUntil: number | null; // 공용 기기를 열어 둔 시각(ms)까지
   deviceStores: StoreId[]; // 이 계정이 공용 기기로 지정된 지점 — 이 지점에서는 근무자 이름을 골라야 기록된다
   staffId: number | null; // 명부에 연결되지 않았으면 null
   staff: { active: boolean; stores: StoreId[] } | null; // stores = 명부의 근무 지점
   stores: string[]; // 계정에 지정된 지점
   svc: SupabaseClient;
+}
+
+/** 공용 기기를 열어 둔 표식. 설정 화면을 쓰는 동안은 화면이 늘려 달라고 한다(manage-lock API) */
+export const grantCookie = (value: string) => ({ name: GRANT_COOKIE, value, httpOnly: true, sameSite: 'lax' as const, secure: process.env.NODE_ENV === 'production', path: '/', maxAge: UNLOCK_MINUTES * 60 });
+async function liveGrant(userId: string) {
+  const secret = process.env.SIMPLE_LOGIN_PEPPER;
+  if (!secret) return null;
+  try {
+    return readGrant(secret, (await cookies()).get(GRANT_COOKIE)?.value, userId, Date.now());
+  } catch {
+    return null;
+  }
 }
 
 export async function requireChecklistActor(): Promise<ChecklistActor | NextResponse> {
@@ -49,15 +67,21 @@ export async function requireChecklistActor(): Promise<ChecklistActor | NextResp
   ]);
   const editor = isOwner(user.email) || !!editorRow;
   const assigned = new Set(((managerRows ?? []) as { store: string }[]).map((r) => r.store));
-  const manageStores = STORES.map((s) => s.id).filter((id) => editor || assigned.has(id));
   const devices = new Set(((deviceRows ?? []) as { store: string }[]).map((r) => r.store));
+  const deviceStores = STORES.map((s) => s.id).filter((id) => devices.has(id));
+  const grant = deviceStores.length ? await liveGrant(user.id) : null;
+  const open = grant && devices.has(grant.store) ? grant : null;
+  const manageStores = deviceStores.length ? deviceStores.filter((id) => id === open?.store) : STORES.map((s) => s.id).filter((id) => editor || assigned.has(id));
   return {
     userId: user.id,
+    email,
     name: (staff?.name as string | undefined) ?? (profile?.display_name as string | undefined) ?? email.split('@')[0],
     editor,
     canManageItems: manageStores.length > 0,
     manageStores,
-    deviceStores: STORES.map((s) => s.id).filter((id) => devices.has(id)),
+    lockedStores: deviceStores.filter((id) => !manageStores.includes(id)),
+    unlockedUntil: open?.until ?? null,
+    deviceStores,
     staffId: staff ? Number(staff.id) : null,
     staff: staff ? { active: !!staff.active, stores: (Array.isArray(staff.stores) && staff.stores.length ? staff.stores : [staff.home_store]) as StoreId[] } : null,
     stores: (profile?.stores as string[] | null) ?? [],

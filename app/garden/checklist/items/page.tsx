@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import PageShell from '@/components/PageShell';
 import GardenNav from '@/components/garden/GardenNav';
+import ManageLock from '@/components/garden/checklist/ManageLock';
 import NotifySettings from '@/components/NotifySettings';
 import ChecklistItemManager from '@/components/garden/checklist/ChecklistItemManager';
 import PeriodManager from '@/components/garden/checklist/PeriodManager';
@@ -13,7 +14,7 @@ import { SUBMIT_ALERT_TEST } from '@/lib/checklist/submit-alert';
 import { useInitialStore } from '@/lib/garden/home-store-client';
 import type { StoreId } from '@/lib/types';
 
-// 체크리스트 설정(구 항목 관리, 2026-12-11 이름 변경) — 조 · 파트 · 기한과 업무 추가·삭제·시간·사진 필수·보관. 운영진(전 지점)과 지점별 '체크리스트 관리' 담당(API 가 강제).
+// 체크리스트 설정(구 항목 관리, 2026-12-11 이름 변경) — 조 · 파트 · 기한과 업무 추가·삭제·시간·사진 필수·보관. 운영진(전 지점)과 지점별 '체크리스트 관리' 담당(API 가 강제). 공용 태블릿은 4자리로 연 동안에만(ManageLock).
 // 지점은 거의 안 바꾸는 값이라 제목 오른쪽의 작은 드롭다운으로 둔다(맡은 지점이 둘 이상일 때만 보인다).
 export default function GardenChecklistItemsPage() {
   const { store, setStore, ready } = useInitialStore('pangyo');
@@ -35,6 +36,7 @@ export default function GardenChecklistItemsPage() {
       close={{ href: '/garden/checklist', label: '체크리스트로 돌아가기', plain: true }}
       actions={<StoreDropdown value={store} onChange={setStore} stores={stores} />}
     >
+      <ManageLock>
       {/* 제출 알림 켜기(2026-12-15) — 이 화면에 들어오는 사람(운영진 · 관리 담당)이 곧 받는 사람이다. 관리 지점을 확인한 뒤에만 보인다 */}
       {stores.length > 0 && (
         <section className="mb-8">
@@ -61,6 +63,7 @@ export default function GardenChecklistItemsPage() {
         </div>
       )}
       {!ready ? null : periods && tab !== 'today' ? <PeriodManager store={store} period={tab} onPeriod={setTab} startAdding={adding} /> : <ChecklistItemManager store={store} onStore={setStore} onManageStores={setStores} />}
+      </ManageLock>
     </PageShell>
   );
 }

@@ -118,7 +118,7 @@ async function load(a: ChecklistActor, store: StoreId): Promise<{ data: PeriodDa
       liveIds,
     ).sort((x, y) => x.due.localeCompare(y.due) || order(x.shiftType) - order(y.shiftType) || (x.dueTime ?? '99').localeCompare(y.dueTime ?? '99') || x.itemId - y.itemId),
   });
-  return { data: { store, today, canCheck, editor, canManage: canManageStore(a, store), week: list('week', week), month: list('month', month) }, isOpen };
+  return { data: { store, today, canCheck, editor, canManage: canManageStore(a, store) || a.lockedStores.includes(store), week: list('week', week), month: list('month', month) }, isOpen };
 }
 
 export const loadPeriod = async (a: ChecklistActor, store: StoreId): Promise<PeriodData> => (await load(a, store)).data;
