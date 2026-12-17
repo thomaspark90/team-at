@@ -1,5 +1,6 @@
 import type { BrewFeedback, DripRecipe, PourStep } from '@/lib/types';
 import { pourCountOf, withPourCount, withTotalWater } from '@/lib/garden/pour-count';
+import { fitStarts, fmtTime, parseTime, sameStarts, startsOf, startsText, withStarts } from '@/lib/garden/pour-time';
 import { BYPASS_SUGGEST_G, WATER_STEP_G, roundMesh, wantsBypass } from '@/lib/garden/brew-feedback';
 import { BYPASS_MAX_G, BYPASS_STEP_G, bypassOf, bypassText } from '@/lib/garden/bypass';
 
@@ -15,14 +16,11 @@ export interface QuickDraft {
   tempC: number | null;
   timeSec: number | null; // 추출 시간(초)
   pourCount: number | null; // 푸어링 횟수(뜸 제외) — 뜸으로 시작하지 않는 구 기록은 null(조절 불가)
+  starts: number[] | null; // 1차부터의 푸어 시작 시각(초) — null = 아직 정하지 않음
 }
 export type QuickField = 'mesh' | 'waterG' | 'bypassG' | 'doseG' | 'tempC' | 'timeSec';
 
-export const parseTime = (s: string | null | undefined): number | null => {
-  const m = /^(\d+):([0-5]\d)$/.exec((s ?? '').trim());
-  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
-};
-export const fmtTime = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+export { fmtTime, parseTime };
 
 // 값이 비어 있을 때 첫 조절로 채울 기본값(fallback) — 매장 기준 HOT 레시피 근처
 // 범위 확장(2026-12-10 대표 지시): 분쇄도 2.0~15.0 · 도징 14~30g · 온도 85~95° · 추출 시간 2:00~4:30. 추출량·가수는 그대로
@@ -49,6 +47,7 @@ export function draftOf(recipe: DripRecipe, storeMesh: number | null): QuickDraf
     tempC: recipe.tempC,
     timeSec: parseTime(recipe.totalTime),
     pourCount: pours.length ? pourCountOf(pours) : null,
+    starts: startsOf(pours),
   };
 }
 
@@ -63,8 +62,17 @@ export function bump(draft: QuickDraft, orig: QuickDraft, field: QuickField, dir
   const lo = Math.min(f.min, orig[field] ?? f.min);
   const hi = Math.max(f.max, orig[field] ?? f.max);
   const next = Math.min(hi, Math.max(lo, Math.round((cur + dir * f.step * mult) * 10) / 10));
+  // 추출 시간은 마지막 푸어 시작보다 짧아질 수 없다
+  if (field === 'timeSec' && dir < 0 && draft.starts && next <= draft.starts[draft.starts.length - 1]) return draft;
   return { ...draft, [field]: next };
 }
+
+/** 푸어링 횟수 바꾸기 — 시작 시각을 정해 뒀으면 횟수에 맞춰 같은 간격으로 다시 맞춘다 */
+export const setPourCount = (draft: QuickDraft, n: number): QuickDraft => ({
+  ...draft,
+  pourCount: n,
+  starts: draft.starts && fitStarts(draft.starts, n, draft.timeSec),
+});
 
 /** 조절값 → 푸어링. 총량·횟수가 그대로면 원래 차수별 물량을 건드리지 않는다 */
 export function poursOf(recipe: DripRecipe, draft: QuickDraft): PourStep[] | null {
@@ -73,6 +81,7 @@ export function poursOf(recipe: DripRecipe, draft: QuickDraft): PourStep[] | nul
   let p = base;
   if (draft.pourCount && draft.pourCount !== pourCountOf(base)) p = withPourCount(p, draft.pourCount);
   if (draft.waterG != null && draft.waterG !== total(p)) p = withTotalWater(p, draft.waterG);
+  if (!sameStarts(startsOf(p), draft.starts)) p = withStarts(p, draft.starts);
   return p;
 }
 
@@ -100,6 +109,7 @@ export function quickChanges(orig: QuickDraft, draft: QuickDraft): string[] {
     out.push(`${f.label} ${orig[k] != null ? f.show(orig[k] as number) : '—'} → ${draft[k] != null ? f.show(draft[k] as number) : '—'}`);
   }
   if (draft.pourCount !== orig.pourCount) out.push(`푸어링 ${orig.pourCount ?? '—'}번 → ${draft.pourCount ?? '—'}번`);
+  if (!sameStarts(orig.starts, draft.starts)) out.push(`푸어 시각 ${startsText(orig.starts)} → ${startsText(draft.starts)}`);
   return out;
 }
 

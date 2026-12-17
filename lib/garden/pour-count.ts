@@ -1,4 +1,5 @@
 import type { PourStep } from '@/lib/types';
+import { fitStarts, startsOf, withStarts } from '@/lib/garden/pour-time';
 
 // 푸어링 횟수 옵션(뜸 제외) — 레시피 설정 창에서 횟수를 고른다 (2026-11-11 대표 지시, 2026-12-10 1~5번으로 확장).
 // 횟수를 바꿔도 뜸과 총 물량은 그대로 두고, 뜸 뒤 물량만 5g 단위로 고르게 다시 나눈다(남는 5g은 앞 차수부터).
@@ -33,21 +34,27 @@ function split(bloom: PourStep, rest: number, n: number): PourStep[] {
 const bloomOf = (pours: PourStep[]): PourStep => (hasBloom(pours) ? pours[0] : { water: BLOOM_G, label: '뜸' });
 const totalOf = (pours: PourStep[]) => pours.reduce((a, s) => a + s.water, 0);
 
-// 푸어링 횟수 전환 — 뜸·총 물량 유지, 뜸 뒤 물량을 n번으로 다시 나눈다
-export function withPourCount(pours: PourStep[], n: number): PourStep[] {
+// 물을 다시 나눠도 정해 둔 푸어 시작 시각은 이어 간다(2026-12-17) — 횟수가 달라졌으면 같은 간격으로 다시 맞춘다
+const keepTimes = (from: PourStep[], to: PourStep[], totalSec: number | null): PourStep[] => {
+  const starts = startsOf(from);
+  return starts ? withStarts(to, fitStarts(starts, to.length - 1, totalSec)) : to;
+};
+
+// 푸어링 횟수 전환 — 뜸·총 물량 유지, 뜸 뒤 물량을 n번으로 다시 나눈다. totalSec = 추출 시간(초), 시각이 그 안에 들어가게
+export function withPourCount(pours: PourStep[], n: number, totalSec: number | null = null): PourStep[] {
   const bloom = bloomOf(pours);
-  return split(bloom, totalOf(pours) - bloom.water, n);
+  return keepTimes(pours, split(bloom, totalOf(pours) - bloom.water, n), totalSec);
 }
 
 // 총 추출량 선택 — 뜸·횟수 유지, (총량 − 뜸)을 다시 나눈다
 export function withTotalWater(pours: PourStep[], total: number): PourStep[] {
   const bloom = bloomOf(pours);
-  return split(bloom, total - bloom.water, pourCountOf(pours) || DEFAULT_COUNT);
+  return keepTimes(pours, split(bloom, total - bloom.water, pourCountOf(pours) || DEFAULT_COUNT), null);
 }
 
 // 차수 추가(+1)·삭제(−1) — 총량 유지하고 다시 나눈다. 뜸으로 시작하지 않거나 차수가 0이 되면 null(호출부가 기존 방식으로 처리)
-export function withPourDelta(pours: PourStep[], delta: 1 | -1): PourStep[] | null {
+export function withPourDelta(pours: PourStep[], delta: 1 | -1, totalSec: number | null = null): PourStep[] | null {
   const n = pourCountOf(pours);
   if (n == null || n + delta < 1) return null;
-  return withPourCount(pours, n + delta);
+  return withPourCount(pours, n + delta, totalSec);
 }

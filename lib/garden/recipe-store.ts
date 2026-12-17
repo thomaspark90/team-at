@@ -47,6 +47,7 @@ export function recipeChanges(before: Comparable, after: Comparable): string[] {
   for (let i = 0; i < n; i++) {
     const name = pb[i]?.label ?? pa[i]?.label ?? (i === 0 ? '뜸' : `${i}차`);
     cmp(name, pa[i]?.water, pb[i]?.water, 'g');
+    if (i > 0) cmp(`${name} 시작`, pa[i]?.at, pb[i]?.at);
   }
   if (pa.length === pb.length) cmp('추출량', before.waterG, after.waterG, 'g');
   cmp('가수', before.bypassG || 0, after.bypassG || 0, 'g'); // 없음 = 0g

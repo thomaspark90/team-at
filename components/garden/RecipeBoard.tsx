@@ -10,6 +10,7 @@ import ArchiveCountryTabs, { TAB_ALL, TAB_ETC, useCountryTabs } from '@/componen
 import ArchiveIndex from '@/components/garden/board/ArchiveIndex';
 import BoardBeanList from '@/components/garden/board/BoardBeanList';
 import BrewerPicker from '@/components/garden/board/BrewerPicker';
+import { readBrewView, saveBrewView, type BrewView } from '@/lib/garden/brew-view';
 import BrewScreen from '@/components/garden/board/BrewScreen';
 import DualBrewScreen, { type BrewCup } from '@/components/garden/board/DualBrewScreen';
 import PairPicker from '@/components/garden/board/PairPicker';
@@ -28,6 +29,7 @@ import { changeSuggestionCount } from '@/lib/garden/brew-feedback';
 import { bypassOf, drinkG } from '@/lib/garden/bypass';
 import { starterRecipe } from '@/lib/garden/starter-recipe';
 import { pourName } from '@/lib/garden/pour-name';
+import { startsOf } from '@/lib/garden/pour-time';
 import { roastInfo } from '@/lib/garden/roast';
 import { useHomeStore } from '@/lib/garden/home-store-client';
 
@@ -107,6 +109,13 @@ export default function RecipeBoard() {
   const [staffFallback, setStaffFallback] = useState<string[]>([]);
   const staffNames = staffByStore[store] ?? staffFallback;
   const [staff, setStaff] = useState('');
+  // 추출 화면 보기(막대 · 밑줄) — 이 기기에 기억한다
+  const [brewView, setBrewView] = useState<BrewView>('bar');
+  useEffect(() => setBrewView(readBrewView()), []);
+  const pickBrewView = (v: BrewView) => {
+    setBrewView(v);
+    saveBrewView(v);
+  };
 
   useEffect(() => {
     const saved = localStorage.getItem(STORE_KEY);
@@ -652,6 +661,8 @@ export default function RecipeBoard() {
                 <DualBrewScreen
                   cups={pairIdx === 1 ? [main, other] : [other, main]}
                   staff={staff}
+                  view={brewView}
+                  onView={pickBrewView}
                   isMobile={isMobile}
                   onBack={closeFocus}
                   onBtChange={(i, bt) => (i !== pairIdx ? setFocus({ beanKey: main.beanKey, bt, stage: 'brew' }) : setPair({ ...pair, bt }))}
@@ -671,6 +682,8 @@ export default function RecipeBoard() {
                 tasting={tastingByBean.get(live.beanKey) ?? ''}
                 store={store}
                 staff={staff}
+                view={brewView}
+                onView={pickBrewView}
                 practice={waitingSet.has(live.beanKey)}
                 bt={savedBt}
                 onBtChange={(bt) => setFocus({ beanKey: live.beanKey, bt, stage: 'brew' })}
@@ -1061,7 +1074,7 @@ function BoardCard({
                   <div key={i} className="tabular text-body" style={{ display: 'grid', gridTemplateColumns: '1fr auto 64px', gap: 12, alignItems: 'baseline' }}>
                     <span className="text-muted-foreground">
                       {s.at ? `${s.at} ` : ''}
-                      {pourName(s.label, i)}
+                      {pourName(s.label, i, startsOf(r.pours)?.[0])}
                     </span>
                     <span>{s.water}g</span>
                     <span className="text-muted-foreground" style={{ textAlign: 'right' }}>{cum}g</span>

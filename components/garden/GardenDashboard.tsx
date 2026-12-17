@@ -25,6 +25,8 @@ import { brewOnStyle } from '@/lib/garden/brew-colors';
 import { bypassOf, bypassText } from '@/lib/garden/bypass';
 import { isInternal, needsPrice } from '@/lib/garden/gift';
 import { QUICK_FIELDS, fmtTime, parseTime, type QuickField } from '@/lib/garden/recipe-quick-edit';
+import PourTimeEditor from '@/components/garden/PourTimeEditor';
+import { startsOf, withStarts } from '@/lib/garden/pour-time';
 import StepField, { Stepper, stepValue } from '@/components/garden/StepField';
 import SegmentControl from '@/components/nav/SegmentControl';
 import TastingNoteEditor from '@/components/garden/TastingNoteEditor';
@@ -746,7 +748,7 @@ export default function GardenDashboard({
     setDraft((d) => {
       if (!d) return d;
       // 총 추출량은 그대로 — 뜸 뒤 물량을 한 번 더 나눈다. 뜸이 없거나 비어 있으면 예전처럼 한 단계 덧붙임
-      const resplit = d.pours.length > 1 ? withPourDelta(d.pours, 1) : null;
+      const resplit = d.pours.length > 1 ? withPourDelta(d.pours, 1, parseTime(d.totalTime)) : null;
       if (resplit) return { ...d, pours: resplit };
       const label = d.pours.length === 0 ? '뜸' : `${d.pours.length}차`;
       return { ...d, pours: [...d.pours, { water: 40, label }] };
@@ -755,12 +757,12 @@ export default function GardenDashboard({
   const setTotalWater = (total: number) => setDraft((d) => (d ? { ...d, pours: withTotalWater(d.pours, total) } : d));
   // 푸어링 횟수(뜸 제외) 전환 — 뜸·총 물량은 유지하고 뜸 뒤 물량만 다시 나눈다
   const setPourCount = (n: number) =>
-    setDraft((d) => (d && pourCountOf(d.pours) !== n ? { ...d, pours: withPourCount(d.pours, n) } : d));
+    setDraft((d) => (d && pourCountOf(d.pours) !== n ? { ...d, pours: withPourCount(d.pours, n, parseTime(d.totalTime)) } : d));
   // 차수 삭제 — 총 추출량은 그대로 두고 남은 횟수에 다시 나눈다. 뜸 삭제·마지막 한 차수 삭제는 그 단계만 뺀다(총량 감소)
   const removePour = (i: number) =>
     setDraft((d) => {
       if (!d) return d;
-      const resplit = i > 0 ? withPourDelta(d.pours, -1) : null;
+      const resplit = i > 0 ? withPourDelta(d.pours, -1, parseTime(d.totalTime)) : null;
       return { ...d, pours: resplit ?? d.pours.filter((_, j) => j !== i) };
     });
 
@@ -1305,7 +1307,13 @@ export default function GardenDashboard({
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 460 }}>
             <StepField {...stepProps('doseG', Number(draft.doseG) || null, (n) => setD('doseG', String(n)))} />
             <StepField {...stepProps('tempC', Number(draft.tempC) || null, (n) => setD('tempC', String(n)))} />
-            <StepField {...stepProps('timeSec', parseTime(draft.totalTime), (n) => setD('totalTime', fmtTime(n)))} label="추출 시간(최대)" />
+            <StepField
+              {...stepProps('timeSec', parseTime(draft.totalTime), (n) => {
+                // 추출 시간은 마지막 푸어 시작보다 짧아질 수 없다
+                const last = startsOf(draft.pours)?.slice(-1)[0];
+                if (last == null || n > last || n > (parseTime(draft.totalTime) ?? 0)) setD('totalTime', fmtTime(n));
+              })}
+              label="추출 시간(최대)" />
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <StepField
                 label="분쇄도 EK43"
@@ -1396,6 +1404,18 @@ export default function GardenDashboard({
               )}
             </div>
           </div>
+
+          {/* 푸어 시작 시각 — 뜸으로 시작하는 레시피만. 정해 두면 추출 화면이 시간축으로 보인다 (2026-12-17) */}
+          {!!pourCountOf(draft.pours) && (
+            <div style={{ marginTop: 20, maxWidth: 460 }}>
+              <PourTimeEditor
+                starts={startsOf(draft.pours)}
+                count={pourCountOf(draft.pours)!}
+                total={parseTime(draft.totalTime)}
+                onChange={(starts) => setDraft((d) => (d ? { ...d, pours: withStarts(d.pours, starts) } : d))}
+              />
+            </div>
+          )}
 
           {/* 가수 — 추출 뒤 서버에 더하는 물(5g 단위). 추출량·비율에는 넣지 않고 음료량으로만 더한다 (2026-11-13) */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginTop: 12 }}>

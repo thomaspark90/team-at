@@ -4,9 +4,13 @@ import type { DripRecipe } from '@/lib/types';
 import { flavorGradient } from '@/lib/flavor-colors';
 import { bypassOf, drinkG } from '@/lib/garden/bypass';
 import { pourName } from '@/lib/garden/pour-name';
+import { timelineOf } from '@/lib/garden/pour-time';
+import type { BrewView } from '@/lib/garden/brew-view';
+import PourTimeline from './PourTimeline';
 
 // 추출 화면의 레시피 본문 — 노트 색 띠 · 큰 숫자 4개 · 붓기 표 · 메모 · 추출비/추출 시간 · 노트(남은 공간 정중앙).
 // 한 잔 화면(BrewScreen)과 두 잔 나란히 화면(DualBrewScreen)이 같이 쓴다. 세로 간격은 부모(flex column gap)가 정한다.
+// 푸어 시작 시각을 정해 둔 레시피는 붓기 표 대신 시간축(PourTimeline) — 막대 · 밑줄은 기기마다 고른다(2026-12-17).
 // narrow — 폭이 좁은 자리(휴대폰 · 두 잔 나란히의 한 칸): 큰 숫자를 2 × 2로.
 
 const rowGrid: React.CSSProperties = { display: 'grid', gridTemplateColumns: '1fr auto 88px', gap: 16, alignItems: 'baseline', padding: '13px 0' };
@@ -17,13 +21,19 @@ export default function BrewRecipe({
   meshText,
   fallback = false,
   narrow,
+  view,
+  onView,
 }: {
   r: DripRecipe;
   tasting: string;
   meshText: string | null; // 이 지점 분쇄도 표기
   fallback?: boolean; // 판교 화면에서 양재천 레시피를 대신 보여주는 중
   narrow: boolean;
+  view: BrewView; // 시간축 보기 — 이 기기의 설정
+  onView: (v: BrewView) => void;
 }) {
+  const timeline = timelineOf(r.pours, r.totalTime);
+  const other: BrewView = view === 'bar' ? 'line' : 'bar';
   const ratio = r.doseG && r.waterG ? `1:${(r.waterG / r.doseG).toFixed(1)}` : null;
   return (
     <>
@@ -44,9 +54,11 @@ export default function BrewRecipe({
         <Stat label="분쇄도 EK43" value={meshText} warn={meshText === '재측정 필요'} />
       </div>
 
-      {r.pours && r.pours.length > 0 && (
+      {timeline && <PourTimeline pours={r.pours!} starts={timeline.starts} total={timeline.total} tasting={tasting} view={view} />}
+
+      {r.pours && r.pours.length > 0 && (!timeline || bypassOf(r) > 0) && (
         <div className="tabular text-title" style={{ display: 'flex', flexDirection: 'column', borderBottom: '1px solid var(--fc-line)' }}>
-          {r.pours.map((s, i) => {
+          {!timeline && r.pours.map((s, i) => {
             const cum = r.pours!.slice(0, i + 1).reduce((a, x) => a + x.water, 0);
             return (
               <div key={i} style={{ ...rowGrid, borderTop: '1px solid var(--fc-line)' }}>
@@ -86,6 +98,17 @@ export default function BrewRecipe({
         style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: 20, rowGap: 6 }}
       >
         <span style={{ whiteSpace: 'nowrap' }}>{ratio && `추출비: ${ratio}`}</span>
+        {timeline && (
+          <button
+            type="button"
+            onClick={() => onView(other)}
+            className="text-body text-muted-foreground underline hover:text-foreground"
+            style={{ background: 'none', border: 'none', padding: '10px 4px', margin: '-10px 0', cursor: 'pointer', fontFamily: 'inherit', textUnderlineOffset: 4, whiteSpace: 'nowrap' }}
+            title="고른 보기는 이 기기에 저장돼요"
+          >
+            {other === 'bar' ? '막대로 보기' : '밑줄로 보기'}
+          </button>
+        )}
         <span style={{ whiteSpace: 'nowrap' }}>{r.totalTime && `추출 시간: ${r.totalTime}`}</span>
       </div>
 

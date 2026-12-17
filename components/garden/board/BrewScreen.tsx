@@ -4,6 +4,7 @@ import type { BrewType, DripRecipe, StoreId } from '@/lib/types';
 import { honorific } from '@/lib/staff/names';
 import { brewOnStyle } from '@/lib/garden/brew-colors';
 import { EDIT_SUGGEST_MIN } from '@/lib/garden/brew-feedback';
+import type { BrewView } from '@/lib/garden/brew-view';
 import BrewRecipe from './BrewRecipe';
 import { CloseButton } from '@/components/nav/CloseLink';
 
@@ -22,6 +23,8 @@ export default function BrewScreen({
   tasting,
   store,
   staff,
+  view,
+  onView,
   practice = false,
   bt,
   onBtChange,
@@ -41,6 +44,8 @@ export default function BrewScreen({
   tasting: string;
   store: StoreId;
   staff: string; // 들어올 때 고른 이름
+  view: BrewView; // 푸어 시간축 보기 — 이 기기의 설정
+  onView: (v: BrewView) => void;
   practice?: boolean; // 대기 중(판매 전) 원두 — 레시피 세팅 · 연습 추출
   bt: BrewType;
   onBtChange: (bt: BrewType) => void;
@@ -130,7 +135,7 @@ export default function BrewScreen({
       {/* 안쪽 칸이 남은 높이를 채워야 노트가 빈 공간 정중앙에 온다(BrewRecipe) */}
       <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: `0 ${pad}px 24px`, display: 'flex', flexDirection: 'column' }}>
         <div style={{ flex: '1 0 auto', width: '100%', maxWidth: 920, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: isMobile ? 24 : 28 }}>
-          <BrewRecipe r={r} tasting={tasting} meshText={mesh.text} fallback={!!fallback[bt]} narrow={isMobile} />
+          <BrewRecipe r={r} tasting={tasting} meshText={mesh.text} fallback={!!fallback[bt]} narrow={isMobile} view={view} onView={onView} />
         </div>
       </div>
 

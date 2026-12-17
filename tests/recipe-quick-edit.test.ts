@@ -10,7 +10,7 @@ const orig = draftOf(recipe, 7.6);
 
 describe('레시피 보드 바로 수정', () => {
   it('시작값 — 시간은 초, 횟수는 뜸 제외', () => {
-    expect(orig).toEqual({ mesh: 7.6, waterG: 230, bypassG: 0, doseG: 18, tempC: 91, timeSec: 180, pourCount: 3 });
+    expect(orig).toEqual({ mesh: 7.6, waterG: 230, bypassG: 0, doseG: 18, tempC: 91, timeSec: 180, pourCount: 3, starts: null });
     expect(parseTime('2:5')).toBeNull();
   });
 

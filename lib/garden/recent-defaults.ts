@@ -1,4 +1,5 @@
 import type { BrewType, DripRecipe, PourStep, StoreId } from '@/lib/types';
+import { parseTime, startsOf, withStarts } from '@/lib/garden/pour-time';
 import { brewTypeOfRecipe, storeOfRecipe } from '@/lib/garden/recipe-store';
 
 // 새 레시피 기본값 — 같은 지점·같은 ICE/HOT 최근 레시피 20개에서 '가장 많이 쓴 값'(2026-11-01 대표 결정).
@@ -57,6 +58,10 @@ export function recentDefaults(
       water: mode(same.map((r) => r.pours![i].water)) ?? 0,
       label: i === 0 ? '뜸' : `${i}차`,
     }));
+    // 푸어 시작 시각 — 정해 둔 레시피가 있으면 그중 가장 흔한 조합(추출 시간 안에 들어갈 때만)
+    const times = mode(same.map((r) => startsOf(r.pours)?.join() ?? null))?.split(',').map(Number);
+    const total = parseTime(mode(recent.map((r) => r.totalTime || null)));
+    if (times && total != null && times[times.length - 1] < total) pours = withStarts(pours, times);
   }
   return {
     doseG: mode(recent.map((r) => r.doseG)),

@@ -16,9 +16,11 @@ import {
   feedbackActions,
   isApplied,
   quickChanges,
+  setPourCount,
   type QuickDraft,
   type QuickField,
 } from '@/lib/garden/recipe-quick-edit';
+import PourTimeEditor from '@/components/garden/PourTimeEditor';
 import { TextToggle } from '@/components/garden/BrewFeedbackPanel';
 import { toast } from '@/components/Toast';
 
@@ -255,7 +257,7 @@ export default function RecipeQuickEdit({
               {POUR_COUNT_OPTS.map((n) => (
                 <button
                   key={n}
-                  onClick={() => setDraft((d) => ({ ...d, pourCount: n }))}
+                  onClick={() => setDraft((d) => setPourCount(d, n))}
                   className={`ta-seg-item ${draft.pourCount === n ? 'ta-seg-on' : ''}`}
                 >
                   {n}번
@@ -263,6 +265,9 @@ export default function RecipeQuickEdit({
               ))}
             </div>
           </div>
+        )}
+        {waterOk && !!draft.pourCount && (
+          <PourTimeEditor starts={draft.starts} count={draft.pourCount} total={draft.timeSec} onChange={(starts) => setDraft((d) => ({ ...d, starts }))} />
         )}
         {!waterOk && <span className="text-caption text-muted-foreground">이 레시피는 푸어링 구성이 달라 추출량은 필터커피 탭에서 바꿔 주세요.</span>}
       </div>

@@ -3,6 +3,7 @@
 import type { BrewType, DripRecipe } from '@/lib/types';
 import { honorific } from '@/lib/staff/names';
 import { BREW_TINT, brewOnStyle } from '@/lib/garden/brew-colors';
+import type { BrewView } from '@/lib/garden/brew-view';
 import BrewRecipe from './BrewRecipe';
 import { CloseButton } from '@/components/nav/CloseLink';
 
@@ -32,6 +33,8 @@ const plainBtn: React.CSSProperties = { background: 'none', border: 'none', padd
 export default function DualBrewScreen({
   cups,
   staff,
+  view,
+  onView,
   isMobile,
   onBack,
   onBtChange,
@@ -41,6 +44,8 @@ export default function DualBrewScreen({
 }: {
   cups: [BrewCup, BrewCup]; // 왼쪽 · 오른쪽
   staff: string;
+  view: BrewView; // 푸어 시간축 보기 — 이 기기의 설정(두 잔 같이)
+  onView: (v: BrewView) => void;
   isMobile: boolean;
   onBack: () => void; // 두 잔 모두 닫고 라인업으로
   onBtChange: (i: 0 | 1, bt: BrewType) => void; // 그 잔의 HOT · ICE 전환
@@ -135,7 +140,7 @@ export default function DualBrewScreen({
               </div>
 
               <div style={{ flex: isMobile ? 'none' : 1, minHeight: 0, overflowY: isMobile ? 'visible' : 'auto', display: 'flex', flexDirection: 'column', gap: 22, paddingBottom: 20 }}>
-                <BrewRecipe r={c.recipe} tasting={c.tasting} meshText={c.meshText} fallback={c.fallback} narrow />
+                <BrewRecipe r={c.recipe} tasting={c.tasting} meshText={c.meshText} fallback={c.fallback} narrow view={view} onView={onView} />
               </div>
 
               <div
