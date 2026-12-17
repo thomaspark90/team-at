@@ -2,18 +2,14 @@
 
 import { useMemo, useState } from 'react';
 import type { BrewFeedback, BrewType, DripRecipe, StoreId } from '@/lib/types';
-import { STORES } from '@/lib/types';
 import { honorific } from '@/lib/staff/names';
-import { brewOnStyle } from '@/lib/garden/brew-colors';
 import { saveRecipeDraft } from '@/lib/garden/recipe-save';
-import { defaultStarts } from '@/lib/garden/pour-time';
 import { QUICK_FIELDS, bump, canEditWater, draftOf, poursOf, quickChanges, setPourCount, type QuickDraft, type QuickField } from '@/lib/garden/recipe-quick-edit';
-import PourCountField from '@/components/garden/PourCountField';
-import PourRows from '@/components/garden/PourRows';
+import PourSection from '@/components/garden/PourSection';
+import RecipeCardHead from '@/components/garden/RecipeCardHead';
 import RecipeOpinions from '@/components/garden/RecipeOpinions';
 import StepField from '@/components/garden/StepField';
 import { TextToggle } from '@/components/garden/BrewFeedbackPanel';
-import { CloseButton } from '@/components/nav/CloseLink';
 import { toast } from '@/components/Toast';
 
 // 레시피 수정 창(2026-12-17 대표 결정 시안 1) — 카드 한 장에서 기본값 → 푸어링 → 의견(접힘)을 아래로 스크롤하며 고친다.
@@ -23,7 +19,6 @@ import { toast } from '@/components/Toast';
 // 의견을 숨기며 값을 안 바꿔도 저장할 수 있다.
 
 const FIELDS: QuickField[] = ['doseG', 'waterG', 'tempC', 'mesh', 'timeSec', 'bypassG'];
-const BREW_TYPES: BrewType[] = ['hot', 'ice'];
 
 export default function RecipeQuickEdit({
   store,
@@ -112,25 +107,7 @@ export default function RecipeQuickEdit({
 
   return (
     <div className="rounded-sheet bg-background text-foreground shadow-float" style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0, overflow: 'hidden' }}>
-      <header style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 12, padding: '20px 16px 16px 24px' }}>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <h2 className="text-body font-medium" style={{ margin: 0, lineHeight: 1.35, wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
-            {label}
-          </h2>
-          <p className="text-caption text-muted-foreground" style={{ margin: '2px 0 0' }}>
-            {STORES.find((s) => s.id === store)?.short}
-            {staff && ` · ${honorific(staff)}`}
-          </p>
-        </div>
-        <div className="ta-seg" style={{ flexShrink: 0, flexWrap: 'nowrap' }}>
-          {BREW_TYPES.map((t) => (
-            <button key={t} type="button" aria-pressed={t === brewType} onClick={() => onBtChange(t)} className={`ta-seg-item justify-center ${t === brewType ? 'ta-seg-on' : ''}`} style={{ width: 60, padding: 0, ...(t === brewType ? brewOnStyle(t) : {}) }}>
-              {t.toUpperCase()}
-            </button>
-          ))}
-        </div>
-        <CloseButton onClick={onClose} label="레시피 수정 닫기" />
-      </header>
+      <RecipeCardHead label={label} store={store} note={staff ? honorific(staff) : undefined} brewType={brewType} onBtChange={onBtChange} onClose={onClose} />
 
       {blocked ? (
         <p className="text-body text-muted-foreground" style={{ margin: 0, padding: '0 24px 24px', wordBreak: 'keep-all' }}>
@@ -164,31 +141,14 @@ export default function RecipeQuickEdit({
             </section>
 
             {waterOk && !!draft.pourCount && (
-              <section className="ta-panel" style={{ flexShrink: 0, paddingTop: 8 }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-                  <h3 className="text-body font-medium" style={{ margin: 0 }}>
-                    푸어링
-                  </h3>
-                  <button
-                    type="button"
-                    disabled={!draft.starts && draft.timeSec == null}
-                    onClick={() => setDraft((d) => ({ ...d, starts: d.starts ? null : defaultStarts(d.pourCount ?? 1, d.timeSec) }))}
-                    className={draft.starts ? 'text-caption text-muted-foreground hover:text-foreground' : 'text-body text-muted-foreground underline hover:text-foreground'}
-                    style={{ background: 'none', border: 'none', height: 40, padding: 0, cursor: 'pointer', fontFamily: 'inherit', textUnderlineOffset: 4 }}
-                  >
-                    {draft.starts ? '시각 지우기' : draft.timeSec == null ? '추출 시간을 먼저 정해 주세요' : '푸어 시각 정하기'}
-                  </button>
-                </div>
-                <PourCountField bare value={draft.pourCount} onPick={(n) => setDraft((d) => setPourCount(d, n))} />
-                <div style={{ marginTop: 4 }}>
-                  <PourRows waters={(poursOf(recipe, draft) ?? []).map((p) => p.water)} starts={draft.starts} total={draft.timeSec} onChange={(starts) => setDraft((d) => ({ ...d, starts }))} />
-                </div>
-                {draft.starts && draft.pourCount > 1 && (
-                  <p className="text-caption text-muted-foreground" style={{ margin: '8px 0 0' }}>
-                    앞 차수를 옮기면 뒤 차수도 같은 만큼 따라 옮겨져요
-                  </p>
-                )}
-              </section>
+              <PourSection
+                count={draft.pourCount}
+                waters={(poursOf(recipe, draft) ?? []).map((p) => p.water)}
+                starts={draft.starts}
+                total={draft.timeSec}
+                onCount={(n) => setDraft((d) => setPourCount(d, n))}
+                onStarts={(starts) => setDraft((d) => ({ ...d, starts }))}
+              />
             )}
 
             {!isNew && (

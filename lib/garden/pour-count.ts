@@ -13,6 +13,9 @@ const BLOOM_G = 35; // 뜸이 없는 구 기록을 나눌 때 쓰는 매장 기�
 const STEP_G = 5;
 const FALLBACK_POUR_G = 40; // 나눌 물량이 없을 때 차수당 기본값
 
+/** 단계 이름 — 저장된 이름이 없으면 뜸 · 1차 · 2차 */
+export const pourName = (p: PourStep, i: number) => p.label ?? (i === 0 ? '뜸' : `${i}차`);
+
 const hasBloom = (pours: PourStep[]) => pours.length > 0 && (pours[0].label ?? '뜸') === '뜸';
 
 // 현재 푸어링 횟수(뜸 제외). 뜸으로 시작하지 않는 구 기록('총 물량' 한 단계 등)은 null

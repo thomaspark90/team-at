@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import type { BeanMeta, BrewType, DripRecipe, DripRecipeSnapshot, PourStep, PurchaseRecord, StoreId } from '@/lib/types';
+import type { BeanMeta, BrewType, DripRecipe, DripRecipeSnapshot, PurchaseRecord, StoreId } from '@/lib/types';
 import { STORES, STOCK_LEVELS, stockOf } from '@/lib/types';
 import { roastInfo, restStage, restTitle } from '@/lib/garden/roast';
 import { restClass } from './rest-class';
@@ -20,16 +20,12 @@ import { ETC, countryOf, isBeanArchived, resolveTasting } from '@/lib/garden/bea
 import { beanKeyOf, previousLotRecipe } from '@/lib/garden/lots';
 import { recipeChanges, recipeEditor, recipesForStore, sameRecipeSlot } from '@/lib/garden/recipe-store';
 import { recentDefaults } from '@/lib/garden/recent-defaults';
-import { POUR_COUNT_OPTS, pourCountOf, withPourCount, withPourDelta, withTotalWater } from '@/lib/garden/pour-count';
+import { pourName } from '@/lib/garden/pour-count';
 import { brewOnStyle } from '@/lib/garden/brew-colors';
 import { bypassOf, bypassText } from '@/lib/garden/bypass';
 import { isInternal, needsPrice } from '@/lib/garden/gift';
-import { QUICK_FIELDS, fmtTime, parseTime, type QuickField } from '@/lib/garden/recipe-quick-edit';
-import PourTimeEditor from '@/components/garden/PourTimeEditor';
-import { startsOf, withStarts } from '@/lib/garden/pour-time';
-import StepField, { Stepper, stepValue } from '@/components/garden/StepField';
+import RecipeForm, { type RecipeFormDraft } from '@/components/garden/RecipeForm';
 import SegmentControl from '@/components/nav/SegmentControl';
-import TastingNoteEditor from '@/components/garden/TastingNoteEditor';
 import RecipeLedger, { type LedgerRow, type LedgerSlot } from '@/components/garden/RecipeLedger';
 import ArchiveCountryTabs, { TAB_ALL, TAB_ETC, useCountryTabs } from '@/components/garden/board/ArchiveCountryTabs';
 import RecipeBoardFab from './RecipeBoardFab';
@@ -55,18 +51,7 @@ const btOf = (r: DripRecipe): BrewType => r.brewType ?? 'ice';
 const btLabel = (bt: BrewType) => bt.toUpperCase();
 const housePresetId = (bt: BrewType) => (bt === 'ice' ? 'house-ice' : 'house-hot');
 
-// ---- 드랍다운 선택지 (도징·온도·시간·총 추출량·가수는 − / + 스테퍼 — 범위는 QUICK_FIELDS) ----
-const POUR_OPTS = Array.from({ length: 17 }, (_, i) => 20 + i * 5); // 푸어링당 20~100g (5g, 2026-10-31 확장)
-// 분쇄도 (EK43 양재천 기준) — 0.1 단위 스테퍼(« » 0.5), 범위는 태블릿 레시피 보드와 같은 QUICK_FIELDS.mesh(2.0~15.0)
-const MESH_MIN = QUICK_FIELDS.mesh.min;
-const MESH_MAX = QUICK_FIELDS.mesh.max;
 const meshFmt = (n: number) => n.toFixed(1);
-
-// 프리셋/구 기록 값이 범위 밖이면 그 값도 선택지에 포함해 표기 유지
-const withCur = (opts: number[], cur: number | null) =>
-  cur != null && !opts.includes(cur) ? [...opts, cur].sort((a, b) => a - b) : opts;
-
-const pourName = (p: PourStep, i: number) => p.label ?? (i === 0 ? '뜸' : `${i}차`);
 
 const ghostBtn: React.CSSProperties = {
   background: 'none',
@@ -79,23 +64,7 @@ const ghostBtn: React.CSSProperties = {
 const ratioOf = (doseG: number | null | undefined, waterG: number | null | undefined) =>
   doseG && waterG ? `1 : ${(waterG / doseG).toFixed(1).replace(/\.0$/, '')}` : null;
 
-// 레시피 편집 폼 상태 (셀렉트 값은 문자열, '' = 미설정)
-interface Draft {
-  beanKey: string;
-  bean: string;
-  brewType: BrewType;
-  store: StoreId; // 레시피 지점 — 판교 레시피의 분쇄도는 판교 EK43 다이얼
-  presetId: string;
-  doseG: string;
-  tempC: string;
-  grindMesh: string; // '' = 미설정, 그 외 '6.5' 형태
-  totalTime: string;
-  pours: PourStep[];
-  bypassG: number; // 가수(g) — 0 = 없음. 추출량·비율에 포함하지 않는다
-  notes: string; // 사용자가 직접 쓴 메모만 — 추천 안내문은 notesHint(placeholder)로만 노출
-  notesHint: string;
-  tasting: string; // 테이스팅 노트 (원두 공통 — 저장 시 garden-beans로 별도 업서트)
-}
+type Draft = RecipeFormDraft;
 
 // 타입별 매장 기준 안내문 — 메모 칸 회색 placeholder로만 쓰고 저장하지 않는다
 const houseHint = (bt: BrewType) => {
@@ -519,7 +488,6 @@ export default function GardenDashboard({
       } else base = defaultDraft(beanKey, bean, brewType, store);
     }
     setDraft({ ...base, tasting: tastingByBean.get(beanKey) ?? '' });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // 이력 스냅샷을 편집 폼에 불러오기 — 저장을 눌러야 실제 복원됨
@@ -543,7 +511,6 @@ export default function GardenDashboard({
       updatedBy: s.updatedBy,
     });
     setDraft({ ...base, store, tasting: tastingByBean.get(beanKey) ?? '' });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const toggleHistory = (key: string) =>
@@ -698,7 +665,6 @@ export default function GardenDashboard({
       setDraft({ ...defaultDraft(draft.beanKey, draft.bean, 'ice', draft.store), tasting: draft.tasting });
       setSaving(false);
       toast('HOT 레시피 저장 완료 — 이어서 ICE 레시피를 설정하세요.');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     setDraft(null);
@@ -721,69 +687,9 @@ export default function GardenDashboard({
     } else invalidateNavCounts();
   };
 
-  const setD = (key: keyof Draft, v: string) => setDraft((d) => (d ? { ...d, [key]: v } : d));
-
   // 매장 기준 레시피로 초기화 (현재 타입 기준)
   const resetToHouse = () =>
     setDraft((d) => (d ? { ...defaultDraft(d.beanKey, d.bean, d.brewType, d.store), tasting: d.tasting } : d));
-
-  // 분쇄도 ±0.1(‹ ›) · ±0.5(« ») — 미설정이면 타입별 매장 기준값에서 시작
-  const adjMesh = (delta: number) =>
-    setDraft((d) => {
-      if (!d) return d;
-      const cur = Number(d.grindMesh);
-      const base = d.grindMesh && Number.isFinite(cur) ? cur : d.brewType === 'ice' ? 6.5 : 7;
-      const next = Math.min(MESH_MAX, Math.max(MESH_MIN, Math.round((base + (d.grindMesh ? delta : 0)) * 10) / 10));
-      return { ...d, grindMesh: meshFmt(next) };
-    });
-
-  // ---- 푸어링 단계 조작 ----
-  const setPour = (i: number, water: number) =>
-    setDraft((d) => {
-      if (!d) return d;
-      const pours = d.pours.map((s, j) => (j === i ? { ...s, water } : s));
-      return { ...d, pours };
-    });
-  const addPour = () =>
-    setDraft((d) => {
-      if (!d) return d;
-      // 총 추출량은 그대로 — 뜸 뒤 물량을 한 번 더 나눈다. 뜸이 없거나 비어 있으면 예전처럼 한 단계 덧붙임
-      const resplit = d.pours.length > 1 ? withPourDelta(d.pours, 1, parseTime(d.totalTime)) : null;
-      if (resplit) return { ...d, pours: resplit };
-      const label = d.pours.length === 0 ? '뜸' : `${d.pours.length}차`;
-      return { ...d, pours: [...d.pours, { water: 40, label }] };
-    });
-  // 총 추출량 선택 — 뜸을 뺀 나머지를 현재 푸어링 횟수대로 5g 단위로 나눈다
-  const setTotalWater = (total: number) => setDraft((d) => (d ? { ...d, pours: withTotalWater(d.pours, total) } : d));
-  // 푸어링 횟수(뜸 제외) 전환 — 뜸·총 물량은 유지하고 뜸 뒤 물량만 다시 나눈다
-  const setPourCount = (n: number) =>
-    setDraft((d) => (d && pourCountOf(d.pours) !== n ? { ...d, pours: withPourCount(d.pours, n, parseTime(d.totalTime)) } : d));
-  // 차수 삭제 — 총 추출량은 그대로 두고 남은 횟수에 다시 나눈다. 뜸 삭제·마지막 한 차수 삭제는 그 단계만 뺀다(총량 감소)
-  const removePour = (i: number) =>
-    setDraft((d) => {
-      if (!d) return d;
-      const resplit = i > 0 ? withPourDelta(d.pours, -1, parseTime(d.totalTime)) : null;
-      return { ...d, pours: resplit ?? d.pours.filter((_, j) => j !== i) };
-    });
-
-  const draftWater = draft ? draft.pours.reduce((a, s) => a + s.water, 0) : 0;
-
-  // − / + 스테퍼 한 개 분량의 props — 범위·단위는 태블릿 '바로 수정' 탭과 같은 QUICK_FIELDS
-  const stepProps = (k: QuickField, cur: number | null, set: (n: number) => void) => {
-    const f = QUICK_FIELDS[k];
-    const to = (dir: 1 | -1) => stepValue(cur, dir * f.step, f);
-    return {
-      label: f.label,
-      text: cur != null ? f.show(cur) : '—',
-      minusOff: to(-1) === cur,
-      plusOff: to(1) === cur,
-      onStep: (dir: 1 | -1) => {
-        const n = to(dir);
-        if (n != null && n !== cur) set(n);
-      },
-    };
-  };
-  const meshCur = draft?.grindMesh && Number.isFinite(Number(draft.grindMesh)) ? Number(draft.grindMesh) : null;
 
   // 원두 카드 한 장
   // sideBySide — 레시피 목록 펼침 전용: 가로 두 칸(좁으면 세로로 접힘). 아카이브는 세로 카드 유지
@@ -1267,199 +1173,22 @@ export default function GardenDashboard({
   return (
     // unset(대시보드) 모드는 아래 캘리브레이션과 같은 풀폭, recipes 모드는 기존 720 유지
     <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 40, minWidth: 0 }}>
-      {/* 레시피 편집 폼 — 설정/수정 클릭 시 상단에 노출 */}
+      {/* 레시피 설정 창 — 설정/수정 클릭 시 화면 위에 뜬다. HOT↔ICE 로 바뀌면 key 가 달라져 맨 위부터 보인다 */}
       {draft && (
-        <div className="min-w-0">
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-            <p className="ta-label" style={{ marginBottom: 0 }}>
-              {draft.bean} — {STORES.find((x) => x.id === draft.store)?.short} {btLabel(draft.brewType)} 레시피
-            </p>
-            <button
-              onClick={resetToHouse}
-              className="text-caption text-muted-foreground hover:text-foreground"
-              style={{ ...ghostBtn, flexShrink: 0 }}
-              title={`${btLabel(draft.brewType)} 기본값(최근 레시피 20개에서 가장 많이 쓴 값)으로 되돌리기`}
-            >
-              기본값으로 초기화
-            </button>
-          </div>
-
-          {/* ICE / HOT 전환 — 같은 원두의 다른 타입 레시피로 이동 */}
-          <div className="inline-flex gap-1 ta-seg" style={{ margin: '24px 0' }}>
-            {BREW_TYPES.map((bt) => {
-              const on = draft.brewType === bt;
-              return (
-                <button
-                  key={bt}
-                  onClick={() => !on && openEditor(draft.beanKey, draft.bean, bt)}
-                  className={`ta-seg-item px-3 py-1 text-body transition-colors ${
-                    on ? 'ta-seg-on' : ''
-                  }`}
-                  style={on ? brewOnStyle(bt) : undefined}
-                >
-                  {btLabel(bt)}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* 기본 스펙 — 태블릿 '바로 수정' 탭과 같은 − / + 조절 (분쇄도는 « » 0.5) */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 460 }}>
-            <StepField {...stepProps('doseG', Number(draft.doseG) || null, (n) => setD('doseG', String(n)))} />
-            <StepField {...stepProps('tempC', Number(draft.tempC) || null, (n) => setD('tempC', String(n)))} />
-            <StepField
-              {...stepProps('timeSec', parseTime(draft.totalTime), (n) => {
-                // 추출 시간은 마지막 푸어 시작보다 짧아질 수 없다
-                const last = startsOf(draft.pours)?.slice(-1)[0];
-                if (last == null || n > last || n > (parseTime(draft.totalTime) ?? 0)) setD('totalTime', fmtTime(n));
-              })}
-              label="추출 시간(최대)" />
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-              <StepField
-                label="분쇄도 EK43"
-                sub={draft.store === 'pangyo' ? '판교' : '양재천'}
-                text={draft.grindMesh || '—'}
-                big
-                minusOff={meshCur != null && meshCur <= MESH_MIN}
-                plusOff={meshCur != null && meshCur >= MESH_MAX}
-                onStep={(dir, big) => adjMesh(dir * (big ? 0.5 : 0.1))}
-              />
-              {draft.store === 'yangjae' && draft.grindMesh && pangyoMeshText(Number(draft.grindMesh)) === '재측정 필요' && (
-                <p className="text-body text-muted-foreground" style={{ margin: '4px 0 0' }}>
-                  판교점 EK43 메쉬 — 재얼라인 이후 재측정 필요 (6/8/10 프로토콜 측정을 올려주세요)
-                </p>
-              )}
-              {draft.store === 'yangjae' && draft.grindMesh && pangyoMeshText(Number(draft.grindMesh)) != null && pangyoMeshText(Number(draft.grindMesh)) !== '재측정 필요' && (
-                <span className="tabular text-caption text-muted-foreground">
-                  판교점 EK43 메쉬 ≈ {pangyoMeshText(Number(draft.grindMesh))}
-                </span>
-              )}
-            </div>
-          </div>
-
-          {/* 푸어링 단계 — 총 추출량은 − / + 5g, 차수별 물량은 5g 단위 드랍다운 */}
-          <div style={{ marginTop: 28, display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <span className="text-caption text-muted-foreground">푸어링 (단계별 물 투입량)</span>
-            {/* 총 추출량 먼저 → 푸어링 횟수(뜸 뒤 1~5번). 둘 중 무엇을 바꿔도 뜸을 뺀 나머지를 5g 단위로 다시 나눈다 */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-              <span className="text-body text-foreground" style={{ width: 76, flexShrink: 0 }}>총 추출량</span>
-              <Stepper {...stepProps('waterG', draftWater || null, setTotalWater)} label="총 추출량" />
-              <div className="inline-flex gap-1 ta-seg">
-                {POUR_COUNT_OPTS.map((n) => (
-                  <button
-                    key={n}
-                    onClick={() => setPourCount(n)}
-                    className={`ta-seg-item px-3 py-1 text-body transition-colors ${pourCountOf(draft.pours) === n ? 'ta-seg-on' : ''}`}
-                    title={`뜸 뒤 ${n}번에 나눠 붓기 — 총 물량은 그대로`}
-                  >
-                    {n}번 푸어
-                  </button>
-                ))}
-              </div>
-              <span className="text-caption text-muted-foreground">뜸 제외 · 총량·횟수를 바꾸거나 차수를 지우면 5g 단위로 다시 나눠요</span>
-            </div>
-            {draft.pours.map((p, i) => {
-              const cum = draft.pours.slice(0, i + 1).reduce((a, s) => a + s.water, 0);
-              return (
-                <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-                  <span className="text-body text-foreground" style={{ width: 76, flexShrink: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {p.at ? `${p.at} ` : ''}
-                    {pourName(p, i)}
-                  </span>
-                  <select
-                    value={String(p.water)}
-                    onChange={(e) => setPour(i, Number(e.target.value))}
-                    className="ta-input tabular"
-                    style={{ width: 96, cursor: 'pointer' }}
-                  >
-                    {withCur(POUR_OPTS, p.water).map((w) => (
-                      <option key={w} value={w}>
-                        {w}g
-                      </option>
-                    ))}
-                  </select>
-                  <span className="tabular text-caption text-muted-foreground" style={{ flexShrink: 0 }}>
-                    누적 {cum}g
-                  </span>
-                  <span style={{ flex: 1 }} />
-                  <button
-                    onClick={() => removePour(i)}
-                    className="text-muted-foreground hover:text-foreground"
-                    style={{ ...ghostBtn, fontSize: 12, flexShrink: 0 }}
-                    title={i > 0 ? '차수 삭제 — 총 추출량은 그대로, 남은 차수에 다시 나눠요' : '단계 삭제'}
-                  >
-                    ×
-                  </button>
-                </div>
-              );
-            })}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <button onClick={addPour} className="ta-btn" style={{ height: 30, paddingLeft: 12, paddingRight: 12, fontSize: 12 }}>
-                + 푸어링 추가
-              </button>
-              {draftWater > 0 && (
-                <span className="tabular text-caption text-muted-foreground">
-                  총 물량 {draftWater}g{ratioOf(Number(draft.doseG) || null, draftWater) ? ` · 비율 ${ratioOf(Number(draft.doseG) || null, draftWater)}` : ''}
-                </span>
-              )}
-            </div>
-          </div>
-
-          {/* 푸어 시작 시각 — 뜸으로 시작하는 레시피만. 정해 두면 추출 화면이 시간축으로 보인다 (2026-12-17) */}
-          {!!pourCountOf(draft.pours) && (
-            <div style={{ marginTop: 20, maxWidth: 460 }}>
-              <PourTimeEditor
-                starts={startsOf(draft.pours)}
-                count={pourCountOf(draft.pours)!}
-                total={parseTime(draft.totalTime)}
-                waters={draft.pours.map((p) => p.water)}
-                onChange={(starts) => setDraft((d) => (d ? { ...d, pours: withStarts(d.pours, starts) } : d))}
-              />
-            </div>
-          )}
-
-          {/* 가수 — 추출 뒤 서버에 더하는 물(5g 단위). 추출량·비율에는 넣지 않고 음료량으로만 더한다 (2026-11-13) */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginTop: 12 }}>
-            <span className="text-body text-foreground" style={{ width: 76, flexShrink: 0 }}>가수</span>
-            <Stepper {...stepProps('bypassG', draft.bypassG, (n) => setDraft((d) => (d ? { ...d, bypassG: n } : d)))} />
-            <span className="tabular text-caption text-muted-foreground">
-              추출 후 서버에 더하는 물 · 추출량·비율에는 포함 안 함
-              {draft.bypassG > 0 && draftWater > 0 && ` · 음료량 ${draftWater + draft.bypassG}g`}
-            </span>
-          </div>
-
-          {/* 테이스팅 노트 — 발주 때 입력한 노트가 그대로 채워져 있고, 칩으로 더하거나 지운다 */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 24 }}>
-            <span className="text-caption text-muted-foreground">테이스팅 노트 (ICE/HOT 공통 · 발주 때 노트에서 시작)</span>
-            <TastingNoteEditor value={draft.tasting} onChange={(v) => setD('tasting', v)} />
-          </div>
-
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 24 }}>
-            <span className="text-caption text-muted-foreground">메모</span>
-            <textarea
-              value={draft.notes}
-              onChange={(e) => setD('notes', e.target.value)}
-              placeholder={draft.notesHint || '메모를 남기면 카드에 표시돼요'}
-              className="ta-input w-full"
-              style={{ height: 'auto', minHeight: 96, paddingTop: 8, paddingBottom: 8, resize: 'vertical' }}
-            />
-          </label>
-
-          <div style={{ display: 'flex', gap: 8, marginTop: 28 }}>
-            <button onClick={saveDraft} disabled={saving} className="ta-btn-primary" style={{ flex: 1 }}>
-              {saving ? '저장 중…' : `${btLabel(draft.brewType)} 레시피 저장`}
-            </button>
-            <button
-              onClick={() => {
-                setDraft(null);
-                setChainIceFor(null);
-              }}
-              className="ta-btn"
-            >
-              취소
-            </button>
-          </div>
-        </div>
+        <RecipeForm
+          key={`${draft.beanKey}:${draft.brewType}`}
+          draft={draft}
+          saving={saving}
+          pangyoMesh={pangyoMeshText(Number(draft.grindMesh) || null) ?? null}
+          onChange={(f) => setDraft((d) => (d ? f(d) : d))}
+          onBtChange={(bt) => openEditor(draft.beanKey, draft.bean, bt)}
+          onReset={resetToHouse}
+          onSave={saveDraft}
+          onClose={() => {
+            setDraft(null);
+            setChainIceFor(null);
+          }}
+        />
       )}
 
       {/* 필터커피 — 모든 레시피 원두를 국가별 그룹으로, 카드 전체 기능(수정·이력·재고칩) */}
