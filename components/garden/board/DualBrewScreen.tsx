@@ -35,6 +35,7 @@ export default function DualBrewScreen({
   staff,
   view,
   onView,
+  onSetTimes,
   isMobile,
   onBack,
   onBtChange,
@@ -46,6 +47,7 @@ export default function DualBrewScreen({
   staff: string;
   view: BrewView; // 푸어 시간축 보기 — 이 기기의 설정(두 잔 같이)
   onView: (v: BrewView) => void;
+  onSetTimes: (i: 0 | 1) => void; // 그 잔의 푸어 시각 정하기 창 열기
   isMobile: boolean;
   onBack: () => void; // 두 잔 모두 닫고 라인업으로
   onBtChange: (i: 0 | 1, bt: BrewType) => void; // 그 잔의 HOT · ICE 전환
@@ -140,7 +142,7 @@ export default function DualBrewScreen({
               </div>
 
               <div style={{ flex: isMobile ? 'none' : 1, minHeight: 0, overflowY: isMobile ? 'visible' : 'auto', display: 'flex', flexDirection: 'column', gap: 22, paddingBottom: 20 }}>
-                <BrewRecipe r={c.recipe} tasting={c.tasting} meshText={c.meshText} fallback={c.fallback} narrow view={view} onView={onView} />
+                <BrewRecipe r={c.recipe} tasting={c.tasting} meshText={c.meshText} fallback={c.fallback} narrow view={view} onView={onView} onSetTimes={() => onSetTimes(i)} />
               </div>
 
               <div

@@ -67,7 +67,7 @@ export function bump(draft: QuickDraft, orig: QuickDraft, field: QuickField, dir
   return { ...draft, [field]: next };
 }
 
-/** 푸어링 횟수 바꾸기 — 시작 시각을 정해 뒀으면 횟수에 맞춰 같은 간격으로 다시 맞춘다 */
+/** 푸어링 횟수 바꾸기 — 시작 시각을 정해 뒀으면 횟수에 맞춰 잇거나 자른다(fitStarts) */
 export const setPourCount = (draft: QuickDraft, n: number): QuickDraft => ({
   ...draft,
   pourCount: n,

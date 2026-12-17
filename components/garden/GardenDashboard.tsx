@@ -1412,6 +1412,7 @@ export default function GardenDashboard({
                 starts={startsOf(draft.pours)}
                 count={pourCountOf(draft.pours)!}
                 total={parseTime(draft.totalTime)}
+                waters={draft.pours.map((p) => p.water)}
                 onChange={(starts) => setDraft((d) => (d ? { ...d, pours: withStarts(d.pours, starts) } : d))}
               />
             </div>

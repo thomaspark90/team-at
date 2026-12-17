@@ -29,7 +29,13 @@ export function startsOf(pours: PourStep[] | null | undefined): number[] | null 
 export const sameStarts = (a: number[] | null, b: number[] | null) => (a ?? []).join() === (b ?? []).join();
 export const startsText = (s: number[] | null) => (s ? s.map(fmtTime).join(' · ') : '없음');
 export const evenStarts = (first: number, gap: number, n: number) => Array.from({ length: n }, (_, i) => first + gap * i);
-export const isEven = (s: number[]) => s.every((v, i) => i < 2 || v - s[i - 1] === s[1] - s[0]);
+
+/** i번째(0 = 1차) 시각을 delta 초 옮긴다 — 뒤 차수도 같은 만큼 따라간다. 앞 차수를 넘거나 추출 시간을 벗어나면 null(옮길 수 없음) */
+export function shiftStarts(starts: number[], i: number, delta: number, totalSec: number | null): number[] | null {
+  const out = starts.map((s, j) => (j >= i ? s + delta : s));
+  if (out[i] <= (out[i - 1] ?? 0)) return null;
+  return delta > 0 && totalSec != null && out[out.length - 1] >= totalSec ? null : out;
+}
 
 /** 시각을 얹은 푸어링. null 이면 시각을 지운다 */
 export function withStarts(pours: PourStep[], starts: number[] | null): PourStep[] {
@@ -40,9 +46,13 @@ export function withStarts(pours: PourStep[], starts: number[] | null): PourStep
   });
 }
 
-/** 푸어링 횟수가 바뀌었을 때 — 1차 시각과 간격을 이어 가고, 추출 시간을 넘으면 간격을 줄인다 */
+/** 푸어링 횟수가 바뀌었을 때 — 정해 둔 시각은 그대로 두고, 늘어난 차수는 마지막 간격으로 잇는다. 추출 시간을 넘으면 같은 간격으로 줄여 다시 편다 */
 export function fitStarts(starts: number[], n: number, totalSec: number | null): number[] {
-  return starts.length === n ? starts : spread(starts[0], starts.length > 1 ? starts[1] - starts[0] : DEFAULT_GAP, n, totalSec);
+  const len = starts.length;
+  if (n <= len) return starts.slice(0, n);
+  const gap = len > 1 ? starts[len - 1] - starts[len - 2] : DEFAULT_GAP;
+  const out = [...starts, ...evenStarts(starts[len - 1] + gap, gap, n - len)];
+  return totalSec == null || out[n - 1] < totalSec ? out : spread(starts[0], gap, n, totalSec);
 }
 
 /** 같은 간격으로 펴기 — 마지막 푸어가 추출 시간 안에 시작하도록 간격을 줄인다 */

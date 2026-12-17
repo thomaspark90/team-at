@@ -34,7 +34,7 @@ function split(bloom: PourStep, rest: number, n: number): PourStep[] {
 const bloomOf = (pours: PourStep[]): PourStep => (hasBloom(pours) ? pours[0] : { water: BLOOM_G, label: '뜸' });
 const totalOf = (pours: PourStep[]) => pours.reduce((a, s) => a + s.water, 0);
 
-// 물을 다시 나눠도 정해 둔 푸어 시작 시각은 이어 간다(2026-12-17) — 횟수가 달라졌으면 같은 간격으로 다시 맞춘다
+// 물을 다시 나눠도 정해 둔 푸어 시작 시각은 이어 간다(2026-12-17) — 횟수가 달라졌으면 fitStarts 로 맞춘다
 const keepTimes = (from: PourStep[], to: PourStep[], totalSec: number | null): PourStep[] => {
   const starts = startsOf(from);
   return starts ? withStarts(to, fitStarts(starts, to.length - 1, totalSec)) : to;

@@ -23,6 +23,7 @@ export default function BrewRecipe({
   narrow,
   view,
   onView,
+  onSetTimes,
 }: {
   r: DripRecipe;
   tasting: string;
@@ -31,6 +32,7 @@ export default function BrewRecipe({
   narrow: boolean;
   view: BrewView; // 시간축 보기 — 이 기기의 설정
   onView: (v: BrewView) => void;
+  onSetTimes: () => void; // 푸어 시각 정하기 — 시각이 아직 없는 레시피에서만 보인다
 }) {
   const timeline = timelineOf(r.pours, r.totalTime);
   const other: BrewView = view === 'bar' ? 'line' : 'bar';
@@ -98,15 +100,15 @@ export default function BrewRecipe({
         style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: 20, rowGap: 6 }}
       >
         <span style={{ whiteSpace: 'nowrap' }}>{ratio && `추출비: ${ratio}`}</span>
-        {timeline && (
+        {(timeline || !!r.pours?.length) && (
           <button
             type="button"
-            onClick={() => onView(other)}
+            onClick={() => (timeline ? onView(other) : onSetTimes())}
             className="text-body text-muted-foreground underline hover:text-foreground"
             style={{ background: 'none', border: 'none', padding: '10px 4px', margin: '-10px 0', cursor: 'pointer', fontFamily: 'inherit', textUnderlineOffset: 4, whiteSpace: 'nowrap' }}
-            title="고른 보기는 이 기기에 저장돼요"
+            title={timeline ? '고른 보기는 이 기기에 저장돼요' : undefined}
           >
-            {other === 'bar' ? '막대로 보기' : '밑줄로 보기'}
+            {!timeline ? '푸어 시각 정하기' : other === 'bar' ? '막대로 보기' : '밑줄로 보기'}
           </button>
         )}
         <span style={{ whiteSpace: 'nowrap' }}>{r.totalTime && `추출 시간: ${r.totalTime}`}</span>

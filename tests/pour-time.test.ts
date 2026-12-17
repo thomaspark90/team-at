@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DripRecipe, PourStep } from '@/lib/types';
-import { defaultStarts, fitStarts, isEven, spread, startsOf, timelineOf, withStarts } from '@/lib/garden/pour-time';
+import { defaultStarts, fitStarts, shiftStarts, spread, startsOf, timelineOf, withStarts } from '@/lib/garden/pour-time';
 import { withPourCount, withTotalWater } from '@/lib/garden/pour-count';
 import { applyDraft, bump, draftOf, quickChanges, setPourCount } from '@/lib/garden/recipe-quick-edit';
 import { recentDefaults } from '@/lib/garden/recent-defaults';
@@ -25,7 +25,16 @@ describe('푸어 시작 시각', () => {
     expect(timelineOf(timed, '1:45')).toBeNull(); // 마지막 푸어가 추출 시간 밖
     expect(timelineOf(timed, '2:50')).toEqual({ starts: [0, 35, 70, 105], total: 170 });
   });
-  it('횟수가 바뀌면 같은 간격으로, 추출 시간 안에 들어가게', () => {
+  it('앞 차수를 옮기면 뒤 차수도 따라가고, 앞 차수 · 추출 시간은 넘지 못한다', () => {
+    expect(shiftStarts([35, 70, 105], 0, 5, 170)).toEqual([40, 75, 110]);
+    expect(shiftStarts([35, 70, 105], 1, -5, 170)).toEqual([35, 65, 100]);
+    expect(shiftStarts([35, 40, 105], 1, -5, 170)).toBeNull();
+    expect(shiftStarts([5, 70], 0, -5, 170)).toBeNull();
+    expect(shiftStarts([35, 165], 0, 5, 170)).toBeNull();
+  });
+  it('횟수가 바뀌면 정해 둔 시각을 지키고, 추출 시간 안에 들어가게', () => {
+    expect(fitStarts([35, 85, 125], 2, 170)).toEqual([35, 85]);
+    expect(fitStarts([35, 85, 125], 4, 170)).toEqual([35, 85, 125, 165]);
     expect(fitStarts([35, 70, 105], 4, 170)).toEqual([35, 70, 105, 140]);
     expect(fitStarts([35, 70, 105], 5, 170)).toEqual([35, 60, 85, 110, 135]);
     for (let total = 120; total <= 270; total += 10)
@@ -34,7 +43,7 @@ describe('푸어 시작 시각', () => {
           expect(s).toHaveLength(n);
           expect(s[0]).toBeGreaterThan(0);
           expect(s[n - 1]).toBeLessThan(total);
-          expect(isEven(s)).toBe(true);
+          expect(s.every((v, i) => i === 0 || v > s[i - 1])).toBe(true);
         }
   });
   it('물을 다시 나눠도 시각은 남는다', () => {

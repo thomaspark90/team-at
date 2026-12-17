@@ -1,11 +1,10 @@
 'use client';
 
-import { useState } from 'react';
-import StepField from '@/components/garden/StepField';
-import { POUR_TIME_STEP as STEP, defaultStarts, evenStarts, fmtTime, isEven, spread } from '@/lib/garden/pour-time';
+import { Stepper } from '@/components/garden/StepField';
+import { POUR_TIME_STEP as STEP, defaultStarts, fmtTime, shiftStarts } from '@/lib/garden/pour-time';
 
-// 푸어 시작 시각 설정(2026-12-17) — 태블릿 '레시피 조절'과 필터커피 설정 창이 같이 쓴다. 뜸은 늘 0:00 이라 1차부터 정한다.
-// 기본은 「1차 시작 + 푸어 간격」 두 줄, 차수마다 다르면 [차수마다 다르게]로 한 줄씩. 5초 단위, 추출 시간을 넘지 않는다.
+// 푸어 시작 시각 설정 — 차수별 목록(2026-12-17 대표 결정 시안 A). 뜸 0:00 부터 추출 끝까지 한 줄씩 보이고, 1차부터 − / + 5초로 정한다.
+// 앞 차수를 옮기면 뒤 차수도 같은 만큼 따라간다(shiftStarts). 태블릿 '레시피 조절' · 필터커피 설정 창 · 추출 화면의 창(PourTimeDialog)이 같이 쓴다.
 
 const linkCls = 'text-body text-muted-foreground underline hover:text-foreground';
 const linkStyle: React.CSSProperties = { background: 'none', border: 'none', padding: '10px 0', cursor: 'pointer', fontFamily: 'inherit', textUnderlineOffset: 4, whiteSpace: 'nowrap' };
@@ -14,81 +13,66 @@ export default function PourTimeEditor({
   starts,
   count,
   total,
+  waters,
+  bare = false,
   onChange,
 }: {
   starts: number[] | null; // 1차부터의 시작 시각(초), null = 아직 정하지 않음
   count: number; // 푸어링 횟수(뜸 제외)
   total: number | null; // 추출 시간(초)
+  waters: number[]; // 뜸부터의 붓는 양(g) — 이름 옆에 작게
+  bare?: boolean; // 제목 줄 없이 목록만 — 창이 제목을 따로 그린다
   onChange: (starts: number[] | null) => void;
 }) {
-  const [open, setOpen] = useState(false); // 같은 간격이어도 차수마다 보기
-  const limit = total ?? Infinity; // 마지막 푸어는 이 시각 전에 시작
-  const each = !!starts && count > 1 && (open || !isEven(starts));
-
-  if (!starts) {
-    return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-        <span className="text-body">푸어 시작 시각</span>
-        <button type="button" className={linkCls} style={linkStyle} disabled={total == null} onClick={() => onChange(defaultStarts(count, total))}>
-          {total == null ? '추출 시간을 먼저 정해 주세요' : '정하기'}
-        </button>
-      </div>
-    );
-  }
-
-  const first = starts[0];
-  const gap = count > 1 ? starts[1] - first : 0;
-  const last = starts[starts.length - 1];
-  const toEven = () => {
-    setOpen(false);
-    // 1차 시각과 첫 간격으로 고르게 — 추출 시간을 넘으면 간격을 줄인다
-    onChange(spread(first, gap, count, total));
-  };
+  const ready = !!starts && total != null;
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-        <span className="text-caption text-muted-foreground">푸어 시작 시각</span>
-        <span style={{ display: 'flex', gap: 16 }}>
-          {count > 1 && (
-            <button type="button" className={linkCls} style={linkStyle} onClick={() => (each ? toEven() : setOpen(true))}>
-              {each ? '같은 간격으로' : '차수마다 다르게'}
-            </button>
-          )}
-          <button type="button" className={linkCls} style={linkStyle} onClick={() => { setOpen(false); onChange(null); }}>
-            지우기
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      {!bare && (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+          <span className="text-body">푸어 시작 시각</span>
+          <button type="button" className={linkCls} style={linkStyle} disabled={!starts && total == null} onClick={() => onChange(starts ? null : defaultStarts(count, total))}>
+            {starts ? '지우기' : total == null ? '추출 시간을 먼저 정해 주세요' : '정하기'}
           </button>
-        </span>
-      </div>
-      {each ? (
-        starts.map((s, i) => (
-          <StepField
-            key={i}
-            label={`${i + 1}차 시작`}
-            text={fmtTime(s)}
-            minusOff={s - STEP <= (starts[i - 1] ?? 0)}
-            plusOff={s + STEP >= (starts[i + 1] ?? limit)}
-            onStep={(dir) => onChange(starts.map((x, j) => (j === i ? x + dir * STEP : x)))}
-          />
-        ))
-      ) : (
+        </div>
+      )}
+      {ready && (
         <>
-          <StepField
-            label="1차 시작"
-            text={fmtTime(first)}
-            minusOff={first <= STEP}
-            plusOff={last + STEP >= limit}
-            onStep={(dir) => onChange(evenStarts(first + dir * STEP, gap, count))}
-          />
-          {count > 1 && (
-            <StepField
-              label="푸어 간격"
-              text={`${gap}초`}
-              minusOff={gap <= STEP}
-              plusOff={last + STEP * (count - 1) >= limit}
-              onStep={(dir) => onChange(evenStarts(first, gap + dir * STEP, count))}
-            />
-          )}
+          <div className="border-b border-border">
+            <Row name="뜸" water={waters[0]} fixed="0:00" />
+            {starts.map((s, i) => (
+              <Row key={i} name={`${i + 1}차`} water={waters[i + 1]}>
+                <Stepper
+                  label={`${i + 1}차 시작`}
+                  text={fmtTime(s)}
+                  minusOff={!shiftStarts(starts, i, -STEP, total)}
+                  plusOff={!shiftStarts(starts, i, STEP, total)}
+                  onStep={(dir) => onChange(shiftStarts(starts, i, dir * STEP, total) ?? starts)}
+                />
+              </Row>
+            ))}
+            <Row name="추출 끝" fixed={fmtTime(total)} />
+          </div>
+          {count > 1 && <span className="text-caption text-muted-foreground">앞 차수를 옮기면 뒤 차수도 같은 만큼 따라 옮겨져요</span>}
         </>
+      )}
+    </div>
+  );
+}
+
+// 한 줄 — fixed 는 고칠 수 없는 시각(뜸 · 추출 끝). 스테퍼의 숫자 칸(폭 68, 오른쪽 버튼 40 + 간격 8)과 세로로 맞춘다
+function Row({ name, water, fixed, children }: { name: string; water?: number; fixed?: string; children?: React.ReactNode }) {
+  return (
+    <div className={`border-t border-border ${fixed ? 'text-muted-foreground' : ''}`} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: fixed ? 48 : 60 }}>
+      <span className="text-body" style={{ display: 'flex', alignItems: 'baseline', gap: 10, whiteSpace: 'nowrap' }}>
+        {name}
+        {water != null && <span className="tabular text-caption text-muted-foreground">+{water}g</span>}
+      </span>
+      {fixed ? (
+        <span className="tabular text-title" style={{ width: 68, marginRight: 48, textAlign: 'center' }}>
+          {fixed}
+        </span>
+      ) : (
+        children
       )}
     </div>
   );

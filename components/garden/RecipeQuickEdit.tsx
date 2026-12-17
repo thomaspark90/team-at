@@ -5,7 +5,7 @@ import type { BrewFeedback, BrewType, DripRecipe, StoreId } from '@/lib/types';
 import { honorific } from '@/lib/staff/names';
 import { chipLabel, meshDeltaText } from '@/lib/garden/brew-feedback';
 import { fmtDate } from '@/lib/garden/format';
-import { POUR_COUNT_OPTS } from '@/lib/garden/pour-count';
+import { saveRecipeDraft } from '@/lib/garden/recipe-save';
 import {
   QUICK_FIELDS,
   QUICK_ORDER,
@@ -15,11 +15,13 @@ import {
   draftOf,
   feedbackActions,
   isApplied,
+  poursOf,
   quickChanges,
   setPourCount,
   type QuickDraft,
   type QuickField,
 } from '@/lib/garden/recipe-quick-edit';
+import PourCountField from '@/components/garden/PourCountField';
 import PourTimeEditor from '@/components/garden/PourTimeEditor';
 import { TextToggle } from '@/components/garden/BrewFeedbackPanel';
 import { toast } from '@/components/Toast';
@@ -99,28 +101,13 @@ export default function RecipeQuickEdit({
   const save = async () => {
     if (!dirty || saving || blocked || (staffNames.length > 0 && !staff)) return;
     setSaving(true);
-    const res = await fetch('/api/garden-recipes', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        beanKey,
-        brewType,
-        store,
-        bean,
-        ...applyDraft(recipe, draft, orig),
-        grind: draft.mesh != null ? '' : recipe.grind,
-        notes: recipe.notes,
-        presetId: recipe.presetId ?? null,
-        updatedByName: staff || undefined,
-      }),
-    }).catch(() => null);
-    setSaving(false);
-    if (!res?.ok) {
-      const j = await res?.json().catch(() => null);
-      toast(j?.error ?? '레시피 저장에 실패했어요. 다시 시도해 주세요.', 'error');
-      return;
+    try {
+      onSaved(await saveRecipeDraft({ store, beanKey, bean, brewType, recipe, draft, orig, staff }));
+    } catch (e) {
+      return toast((e as Error).message, 'error');
+    } finally {
+      setSaving(false);
     }
-    onSaved((await res.json()) as DripRecipe);
     toast(`${bean} ${brewType.toUpperCase()} 레시피를 ${isNew ? '만들었어요' : '수정했어요'}.`);
   };
 
@@ -251,23 +238,16 @@ export default function RecipeQuickEdit({
         <span className="text-caption text-muted-foreground">레시피 조절</span>
         {fields.map(row)}
         {waterOk && draft.pourCount != null && (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-            <span className="text-body">푸어링 횟수 (뜸 제외)</span>
-            <div className="ta-seg">
-              {POUR_COUNT_OPTS.map((n) => (
-                <button
-                  key={n}
-                  onClick={() => setDraft((d) => setPourCount(d, n))}
-                  className={`ta-seg-item ${draft.pourCount === n ? 'ta-seg-on' : ''}`}
-                >
-                  {n}번
-                </button>
-              ))}
-            </div>
-          </div>
+          <PourCountField value={draft.pourCount} onPick={(n) => setDraft((d) => setPourCount(d, n))} />
         )}
         {waterOk && !!draft.pourCount && (
-          <PourTimeEditor starts={draft.starts} count={draft.pourCount} total={draft.timeSec} onChange={(starts) => setDraft((d) => ({ ...d, starts }))} />
+          <PourTimeEditor
+            starts={draft.starts}
+            count={draft.pourCount}
+            total={draft.timeSec}
+            waters={(poursOf(recipe, draft) ?? []).map((p) => p.water)}
+            onChange={(starts) => setDraft((d) => ({ ...d, starts }))}
+          />
         )}
         {!waterOk && <span className="text-caption text-muted-foreground">이 레시피는 푸어링 구성이 달라 추출량은 필터커피 탭에서 바꿔 주세요.</span>}
       </div>

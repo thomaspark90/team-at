@@ -13,6 +13,7 @@ import BrewerPicker from '@/components/garden/board/BrewerPicker';
 import { readBrewView, saveBrewView, type BrewView } from '@/lib/garden/brew-view';
 import BrewScreen from '@/components/garden/board/BrewScreen';
 import DualBrewScreen, { type BrewCup } from '@/components/garden/board/DualBrewScreen';
+import PourTimeDialog from '@/components/garden/board/PourTimeDialog';
 import PairPicker from '@/components/garden/board/PairPicker';
 import RecipeQuickEdit from '@/components/garden/RecipeQuickEdit';
 import SegmentControl from '@/components/nav/SegmentControl';
@@ -29,6 +30,7 @@ import { changeSuggestionCount } from '@/lib/garden/brew-feedback';
 import { bypassOf, drinkG } from '@/lib/garden/bypass';
 import { starterRecipe } from '@/lib/garden/starter-recipe';
 import { pourName } from '@/lib/garden/pour-name';
+import { draftOf, canEditWater } from '@/lib/garden/recipe-quick-edit';
 import { startsOf } from '@/lib/garden/pour-time';
 import { roastInfo } from '@/lib/garden/roast';
 import { useHomeStore } from '@/lib/garden/home-store-client';
@@ -112,6 +114,8 @@ export default function RecipeBoard() {
   // 추출 화면 보기(막대 · 밑줄) — 이 기기에 기억한다
   const [brewView, setBrewView] = useState<BrewView>('bar');
   useEffect(() => setBrewView(readBrewView()), []);
+  // 추출 화면 위에 뜨는 푸어 시각 창 — 어느 원두 · 타입을 정하는 중인지
+  const [timing, setTiming] = useState<{ beanKey: string; bt: BrewType } | null>(null);
   const pickBrewView = (v: BrewView) => {
     setBrewView(v);
     saveBrewView(v);
@@ -128,9 +132,28 @@ export default function RecipeBoard() {
   const pickStaff = (name: string) => setStaff(name);
   const closeFocus = () => {
     setFocus(null);
+    setTiming(null);
     setPair(null);
     setPreview(null);
     setStaff('');
+  };
+  // 저장된 레시피를 화면과 기기 캐시에 반영 — 레시피 수정 · 설정과 푸어 시각 창이 같이 쓴다
+  const applySaved = (saved: DripRecipe) => {
+    const merge = (xs: DripRecipe[]) => [...xs.filter((x) => !sameRecipeSlot(x, saved.beanKey, btOf(saved), store)), saved];
+    // 레시피가 없던 원두는 만들어도 '대기 중'에 남는다 — 서버가 저장한 판매 대기를 화면에도 같이 반영([판매 시작]을 눌러야 올라간다)
+    const hold = (ms: BeanMeta[]) => addWaitingStores(ms, saved.beanKey, saved.bean, storesNewlyShowingBean(recipes, saved));
+    setRecipes(merge);
+    setBeanMetas(hold);
+    // 기기 캐시도 같이 고친다 — 다음에 보드를 열 때 옛 레시피가 잠깐 보이지 않게
+    try {
+      const raw = localStorage.getItem(CACHE_KEY);
+      if (raw) {
+        const d = JSON.parse(raw) as BoardData;
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ ...d, recipes: merge(d.recipes ?? []), beans: hold(d.beans ?? []) }));
+      }
+    } catch {
+      // 캐시는 선택 사항
+    }
   };
   const pickStore = (id: string) => {
     setStore(id as StoreId);
@@ -632,6 +655,30 @@ export default function RecipeBoard() {
               const x = b[t];
               return x ? feedback.filter((f) => f.beanKey === b.beanKey && f.brewType === t && f.store === store && f.recipeVersion === x.updatedAt).length : 0;
             };
+            // 푸어 시각 정하기 — 추출 화면 위에 창을 띄운다. 여기서 정할 수 없는 레시피(구 기록 · 추출 시간 없음 · 판교 분쇄도 미확정)는 null
+            const canTime = (b: BoardBean, t: BrewType) => {
+              const x = b[t];
+              if (!x?.pours?.length || !canEditWater(x)) return false;
+              const d = draftOf(x, storeMesh(x).value);
+              return !!d.pourCount && d.timeSec != null && !(b.fallback[t] && d.mesh == null);
+            };
+            const timeBean = timing && allLiveBeans.find((x) => x.beanKey === timing.beanKey);
+            const timeR = timing && timeBean ? timeBean[timing.bt] : null;
+            const timeDialog = timing && timeBean && timeR && (
+              <PourTimeDialog
+                key={`${timing.beanKey}:${timing.bt}`}
+                store={store}
+                beanKey={timeBean.beanKey}
+                bean={timeBean.bean}
+                brewType={timing.bt}
+                recipe={timeR}
+                baseMesh={storeMesh(timeR).value}
+                isFallback={!!timeBean.fallback[timing.bt]}
+                staff={staff}
+                onClose={() => setTiming(null)}
+                onSaved={applySaved}
+              />
+            );
             // 두 잔 나란히 — 함께 내리는 잔이 있고 두 레시피가 모두 살아 있을 때. 같은 원두 · 같은 타입 두 잔도 된다
             const pairLive = pair ? allLiveBeans.find((x) => x.beanKey === pair.beanKey) : undefined;
             const pairR = pair && pairLive ? pairLive[pair.bt] : null;
@@ -658,6 +705,7 @@ export default function RecipeBoard() {
                 setPair({ beanKey: main.beanKey, bt: main.bt, side: pair.side === 'right' ? 'left' : 'right' });
               };
               return (
+                <>
                 <DualBrewScreen
                   cups={pairIdx === 1 ? [main, other] : [other, main]}
                   staff={staff}
@@ -673,10 +721,18 @@ export default function RecipeBoard() {
                   }}
                   onEdit={(i) => open(i, 'edit')}
                   onFinish={(i) => open(i, 'eval')}
+                  onSetTimes={(i) => {
+                    const [b, t] = i === pairIdx ? [pairLive, pair.bt] : [live, savedBt];
+                    if (canTime(b, t)) setTiming({ beanKey: b.beanKey, bt: t });
+                    else open(i, 'edit');
+                  }}
                 />
+                {timeDialog}
+                </>
               );
             }
             return (
+              <>
               <BrewScreen
                 bean={labelOf(live.beanKey, live.bean)}
                 tasting={tastingByBean.get(live.beanKey) ?? ''}
@@ -719,7 +775,10 @@ export default function RecipeBoard() {
                 onBack={closeFocus}
                 onEdit={() => setFocus({ beanKey: live.beanKey, bt: savedBt, stage: 'edit' })}
                 onFinish={() => setFocus({ beanKey: live.beanKey, bt: savedBt, stage: 'eval' })}
+                onSetTimes={() => (canTime(live, savedBt) ? setTiming({ beanKey: live.beanKey, bt: savedBt }) : setFocus({ beanKey: live.beanKey, bt: savedBt, stage: 'edit' }))}
               />
+              {timeDialog}
+              </>
             );
           }
           // 이름을 누르고 들어온 흐름(eval · edit)은 추출 화면으로 돌아가고, 준비 중 원두의 레시피 설정(setup)은 보드로 닫는다
@@ -808,21 +867,7 @@ export default function RecipeBoard() {
                     // 방금 만든 레시피의 반대 타입이 아직 없으면 이어서 그 타입 설정으로(HOT → ICE)
                     const other: BrewType = focus.bt === 'hot' ? 'ice' : 'hot';
                     if (isNew && unsaved[other]) setFocus({ beanKey: g.beanKey, bt: other, stage: focus.stage });
-                    const merge = (xs: DripRecipe[]) => [...xs.filter((x) => !sameRecipeSlot(x, saved.beanKey, btOf(saved), store)), saved];
-                    // 레시피가 없던 원두는 만들어도 '대기 중'에 남는다 — 서버가 저장한 판매 대기를 화면에도 같이 반영([판매 시작]을 눌러야 올라간다)
-                    const hold = (ms: BeanMeta[]) => addWaitingStores(ms, saved.beanKey, saved.bean, storesNewlyShowingBean(recipes, saved));
-                    setRecipes(merge);
-                    setBeanMetas(hold);
-                    // 기기 캐시도 같이 고친다 — 다음에 보드를 열 때 옛 레시피가 잠깐 보이지 않게
-                    try {
-                      const raw = localStorage.getItem(CACHE_KEY);
-                      if (raw) {
-                        const d = JSON.parse(raw) as BoardData;
-                        localStorage.setItem(CACHE_KEY, JSON.stringify({ ...d, recipes: merge(d.recipes ?? []), beans: hold(d.beans ?? []) }));
-                      }
-                    } catch {
-                      // 캐시는 선택 사항
-                    }
+                    applySaved(saved);
                   }}
                   store={store}
                   g={g}
