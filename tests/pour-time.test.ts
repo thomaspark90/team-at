@@ -34,7 +34,8 @@ describe('푸어 시작 시각', () => {
   });
   it('횟수가 바뀌면 정해 둔 시각을 지키고, 추출 시간 안에 들어가게', () => {
     expect(fitStarts([35, 85, 125], 2, 170)).toEqual([35, 85]);
-    expect(fitStarts([35, 85, 125], 4, 170)).toEqual([35, 85, 125, 165]);
+    expect(fitStarts([35, 85, 125], 4, 190)).toEqual([35, 85, 125, 165]);
+    expect(fitStarts([35, 70, 105], 5, 180)).toEqual([35, 60, 85, 110, 135]); // 2:55 시작 · 3:00 끝이 되지 않게
     expect(fitStarts([35, 70, 105], 4, 170)).toEqual([35, 70, 105, 140]);
     expect(fitStarts([35, 70, 105], 5, 170)).toEqual([35, 60, 85, 110, 135]);
     for (let total = 120; total <= 270; total += 10)

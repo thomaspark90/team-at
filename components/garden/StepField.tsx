@@ -24,8 +24,9 @@ interface StepperProps {
 }
 
 export function Stepper({ label, text, onStep, minusOff, plusOff, big }: StepperProps) {
+  // « » 까지 있으면 버튼이 네 개라 폭 360px 휴대폰에서도 이름이 꺾이지 않게 간격을 좁힌다
   return (
-    <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+    <span style={{ display: 'flex', alignItems: 'center', gap: big ? 4 : 8, flexShrink: 0 }}>
       {big && (
         <button type="button" className={btnCls} style={btnStyle} disabled={minusOff} onClick={() => onStep(-1, true)} aria-label={`${label} 크게 줄이기`}>
           «
@@ -34,7 +35,7 @@ export function Stepper({ label, text, onStep, minusOff, plusOff, big }: Stepper
       <button type="button" className={btnCls} style={btnStyle} disabled={minusOff} onClick={() => onStep(-1, false)} aria-label={`${label} 줄이기`}>
         −
       </button>
-      <span className="tabular text-title" style={{ minWidth: 68, textAlign: 'center' }}>
+      <span className="tabular text-title" style={{ minWidth: big ? 56 : 68, textAlign: 'center' }}>
         {text}
       </span>
       <button type="button" className={btnCls} style={btnStyle} disabled={plusOff} onClick={() => onStep(1, false)} aria-label={`${label} 늘리기`}>
@@ -52,9 +53,9 @@ export function Stepper({ label, text, onStep, minusOff, plusOff, big }: Stepper
 /** 한 줄: 왼쪽 이름(+보조 설명), 오른쪽 스테퍼 */
 export default function StepField({ sub, ...p }: StepperProps & { sub?: ReactNode }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, minWidth: 0 }}>
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, minWidth: 0 }}>
       <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
-        <span className="text-body text-foreground">{p.label}</span>
+        <span className="text-body text-foreground" style={{ wordBreak: 'keep-all' }}>{p.label}</span>
         {sub && <span className="tabular text-caption text-muted-foreground">{sub}</span>}
       </span>
       <Stepper {...p} />

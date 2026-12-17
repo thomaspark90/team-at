@@ -101,8 +101,6 @@ export default function RecipeBoard() {
   // 함께 내리는 두 번째 잔(2026-11-29 시안 A) — 추출 화면의 [＋ 함께 내리기]로 고른다. 있으면 추출 화면이 두 잔 나란히(DualBrewScreen)로 바뀐다.
   // side 는 이 잔이 놓인 쪽. 평가 · 수정은 focus 의 잔에만 열리므로, 이 잔의 평가 · 수정을 누르면 focus 와 자리를 맞바꾼다(side 도 뒤집어 좌우는 그대로)
   const [pair, setPair] = useState<{ beanKey: string; bt: BrewType; side: 'left' | 'right' } | null>(null);
-  // 크게 보기에서 조절 중인 레시피 — 저장 전 값을 왼쪽 카드에 비춘다 (의견 · 레시피 수정 탭)
-  const [preview, setPreview] = useState<DripRecipe | null>(null);
   const [archiveTab, setArchiveTab] = useState<string>(TAB_ALL); // 아카이브 국가 탭 — '전체' · 국가명 · '그 외'
   const [store, setStore] = useState<StoreId>('yangjae');
   const [feedback, setFeedback] = useState<BrewFeedback[]>([]);
@@ -134,7 +132,6 @@ export default function RecipeBoard() {
     setFocus(null);
     setTiming(null);
     setPair(null);
-    setPreview(null);
     setStaff('');
   };
   // 저장된 레시피를 화면과 기기 캐시에 반영 — 레시피 수정 · 설정과 푸어 시각 창이 같이 쓴다
@@ -785,13 +782,44 @@ export default function RecipeBoard() {
           const fromBrew = !!live && focus.stage !== 'setup';
           const back = () => {
             if (!fromBrew) return closeFocus();
-            setPreview(null);
             setFocus({ beanKey: focus.beanKey, bt: savedBt, stage: 'brew' });
           };
           const mode: 'eval' | 'edit' = focus.stage === 'eval' && !isNew ? 'eval' : 'edit';
           const r = g[focus.bt] as DripRecipe;
-          const shown = preview && preview.beanKey === g.beanKey && btOf(preview) === focus.bt ? { ...g, [focus.bt]: preview } : g;
-          // 모바일은 두 카드를 위아래로 쌓고 화면 전체를 스크롤
+          // 의견 · 레시피 수정 / 레시피 설정 — 카드 한 장(2026-12-17). 나가는 길은 카드 안의 ×
+          if (mode === 'edit') {
+            return (
+              <div onClick={back} style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 12, background: 'rgb(0 0 0 / 0.5)' }}>
+                <div role="dialog" aria-modal="true" aria-label={isNew ? '레시피 설정' : '레시피 수정'} onClick={(e) => e.stopPropagation()} style={{ width: 'min(404px, 100%)', height: 'min(720px, 100%)', display: 'flex' }}>
+                  <RecipeQuickEdit
+                    key={`${g.beanKey}:${store}:${focus.bt}`}
+                    store={store}
+                    beanKey={g.beanKey}
+                    bean={g.bean}
+                    label={labelOf(g.beanKey, g.bean)}
+                    brewType={focus.bt}
+                    onBtChange={(bt) => setFocus({ beanKey: g.beanKey, bt, stage: focus.stage })}
+                    recipe={r}
+                    baseMesh={storeMesh(r).value}
+                    isFallback={!!g.fallback[focus.bt]}
+                    isNew={isNew}
+                    feedback={feedback.filter((f) => f.beanKey === g.beanKey && f.brewType === focus.bt && f.store === store)}
+                    staffNames={staffNames}
+                    staff={staff}
+                    onPickStaff={pickStaff}
+                    onClose={back}
+                    onSaved={(saved) => {
+                      // 방금 만든 레시피의 반대 타입이 아직 없으면 이어서 그 타입 설정으로(HOT → ICE)
+                      const other: BrewType = focus.bt === 'hot' ? 'ice' : 'hot';
+                      if (isNew && unsaved[other]) setFocus({ beanKey: g.beanKey, bt: other, stage: focus.stage });
+                      applySaved(saved);
+                    }}
+                  />
+                </div>
+              </div>
+            );
+          }
+          // 추출 평가 — 레시피 카드 + 평가 카드. 모바일은 두 카드를 위아래로 쌓고 화면 전체를 스크롤
           // 작은 태블릿(아이패드 미니)은 어두운 배경 없이 두 카드가 화면을 반씩 꽉 채운다 — 닫기는 위쪽 버튼으로만
           const full = isCompact && !isMobile;
           const box: React.CSSProperties = isMobile
@@ -836,7 +864,7 @@ export default function RecipeBoard() {
               </button>
               <div onClick={(e) => e.stopPropagation()} style={box}>
                 <BoardCard
-                  g={shown}
+                  g={g}
                   label={labelOf(g.beanKey, g.bean)}
                   store={store}
                   tasting={tastingByBean.get(g.beanKey) ?? ''}
@@ -850,25 +878,13 @@ export default function RecipeBoard() {
                   bt={focus.bt}
                   onBtChange={(bt) => setFocus({ beanKey: g.beanKey, bt, stage: focus.stage })}
                   floating={!full}
-                  unsaved={unsaved}
                   noActions // 대기 · 품절 · 판매 시작은 보드의 펼친 줄에서
                 />
               </div>
               <div onClick={(e) => e.stopPropagation()} style={box}>
                 <EvalCard
                   key={`${g.beanKey}:${store}`}
-                  isFallback={!!g.fallback[focus.bt]}
-                  isNew={isNew}
-                  mode={mode}
                   practice={waitingSet.has(g.beanKey)}
-                  onPreview={setPreview}
-                  onRecipeSaved={(saved) => {
-                    setPreview(null);
-                    // 방금 만든 레시피의 반대 타입이 아직 없으면 이어서 그 타입 설정으로(HOT → ICE)
-                    const other: BrewType = focus.bt === 'hot' ? 'ice' : 'hot';
-                    if (isNew && unsaved[other]) setFocus({ beanKey: g.beanKey, bt: other, stage: focus.stage });
-                    applySaved(saved);
-                  }}
                   store={store}
                   g={g}
                   bt={focus.bt}
@@ -883,7 +899,6 @@ export default function RecipeBoard() {
                     setFeedback((xs) => [...xs, rec]);
                     // 함께 내리던 잔이 남아 있으면 그 잔의 추출 화면으로(이름은 그대로) — 그 잔의 평가까지 남기면 보드로
                     if (pair && fromBrew) {
-                      setPreview(null);
                       setFocus({ beanKey: pair.beanKey, bt: pair.bt, stage: 'brew' });
                       setPair(null);
                       return;
@@ -930,7 +945,6 @@ function BoardCard({
   waiting = false,
   onWaiting,
   onDeleteRecord,
-  unsaved,
   noActions = false,
   label,
 }: {
@@ -952,7 +966,6 @@ function BoardCard({
   waiting?: boolean; // 이 지점 판매 대기 — '대기'·'소진' 대신 '판매 시작'
   onWaiting?: (on: boolean) => void;
   onDeleteRecord?: () => void; // 아카이브 크게 보기 — '기록 삭제'(확인 1회)
-  unsaved?: Partial<Record<BrewType, boolean>>; // 크게 보기 — 아직 저장 전인 타입(시작값을 비추는 중)
   noActions?: boolean; // 저장된 레시피가 하나도 없는 원두 — '대기'·'소진'을 숨긴다
 }) {
   const types = BREW_TYPES.filter((bt) => g[bt]);
@@ -1096,11 +1109,6 @@ function BoardCard({
               판교 레시피 없음 · 양재천 레시피 기준(분쇄도는 판교 환산)
             </p>
           )}
-          {unsaved?.[bt] && (
-            <p className="text-caption text-muted-foreground" style={{ margin: '-12px 0 0' }}>
-              {bt.toUpperCase()} 레시피 없음 · 저장 전 기준값
-            </p>
-          )}
 
           {/* 2칸 × 2줄 큰 숫자(N2 상단) — 숫자 위, 라벨은 아래 옅게 */}
           <div className="tabular" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', columnGap: 16, rowGap: 24 }}>
@@ -1187,19 +1195,9 @@ function EvalCard({
   feedback,
   onSaved,
   floating = true,
-  isFallback,
-  isNew = false,
-  mode,
   practice = false,
-  onPreview,
-  onRecipeSaved,
 }: {
-  isFallback: boolean;
-  mode: 'eval' | 'edit'; // eval: 추출 평가(이름은 들어올 때 정해짐) / edit: 의견 · 레시피 수정
-  isNew?: boolean; // 이 타입 레시피가 아직 없다 — 평가 탭 없이 '레시피 설정'만
   practice?: boolean; // 대기 중(판매 전) 원두 — 평가가 「연습」으로 남는다
-  onPreview: (r: DripRecipe | null) => void;
-  onRecipeSaved: (r: DripRecipe) => void;
   store: StoreId;
   g: BoardBean;
   bt: BrewType;
@@ -1212,8 +1210,6 @@ function EvalCard({
   onSaved: (rec: BrewFeedback) => void;
   floating?: boolean; // 어두운 배경 위(기본) — 화면 전체 보기에선 보드 카드와 같은 그림자
 }) {
-  // 추출 화면에서 고른 길 하나만 보여준다 — [추출 끝 · 평가 남기기] 또는 「의견 · 레시피 수정」(2026-11-25, 탭 폐지)
-  const currentCount = feedback.filter((f) => f.recipeVersion === recipe.updatedAt).length;
   return (
     <div
       className={floating ? 'rounded-sheet bg-background shadow-float' : 'rounded-surface bg-background ring-1 ring-inset ring-border'}
@@ -1228,49 +1224,28 @@ function EvalCard({
     >
       <div className="border-b border-border" style={{ flexShrink: 0, margin: '24px 24px 0', display: 'flex', alignItems: 'baseline', gap: 20 }}>
         <span className="tabular text-body font-medium text-foreground" style={{ padding: '0 0 10px', marginBottom: -1, whiteSpace: 'nowrap', borderBottom: '1px solid hsl(var(--foreground))' }}>
-          {isNew ? '레시피 설정' : mode === 'eval' ? '추출 평가' : `의견 ${currentCount} · 레시피 수정`}
+          추출 평가
         </span>
         <span className="text-caption text-muted-foreground" style={{ marginLeft: 'auto', whiteSpace: 'nowrap' }}>
-          {practice && mode === 'eval' && !isNew ? '연습 · ' : ''}
+          {practice ? '연습 · ' : ''}
           {STORES.find((s) => s.id === store)?.short} · {bt.toUpperCase()}
         </span>
       </div>
       <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '20px 24px 24px' }}>
-        {mode === 'eval' && !isNew ? (
-          <BrewFeedbackPanel
-            store={store}
-            beanKey={g.beanKey}
-            bean={g.bean}
-            brewType={bt}
-            recipe={recipe}
-            baseMesh={baseMesh}
-            staffNames={staffNames}
-            staff={staff}
-            onPickStaff={onPickStaff}
-            lockStaff
-            feedback={feedback}
-            onSaved={onSaved}
-          />
-        ) : (
-          <RecipeQuickEdit
-            key={bt}
-            store={store}
-            beanKey={g.beanKey}
-            bean={g.bean}
-            brewType={bt}
-            recipe={recipe}
-            baseMesh={baseMesh}
-            isFallback={isFallback}
-            isNew={isNew}
-            feedback={feedback}
-            staffNames={staffNames}
-            staff={staff}
-            onPickStaff={onPickStaff}
-            lockStaff
-            onPreview={onPreview}
-            onSaved={onRecipeSaved}
-          />
-        )}
+        <BrewFeedbackPanel
+          store={store}
+          beanKey={g.beanKey}
+          bean={g.bean}
+          brewType={bt}
+          recipe={recipe}
+          baseMesh={baseMesh}
+          staffNames={staffNames}
+          staff={staff}
+          onPickStaff={onPickStaff}
+          lockStaff
+          feedback={feedback}
+          onSaved={onSaved}
+        />
       </div>
     </div>
   );

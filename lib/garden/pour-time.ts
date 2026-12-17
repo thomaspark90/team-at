@@ -7,6 +7,7 @@ import type { PourStep } from '@/lib/types';
 export const POUR_TIME_STEP = 5;
 export const DEFAULT_FIRST = 35; // 처음 정할 때의 시작값 — 1차 0:35, 35초 간격
 export const DEFAULT_GAP = 35;
+const TAIL = 20; // 시각을 자동으로 채울 때 마지막 푸어 뒤에 남기는 최소 시간(초) — 직접 옮길 때는 추출 시간 직전까지 된다
 
 export const parseTime = (s: string | null | undefined): number | null => {
   const m = /^(\d+):([0-5]\d)$/.exec((s ?? '').trim());
@@ -46,18 +47,18 @@ export function withStarts(pours: PourStep[], starts: number[] | null): PourStep
   });
 }
 
-/** 푸어링 횟수가 바뀌었을 때 — 정해 둔 시각은 그대로 두고, 늘어난 차수는 마지막 간격으로 잇는다. 추출 시간을 넘으면 같은 간격으로 줄여 다시 편다 */
+/** 푸어링 횟수가 바뀌었을 때 — 정해 둔 시각은 그대로 두고, 늘어난 차수는 마지막 간격으로 잇는다. 끝에 시간이 모자라면 같은 간격으로 줄여 다시 편다 */
 export function fitStarts(starts: number[], n: number, totalSec: number | null): number[] {
   const len = starts.length;
   if (n <= len) return starts.slice(0, n);
   const gap = len > 1 ? starts[len - 1] - starts[len - 2] : DEFAULT_GAP;
   const out = [...starts, ...evenStarts(starts[len - 1] + gap, gap, n - len)];
-  return totalSec == null || out[n - 1] < totalSec ? out : spread(starts[0], gap, n, totalSec);
+  return totalSec == null || out[n - 1] + TAIL <= totalSec ? out : spread(starts[0], gap, n, totalSec);
 }
 
-/** 같은 간격으로 펴기 — 마지막 푸어가 추출 시간 안에 시작하도록 간격을 줄인다 */
+/** 같은 간격으로 펴기 — 마지막 푸어 뒤에 시간이 남도록 간격을 줄인다 */
 export function spread(first: number, gap: number, n: number, totalSec: number | null): number[] {
-  if (totalSec == null || first + gap * (n - 1) < totalSec) return evenStarts(first, gap, n);
+  if (totalSec == null || first + gap * (n - 1) + TAIL <= totalSec) return evenStarts(first, gap, n);
   const tight = Math.floor((totalSec - first) / n / POUR_TIME_STEP) * POUR_TIME_STEP;
   if (tight >= POUR_TIME_STEP) return evenStarts(first, tight, n);
   const even = Math.max(POUR_TIME_STEP, Math.floor(totalSec / (n + 1) / POUR_TIME_STEP) * POUR_TIME_STEP);
