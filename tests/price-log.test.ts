@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PurchaseRecord } from '@/lib/types';
-import { changeTime, mergePriceLogs, offsetChangeText, priceChangeText, withPriceChange } from '@/lib/garden/price-log';
+import { changerName, changeTime, mergePriceLogs, offsetChangeText, priceChangeText, withPriceChange } from '@/lib/garden/price-log';
 import { latestByLot } from '@/lib/garden/lots';
 
 const actor = { email: 'a@example.com', name: '담당자' };
@@ -20,6 +20,12 @@ describe('판매가 변경 기록', () => {
     expect(priceChangeText({ from: 7000, to: 7500 })).toBe('7,000원 → 7,500원');
     expect(priceChangeText({ from: 7500, to: null })).toBe('7,500원 → 책정 해제');
     expect(offsetChangeText({ price: 8000, from: -500, to: -1000 })).toBe('양재천 8,000원 행 · 판교 7,500원 → 7,000원');
+  });
+
+  it('대표 계정은 연재님으로 — 이미 대표로 저장된 기록도', () => {
+    expect(changerName('대표')).toBe('연재님');
+    expect(changerName('담당자')).toBe('담당자');
+    expect(changerName('')).toBe('이름 없음');
   });
 
   it('시각은 한국 시간 — UTC 로는 전날이어도 한국 날짜로', () => {

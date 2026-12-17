@@ -9,6 +9,12 @@ export interface PriceActor {
   name: string; // 변경 당시 표시 이름 — 나중에 이름이 바뀌거나 퇴사해도 기록은 그대로 남는다
 }
 
+/** 대표 계정의 표시 이름 — 변경 기록에서는 '대표' 대신 이름으로(2026-12-17 대표 지시) */
+export const OWNER_LABEL = '연재님';
+
+/** 기록에 보일 이름 — 지시 전에 '대표'로 저장된 기록도 같은 이름으로 보여준다 */
+export const changerName = (byName: string): string => (byName === '대표' ? OWNER_LABEL : byName || '이름 없음');
+
 /** 변경 한 줄을 맨 앞에 붙인 새 목록 — 금액이 그대로면 기록하지 않는다 */
 export function withPriceChange(
   log: PriceChange[] | undefined,

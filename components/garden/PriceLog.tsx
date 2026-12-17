@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { changeTime } from '@/lib/garden/price-log';
+import { changerName, changeTime } from '@/lib/garden/price-log';
 
 // 판매가 변경 기록 — 언제 · 누가 · 얼마에서 얼마로(2026-12-17 대표 요청).
 // 최근 한 줄은 늘 보이고, 나머지는 [전체 N건]으로 펼친다. 양재천 책정가와 판교 산식표가 같이 쓴다.
@@ -28,7 +28,7 @@ export default function PriceLog({ lines, label }: { lines: PriceLogLine[]; labe
       {(open ? lines : lines.slice(0, 1)).map((l, i) => (
         <span key={`${l.at}-${i}`} style={{ display: 'flex', flexWrap: 'wrap', gap: '2px 12px' }}>
           <span className="text-muted-foreground">{changeTime(l.at)}</span>
-          <span>{l.byName || '이름 없음'}</span>
+          <span>{changerName(l.byName)}</span>
           <span>{l.text}</span>
         </span>
       ))}
