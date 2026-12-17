@@ -2,7 +2,7 @@
 
 import type { DripRecipe, PurchaseRecord, StoreId } from '@/lib/types';
 import { STORES } from '@/lib/types';
-import { normalize } from '@/lib/pricing';
+import { beanKeyOf } from '@/lib/garden/lots';
 import { baseDoseG, brewCost, dosesForBean } from '@/lib/garden/brew-cost';
 import { storePrice } from '@/lib/garden/store-price';
 import { useStoreOffsets } from '@/lib/garden/store-offsets-client';
@@ -22,7 +22,7 @@ export default function StorePriceLines({ rec, recipes }: { rec: PurchaseRecord;
       {ORDER.map((id) => {
         const price = storePrice(rec.chosenPrice, id, offsets);
         if (price == null) return null;
-        const d = dosesForBean(recipes, normalize(rec.bean), id);
+        const d = dosesForBean(recipes, beanKeyOf(rec), id);
         const base = brewCost(rec, baseDoseG(d.ice.doseG, d.hot.doseG));
         return (
           <span key={id} style={{ display: 'inline-flex', flexWrap: 'wrap', gap: '2px 16px', alignItems: 'baseline' }}>

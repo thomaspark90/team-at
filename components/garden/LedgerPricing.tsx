@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { DripRecipe, PurchaseRecord } from '@/lib/types';
-import { normalize } from '@/lib/pricing';
-import { currentCost, currentDoseG, dosesForBean } from '@/lib/garden/brew-cost';
+import { latestByLot } from '@/lib/garden/lots';
+import { priceChangeText } from '@/lib/garden/price-log';
+import { brewCost, currentDoseG, dosesForBean } from '@/lib/garden/brew-cost';
 import { defaultActiveCells, type ActiveCells } from '@/lib/garden/price-bands';
 import { fmtDate } from '@/lib/garden/format';
 import { fetchMyAccess } from '@/lib/access/tab-access-client';
@@ -13,6 +14,7 @@ import PricePicks from './PricePicks';
 import PriceBandGuide from './PriceBandGuide';
 import StorePriceTable from './StorePriceTable';
 import InternalPricing from './InternalPricing';
+import PriceLog from './PriceLog';
 import { isInternal } from '@/lib/garden/gift';
 
 // 원두 장부(필터커피) 줄 펼침의 '판매가' 블록 — 2026-11-24 판매가 설정 화면을 장부로 옮겨 왔다.
@@ -58,15 +60,8 @@ export function useLedgerPricing({
   }, [enabled]);
 
   // 원두별 최신 발주 기록 — 장부 줄의 판매가와 같은 기록
-  const latestByBean = useMemo(() => {
-    const m = new Map<string, PurchaseRecord>();
-    for (const r of purchases) {
-      const k = normalize(r.bean);
-      const cur = m.get(k);
-      if (!cur || r.createdAt.localeCompare(cur.createdAt) > 0) m.set(k, r);
-    }
-    return m;
-  }, [purchases]);
+  // 키는 발주분 단위(beanKeyOf) — 원두 이름으로 묶으면 재발주분 줄에서 이 블록이 비고, 첫 발주 줄에서 재발주분 가격이 바뀐다
+  const latestByBean = useMemo(() => latestByLot(purchases), [purchases]);
 
   // 판매가 확정/해제 — 서버가 단위(500원)·권한을 검증하고 실제 배수를 함께 기록한다
   const decide = async (rec: PurchaseRecord, price: number | null) => {
@@ -174,12 +169,12 @@ export function useLedgerPricing({
             <StorePriceLines rec={rec} recipes={recipes} />
           ) : (
             <span className="tabular text-muted-foreground">
-              아직 책정 전 · 잔당 재료비 {won(currentCost(recipes, rec))} ({currentDoseG(recipes, beanKey)}g 기준)
+              아직 책정 전 · 잔당 재료비 {won(brewCost(rec, currentDoseG(recipes, beanKey)))} ({currentDoseG(recipes, beanKey)}g 기준)
               {!editable && !opts?.readOnly && ' · 판매가 담당자가 책정해요'}
             </span>
           )}
           {editable && (
-            <span style={{ marginLeft: 'auto', display: 'flex', gap: 18 }}>
+            <span style={{ marginLeft: 'auto', display: 'flex', flexWrap: 'wrap', gap: '8px 18px' }}>
               {priced && (
                 <button onClick={() => share(rec)} className="fc-txt" title="판매가 공유 링크 (카톡방 공지용)">
                   {copiedId === rec.id ? '링크 복사됨 ✓' : sharingId === rec.id ? '…' : '공유'}
@@ -207,6 +202,10 @@ export function useLedgerPricing({
             </span>
           )}
         </div>
+        <PriceLog
+          label="판매가 변경 기록 · 양재천 기준"
+          lines={(rec.priceLog ?? []).map((c) => ({ at: c.at, byName: c.byName, text: priceChangeText(c) }))}
+        />
         {rec.priceReview && (
           <p className="rounded-md bg-tone-warn/45 px-3 py-2 text-caption text-foreground" style={{ margin: 0 }}>
             ⚠ 레시피 담당자가 재검토를 요청했어요 · {fmtDate(rec.priceReview.at)}

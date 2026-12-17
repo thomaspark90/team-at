@@ -2,7 +2,9 @@
 
 import { useRef, useState } from 'react';
 import { OFFSET_OPTIONS, OFFSET_PRICES, invertedRows, offsetRowForPrice } from '@/lib/garden/store-price';
-import { getStoreOffsets, loadStoreOffsets, setStoreOffsets, useStoreOffsets, useStoreOffsetsLoaded } from '@/lib/garden/store-offsets-client';
+import { getStoreOffsets, loadStoreOffsets, setStoreOffsets, useStoreOffsetLog, useStoreOffsets, useStoreOffsetsLoaded } from '@/lib/garden/store-offsets-client';
+import { offsetChangeText } from '@/lib/garden/price-log';
+import PriceLog from './PriceLog';
 
 // 판교 가격 산식표 — 양재천 기준가(세로) × 판교 차액(가로) → 판교 판매가 (2026-11-24 대표 지시).
 // 행마다 초록 칸 하나가 지금 적용 중인 차액. 다른 칸을 누르면 그 행의 차액이 바뀌고 서버에 저장된다
@@ -29,6 +31,7 @@ export default function StorePriceTable({
 }) {
   const offsets = useStoreOffsets();
   const loaded = useStoreOffsetsLoaded();
+  const log = useStoreOffsetLog();
   const [error, setError] = useState('');
   const hlRow = highlightPrice != null && highlightPrice > 0 ? offsetRowForPrice(highlightPrice) : null;
   const inverted = invertedRows(offsets);
@@ -52,7 +55,7 @@ export default function StorePriceTable({
         });
         const j = await res.json();
         if (!res.ok) throw new Error(j.error ?? '저장에 실패했어요.');
-        if (pending.current === 1) setStoreOffsets(j.offsets);
+        if (pending.current === 1) setStoreOffsets(j.offsets, j.log);
       } catch (e) {
         setError(e instanceof Error ? e.message : '저장에 실패했어요.');
         await loadStoreOffsets(true);
@@ -137,6 +140,9 @@ export default function StorePriceTable({
             })}
           </tbody>
         </table>
+      </div>
+      <div style={{ marginTop: 14 }}>
+        <PriceLog label="판교 차액 변경 기록" lines={log.map((c) => ({ at: c.at, byName: c.byName, text: offsetChangeText(c) }))} />
       </div>
     </div>
   );

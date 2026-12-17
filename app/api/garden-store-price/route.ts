@@ -9,17 +9,21 @@ import {
   defaultStoreOffsets,
   type StoreOffsets,
 } from '@/lib/garden/store-price';
+import { priceActor } from '@/lib/garden/price-actor';
+import type { OffsetChange } from '@/lib/garden/price-log';
 
 // 판교 가격 산식표 — 양재천 기준가(행)별 판교 차액. 판매가(saleprice) 권한 계정이 칸을 눌러 고친다 (2026-11-24)
 const DATA_PATH = 'data/garden-store-price-offsets.json';
 
-async function readOffsets(): Promise<StoreOffsets | null> {
+// log — 차액을 누가 · 언제 바꿨는지(최신순, 2026-12-17). 그 전 저장 파일에는 없다
+async function readStore(): Promise<{ offsets: StoreOffsets; log: OffsetChange[] }> {
   const res = await get(DATA_PATH, { access: 'private', useCache: false });
-  if (!res) return null;
+  if (!res) return { offsets: defaultStoreOffsets(), log: [] };
   try {
-    return cleanStoreOffsets(JSON.parse(await new Response(res.stream).text()).offsets);
+    const j = JSON.parse(await new Response(res.stream).text());
+    return { offsets: cleanStoreOffsets(j.offsets), log: Array.isArray(j.log) ? j.log : [] };
   } catch {
-    return null;
+    return { offsets: defaultStoreOffsets(), log: [] };
   }
 }
 
@@ -34,7 +38,7 @@ export async function GET() {
     const denied = await requireGardenTab(supabase, user, ['recipes', 'saleprice', 'pricing']);
     if (denied) return denied;
   }
-  return NextResponse.json({ offsets: (await readOffsets()) ?? defaultStoreOffsets() });
+  return NextResponse.json(await readStore());
 }
 
 // 행 하나 변경: { price, offset } — 서버에서 최신 상태에 적용해 동시 편집 시 다른 행을 덮지 않는다
@@ -55,14 +59,20 @@ export async function PATCH(req: Request) {
   if (!OFFSET_PRICES.includes(price) || !OFFSET_OPTIONS.includes(offset)) {
     return NextResponse.json({ error: '표에 없는 칸입니다.' }, { status: 400 });
   }
-  const offsets = (await readOffsets()) ?? defaultStoreOffsets();
+  const { offsets, log } = await readStore();
+  const from = offsets[String(price)];
+  const at = new Date().toISOString();
+  if (from !== offset) {
+    const actor = await priceActor(user);
+    log.unshift({ at, by: actor.email, byName: actor.name, price, from, to: offset });
+  }
   offsets[String(price)] = offset;
 
-  await put(DATA_PATH, JSON.stringify({ offsets, updatedAt: new Date().toISOString(), updatedBy: user.email ?? '' }), {
+  await put(DATA_PATH, JSON.stringify({ offsets, log, updatedAt: at, updatedBy: user.email ?? '' }), {
     access: 'private',
     contentType: 'application/json',
     addRandomSuffix: false,
     allowOverwrite: true,
   });
-  return NextResponse.json({ offsets });
+  return NextResponse.json({ offsets, log });
 }

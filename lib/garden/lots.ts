@@ -16,6 +16,17 @@ type LotOf = Pick<PurchaseRecord, 'bean' | 'lot'>;
 /** 발주 기록 → 레시피 · 원두 메타와 잇는 키. 재발주분이면 발주분 키, 아니면 원두 키 */
 export const beanKeyOf = (p: LotOf) => (p.lot ? `${normalize(p.bean)}${LOT_SEP}${p.lot}` : normalize(p.bean));
 
+/** 발주분 키 → 그 발주분의 최신 발주 기록 — 장부 줄과 펼침 블록이 같은 기록을 보게 한다 */
+export function latestByLot(purchases: PurchaseRecord[]): Map<string, PurchaseRecord> {
+  const m = new Map<string, PurchaseRecord>();
+  for (const r of purchases) {
+    const k = beanKeyOf(r);
+    const cur = m.get(k);
+    if (!cur || r.createdAt.localeCompare(cur.createdAt) > 0) m.set(k, r);
+  }
+  return m;
+}
+
 /** 발주분 키 → 원두 키(발주분 표시를 뗀 것). 원두 키는 그대로 */
 export const baseBeanKey = (key: string) => {
   const i = key.lastIndexOf(LOT_SEP);
