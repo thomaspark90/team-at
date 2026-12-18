@@ -19,6 +19,8 @@ export const GARDEN_TAB_GROUPS: GardenTab[][] = [
     { key: 'beancard', href: '/garden/beancard', label: '원두카드', desc: '매장 비치용 원두카드 인쇄' },
     { key: 'theory', href: '/garden/theory', label: '커피 추출 이론', desc: '스탭 교육 · 현장 참고용 추출 이론' },
     { key: 'beanguide', href: '/garden/bean-guide', label: '원두에 대한 이해', desc: '원산지 떼루아 · 유명 농장 · 이름 읽는 법 · 품종 · 고도와 품질 요소' },
+    // 로스팅(2026-12-18) — 읽는 자료. 교육의 탭(EducationTabs)으로 오간다.
+    { key: 'roasting', href: '/garden/roasting', label: '로스팅', desc: '로스터 구조(열원 · 드럼) · 구조별 향미 경향' },
     // 반복 발주 품목표(2026-11-26) — 대표·매니저 전용. 원두 발주(pricing)와 다른 화면이다.
     { key: 'reorder', href: '/garden/reorder', label: '발주', desc: '자주 사는 재료 품목표 · 지난 구매가 · 판매처 승인 (대표·매니저, 원두 발주와 별개)' },
     { key: 'sales', href: '/garden/sales', label: '상품 추이', desc: '지점별 POS 매출 요약 (재무 멤버)' },
@@ -46,7 +48,7 @@ export const GARDEN_TABS: GardenTab[] = GARDEN_TAB_GROUPS.flat();
 
 // 간편 계정(스탭·매니저)을 만들 때 부여하는 기본 탭. 넓히려면 설정 › 페이지 접근 권한.
 // 작업 보드(dashboard)는 2026-11-19 추가 — 로그인 첫 화면이 작업 보드이고, 스탭이 거기서 [원두 수령]을 누른다.
-export const SIMPLE_ACCOUNT_TABS = ['dashboard', 'teaching', 'theory', 'beanguide', 'checklist'];
+export const SIMPLE_ACCOUNT_TABS = ['dashboard', 'teaching', 'theory', 'beanguide', 'roasting', 'checklist'];
 
 // 내비 한 줄 구성(2026-09-09 대표 결정: 탭 14개 → 작업 보드 + 묶음 3 + 교육 + 설정).
 // 묶음은 화면 표시 전용 — 권한 키·경로는 위 GARDEN_TAB_GROUPS 그대로. 항목은 key 로 참조한다.
@@ -63,7 +65,7 @@ export const GARDEN_NAV: GardenNavEntry[] = [
   { label: '인사', keys: ['schedule'] }, // 2026-12-16 대표 지시: 스케줄 → 인사. 사람에 관한 화면은 안의 탭으로 오간다
   { label: '체크리스트', keys: ['checklist'] }, // 항목 관리는 체크리스트 화면에서 들어간다 — 직원이 매일 쓰는 메뉴를 한 번에 열리게
   { label: '네임택', keys: ['nametags'] }, // 인쇄·메뉴 관리는 네임택 화면에서 들어간다(체크리스트 항목 관리와 같은 방식)
-  { label: '교육', keys: ['teaching'], hidden: ['theory', 'beanguide', 'recommended'] }, // 읽는 자료는 화면 위 탭(EducationTabs)으로 오간다
+  { label: '교육', keys: ['teaching'], hidden: ['theory', 'beanguide', 'roasting', 'recommended'] }, // 읽는 자료는 화면 위 탭(EducationTabs)으로 오간다
   { label: '설정', keys: ['settings'] },
   { label: '세일즈', keys: ['sales_report'], ownerOnly: true }, // 2026-12-07 대표 지시: 맨 오른쪽
 ];
