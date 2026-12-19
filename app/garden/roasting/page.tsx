@@ -4,6 +4,7 @@ import EducationTabs from '@/components/garden/EducationTabs';
 import GuideHead from '@/components/garden/GuideHead';
 import { RoastBlocks, RoastSourceList } from '@/components/garden/roasting/RoastBlocks';
 import { ROAST_SECTIONS, ROAST_SOURCES } from '@/lib/garden/roasting/content';
+import { ROAST_FIGURES } from '@/lib/garden/roasting/figures';
 
 // 로스팅 — 스탭 교육·현장 참고용(2026-12-18). 로스터 구조(열원·드럼)와 구조별 향미 경향.
 // 본문은 lib/garden/roasting/content.ts, 그림은 figures.ts. 그림 문자열이 커서 서버 컴포넌트로 둔다(브라우저 JS 에 싣지 않는다).
@@ -17,6 +18,11 @@ export default function GardenRoastingPage() {
         title="로스팅"
         lead="로스터 구조는 맛을 정하지 않는다. 어떤 프로파일을 하기 쉬운지를 정한다."
         sections={[...ROAST_SECTIONS.map((s) => ({ id: s.id, label: s.title })), { id: 'roast-sources', label: '출처' }]}
+        facts={[
+          { label: '묶음', value: ROAST_SECTIONS.length },
+          { label: '그림', value: ROAST_FIGURES.length },
+          { label: '출처', value: ROAST_SOURCES.length },
+        ]}
       />
       <div className="space-y-16 pb-10 sm:space-y-24 sm:pb-20">
         {ROAST_SECTIONS.map((s) => (
