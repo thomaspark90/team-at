@@ -23,6 +23,8 @@ export const GARDEN_TAB_GROUPS: GardenTab[][] = [
     { key: 'roasting', href: '/garden/roasting', label: '로스팅', desc: '로스터 구조(열원 · 드럼) · 구조별 향미 경향' },
     // 반복 발주 품목표(2026-11-26) — 대표·매니저 전용. 원두 발주(pricing)와 다른 화면이다.
     { key: 'reorder', href: '/garden/reorder', label: '발주', desc: '자주 사는 재료 품목표 · 지난 구매가 · 판매처 승인 (대표·매니저, 원두 발주와 별개)' },
+    // 메뉴 원가(2026-12-22) — 출시 전 메뉴의 레시피 · 잔당 재료비 · 원가율. 재료 구매가가 보이므로 간편 계정 기본 탭에는 넣지 않는다.
+    { key: 'menucost', href: '/garden/menu-cost', label: '메뉴 원가', desc: '출시 전 메뉴의 레시피 · 잔당 재료비 · 원가율 저장 (재료 구매가가 보입니다)' },
     { key: 'sales', href: '/garden/sales', label: '상품 추이', desc: '지점별 POS 매출 요약 (재무 멤버)' },
     { key: 'weather', href: '/garden/weather', label: '날씨 분석', desc: '기온·강수 밴드별 판매 효과 리포트' },
     // 세일즈(2026-12-07) — 대표 전용. 권한 표에 안 나오고(ownerOnly) 페이지가 대표만 남긴다.
@@ -61,6 +63,7 @@ export const GARDEN_NAV: GardenNavEntry[] = [
   // 같은 날 '커피(필터) ▾' 묶음을 없앴다 — 작업 도구(분쇄도 측정·원두카드)는 필터커피 화면의 링크로, 읽는 자료(추출 이론·원두 이해·추천 레시피)는 교육의 탭으로.
   { label: '필터커피', keys: ['recipes'], hidden: ['pricing', 'saleprice', 'calibration', 'beancard'] },
   { label: '발주', keys: ['reorder'] }, // 재료 반복 발주(2026-11-26). 원두 발주는 필터커피 화면 안에 있다
+  { label: '메뉴 원가', keys: ['menucost'] }, // 2026-12-22 대표 결정: 발주 옆
   { label: '분석', keys: ['sales', 'weather', 'reviews'] },
   { label: '인사', keys: ['schedule'] }, // 2026-12-16 대표 지시: 스케줄 → 인사. 사람에 관한 화면은 안의 탭으로 오간다
   { label: '체크리스트', keys: ['checklist'] }, // 항목 관리는 체크리스트 화면에서 들어간다 — 직원이 매일 쓰는 메뉴를 한 번에 열리게
