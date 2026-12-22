@@ -126,6 +126,7 @@ export default function MenuDetail({
           key={`${v.id}:${v.latest?.id ?? 0}:${v.name}`}
           variant={v}
           yieldCount={menu.yieldCount}
+          unitWord={menu.category === 'drink' ? '잔' : '개'}
           ingredients={ingredients}
           packSets={packSets}
           byId={byId}

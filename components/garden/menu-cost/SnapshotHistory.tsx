@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Chevron from '@/components/garden/checklist/Chevron';
-import { costRate } from '@/lib/menu-cost/calc';
+import { costRate, takeoutPrice } from '@/lib/menu-cost/calc';
 import { UNIT_LABEL, type Snapshot } from '@/lib/menu-cost/types';
 import { API } from './api';
 import { dateText, pct, unitPriceText, won } from './format';
@@ -33,7 +33,7 @@ export default function SnapshotHistory({ variantId, reloadKey }: { variantId: n
               <span className="min-w-0 flex-1 text-body tabular">
                 포장 {won(s.costTakeout)} · 매장 {won(s.costStore)}
                 <span className="ml-2 text-muted-foreground">
-                  판매가 {s.salePrice ? won(s.salePrice) : '미정'} · 원가율 {pct(costRate(s.costTakeout, s.salePrice))}
+                  판매가 {s.salePrice ? won(s.salePrice) : '미정'} · 원가율 매장 {pct(costRate(s.costStore, s.salePrice))} · 포장 {pct(costRate(s.costTakeout, takeoutPrice(s.salePrice, s.takeoutDiscount)))}
                 </span>
               </span>
               {s.confirmed && <span className="text-caption ta-tone-ok">확정</span>}

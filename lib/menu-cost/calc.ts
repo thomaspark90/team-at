@@ -117,17 +117,25 @@ export function costVariant(
   };
 }
 
-/** 원가율 = 재료비 ÷ 판매가(둘 다 VAT 포함). 판매가가 없으면 null. */
+/** 포장 판매가 = 매장(홀) 판매가 − 포장 할인. 매장 판매가가 없으면 null, 할인이 더 크면 0. */
+export const takeoutPrice = (salePrice: number | null | undefined, discount: number): number | null =>
+  salePrice && salePrice > 0 ? Math.max(salePrice - (discount > 0 ? discount : 0), 0) : null;
+
+/** 원가율 = 재료비 ÷ 판매가(둘 다 VAT 포함). 판매가가 없으면 null. 매장은 매장 재료비 ÷ 매장 판매가, 포장은 포장 재료비 ÷ 포장 판매가. */
 export const costRate = (cost: number, salePrice: number | null | undefined): number | null =>
   salePrice && salePrice > 0 ? cost / salePrice : null;
 
 const ceil500 = (n: number) => Math.ceil(n / 500) * 500;
 
-/** 목표 원가율 범위로 본 권장 판매가(원, VAT 포함, 500원 단위 올림). 범위가 없으면 null. */
+/**
+ * 목표 원가율 범위로 본 권장 매장 판매가(원, VAT 포함, 500원 단위 올림). 범위가 없으면 null.
+ * cost 는 포장 기준 재료비 — 포장 판매가가 목표에 들도록 잡고 포장 할인만큼 더해 매장 판매가로 돌려준다.
+ */
 export function suggestedRange(cost: number, s: Settings): { low: number; high: number } | null {
   if (!s.targetMin || !s.targetMax || !(cost > 0)) return null;
+  const d = s.takeoutDiscount > 0 ? s.takeoutDiscount : 0;
   // 원가율이 높을수록 판매가는 낮다 — 낮은 값은 목표 위 끝으로, 높은 값은 목표 아래 끝으로 나눈다.
-  return { low: ceil500(cost / s.targetMax), high: ceil500(cost / s.targetMin) };
+  return { low: ceil500(cost / s.targetMax + d), high: ceil500(cost / s.targetMin + d) };
 }
 
 /** 원가율이 목표 범위 안인지 — 범위가 없거나 원가율이 없으면 null. */

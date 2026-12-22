@@ -65,7 +65,8 @@ export interface SnapshotDetail {
 export interface Snapshot {
   id: number;
   variantId: number;
-  salePrice: number | null;
+  salePrice: number | null; // 매장(홀) 판매가
+  takeoutDiscount: number; // 저장 당시 포장 할인(원). 포장 판매가 = 매장 판매가 − 이 값
   costStore: number;
   costTakeout: number;
   detail: SnapshotDetail;
@@ -78,7 +79,7 @@ export interface Variant {
   id: number;
   menuId: number;
   name: string;
-  salePrice: number | null;
+  salePrice: number | null; // 예정 판매가 — 매장(홀) 기준
   packSetId: number | null;
   lines: Line[];
   latest: Snapshot | null; // 가장 최근 저장본 — 화면의 대표 숫자
@@ -100,6 +101,7 @@ export interface Menu {
 export interface Settings {
   targetMin: number | null; // 목표 원가율 아래 끝(0.25 = 25%)
   targetMax: number | null;
+  takeoutDiscount: number; // 포장 할인(원, VAT 포함) — 모든 메뉴 공통. 포장 판매가 = 매장 판매가 − 이 값
 }
 
 export interface Board {

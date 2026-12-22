@@ -9,6 +9,7 @@ import {
   priceWithVat,
   rateVerdict,
   suggestedRange,
+  takeoutPrice,
   toBaseQty,
   unitPrice,
   usableUnits,
@@ -189,19 +190,34 @@ describe('원가율 · 권장 판매가', () => {
   });
 
   it('권장 판매가 — 목표 25~35% 면 재료비 ÷ 0.35 ~ ÷ 0.25 를 500원 단위로 올린다', () => {
-    const s = { targetMin: 0.25, targetMax: 0.35 };
+    const s = { targetMin: 0.25, targetMax: 0.35, takeoutDiscount: 0 };
     expect(suggestedRange(1195, s)).toEqual({ low: 3500, high: 5000 }); // 3,414 → 3,500 · 4,780 → 5,000
-    expect(suggestedRange(1195, { targetMin: null, targetMax: null })).toBeNull();
+    expect(suggestedRange(1195, { targetMin: null, targetMax: null, takeoutDiscount: 0 })).toBeNull();
     expect(suggestedRange(0, s)).toBeNull();
   });
 
+  it('포장 판매가 = 매장 판매가 − 포장 할인, 매장과 포장 원가율은 따로 낸다', () => {
+    expect(takeoutPrice(7000, 500)).toBe(6500);
+    expect(takeoutPrice(7000, 0)).toBe(7000);
+    expect(takeoutPrice(null, 500)).toBeNull();
+    expect(takeoutPrice(300, 500)).toBe(0);
+    // 매장: 포장 용기 값이 안 들어간 재료비 ÷ 매장 판매가 / 포장: 용기 포함 재료비 ÷ 포장 판매가
+    expect(costRate(650.66, 7000)).toBeCloseTo(0.093, 3);
+    expect(costRate(950.66, takeoutPrice(7000, 500))).toBeCloseTo(0.1463, 3);
+  });
+
+  it('권장 판매가는 매장 기준 — 포장 판매가로 목표를 맞추고 포장 할인을 더한다', () => {
+    // 1,195 ÷ 0.35 = 3,414 → +500 = 3,914 → 4,000 / 1,195 ÷ 0.25 = 4,780 → +500 = 5,280 → 5,500
+    expect(suggestedRange(1195, { targetMin: 0.25, targetMax: 0.35, takeoutDiscount: 500 })).toEqual({ low: 4000, high: 5500 });
+  });
+
   it('목표 범위 판정', () => {
-    const s = { targetMin: 0.25, targetMax: 0.35 };
+    const s = { targetMin: 0.25, targetMax: 0.35, takeoutDiscount: 0 };
     expect(rateVerdict(0.3, s)).toBe('in');
     expect(rateVerdict(0.4, s)).toBe('over');
     expect(rateVerdict(0.2, s)).toBe('under');
     expect(rateVerdict(null, s)).toBeNull();
-    expect(rateVerdict(0.3, { targetMin: null, targetMax: null })).toBeNull();
+    expect(rateVerdict(0.3, { targetMin: null, targetMax: null, takeoutDiscount: 0 })).toBeNull();
   });
 
   it('저장본과 지금 값 — 1원 미만 차이는 같은 것으로 본다', () => {

@@ -3,14 +3,15 @@
 import { useState } from 'react';
 import PillTabs from '@/components/garden/checklist/PillTabs';
 import Dock from '@/components/ui/Dock';
-import { costRate, costVariant, differs, rateVerdict, type IngredientMap } from '@/lib/menu-cost/calc';
+import { costRate, costVariant, differs, rateVerdict, takeoutPrice, type IngredientMap } from '@/lib/menu-cost/calc';
 import { CATEGORY_LABEL, STATUS_LABEL, type Menu, type PackSet, type Settings } from '@/lib/menu-cost/types';
 import NewMenuForm from './NewMenuForm';
 import type { Send } from './api';
 import { dateText, pct, won } from './format';
 
 // 메뉴 목록 — 변형마다 한 줄. 숫자는 가장 최근 저장본(저장 당시 값)이고, 그 뒤 재료 단가가 바뀐 줄에는 「단가 변동」이 붙는다.
-// 재료비는 포장 기준(원, VAT 포함) — 더 높은 쪽을 대표 숫자로 본다.
+// 재료비는 포장 기준(원, VAT 포함) — 더 높은 쪽을 대표 숫자로 본다. 판매가는 매장(홀) 기준, 원가율은 매장 · 포장을 나란히 적는다.
+// 포장 원가율 = 포장 재료비 ÷ (매장 판매가 − 저장 당시 포장 할인). 목표 범위 판정은 포장 원가율로 한다.
 
 type View = 'active' | 'archived';
 
@@ -71,8 +72,8 @@ export default function MenuList({
                   <th className="py-2 text-left font-normal">메뉴</th>
                   <th className="py-2 text-left font-normal">변형</th>
                   <th className="py-2 text-right font-normal">재료비 (포장 기준, 원)</th>
-                  <th className="py-2 text-right font-normal">판매가 (원)</th>
-                  <th className="py-2 text-right font-normal">원가율</th>
+                  <th className="py-2 text-right font-normal">판매가 (매장, 원)</th>
+                  <th className="py-2 text-right font-normal">원가율 (매장 · 포장)</th>
                   <th className="py-2 pl-4 text-left font-normal">상태</th>
                   <th className="py-2 text-right font-normal">저장</th>
                 </tr>
@@ -83,7 +84,8 @@ export default function MenuList({
                     const s = v.latest;
                     const now = costVariant({ lines: v.lines, packSet: packSets.find((p) => p.id === v.packSetId) ?? null, yieldCount: m.yieldCount }, byId);
                     const stale = s !== null && !now.problems.length && differs(s.costTakeout, now.costTakeout);
-                    const rate = s ? costRate(s.costTakeout, s.salePrice) : null;
+                    const rate = s ? costRate(s.costTakeout, takeoutPrice(s.salePrice, s.takeoutDiscount)) : null;
+                    const rateStore = s ? costRate(s.costStore, s.salePrice) : null;
                     const verdict = rateVerdict(rate, settings);
                     return (
                       <tr key={v.id} className="cursor-pointer border-t border-border hover:bg-muted/40" onClick={() => onOpen(m.id)}>
@@ -105,7 +107,7 @@ export default function MenuList({
                         <td className="py-2.5 text-right tabular">
                           {verdict === 'over' && <span className="mr-2 text-caption ta-tone-bad">높음</span>}
                           {verdict === 'under' && <span className="mr-2 text-caption ta-tone-info">낮음</span>}
-                          {pct(rate)}
+                          {pct(rateStore)} · {pct(rate)}
                         </td>
                         <td className="py-2.5 pl-4">{i === 0 && (m.status === 'confirmed' ? <span className="ta-tone-ok">{STATUS_LABEL[m.status]}</span> : STATUS_LABEL[m.status])}</td>
                         <td className="py-2.5 text-right text-caption text-muted-foreground tabular">{s ? `${dateText(s.savedAt)}${s.savedByName ? ` ${s.savedByName}` : ''}` : '저장 전'}</td>

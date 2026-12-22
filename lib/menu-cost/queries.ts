@@ -34,6 +34,7 @@ export const toSnapshot = (r: Row): Snapshot => ({
   id: num(r.id),
   variantId: num(r.variant_id),
   salePrice: numOrNull(r.sale_price),
+  takeoutDiscount: num(r.takeout_discount),
   costStore: num(r.cost_store),
   costTakeout: num(r.cost_takeout),
   detail: r.detail as SnapshotDetail,
@@ -71,8 +72,8 @@ export async function loadPackSets(svc: SupabaseClient): Promise<PackSet[]> {
 }
 
 export async function loadSettings(svc: SupabaseClient): Promise<Settings> {
-  const r = must(await svc.from('menu_cost_settings').select('target_min, target_max').eq('id', 1).maybeSingle()) as Row | null;
-  return { targetMin: numOrNull(r?.target_min), targetMax: numOrNull(r?.target_max) };
+  const r = must(await svc.from('menu_cost_settings').select('target_min, target_max, takeout_discount').eq('id', 1).maybeSingle()) as Row | null;
+  return { targetMin: numOrNull(r?.target_min), targetMax: numOrNull(r?.target_max), takeoutDiscount: num(r?.takeout_discount) };
 }
 
 export async function loadBoard(svc: SupabaseClient): Promise<Board> {
@@ -147,7 +148,7 @@ export async function computeCost(svc: SupabaseClient, input: { menuId: number; 
   return cost;
 }
 
-/** 계산한 값을 저장본으로 남긴다. */
+/** 계산한 값을 저장본으로 남긴다. 포장 할인도 그때 설정값을 같이 굳힌다. */
 export async function insertSnapshot(
   svc: SupabaseClient,
   variantId: number,
@@ -155,10 +156,11 @@ export async function insertSnapshot(
   cost: VariantCost,
   byName: string,
 ): Promise<Snapshot> {
+  const { takeoutDiscount } = await loadSettings(svc);
   const row = must(
     await svc
       .from('menu_cost_snapshots')
-      .insert({ variant_id: variantId, sale_price: salePrice, cost_store: cost.costStore, cost_takeout: cost.costTakeout, detail: cost.detail, saved_by_name: byName })
+      .insert({ variant_id: variantId, sale_price: salePrice, takeout_discount: takeoutDiscount, cost_store: cost.costStore, cost_takeout: cost.costTakeout, detail: cost.detail, saved_by_name: byName })
       .select('*')
       .single(),
   ) as Row;
