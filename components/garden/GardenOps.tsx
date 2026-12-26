@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import BeanCardStatusLink from './BeanCardStatus';
 import GrinderCalibration from '@/components/garden/GrinderCalibration';
 import type { GrinderProfiles } from '@/lib/grinder-calibration';
 
@@ -24,6 +25,10 @@ export default function GardenOps() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       <GrinderCalibration profiles={profiles} onSaved={refresh} loading={!loaded} />
+      {/* 원두카드 요청이 갔는지 확인하는 창(2026-12-26) — 필터커피 화면 권한이 없는 계정도 홈에서 본다 */}
+      <div className="text-body">
+        <BeanCardStatusLink />
+      </div>
     </div>
   );
 }

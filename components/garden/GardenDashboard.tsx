@@ -36,6 +36,7 @@ import { baseDoseG } from '@/lib/garden/brew-cost';
 import { storePrice, storePriceNote } from '@/lib/garden/store-price';
 import { useStoreOffsets } from '@/lib/garden/store-offsets-client';
 import { useLedgerOrders } from '@/components/garden/LedgerOrders';
+import BeanCardStatusLink from '@/components/garden/BeanCardStatus';
 import { useLedgerPricing } from '@/components/garden/LedgerPricing';
 import { useHomeStore } from '@/lib/garden/home-store-client';
 
@@ -1221,6 +1222,8 @@ export default function GardenDashboard({
                   분쇄도 측정
                 </Link>
               )}
+              {/* 원두카드 요청이 갔는지 확인하는 창(2026-12-26) — 디자이너 · 대표 · 지점 매니저가 같이 본다 */}
+              <BeanCardStatusLink />
               {toolTabs.includes('beancard') && (
                 <Link href="/garden/beancard" className="fc-go">
                   원두카드 인쇄
