@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { badRequest, dbError, isStore, requireScheduleActor, type ScheduleActor } from '@/lib/schedule/access';
 import { EMPTY_MONTH_CONFIRM, isMonth, monthOfWeek, nextMonth, pendingWeeks, targetMonth, weeksOfMonth, MONTHS_AHEAD, type MonthConfirmItem } from '@/lib/schedule/month-confirm';
+import { notifyMonthConfirmed } from '@/lib/schedule/confirm-notify';
 import { setWeekPublished } from '@/lib/schedule/publish';
 import { addDays, kstToday } from '@/lib/teaching/kst';
 import { STORES, type StoreId } from '@/lib/types';
@@ -118,6 +119,7 @@ export async function POST(req: Request) {
       .from('schedule_month_confirms')
       .upsert({ store, month, status: 'confirmed', drafted_at: cur?.drafted_at ?? null, drafted_by: cur?.drafted_by ?? null, confirmed_at: now, confirmed_by: a.email }, { onConflict: 'store,month' });
     if (error) return dbError(error);
+    await notifyMonthConfirmed(a.svc, { store, month, weeks, byEmail: a.email });
     return NextResponse.json({ ok: true, weeks });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });

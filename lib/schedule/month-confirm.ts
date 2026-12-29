@@ -7,7 +7,8 @@ import { weekStartOf } from './time';
 //    「초안 확정하기」 = 직원에게는 아직 안 보이고 운영진 · 대표의 홈에 검토 대기로 뜬다.
 //    「확정하기」     = 그 달의 주를 모두 배포한다(직원 화면 · 링크에 보인다). 운영진 · 대표 누구나 누를 수 있다.
 //  · 주(월~일)가 어느 달인지는 그 주 목요일로 정한다 — 날이 더 많은 달. 그래서 한 주는 한 달에만 든다.
-//  · 지난 주(일요일이 오늘보다 앞)는 건드리지 않는다 — 지난 주를 뒤늦게 배포하면 계획이 실제 근무로 잡힌다.
+//  · 이미 시작한 주(월요일이 오늘이거나 그 앞)는 건드리지 않는다(2026-12-29 대표 지시 — 거의 끝난 주는 넘긴다). 지난 주를 뒤늦게 배포하면 계획이 실제 근무로 잡히기도 한다.
+//    시작한 주를 공개하려면 근무표의 주 「배포」 버튼을 쓴다.
 //  · 버튼의 달 = 이번 달부터 차례로 보아, 배포 안 된 주가 남은 첫 달. 그 달을 확정하면 다음 달로 넘어간다.
 
 export const MONTHS_AHEAD = 2; // 이번 달 + 2달까지만 본다
@@ -29,9 +30,9 @@ export function weeksOfMonth(month: string): string[] {
   return out;
 }
 
-/** 확정할 때 배포할 주 — 아직 배포 안 됐고 지나지 않은 주 */
+/** 확정할 때 배포할 주 — 아직 배포 안 됐고 시작하지 않은 주 */
 export const pendingWeeks = (month: string, published: Set<string>, today: string): string[] =>
-  weeksOfMonth(month).filter((w) => !published.has(w) && addDays(w, 6) >= today);
+  weeksOfMonth(month).filter((w) => !published.has(w) && w > today);
 
 /** 버튼에 올릴 달 — 없으면 null(앞으로 두 달까지 모두 배포됨) */
 export function targetMonth(published: Set<string>, today: string): string | null {
