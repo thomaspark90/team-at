@@ -52,6 +52,26 @@ export async function GET(req: Request) {
 
   const a = await requireScheduleEditor();
   if (a instanceof NextResponse) return a;
+  // 확인 대기 전부(모든 지점 · 모든 날) — 홈 「업무」에서 바로 승인 · 반려한다(2026-12-29 대표 지시: 운영진은 마감 체크리스트를 거의 하지 않아 홈에서 끝내게)
+  if (u.searchParams.get('pending')) {
+    const [adj, staff] = await Promise.all([
+      a.svc.from('schedule_adjustments').select('*').eq('status', 'pending').order('work_date').order('id'),
+      a.svc.from('schedule_staff').select('id, name'),
+    ]);
+    if (adj.error ?? staff.error) return dbError((adj.error ?? staff.error)!);
+    const items = (adj.data ?? []).map(toAdjustment);
+    const nameOf = new Map((staff.data ?? []).map((s: any) => [Number(s.id), s.name as string]));
+    const days = new Map<string, Awaited<ReturnType<typeof loadDay>>>();
+    for (const k of Array.from(new Set(items.map((i) => `${i.store}|${i.date}`)))) {
+      const [st, d] = k.split('|');
+      const day = await loadDay(a.svc, st, d);
+      if ('error' in day) return NextResponse.json({ error: day.error }, { status: 500 });
+      days.set(k, day);
+    }
+    return NextResponse.json({
+      items: items.map((i) => ({ ...i, name: nameOf.get(i.staffId) ?? String(i.staffId), base: baseOf((days.get(`${i.store}|${i.date}`) as Map<number, any>).get(i.staffId)) })),
+    });
+  }
   const store = u.searchParams.get('store');
   const date = u.searchParams.get('date');
   if (!isStore(store)) return badRequest('지점을 선택하세요.');

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Dock from '@/components/ui/Dock';
 import SegmentControl from '@/components/nav/SegmentControl';
 import { useInitialStore } from '@/lib/garden/home-store-client';
 import { ADJUST_KINDS, ADJUST_LABEL, OVERTIME_REASONS, REDUCE_REASONS, adjustedShift, changeText, daysLate, fmtDuration, lateLabel, type AdjustKind, type Adjustment } from '@/lib/schedule/adjust';
@@ -10,6 +11,7 @@ import type { Segment } from '@/lib/schedule/types';
 import { addDays, fmtMd, kstToday } from '@/lib/teaching/kst';
 import { STORES, type StoreId } from '@/lib/types';
 import { Chips, MinuteChips, TimeRange, sendAdjust } from './AdjustFields';
+import Pending from './PendingAdjust';
 
 // 스케줄 › 근무 정리(2026-12-29 대표 지시) — 운영진이 그날 마감하면서 한 화면에서 끝낸다.
 //  · 근무자가 남긴 추가근무를 승인 · 반려  · 줄어든 근무(일찍 퇴근 · 늦게 출근 · 쉬었음)를 표기  · 2일이 지난 날 · 앱을 안 쓰는 근무자는 대신 기록
@@ -20,46 +22,6 @@ const kstYmd = (iso: string) => new Date(new Date(iso).getTime() + 9 * 3600_000)
 const fmtAt = (iso: string) => new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 const itemText = (i: Adjustment) => (i.kind === 'off' ? ADJUST_LABEL.off : `${ADJUST_LABEL[i.kind]} ${fmtDuration(i.minutes)}`);
 
-/** 확인 대기 한 건 — 승인 · 반려(사유) */
-function Pending({ item, base, onDone }: { item: Adjustment; base: Segment | null; onDone: () => void }) {
-  const [rejecting, setRejecting] = useState(false);
-  const [note, setNote] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const act = async (action: 'approve' | 'reject') => {
-    setBusy(true);
-    setError(null);
-    const err = await sendAdjust('PATCH', { id: item.id, action, note });
-    setBusy(false);
-    if (err) return setError(err);
-    onDone();
-  };
-  const late = lateLabel(daysLate(item.date, kstYmd(item.requestedAt)));
-  // 계획 있는 날은 지금 근무에 다시 얹어 보여 준다 — 승인하면 이 값으로 들어간다
-  const r = adjustedShift(base, item.kind, item.minutes, item.result);
-  return (
-    <div className="mt-2 space-y-2">
-      <p className="m-0 text-body">
-        {typeof r === 'string' ? itemText(item) : changeText(base, r)} <b className="font-medium">(+{fmtDuration(item.minutes)})</b>
-        {late && <span className="ml-2 text-caption ta-tone-warn">{late}</span>}
-      </p>
-      {(item.reason || item.note) && <p className="m-0 text-caption text-muted-foreground">{[item.reason, item.note].filter(Boolean).join(' · ')}</p>}
-      {rejecting ? (
-        <div className="flex flex-wrap items-center gap-2">
-          <input aria-label="반려 사유" className="ta-input min-w-0 flex-1" placeholder="반려 사유 (근무자에게 보입니다)" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} />
-          <button type="button" className="ta-btn" disabled={busy || !note.trim()} onClick={() => act('reject')}>반려</button>
-          <button type="button" className="fc-txt text-body" onClick={() => setRejecting(false)}>취소</button>
-        </div>
-      ) : (
-        <div className="flex gap-2">
-          <button type="button" className="ta-btn" disabled={busy} onClick={() => setRejecting(true)}>반려</button>
-          <button type="button" className="ta-btn-primary" disabled={busy} onClick={() => act('approve')}>승인</button>
-        </div>
-      )}
-      {error && <p role="alert" className="m-0 text-caption ta-tone-bad">{error}</p>}
-    </div>
-  );
-}
 
 /** 운영진이 직접 남기는 변동 — 바로 반영된다 */
 function RecordForm({ store, date, staffId, base, onDone, onCancel }: { store: StoreId; date: string; staffId: number; base: Segment | null; onDone: () => void; onCancel: () => void }) {
@@ -160,61 +122,68 @@ export default function DailyReview() {
       {!data && !error && <p className="m-0 text-body text-muted-foreground">불러오는 중…</p>}
       {data && (
         <>
-          <section className="ta-panel">
-            <p className="m-0 mb-2 text-caption text-muted-foreground">
-              {fmtMd(date)} 근무 {data.roster.length}명{waiting > 0 ? ` · 추가근무 확인 대기 ${waiting}건` : ''}
-              {data.closed && <span className="ml-2 ta-tone-ok">정리 끝 · {fmtAt(data.closed.at)}</span>}
-            </p>
-            {data.roster.length === 0 && <p className="m-0 text-body text-muted-foreground">이 날 근무 기록이 없습니다.</p>}
+          {/* 한 줄씩(2026-12-29 대표 선택 C안) — 확인할 건은 줄 오른쪽에서 바로 「반려 · 승인」, 그 밖의 사람은 「⋯」로 변동 기록. 「정리 끝」은 아래 고정 버튼 */}
+          <section className="ta-panel pt-0">
+            {data.closed && <p className="m-0 pt-3 text-caption"><span className="ta-tone-ok">정리 끝 · {fmtAt(data.closed.at)}</span></p>}
+            {data.roster.length === 0 && <p className="m-0 py-3 text-body text-muted-foreground">이 날 근무 기록이 없습니다.</p>}
             {data.roster.map((r) => {
               const base = r.off ? null : (r.actual ?? r.plan);
               const pend = r.items.filter((i) => i.status === 'pending');
               const done = r.items.filter((i) => i.status === 'approved');
               return (
-                <div key={r.staffId} className="border-t border-border py-4 first:border-t-0">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span className="text-title">{r.name}</span>
-                    <span className="text-caption text-muted-foreground">
-                      {r.plan ? `계획 ${fmtSegment(r.plan)}` : '계획 없음'}
-                      {r.off ? ' → 쉬었음' : r.actual ? ` → 실제 ${fmtSegment(r.actual)}` : ' · 계획대로'}
-                      {done.length > 0 && ` · ${done.map(itemText).join(', ')}`}
-                    </span>
-                    {r.split ? (
-                      <span className="ml-auto text-caption text-muted-foreground">구간이 여럿 — 근무표에서 고치기</span>
-                    ) : (
-                      editing !== r.staffId && <button type="button" className="ta-btn ml-auto" onClick={() => setEditing(r.staffId)}>변동 기록</button>
-                    )}
-                  </div>
-                  {pend.map((i) => <Pending key={i.id} item={i} base={base} onDone={changed} />)}
+                <div key={r.staffId} className="border-t border-border py-3 first:border-t-0">
+                  {pend.map((i) => <Pending key={i.id} item={i} base={base} title={<span className="font-medium">{r.name}</span>} onDone={changed} />)}
+                  {pend.length === 0 && (
+                    <div className="flex items-center gap-3">
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-body">{r.name}</span>
+                        <span className="block text-caption text-muted-foreground tabular">
+                          {r.plan ? fmtSegment(r.plan) : r.actual ? '계획 없음' : '근무 없음'}
+                          {r.off ? ' → 쉬었음' : r.actual ? ` → ${fmtSegment(r.actual)}` : r.plan ? ' · 계획대로' : ''}
+                          {done.length > 0 && ` · ${done.map(itemText).join(', ')}`}
+                        </span>
+                      </span>
+                      {r.split ? (
+                        <span className="shrink-0 text-caption text-muted-foreground">구간이 여럿 — 근무표에서 고치기</span>
+                      ) : (
+                        <button type="button" aria-label={`${r.name} 변동 기록`} aria-expanded={editing === r.staffId} className="-mr-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-title leading-none text-muted-foreground hover:text-foreground" onClick={() => setEditing(editing === r.staffId ? null : r.staffId)}>⋯</button>
+                      )}
+                    </div>
+                  )}
                   {editing === r.staffId && <RecordForm store={store} date={date} staffId={r.staffId} base={base} onDone={changed} onCancel={() => setEditing(null)} />}
                 </div>
               );
             })}
-            <div className="border-t border-border pt-4">
-              <div className="flex flex-wrap items-center gap-3">
-                <select aria-label="근무가 없던 사람 추가" className="ta-input w-[190px]" value={adding} onChange={(e) => setAdding(e.target.value)}>
-                  <option value="">＋ 근무가 없던 사람 기록</option>
+            <div className="border-t border-border py-3">
+              <span className="relative inline-flex min-h-[40px] items-center text-body text-muted-foreground hover:text-foreground">
+                + 근무가 없던 사람
+                <select aria-label="근무가 없던 사람 추가" className="absolute inset-0 h-full w-full cursor-pointer opacity-0" value={adding} onChange={(e) => setAdding(e.target.value)}>
+                  <option value="">고르기</option>
                   {data.people.filter((p) => !inRoster.has(p.id)).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                 </select>
-                {!data.closed && <button type="button" className="ta-btn-primary ml-auto" disabled={busy || waiting > 0} title={waiting > 0 ? '확인 대기 중인 추가근무를 먼저 처리해 주세요' : undefined} onClick={close}>정리 끝</button>}
-              </div>
+              </span>
+              {adding && <p className="m-0 text-body">{data.people.find((p) => p.id === addId)?.name}</p>}
               {adding && <RecordForm key={adding} store={store} date={date} staffId={addId} base={null} onDone={changed} onCancel={() => setAdding('')} />}
-              <p className="m-0 mt-3 text-caption text-muted-foreground">손대지 않은 사람은 계획대로 일한 것으로 남습니다. 지난 날은 위의 ‹ 로 넘겨서 기록합니다.</p>
             </div>
           </section>
+          {!data.closed && (
+            <Dock>
+              <button type="button" className="ta-fab" disabled={busy || waiting > 0} title={waiting > 0 ? '확인 대기 중인 추가근무를 먼저 처리해 주세요' : undefined} onClick={close}>정리 끝</button>
+            </Dock>
+          )}
 
           {data.past.length > 0 && (
             <section className="ta-panel">
               <p className="m-0 mb-2 text-caption text-muted-foreground">확인 대기 중인 다른 날 {data.past.length}건</p>
               {data.past.map((i) => (
-                <div key={i.id} className="border-t border-border py-4 first:border-t-0">
-                  <div className="flex flex-wrap items-center gap-x-3">
-                    <span className="text-title">{i.name}</span>
-                    <button type="button" className="fc-txt text-body" onClick={() => setDate(i.date)}>{fmtMd(i.date)} 열기 ›</button>
-                  </div>
-                  <p className="m-0 mt-1 text-caption text-muted-foreground">
-                    추가근무 {fmtDuration(i.minutes)}{i.result ? ` · 실제 ${fmtSegment(i.result)}` : ''}{i.reason ? ` · ${i.reason}` : ''} · {lateLabel(daysLate(i.date, kstYmd(i.requestedAt))) || '당일 기록'}
-                  </p>
+                <div key={i.id} className="flex items-center gap-3 border-t border-border py-3 first:border-t-0">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-body"><span className="font-medium">{i.name}</span><span className="tabular text-muted-foreground"> · {fmtMd(i.date)}</span></span>
+                    <span className="block text-caption text-muted-foreground tabular">
+                      추가근무 {fmtDuration(i.minutes)}{i.result ? ` · 실제 ${fmtSegment(i.result)}` : ''}{i.reason ? ` · ${i.reason}` : ''} · {lateLabel(daysLate(i.date, kstYmd(i.requestedAt))) || '당일 기록'}
+                    </span>
+                  </span>
+                  <button type="button" className="fc-txt shrink-0 text-body" onClick={() => setDate(i.date)}>열기 ›</button>
                 </div>
               ))}
             </section>
