@@ -194,6 +194,10 @@ export default function WeatherStrip({ compact = false, alignEnd = false }: { co
         >
           2주 예보 ›
         </button>
+        {/* 원두 사용량 숫자는 홈에서 빼고 링크만(2026-12-29 대표 결정) — 스탭 계정도 이 링크로 들어간다 */}
+        <Link href="/garden/bean-usage" className="underline underline-offset-2 hover:text-foreground">
+          원두 사용량 ›
+        </Link>
         <Link href="/garden/weather" className="underline underline-offset-2 hover:text-foreground">
           판매 분석 ›
         </Link>

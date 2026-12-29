@@ -7,9 +7,11 @@ import GardenNav from '@/components/garden/GardenNav';
 import SalesSummary from '@/components/SalesSummary';
 import ReviewSalesReport from '@/components/garden/ReviewSalesReport';
 import MenuSalesReport from '@/components/garden/MenuSalesReport';
+import BeanUsagePanel from '@/components/garden/BeanUsagePanel';
 import { fetchSalesRows, type SalesRow } from '@/lib/finance/sales-data';
 import { buildReviewSales, type ReviewRow, type StoreReviewSales } from '@/lib/garden/review-sales';
 import { buildAmericanoSeries, buildMenuSeries, fetchItemRows, type Granularity, type ItemRow } from '@/lib/garden/menu-sales';
+import { computeBeanUsage } from '@/lib/garden/bean-usage';
 import { STORES } from '@/lib/types';
 
 const GRAN_TABS: { key: Granularity; label: string }[] = [
@@ -51,6 +53,8 @@ export default async function GardenSalesPage({ searchParams }: { searchParams: 
   const shownItems = storeParam !== 'all' ? itemRows.filter((r) => r.store === storeParam) : itemRows;
   const americano = buildAmericanoSeries(shownItems, gran);
   const menuSeries = buildMenuSeries(shownItems, gran, 8);
+  // 원두 사용량(2026-12-29 홈에서 옮김) — 지점의 마지막 판매일 기준 최근 28일을 계산 모듈이 잘라 쓴다.
+  const beanUsage = computeBeanUsage(shownItems);
 
   // 리뷰 × 매출 주간 리포트 — 매출을 볼 수 있는 멤버라면 함께 본다 (리뷰는 팀 전체 열람 데이터)
   let reviewSales: StoreReviewSales[] = [];
@@ -145,6 +149,7 @@ export default async function GardenSalesPage({ searchParams }: { searchParams: 
             <div>
               <SalesSummary rows={shown} brand="garden" />
             </div>
+            <BeanUsagePanel stores={beanUsage} />
             <MenuSalesReport americano={americano} menus={menuSeries} />
             {reviewSales.length > 0 && <ReviewSalesReport data={reviewSales} />}
           </>
