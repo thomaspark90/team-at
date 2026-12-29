@@ -45,7 +45,7 @@ const firstOfNextMonth = (ymd: string): string => {
 
 /**
  * 근무자가 직접 남길 수 있는 마지막 날 — 근무한 날부터 2일 뒤(12/28 근무 → 12/30 밤 12시).
- * 달이 바뀌면 다음 달 1일까지만(1일이 급여일이라 월말 근무는 빨리 닫는다).
+ * 달이 바뀌면 다음 달 1일까지만(급여일이 5일이라 지난달은 1일 밤 12시에 닫는다).
  */
 export function staffDeadline(workDate: string): string {
   const two = addDays(workDate, 2);
