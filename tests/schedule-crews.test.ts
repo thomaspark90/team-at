@@ -70,6 +70,12 @@ describe('조 시각을 정해 둔 지점(양재천)', () => {
     expect(ids(crewsOfDay(day, name, undefined, defs))).toEqual({ open: [2, 1], middle: [5, 3], close: [4] });
     expect(crewDefsFor('yangjae', '2027-01-03')).toHaveLength(3); // 일
   });
+  it('공휴일은 평일이어도 주말 조 시각 — 신정(금)에 미들이 마감으로 묶이지 않는다', () => {
+    const defs = crewDefsFor('yangjae', '2027-01-01'); // 금 · 신정
+    expect(defs).toEqual(crewDefsFor('yangjae', '2027-01-02'));
+    expect(ids(crewsOfDay(day, name, undefined, defs))).toEqual({ open: [2, 1], middle: [5, 3], close: [4] });
+    expect(crewDefsFor('pangyo', '2027-01-01')).toEqual(crewDefsFor('pangyo', '2027-01-02'));
+  });
   it('한 사람은 한 조에만 — 모두 7–16 이어도 오픈만', () => {
     expect(ids(crewsOfDay([sh(1, 7, 16), sh(2, 7, 16)], name, undefined, crewDefsFor('yangjae', '2027-01-03')))).toEqual({ open: [1, 2], middle: [], close: [] });
   });

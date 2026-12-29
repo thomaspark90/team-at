@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import StoreDropdown from '@/components/garden/checklist/StoreDropdown';
 import PeopleShell from '@/components/garden/people/PeopleShell';
+import DayView from '@/components/garden/schedule/DayView';
 import MonthCalendar from '@/components/garden/schedule/MonthCalendar';
 import ScheduleBoard from '@/components/garden/schedule/ScheduleBoard';
 import SegmentControl from '@/components/nav/SegmentControl';
@@ -11,10 +12,13 @@ import { weekStartOf } from '@/lib/schedule/time';
 import { addDays, kstToday } from '@/lib/teaching/kst';
 
 // 인사 › 근무표 — 운영진이 주간 계획을 작성·배포하고 실제 근무를 고친다. 직원은 배포된 계획을 본다.
-// 「주 / 월」 — 월은 보기 전용 달력(2026-12-16). 두 보기가 같은 날짜 하나를 나눠 써서 오가도 보던 자리가 이어진다.
+// 「일 / 주 / 월」 — 일 · 월은 보기 전용(월 2026-12-16, 일 2026-12-29). 세 보기가 같은 날짜 하나를 나눠 써서 오가도 보던 자리가 이어진다.
+type Span = 'day' | 'week' | 'month';
+const SPANS = [{ id: 'day', label: '일' }, { id: 'week', label: '주' }, { id: 'month', label: '월' }];
+
 export default function GardenSchedulePage() {
   const { store, setStore, ready } = useInitialStore('yangjae');
-  const [span, setSpan] = useState<'week' | 'month'>('week');
+  const [span, setSpan] = useState<Span>('week');
   const [date, setDate] = useState(kstToday);
   // 이번 주로 돌아오면 오늘을, 다른 주로 가면 그 주 월요일을 고른 날로 둔다
   const openWeek = (w: string) => {
@@ -24,9 +28,11 @@ export default function GardenSchedulePage() {
   return (
     <PeopleShell actions={<StoreDropdown value={store} onChange={setStore} />}>
       <div className="mb-6">
-        <SegmentControl ariaLabel="보기" items={[{ id: 'week', label: '주' }, { id: 'month', label: '월' }]} value={span} onSelect={(id) => setSpan(id as 'week' | 'month')} />
+        <SegmentControl ariaLabel="보기" items={SPANS} value={span} onSelect={(id) => setSpan(id as Span)} />
       </div>
-      {!ready ? null : span === 'week' ? (
+      {!ready ? null : span === 'day' ? (
+        <DayView store={store} date={date} onDate={setDate} />
+      ) : span === 'week' ? (
         <ScheduleBoard store={store} weekStart={weekStartOf(date)} onWeek={openWeek} />
       ) : (
         <MonthCalendar store={store} date={date} onDate={setDate} onOpenWeek={(w) => { openWeek(w); setSpan('week'); }} />
