@@ -10,7 +10,7 @@ import { crewGradient, gradient } from './crewColors';
 // 시간대별 인원 — 사람마다 한 줄, 근무 시간을 막대로(2026-12-29 대표 결정 · 시안 C1).
 // 조는 막대 색으로: 오픈 노랑 · 미들 초록 · 마감 남색(crewColors).
 // 실제 보기에서는 계획보다 더 근무한 구간을 그 막대의 앞(일찍 출근) · 뒤(늦게 퇴근)에 빨강으로 잇는다(--tone-bad 8° 계열).
-// 날짜마다 맨 윗줄에 시간대별 인원수. 책임자 없는 시간대는 그 숫자 칸을 노랗게.
+// 날짜마다 맨 윗줄에 시각(2026-12-29 대표 지시 — 동시 근무 인원수 대신. 아래로 내려가도 몇 시인지 보이게). 인원수는 칸에 마우스를 올리면 나온다. 책임자 없는 시간대는 그 시각 칸을 노랗게.
 // 주말 · 공휴일(양재천은 금요일도)은 평일과 구분한다(2026-12-29 대표 선택 B안): 그날 윗선을 진하게, 날짜 아래 검은 꼬리표. store 를 주면 운영시간을 날짜 아래 적고 문 열기 전 · 닫은 뒤 시간대를 빗금 면으로 덮는다(운영시간을 정해 둔 지점만 — lib/schedule/hours).
 const BAR: Record<CrewKey, string> = { open: crewGradient('open'), middle: crewGradient('middle'), close: crewGradient('close') };
 const EXTRA = gradient('8 84% 84%', '8 80% 70%');
@@ -81,8 +81,8 @@ export default function CrewBars({ days, hours, nameOf, showExtra, store }: { da
                     <div style={{ width: CREW_W + NAME_W }} className="shrink-0" />
                     <div className="flex flex-1">
                       {counts.map((c, i) => (
-                        <div key={i} style={{ width: `${cell}%` }} className={`h-[18px] text-caption leading-[18px] tabular text-muted-foreground ${noLead[i] ? 'bg-tone-warn/45' : ''}`} title={c ? `${hours[i]}시 ${c}명${noLead[i] ? ' · 책임자 없음' : ''}` : undefined}>
-                          {c > 0 && c}
+                        <div key={i} style={{ width: `${cell}%` }} className={`h-[18px] text-caption leading-[18px] tabular text-muted-foreground ${noLead[i] ? 'bg-tone-warn/45' : ''}`} title={`${hours[i]}시 ${c}명${noLead[i] ? ' · 책임자 없음' : ''}`}>
+                          {hours[i]}
                         </div>
                       ))}
                     </div>
