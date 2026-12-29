@@ -61,7 +61,7 @@ function Review() {
             {md(w.weekStart)} ~ {md(addDays(w.weekStart, 6))} ·{' '}
             <span className={w.published ? 'ta-tone-ok' : 'ta-tone-warn'}>{w.published ? '배포됨' : pending.has(w.weekStart) ? '확정하면 직원에게 보임' : '작성 중'}</span>
           </p>
-          <HourlyStrip days={w.days} shifts={w.shifts.filter((s) => s.store === store && s.kind === 'plan')} staff={w.staff} roles={w.roles} store={store!} leadWarn={w.editor} />
+          <HourlyStrip days={w.days} shifts={w.shifts.filter((s) => s.store === store && s.kind === 'plan')} staff={w.staff} roles={w.roles} store={store!} />
         </section>
       ))}
       {weeks && data?.editor && item && item.shiftCount > 0 && (

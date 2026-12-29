@@ -7,13 +7,12 @@ import type { Shift, Staff, TagDef } from '@/lib/schedule/types';
 import type { StoreId } from '@/lib/types';
 import { crewDefsFor, crewsOfDay, extraSegments, type Seg } from '@/lib/schedule/crews';
 import CrewBars from './CrewBars';
-import RoleEditor from './RoleEditor';
 
 // 시간대별 인원 — 기본은 사람별 시간 막대(CrewBars, 2026-12-29): 오픈 · 미들 · 마감을 색으로 나눠 보여 준다.
 // 아래 표는 「담당 역할 보이기」를 켰을 때만 쓴다(ROLE_TOGGLE 이 꺼져 있는 동안은 나오지 않는다): 날짜마다 시간 칸에(7시부터 마지막 퇴근까지, 더 이른 출근이 있으면 6시부터) 인원수 · 역할별 요약(색 점+수) · 이름(옆에 역할 색 점).
 // 이름은 사람마다 한 줄만 쓰고(두 역할이어도 중복 없음), 출근 시각 순으로 줄을 고정한다 —
 // 먼저 퇴근한 사람 자리는 비워 두어 다른 이름이 위로 밀려 올라가지 않는다(2026-11-06 대표 지시).
-// 역할 표시는 우측 상단 버튼으로 숨길 수 있다(브라우저에 기억). 범례도 같은 자리. 운영진은 '역할 편집'으로 그 자리에서 역할을 고친다.
+// 역할 표시는 우측 상단 버튼으로 숨길 수 있다(브라우저에 기억). 범례도 같은 자리. 「역할 편집하기」 · 「책임자 없는 시간대」는 뺐다(2026-12-29 대표 지시).
 const EARLIEST = 6;
 const OPEN = 7; // 근무가 7시부터 있어 7시는 늘 보인다(2026-12-16 대표 지시)
 const CLOSE = 22;
@@ -49,8 +48,6 @@ export default function HourlyStrip({
   staff,
   roles,
   store,
-  onStaffChanged,
-  leadWarn,
   planShifts,
 }: {
   days: string[];
@@ -58,12 +55,9 @@ export default function HourlyStrip({
   staff: Staff[];
   roles: TagDef[];
   store: StoreId;
-  onStaffChanged?: () => Promise<void> | void; // 있으면 운영진 — 역할 편집 버튼을 보여준다
-  leadWarn?: boolean; // 책임 태그 가진 사람이 없는 시간대를 노랗게(운영진 계획 보기)
   planShifts?: Shift[]; // 있으면 실제 보기 — 계획보다 더 근무한 구간을 빨강으로 잇는다
 }) {
   const [showRoles, setShowRoles] = useState(false); // 기본은 숨김 — '보이기'를 누른 기기만 기억해서 보여 준다
-  const [editingRoles, setEditingRoles] = useState(false);
   useEffect(() => {
     setShowRoles(ROLE_TOGGLE && localStorage.getItem(STORAGE_KEY) === '1');
   }, []);
@@ -80,10 +74,8 @@ export default function HourlyStrip({
   const LABEL = new Map(roles.map((r) => [r.key, r.label]));
   const LEGEND = legendOf(roles);
   const roleKeys = roles.map((r) => r.key);
-  const hasLead = new Set(staff.filter((s) => s.dutyTag).map((s) => s.id));
   const [FROM, TO] = hourRange(shifts, EARLIEST, OPEN, CLOSE);
   const HOURS = Array.from({ length: TO - FROM }, (_, i) => FROM + i);
-  let noLeadCells = 0;
   const rows = days.map((d) => {
     const dayShifts = shifts.filter((s) => s.date === d);
     const hours = hourlyStaff(dayShifts, FROM, TO);
@@ -102,8 +94,7 @@ export default function HourlyStrip({
       extra,
       cells: hours.map((ids) => {
         const byRole = roleCountsOf(ids, rolesOf, roleKeys);
-        const noLead = !!leadWarn && ids.length > 0 && !ids.some((id) => hasLead.has(id));
-        if (noLead) noLeadCells++;
+        const noLead = false; // 「책임자 없는 시간대」 표시는 뺐다(2026-12-29 대표 지시) — 칸을 노랗게 칠하지도, 건수를 적지도 않는다
         return {
           ids,
           noLead,
@@ -121,10 +112,7 @@ export default function HourlyStrip({
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="m-0 text-title">
-          시간대별 인원
-          {leadWarn && noLeadCells > 0 && <span className="ml-3 text-caption font-normal ta-tone-warn" title="책임 태그(매니저 등)를 가진 사람이 아무도 없는 시간대">책임자 없는 시간대 {noLeadCells}</span>}
-        </h2>
+        <h2 className="m-0 text-title">시간대별 인원</h2>
         <div className="flex flex-wrap items-center gap-4">
           {showRoles && (
             <ul className="m-0 flex list-none items-center gap-3 p-0 text-caption text-muted-foreground" aria-label="역할 범례">
@@ -136,15 +124,9 @@ export default function HourlyStrip({
           )}
           <div className="flex flex-col items-end gap-1">
             {ROLE_TOGGLE && <button type="button" className="ta-btn" onClick={toggleRoles}>{showRoles ? '담당 역할 숨기기' : '담당 역할 보이기'}</button>}
-            {onStaffChanged && (
-              <button type="button" className="text-caption text-muted-foreground underline underline-offset-2 hover:text-foreground" onClick={() => setEditingRoles(true)}>
-                역할 편집하기
-              </button>
-            )}
           </div>
         </div>
       </div>
-      {editingRoles && onStaffChanged && <RoleEditor staff={staff} roles={roles} store={store} onChanged={onStaffChanged} onClose={() => setEditingRoles(false)} />}
       {!showRoles && <CrewBars store={store} showExtra={!!planShifts} days={rows.map((r) => ({ d: r.d, crews: r.crews, extra: r.extra, counts: r.cells.map((c) => c.ids.length), noLead: r.cells.map((c) => c.noLead) }))} hours={HOURS} nameOf={(id) => nameOf.get(id) ?? ''} />}
       <div className={showRoles ? 'overflow-x-auto' : 'hidden'}>
         <table className="w-full table-fixed border-collapse" style={{ minWidth: DATE_W + HOURS.length * 65 }}>

@@ -309,7 +309,7 @@ export default function ScheduleBoard({ store, weekStart, onWeek: setWeekStart, 
           </ul>
         )}
         {week && (
-          <HourlyStrip days={week.days} shifts={(view === 'actual' ? stripActual : shown).filter((s) => s.store === store)} planShifts={view === 'actual' ? planShifts.filter((s) => s.store === store) : undefined} staff={week.staff} roles={week.roles} store={store} onStaffChanged={editor ? load : undefined} leadWarn={editor && view === 'plan'} />
+          <HourlyStrip days={week.days} shifts={(view === 'actual' ? stripActual : shown).filter((s) => s.store === store)} planShifts={view === 'actual' ? planShifts.filter((s) => s.store === store) : undefined} staff={week.staff} roles={week.roles} store={store} />
         )}
         {week ? (
           <WeekGrid
