@@ -6,7 +6,7 @@ import SegmentControl from '@/components/nav/SegmentControl';
 import { useInitialStore } from '@/lib/garden/home-store-client';
 import { ADJUST_LABEL, OVERTIME_REASONS, REDUCE_REASONS, adjustedShift, daysLate, fmtDuration, lateLabel, type AdjustKind, type Adjustment } from '@/lib/schedule/adjust';
 import { invalidatePending } from '@/lib/schedule/pending-client';
-import { fmtSegment } from '@/lib/schedule/time';
+import { fmtClockSegment } from '@/lib/schedule/time';
 import type { Segment } from '@/lib/schedule/types';
 import { addDays, fmtMd, kstToday } from '@/lib/teaching/kst';
 import { STORES, type StoreId } from '@/lib/types';
@@ -51,11 +51,11 @@ function RecordForm({ store, date, staffId, base, onDone, onCancel }: { store: S
             <Pick label="무엇이 달랐나요" value={kind} options={(['early', 'late', 'off', 'overtime'] as AdjustKind[]).map((k) => ({ value: k, text: ADJUST_LABEL[k] }))} onChange={(k) => { setKind(k); setReason(null); }} />
           </Row>
         )}
-        <Row label="계획" muted>{base ? fmtSegment(base) : '없음'}</Row>
+        <Row label="계획" muted>{base ? fmtClockSegment(base) : '없음'}</Row>
         {base ? (
           <>
             {kind !== 'off' && <Row label={kind === 'overtime' ? '추가 근무 시간' : '줄어든 시간'}><Stepper value={minutes} onChange={setMinutes} /></Row>}
-            <Row label="실제">{typeof r === 'string' ? <span className="text-muted-foreground">{fmtSegment(base)}</span> : r.off || !r.segment ? '쉬었음' : fmtSegment(r.segment)}</Row>
+            <Row label="실제">{typeof r === 'string' ? <span className="text-muted-foreground">{fmtClockSegment(base)}</span> : r.off || !r.segment ? '쉬었음' : fmtClockSegment(r.segment)}</Row>
           </>
         ) : (
           <TimeRow start={range[0]} end={range[1]} onChange={(s, e) => setRange([s, e])} />
@@ -150,8 +150,8 @@ export default function DailyReview() {
                       <span className="min-w-0 flex-1">
                         <span className="block text-body">{r.name}</span>
                         <span className="block text-caption text-muted-foreground tabular">
-                          {r.plan ? fmtSegment(r.plan) : r.actual ? '계획 없음' : '근무 없음'}
-                          {r.off ? ' → 쉬었음' : r.actual ? ` → ${fmtSegment(r.actual)}` : r.plan ? ' · 계획대로' : ''}
+                          {r.plan ? fmtClockSegment(r.plan) : r.actual ? '계획 없음' : '근무 없음'}
+                          {r.off ? ' → 쉬었음' : r.actual ? ` → ${fmtClockSegment(r.actual)}` : r.plan ? ' · 계획대로' : ''}
                           {done.length > 0 && ` · ${done.map(itemText).join(', ')}`}
                         </span>
                       </span>
@@ -192,7 +192,7 @@ export default function DailyReview() {
                   <span className="min-w-0 flex-1">
                     <span className="block text-body"><span className="font-medium">{i.name}</span><span className="tabular text-muted-foreground"> · {fmtMd(i.date)}</span></span>
                     <span className="block text-caption text-muted-foreground tabular">
-                      추가근무 {fmtDuration(i.minutes)}{i.result ? ` · 실제 ${fmtSegment(i.result)}` : ''}{i.reason ? ` · ${i.reason}` : ''} · {lateLabel(daysLate(i.date, kstYmd(i.requestedAt))) || '당일 기록'}
+                      추가근무 {fmtDuration(i.minutes)}{i.result ? ` · 실제 ${fmtClockSegment(i.result)}` : ''}{i.reason ? ` · ${i.reason}` : ''} · {lateLabel(daysLate(i.date, kstYmd(i.requestedAt))) || '당일 기록'}
                     </span>
                   </span>
                   <button type="button" className="fc-txt shrink-0 text-body" onClick={() => setDate(i.date)}>열기 ›</button>

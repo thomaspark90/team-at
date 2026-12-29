@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { badRequest, dbError, isStore, requireScheduleActor, requireScheduleEditor, type ScheduleActor } from '@/lib/schedule/access';
 import { ADJUST_KINDS, ADJUST_LABEL, adjustedShift, canStaffRecord, changeText, fmtDuration, recordableDates, type AdjustKind } from '@/lib/schedule/adjust';
 import { baseOf, loadDay, notifyStaff, toAdjustment, writeActual } from '@/lib/schedule/adjust-server';
-import { fmtSegment } from '@/lib/schedule/time';
+import { fmtClockSegment } from '@/lib/schedule/time';
 import type { Segment } from '@/lib/schedule/types';
 import { addDays, isYmd, kstToday } from '@/lib/teaching/kst';
 import { STORES } from '@/lib/types';
@@ -144,7 +144,7 @@ export async function POST(req: Request) {
       .select('*')
       .single();
     if (error) return dbError(error);
-    await notifyStaff(a.svc, staffId, date, '근무 기록이 바뀌었어요', `운영진이 ${r.off ? '쉬었음으로' : `${fmtSegment(r.segment!)} 로`} 기록했어요 (${ADJUST_LABEL[kind]})`);
+    await notifyStaff(a.svc, staffId, date, '근무 기록이 바뀌었어요', `운영진이 ${r.off ? '쉬었음으로' : `${fmtClockSegment(r.segment!)} 로`} 기록했어요 (${ADJUST_LABEL[kind]})`);
     return NextResponse.json({ ok: true, item: toAdjustment(data) });
   }
 

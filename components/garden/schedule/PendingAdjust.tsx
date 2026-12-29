@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 import { ADJUST_LABEL, adjustedShift, daysLate, fmtDuration, lateLabel, type Adjustment } from '@/lib/schedule/adjust';
-import { fmtSegment } from '@/lib/schedule/time';
+import { fmtClockSegment } from '@/lib/schedule/time';
 import type { Segment } from '@/lib/schedule/types';
 import { sendAdjust } from './AdjustFields';
 
@@ -29,7 +29,7 @@ export default function PendingAdjust({ item, base, title, onDone }: { item: Adj
   // 계획 있는 날은 지금 근무에 다시 얹어 보여 준다 — 승인하면 이 값으로 들어간다
   const r = adjustedShift(base, item.kind, item.minutes, item.result);
   const text = [
-    typeof r === 'string' || !r.segment ? itemText(item) : `${base ? `${fmtSegment(base)} → ` : ''}${fmtSegment(r.segment)}`,
+    typeof r === 'string' || !r.segment ? itemText(item) : `${base ? `${fmtClockSegment(base)} → ` : ''}${fmtClockSegment(r.segment)}`,
     `+${fmtDuration(item.minutes)}`,
     item.reason,
     item.note,

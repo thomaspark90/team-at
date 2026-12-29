@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CloseButton } from '@/components/nav/CloseLink';
 import { ADJUST_LABEL, ADJUST_STATUS_LABEL, OVERTIME_REASONS, adjustedShift, fmtDuration, staffDeadline, type Adjustment } from '@/lib/schedule/adjust';
-import { fmtSegment } from '@/lib/schedule/time';
+import { fmtClockSegment } from '@/lib/schedule/time';
 import type { Segment } from '@/lib/schedule/types';
 import { fmtMd } from '@/lib/teaching/kst';
 import { STORES } from '@/lib/types';
@@ -89,11 +89,11 @@ export default function MyOvertime() {
                 </Row>
                 {!split && (
                   <>
-                    <Row label="계획" muted>{base ? fmtSegment(base) : '없음'}</Row>
+                    <Row label="계획" muted>{base ? fmtClockSegment(base) : '없음'}</Row>
                     {base ? (
                       <>
                         <Row label="추가 근무 시간"><Stepper value={minutes} onChange={setMinutes} /></Row>
-                        <Row label="실제">{preview && typeof preview !== 'string' && preview.segment ? fmtSegment(preview.segment) : <span className="text-muted-foreground">{fmtSegment(base)}</span>}</Row>
+                        <Row label="실제">{preview && typeof preview !== 'string' && preview.segment ? fmtClockSegment(preview.segment) : <span className="text-muted-foreground">{fmtClockSegment(base)}</span>}</Row>
                       </>
                     ) : (
                       <TimeRow start={range[0]} end={range[1]} onChange={(s, e) => setRange([s, e])} />

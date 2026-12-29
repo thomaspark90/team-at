@@ -33,6 +33,10 @@ export const fmtMin = (m: number): string => {
 
 export const fmtSegment = (s: Segment): string => `${fmtMin(s.start)}–${fmtMin(s.end)}`;
 
+/** 시:분을 늘 다 쓰는 표기(17:00 · 7:30) — 추가근무 · 근무 정리 · 월말 확인처럼 시각을 글로 읽는 곳(2026-12-29 대표 지시). 근무표 칸처럼 좁은 곳은 fmtMin(17). */
+export const fmtClock = (m: number): string => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+export const fmtClockSegment = (s: Segment): string => `${fmtClock(s.start)}–${fmtClock(s.end)}`;
+
 /** 입력 구간 검사 — 오류 문구 또는 null. */
 export function segmentError(segments: Segment[]): string | null {
   for (const s of segments) {

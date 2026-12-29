@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import Chevron from '@/components/garden/checklist/Chevron';
 import { fmtDuration, MINUTE_CHOICES } from '@/lib/schedule/adjust';
-import { fmtMin } from '@/lib/schedule/time';
+import { fmtClock } from '@/lib/schedule/time';
 
 // 근무 변동 입력 조각 — 근무자 화면(MyOvertime)과 운영진 화면(DailyReview)이 함께 쓴다.
 // 줄 목록(2026-12-29 대표 선택 — 시트 C안 · 계획/실제 C안): 칸마다 한 줄, 라벨 왼쪽 · 값 오른쪽.
@@ -55,9 +55,9 @@ export function Stepper({ value, onChange }: { value: number | null; onChange: (
 export function TimeRow({ start, end, onChange }: { start: number | null; end: number | null; onChange: (start: number | null, end: number | null) => void }) {
   return (
     <Row label="근무한 시각">
-      <Pick label="시작" placeholder="시작" value={start} options={TIMES.slice(0, -1).map((m) => ({ value: m, text: fmtMin(m) }))} onChange={(v) => onChange(v, end)} />
+      <Pick label="시작" placeholder="시작" value={start} options={TIMES.slice(0, -1).map((m) => ({ value: m, text: fmtClock(m) }))} onChange={(v) => onChange(v, end)} />
       <span className="mx-2 text-muted-foreground">–</span>
-      <Pick label="끝" placeholder="끝" value={end} options={TIMES.slice(1).map((m) => ({ value: m, text: fmtMin(m) }))} onChange={(v) => onChange(start, v)} />
+      <Pick label="끝" placeholder="끝" value={end} options={TIMES.slice(1).map((m) => ({ value: m, text: fmtClock(m) }))} onChange={(v) => onChange(start, v)} />
     </Row>
   );
 }
