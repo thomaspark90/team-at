@@ -5,9 +5,12 @@ import { fmtMd } from '@/lib/teaching/kst';
 import { hourRange, hourlyStaff, laneOrder, roleCountsOf } from '@/lib/schedule/time';
 import type { Shift, Staff, TagDef } from '@/lib/schedule/types';
 import type { StoreId } from '@/lib/types';
+import { crewsOfDay } from '@/lib/schedule/crews';
+import CrewBars from './CrewBars';
 import RoleEditor from './RoleEditor';
 
-// 시간대별 인원 — 날짜마다 시간 칸에(7시부터 마지막 퇴근까지, 더 이른 출근이 있으면 6시부터) 인원수 · 역할별 요약(색 점+수) · 이름(옆에 역할 색 점).
+// 시간대별 인원 — 기본은 사람별 시간 막대(CrewBars, 2026-12-29): 오픈 · 미들 · 마감을 색으로 나눠 보여 준다.
+// 아래 표는 「담당 역할 보이기」를 켰을 때만 쓴다(ROLE_TOGGLE 이 꺼져 있는 동안은 나오지 않는다): 날짜마다 시간 칸에(7시부터 마지막 퇴근까지, 더 이른 출근이 있으면 6시부터) 인원수 · 역할별 요약(색 점+수) · 이름(옆에 역할 색 점).
 // 이름은 사람마다 한 줄만 쓰고(두 역할이어도 중복 없음), 출근 시각 순으로 줄을 고정한다 —
 // 먼저 퇴근한 사람 자리는 비워 두어 다른 이름이 위로 밀려 올라가지 않는다(2026-11-06 대표 지시).
 // 역할 표시는 우측 상단 버튼으로 숨길 수 있다(브라우저에 기억). 범례도 같은 자리. 운영진은 '역할 편집'으로 그 자리에서 역할을 고친다.
@@ -85,6 +88,7 @@ export default function HourlyStrip({
     const lanes = laneOrder(dayShifts, (id) => nameOf.get(id) ?? '');
     return {
       d,
+      crews: crewsOfDay(dayShifts, (id) => nameOf.get(id) ?? ''),
       cells: hours.map((ids) => {
         const byRole = roleCountsOf(ids, rolesOf, roleKeys);
         const noLead = !!leadWarn && ids.length > 0 && !ids.some((id) => hasLead.has(id));
@@ -130,7 +134,8 @@ export default function HourlyStrip({
         </div>
       </div>
       {editingRoles && onStaffChanged && <RoleEditor staff={staff} roles={roles} store={store} onChanged={onStaffChanged} onClose={() => setEditingRoles(false)} />}
-      <div className="overflow-x-auto">
+      {!showRoles && <CrewBars days={rows.map((r) => ({ d: r.d, crews: r.crews, counts: r.cells.map((c) => c.ids.length), noLead: r.cells.map((c) => c.noLead) }))} hours={HOURS} nameOf={(id) => nameOf.get(id) ?? ''} />}
+      <div className={showRoles ? 'overflow-x-auto' : 'hidden'}>
         <table className="w-full table-fixed border-collapse" style={{ minWidth: DATE_W + HOURS.length * 65 }}>
           <thead>
             <tr className="border-b border-foreground">
@@ -141,7 +146,7 @@ export default function HourlyStrip({
             </tr>
           </thead>
           <tbody>
-            {rows.map(({ d, cells }) => (
+            {showRoles && rows.map(({ d, cells }) => (
               <tr key={d} className="border-t border-border">
                 <td className="whitespace-nowrap py-2 align-top text-caption tabular text-foreground">{fmtMd(d)}</td>
                 {cells.map((c, i) => (
