@@ -14,10 +14,12 @@ import MonthPicker from './MonthPicker';
 
 // 근무표 월 보기 — 날짜마다 인원수, 날짜를 누르면 아래에 그날 근무자. PC 는 칸 안에 이름·시간까지(2026-12-16 대표 선택 A안).
 // 주 보기와 같은 맥락(2026-12-29 대표 선택 A안 · M1): PC 칸에는 이름 옆에 미니 시간 막대(조 색, 오픈 → 미들 → 마감 순)를 두고, 고른 날은 주 보기와 같은 시간 막대(DayCrewBars)로 보여 준다. 칸에 시각 숫자는 없다.
+// 폰 칸(2026-12-29 대표 선택 2안)은 폭이 50px 안팎이라 이름을 못 싣는다 — 조마다 한 줄: 그 조의 가장 이른 출근 ~ 가장 늦은 퇴근 막대 + 인원수. 누가인지는 날짜를 눌러 본다.
+// 「내 스케줄」(focus = 내 직원 id, 2026-12-29 대표 지시)을 켜면 내가 근무하지 않는 날은 날짜 숫자와 폰 칸의 조 줄이 색 없이 30% 로 흐려진다(사람 줄의 50% 보다 더 옅게 — 같은 날 대표 지시) — 폰 칸은 조로 묶여 내 줄을 따로 남길 수 없어 날 단위로 가린다. 이 달에 내 근무가 하루도 없으면 흐리지 않는다(PC 칸의 사람 줄은 페이지가 data-staff 로 가린다).
 // 보기 전용이다. 작성·배포는 주 보기에서 하므로 고른 날의 주로 가는 버튼을 둔다.
 const DOW = ['월', '화', '수', '목', '금', '토', '일'];
 
-export default function MonthCalendar({ store, date, onDate, onOpenWeek, aside }: { store: StoreId; date: string; onDate: (date: string) => void; onOpenWeek: (weekStart: string) => void; aside?: ReactNode }) { // aside — 달 고르기 줄 오른쪽 끝(일 · 주 · 월)
+export default function MonthCalendar({ store, date, onDate, onOpenWeek, aside, focus = null }: { store: StoreId; date: string; onDate: (date: string) => void; onOpenWeek: (weekStart: string) => void; aside?: ReactNode; focus?: number | null }) { // aside — 달 고르기 줄 오른쪽 끝(일 · 주 · 월)
   const today = kstToday();
   const month = date.slice(0, 7);
   const [weeks, setWeeks] = useState<WeekData[] | null>(null);
@@ -52,6 +54,12 @@ export default function MonthCalendar({ store, date, onDate, onOpenWeek, aside }
   }, [weeks, store]);
   // 미니 막대의 시간 범위 — 달 전체에 하나를 써서 칸끼리 막대 위치를 견줄 수 있게
   const [FROM, TO] = useMemo(() => hourRange(Array.from(crews.byDay.values()).flat(), 6, 7, 22), [crews]);
+  // 내가 근무하는 날 — 「내 스케줄」을 켰고 이 달에 내 근무가 있을 때만
+  const myDays = useMemo(() => {
+    if (focus == null) return null;
+    const days = new Set(Array.from(crews.byDay).filter(([d, list]) => d.startsWith(month) && list.some((s) => s.staffId === focus)).map(([d]) => d));
+    return days.size ? days : null;
+  }, [crews, focus, month]);
   const draft = weeks?.find((w) => !w.published && w.days[6] >= today && w.days.some((d) => d.startsWith(month)));
 
   return (
@@ -65,7 +73,7 @@ export default function MonthCalendar({ store, date, onDate, onOpenWeek, aside }
       {weeks && (
         <>
           <div>
-            <ul className="m-0 mb-2 hidden list-none items-center gap-3 p-0 text-caption text-muted-foreground sm:flex" aria-label="조 범례">
+            <ul className="m-0 mb-2 flex list-none items-center gap-3 p-0 text-caption text-muted-foreground" aria-label="조 범례">
               {CREW_KEYS.map((k) => (
                 <li key={k} className="flex items-center gap-1">
                   <span aria-hidden className="inline-block h-[10px] w-[18px] rounded-full" style={{ background: crewGradient(k) }} />
@@ -83,7 +91,9 @@ export default function MonthCalendar({ store, date, onDate, onOpenWeek, aside }
                   const list = people.get(d) ?? [];
                   const timeOf = new Map(list.map((p) => [p.staffId, p.time]));
                   const dayCrews = crews.of.get(d);
+                  const rows = dayCrews ? crewRows(dayCrews) : [];
                   const on = d === date;
+                  const dim = myDays && !myDays.has(d) ? 'opacity-30 grayscale' : '';
                   return (
                     <button
                       key={d}
@@ -93,18 +103,25 @@ export default function MonthCalendar({ store, date, onDate, onOpenWeek, aside }
                       onClick={() => onDate(d)}
                       className="flex min-h-[64px] min-w-0 flex-col items-center gap-1 py-2 hover:bg-accent sm:min-h-[128px] sm:items-start sm:px-2"
                     >
-                      <span className={`flex h-8 w-8 items-center justify-center rounded-full text-body tabular ${on ? 'bg-foreground text-background' : d === today ? 'ring-1 ring-inset ring-foreground' : ''}`}>{Number(d.slice(8))}</span>
-                      <span className="text-caption tabular text-muted-foreground sm:hidden">{list.length ? `${list.length}명` : w.published ? '' : '–'}</span>
+                      <span className={`flex h-8 w-8 items-center justify-center rounded-full text-body tabular ${dim} ${on ? 'bg-foreground text-background' : d === today ? 'ring-1 ring-inset ring-foreground' : ''}`}>{Number(d.slice(8))}</span>
+                      <span className={`flex w-full flex-col gap-[2px] pl-1 pr-[2px] sm:hidden ${dim}`}>
+                        {rows.map(({ key, people: members }) => (
+                          <span key={key} className="flex h-3 items-center gap-[3px]">
+                            <MiniBar segments={[{ start: Math.min(...members.map((p) => p.start)), end: Math.max(...members.map((p) => p.end)) }]} crew={key} from={FROM * 60} to={TO * 60} />
+                            <span className="min-w-[7px] shrink-0 text-right text-caption leading-3 tabular text-muted-foreground">{members.length}</span>
+                          </span>
+                        ))}
+                        {!list.length && !w.published && <span className="text-center text-caption text-muted-foreground">–</span>}
+                      </span>
                       <span className="hidden w-full flex-col text-left text-caption sm:flex">
-                        {dayCrews &&
-                          crewRows(dayCrews).flatMap(({ key, people: members }) =>
+                        {rows.flatMap(({ key, people: members }) =>
                             members.map((p) => (
                               <span key={p.id} data-staff={p.id} className="flex h-[18px] items-center gap-2" title={`${crews.name(p.id)} · ${CREW_LABEL[key]} ${timeOf.get(p.id) ?? ''}`}>
                                 <span className="w-[44px] shrink-0 truncate">{crews.name(p.id)}</span>
                                 <MiniBar segments={p.segments} crew={key} from={FROM * 60} to={TO * 60} />
                               </span>
                             )),
-                          )}
+                        )}
                         {!list.length && !w.published && <span className="text-muted-foreground">–</span>}
                       </span>
                     </button>

@@ -47,7 +47,7 @@ export default function GardenSchedulePage() {
       ) : span === 'week' ? (
         <ScheduleBoard store={store} weekStart={weekStartOf(date)} onWeek={openWeek} aside={spans} />
       ) : (
-        <MonthCalendar store={store} date={date} onDate={setDate} onOpenWeek={(w) => { openWeek(w); setSpan('week'); }} aside={spans} />
+        <MonthCalendar store={store} date={date} onDate={setDate} onOpenWeek={(w) => { openWeek(w); setSpan('week'); }} aside={spans} focus={focus} />
       )}
       {focus != null && (
         <style>{`body:has([data-staff="${focus}"]) [data-staff]:not([data-staff="${focus}"]) { opacity: 0.5; filter: grayscale(1); } [data-staff="${focus}"] { font-weight: 500; }`}</style>
