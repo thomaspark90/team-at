@@ -4,7 +4,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import GardenOps from '@/components/garden/GardenOps';
 import GrinderUpkeep from '@/components/garden/GrinderUpkeep';
 import UnderlineTabs from '@/components/garden/checklist/UnderlineTabs';
-import DailyReviewTask from '@/components/garden/schedule/DailyReviewTask';
+import DailyReviewTask, { useDailyReviewCount } from '@/components/garden/schedule/DailyReviewTask';
 import MonthConfirmTasks, { useMonthConfirm } from '@/components/garden/schedule/MonthConfirmTasks';
 import { GoRow, TaskRow } from './HomeRows';
 import TeamList from './TeamList';
@@ -22,6 +22,7 @@ type Tab = 'mine' | 'team' | 'tools';
 export default function GardenHome({ tabsEnd }: { tabsEnd?: ReactNode }) {
   const { data } = useGardenBoard();
   const { data: monthConfirm, reload: reloadMonthConfirm } = useMonthConfirm(true);
+  const dailyReview = useDailyReviewCount(); // 근무 정리 줄이 뜨면 업무 숫자에 넣는다
   const [tab, setTab] = useState<Tab>('mine');
   // 수령 대기 카드는 홈에서 숨긴다 — 탭의 건수도 이 목록 기준
   const cards = useMemo(() => (data?.cards ?? []).filter((c) => !c.receive), [data]);
@@ -40,7 +41,7 @@ export default function GardenHome({ tabsEnd }: { tabsEnd?: ReactNode }) {
           value={tab}
           onSelect={setTab}
           items={[
-            { id: 'mine', label: `업무 ${mine.length + monthConfirm.items.length}` },
+            { id: 'mine', label: `업무 ${mine.length + monthConfirm.items.length + dailyReview}` },
             { id: 'team', label: `팀 전체 ${cards.length}` },
             { id: 'tools', label: '도구' },
           ]}
@@ -53,7 +54,7 @@ export default function GardenHome({ tabsEnd }: { tabsEnd?: ReactNode }) {
             <MonthConfirmTasks data={monthConfirm} onChanged={reloadMonthConfirm} />
             <DailyReviewTask />
             {mine.length === 0 ? (
-              monthConfirm.items.length > 0 ? null : (
+              monthConfirm.items.length + dailyReview > 0 ? null : (
                 <p className="m-0 py-3 text-body text-muted-foreground">지금 내 차례인 일은 없어요.</p>
               )
             ) : (
