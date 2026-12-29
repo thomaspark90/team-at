@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import GardenDashboard from '@/components/garden/GardenDashboard';
 import GardenService from '@/components/garden/GardenService';
+import BeanReceiveFab from '@/components/garden/BeanReceiveFab';
 import { fetchMyAccess } from '@/lib/access/tab-access-client';
 import { toast } from '@/components/Toast';
 import { invalidateNavCounts } from '@/lib/garden/nav-counts-client';
@@ -12,6 +13,7 @@ import { invalidateNavCounts } from '@/lib/garden/nav-counts-client';
 //  · 새 발주 입력은 화면 하단 고정 [원두 발주] 버튼으로 여는 가운데 창(발주 화면의 입력 폼 — GardenService embedded)
 //  · 판매가 책정·변경·공유는 장부 줄 펼침의 '판매가'(LedgerPricing)
 //  · 발주 건별 작업(수령·카톡 발주·원두카드·삭제)은 장부 줄 펼침의 '발주 기록'(LedgerOrders)
+//  · 받은 원두 수령은 화면 하단 고정 [원두 수령] 버튼(BeanReceiveFab — 2026-12-29 홈에서 옮김)
 // 으로 옮겼다. 권한은 그대로 — 버튼·패널은 발주(pricing) 탭 권한이 있는 계정에만 보인다.
 export default function BeanLedger({
   initialOrderOpen = false,
@@ -75,14 +77,18 @@ export default function BeanLedger({
         reloadKey={reloadKey}
         receiveId={receiveId}
         toolbar={
-          canOrder ? (
-            <button type="button" onClick={() => setOpen(true)} className="fc-fab text-body" title="원두 발주 — 원두 정보·매입가를 입력해 발주 기록을 저장">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-                <path d="M12 5v14M5 12h14" />
-              </svg>
-              원두 발주
-            </button>
-          ) : null
+          <>
+            {canOrder && (
+              <button type="button" onClick={() => setOpen(true)} className="fc-fab text-body" title="원두 발주 — 원두 정보·매입가를 입력해 발주 기록을 저장">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                원두 발주
+              </button>
+            )}
+            {/* 원두 수령 — 홈 하단에서 옮겨 왔다(2026-12-29 대표 지시). 수령 담당에게만 보인다 */}
+            <BeanReceiveFab onSaved={() => setReloadKey((k) => k + 1)} />
+          </>
         }
       />
     </div>

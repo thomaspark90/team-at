@@ -417,6 +417,11 @@ select.ta-input {
   transform: translateX(-50%);
   display: flex;
   gap: 10px;
+  /* 버튼이 셋(라인업 · 원두 발주 · 원두 수령)이면 휴대폰 폭을 넘는다 — 넘치면 두 줄로 접는다(2026-12-29) */
+  flex-wrap: wrap;
+  justify-content: center;
+  width: max-content;
+  max-width: calc(100vw - 24px);
 }
 .fc-dock:empty {
   display: none;
