@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { crewRows, crewsOfDay, extraSegments } from '@/lib/schedule/crews';
+import { crewDefsFor, crewRows, crewsOfDay, extraSegments } from '@/lib/schedule/crews';
 import { shiftsByDay } from '@/lib/schedule/month';
 import type { Shift, WeekData } from '@/lib/schedule/types';
 
@@ -55,5 +55,25 @@ describe('월 보기의 날짜별 근무', () => {
     const week = { days: ['2026-12-29'], staff: [], shifts: [sh(1, 7, 16), sh(1, 8, 17, { kind: 'actual' }), sh(2, 7, 14), sh(3, 7, 14, { isOff: true }), sh(4, 9, 18, { store: 'yangjae' })] } as unknown as WeekData;
     const day = shiftsByDay([week], 'pangyo').get('2026-12-29')!;
     expect(day.map((s) => [s.staffId, s.start! / 60, s.kind]).sort()).toEqual([[1, 8, 'actual'], [2, 7, 'plan']]);
+  });
+});
+
+describe('조 시각을 정해 둔 지점(양재천)', () => {
+  const day = [sh(1, 7, 16), sh(2, 7, 14), sh(3, 10, 19), sh(4, 13, 22), sh(5, 9, 18)];
+  it('평일 — 오픈 7–16 · 마감 10–19, 미들 없음', () => {
+    const defs = crewDefsFor('yangjae', '2026-12-29'); // 화
+    expect(defs).toEqual([{ key: 'open', start: 420 }, { key: 'close', start: 600 }]);
+    expect(ids(crewsOfDay(day, name, undefined, defs))).toEqual({ open: [2, 1], middle: [], close: [5, 3, 4] });
+  });
+  it('주말 — 오픈 7–16 · 미들 10–19 · 마감 13–22', () => {
+    const defs = crewDefsFor('yangjae', '2027-01-02'); // 토
+    expect(ids(crewsOfDay(day, name, undefined, defs))).toEqual({ open: [2, 1], middle: [5, 3], close: [4] });
+    expect(crewDefsFor('yangjae', '2027-01-03')).toHaveLength(3); // 일
+  });
+  it('한 사람은 한 조에만 — 모두 7–16 이어도 오픈만', () => {
+    expect(ids(crewsOfDay([sh(1, 7, 16), sh(2, 7, 16)], name, undefined, crewDefsFor('yangjae', '2027-01-03')))).toEqual({ open: [1, 2], middle: [], close: [] });
+  });
+  it('정해 두지 않은 지점은 기존 규칙', () => {
+    expect(crewDefsFor('pangyo', '2026-12-29')).toBeNull();
   });
 });

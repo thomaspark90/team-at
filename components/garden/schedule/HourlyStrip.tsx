@@ -5,7 +5,7 @@ import { fmtMd } from '@/lib/teaching/kst';
 import { hourRange, hourlyStaff, laneOrder, roleCountsOf } from '@/lib/schedule/time';
 import type { Shift, Staff, TagDef } from '@/lib/schedule/types';
 import type { StoreId } from '@/lib/types';
-import { crewsOfDay, extraSegments, type Seg } from '@/lib/schedule/crews';
+import { crewDefsFor, crewsOfDay, extraSegments, type Seg } from '@/lib/schedule/crews';
 import CrewBars from './CrewBars';
 import RoleEditor from './RoleEditor';
 
@@ -98,7 +98,7 @@ export default function HourlyStrip({
     const lanes = laneOrder(dayShifts, (id) => nameOf.get(id) ?? '');
     return {
       d,
-      crews: crewsOfDay(dayShifts, (id) => nameOf.get(id) ?? '', planShifts?.filter((s) => s.date === d)),
+      crews: crewsOfDay(dayShifts, (id) => nameOf.get(id) ?? '', planShifts?.filter((s) => s.date === d), crewDefsFor(store, d)),
       extra,
       cells: hours.map((ids) => {
         const byRole = roleCountsOf(ids, rolesOf, roleKeys);

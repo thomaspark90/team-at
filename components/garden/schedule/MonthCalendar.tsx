@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { fmtMd, kstToday } from '@/lib/teaching/kst';
-import { CREW_KEYS, CREW_LABEL, crewRows, crewsOfDay } from '@/lib/schedule/crews';
+import { CREW_KEYS, CREW_LABEL, crewDefsFor, crewRows, crewsOfDay } from '@/lib/schedule/crews';
 import { monthWeeks, peopleByDay, shiftsByDay } from '@/lib/schedule/month';
 import { hourlyStaff, hourRange, weekStartOf } from '@/lib/schedule/time';
 import type { WeekData } from '@/lib/schedule/types';
@@ -48,7 +48,7 @@ export default function MonthCalendar({ store, date, onDate, onOpenWeek }: { sto
     const nameOf = new Map((weeks ?? []).flatMap((w) => w.staff.map((s) => [s.id, s.name] as const)));
     const name = (id: number) => nameOf.get(id) ?? '';
     const byDay = shiftsByDay(weeks ?? [], store);
-    return { name, byDay, of: new Map(Array.from(byDay).map(([d, list]) => [d, crewsOfDay(list, name)] as const)) };
+    return { name, byDay, of: new Map(Array.from(byDay).map(([d, list]) => [d, crewsOfDay(list, name, undefined, crewDefsFor(store, d))] as const)) };
   }, [weeks, store]);
   const pickedShifts = crews.byDay.get(date) ?? [];
   const [FROM, TO] = hourRange(pickedShifts, 6, 7, 22); // 주 보기와 같은 범위
@@ -121,7 +121,7 @@ export default function MonthCalendar({ store, date, onDate, onOpenWeek }: { sto
             </div>
             {picked.length > 0 && (
               <div className="mt-4">
-                <CrewBars days={[{ d: date, crews: crewsOfDay(pickedShifts, crews.name), counts: hourlyStaff(pickedShifts, FROM, TO).map((ids) => ids.length), noLead: HOURS.map(() => false) }]} hours={HOURS} nameOf={crews.name} />
+                <CrewBars days={[{ d: date, crews: crews.of.get(date) ?? crewsOfDay(pickedShifts, crews.name), counts: hourlyStaff(pickedShifts, FROM, TO).map((ids) => ids.length), noLead: HOURS.map(() => false) }]} hours={HOURS} nameOf={crews.name} />
               </div>
             )}
             {/* 휴대폰은 달력 칸에 이름 · 시각이 없어 여기서 글자로도 보여 준다 */}
