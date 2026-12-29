@@ -94,7 +94,7 @@ export default function MyMonthCheck() {
             <p className="m-0 mt-4 text-body text-muted-foreground">계획대로 근무한 것으로 기록돼 있어요.</p>
           )}
           {check.pending > 0 && <p className="m-0 mt-3 text-caption ta-tone-warn">운영진 확인을 기다리는 추가근무 {check.pending}건은 아직 들어 있지 않아요.</p>}
-          {canRecord && <p className="m-0 mt-3 text-caption text-muted-foreground">빠진 추가근무는 아래 「추가근무 기록」에서 직접 남길 수 있어요. {fmtMd(lastDay)} 근무는 {fmtMd(staffDeadline(lastDay))} 밤 12시까지예요.</p>}
+          {canRecord && <p className="m-0 mt-3 text-caption text-muted-foreground">빠진 추가근무는 오른쪽 아래 「추가근무」에서 직접 남길 수 있어요. {fmtMd(lastDay)} 근무는 {fmtMd(staffDeadline(lastDay))} 밤 12시까지예요.</p>}
           {check.status === 'differs' && check.note && <p className="m-0 mt-3 text-caption text-muted-foreground">내가 남긴 말 — {check.note}</p>}
           {writing ? (
             <div className="mt-5 space-y-3">
