@@ -11,6 +11,8 @@ import { fmtMin } from './time';
 //  · 이메일 : 팀 공용 메일함 한 곳에 확정 내용(날짜별 근무자 · 시각)
 // 알림이 실패해도 확정은 그대로 둔다.
 export const SCHEDULE_MAILBOX = 'service@team-at.space';
+// 발신도 같은 공용 주소(2026-12-29 대표 지시) — team-at.space 가 Resend 에 인증돼 있어야 나간다.
+export const SCHEDULE_MAIL_FROM = `가든서비스 <${SCHEDULE_MAILBOX}>`;
 
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -56,7 +58,7 @@ export async function notifyMonthConfirmed(svc: SupabaseClient, n: { store: Stor
     const push = { title: `${title}이 나왔어요`, body: '근무표에서 내 근무를 확인해 주세요.', url };
     await Promise.allSettled([
       sendPushToUsers(svc, userIds, push),
-      notifyGardenEvent(svc, { emails: [SCHEDULE_MAILBOX], subject: `[가든서비스] ${title} 확정`, html: confirmMailHtml(title, byName, shifts, url), push }),
+      notifyGardenEvent(svc, { emails: [SCHEDULE_MAILBOX], subject: `[가든서비스] ${title} 확정`, html: confirmMailHtml(title, byName, shifts, url), push, from: SCHEDULE_MAIL_FROM }),
     ]);
   } catch (e) {
     console.error('[schedule] 확정 알림 실패:', e);
