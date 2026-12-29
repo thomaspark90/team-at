@@ -11,7 +11,7 @@ import { addDays, fmtMd, kstToday } from '@/lib/teaching/kst';
 import { STORES, type StoreId } from '@/lib/types';
 import { Chips, MinuteChips, TimeRange, sendAdjust } from './AdjustFields';
 
-// 인사 › 근무 정리(2026-12-29 대표 지시) — 운영진이 그날 마감하면서 한 화면에서 끝낸다.
+// 스케줄 › 근무 정리(2026-12-29 대표 지시) — 운영진이 그날 마감하면서 한 화면에서 끝낸다.
 //  · 근무자가 남긴 추가근무를 승인 · 반려  · 줄어든 근무(일찍 퇴근 · 늦게 출근 · 쉬었음)를 표기  · 2일이 지난 날 · 앱을 안 쓰는 근무자는 대신 기록
 // 손대지 않은 사람은 계획대로 일한 것으로 남는다. 다른 날은 위의 날짜를 넘겨서 고친다.
 type Row = { staffId: number; name: string; plan: Segment | null; actual: Segment | null; off: boolean; split: boolean; items: Adjustment[] };

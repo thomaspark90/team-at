@@ -4,7 +4,7 @@ import { NO_PENDING, PEOPLE_TABS, pendingTotal } from '@/lib/schedule/people';
 
 describe('인사 메뉴', () => {
   it('권한 키와 주소는 예전 그대로다 — 저장된 권한과 메일 링크가 끊기지 않게', () => {
-    expect(GARDEN_TABS.find((t) => t.key === 'schedule')).toMatchObject({ href: '/garden/schedule', label: '인사' });
+    expect(GARDEN_TABS.find((t) => t.key === 'schedule')).toMatchObject({ href: '/garden/schedule', label: '스케줄' });
     expect(GARDEN_NAV.filter((e) => e.keys.includes('schedule'))).toHaveLength(1);
   });
   it('탭 화면은 모두 같은 권한 아래에 있다', () => {

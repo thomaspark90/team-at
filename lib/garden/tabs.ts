@@ -33,7 +33,7 @@ export const GARDEN_TAB_GROUPS: GardenTab[][] = [
   [
     // 매니저 교육 — 스탭 위시리스트·매니저 출근 일정·교육 기록. 간편 계정 발급 시 기본 허용 탭(2026-09-07)
     // 인사(구 스케줄, 2026-12-16) — 근무표 · 직원 명부 · 연차 · 근무시간. 탭 구성은 lib/schedule/people.ts. 근무표는 운영진 작성·배포, 직원은 배포된 계획 열람(2026-11-06)
-    { key: 'schedule', href: '/garden/schedule', label: '인사', desc: '근무표 열람 — 직원 명부 · 연차 · 근무시간 탭은 운영진에게만 보입니다' },
+    { key: 'schedule', href: '/garden/schedule', label: '스케줄', desc: '근무표 열람 — 직원 명부 · 연차 · 근무시간 탭은 운영진에게만 보입니다' },
     // 항목 관리(/garden/checklist/items)는 2026-12-04 화면 권한(checklist_items)에서 지점별 '체크리스트 관리' 기능 권한으로 바뀌었다.
     { key: 'checklist', href: '/garden/checklist', label: '체크리스트', desc: '오픈 · 미들 · 마감 체크' },
     // 브런치 네임택(2026-11-20) — 하위 경로라 관리 탭을 먼저 둔다(tabForPath 는 앞에서부터 찾는다).
@@ -67,8 +67,8 @@ export const GARDEN_NAV: GardenNavEntry[] = [
   { label: '메뉴 원가', keys: ['menucost'] }, // 2026-12-22 대표 결정: 발주 옆
   { label: '분석', keys: ['sales', 'weather', 'reviews'] },
   // 2026-12-16 대표 지시: 스케줄 → 인사. 사람에 관한 화면은 안의 탭으로 오간다.
-  // 2026-12-29 대표 지시: 탭 줄 이름은 다시 「스케줄」 — 첫 화면이 근무표라서. 같은 날 화면 제목도 「스케줄」로 맞췄다(PeopleShell). 권한 표 · 안내 문구의 「인사 › …」는 그대로.
-  { label: '인사', keys: ['schedule'], navLabel: '스케줄' },
+  // 2026-12-29 대표 지시: 탭 줄 이름은 다시 「스케줄」 — 첫 화면이 근무표라서. 같은 날 화면 제목(PeopleShell) · 권한 표 · 안내 문구(「스케줄 › 직원 명부」)까지 모두 「스케줄」로 맞췄다. 코드 주석의 「인사 메뉴」는 이 묶음을 가리키는 옛 이름.
+  { label: '스케줄', keys: ['schedule'] },
   { label: '체크리스트', keys: ['checklist'] }, // 항목 관리는 체크리스트 화면에서 들어간다 — 직원이 매일 쓰는 메뉴를 한 번에 열리게
   { label: '네임택', keys: ['nametags'] }, // 인쇄·메뉴 관리는 네임택 화면에서 들어간다(체크리스트 항목 관리와 같은 방식)
   { label: '교육', keys: ['teaching'], hidden: ['theory', 'beanguide', 'roasting', 'recommended'] }, // 읽는 자료는 화면 위 탭(EducationTabs)으로 오간다

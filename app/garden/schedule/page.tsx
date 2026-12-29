@@ -15,7 +15,7 @@ import { useInitialStore } from '@/lib/garden/home-store-client';
 import { weekStartOf } from '@/lib/schedule/time';
 import { addDays, kstToday } from '@/lib/teaching/kst';
 
-// 인사 › 근무표 — 운영진이 주간 계획을 작성·배포하고 실제 근무를 고친다. 직원은 배포된 계획을 본다.
+// 스케줄 › 근무표 — 운영진이 주간 계획을 작성·배포하고 실제 근무를 고친다. 직원은 배포된 계획을 본다.
 // 「일 / 주 / 월」 — 일 · 월은 보기 전용(월 2026-12-16, 일 2026-12-29). 세 보기가 같은 날짜 하나를 나눠 써서 오가도 보던 자리가 이어진다.
 type Span = 'day' | 'week' | 'month';
 const SPANS = [{ id: 'day', label: '일' }, { id: 'week', label: '주' }, { id: 'month', label: '월' }];

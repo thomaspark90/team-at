@@ -22,7 +22,7 @@ export default function PeopleShell({ actions, children }: { actions?: ReactNode
     <PageShell nav={<GardenNav />} title={title} actions={actions}>
       {/* 확인 전에도 탭 한 줄 높이를 잡아 둔다 — 아래 표가 밀리지 않게 */}
       {(pending === undefined || editor) && (
-        <nav aria-label="인사 화면" className="ta-utabs mb-8 min-h-10 print:hidden">
+        <nav aria-label="스케줄 화면" className="ta-utabs mb-8 min-h-10 print:hidden">
           {editor &&
             PEOPLE_TABS.map((t) => {
               const on = pathname === t.href;
