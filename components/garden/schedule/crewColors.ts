@@ -10,3 +10,5 @@ const TONE: Record<CrewKey, [string, string]> = {
 export const gradient = (from: string, to: string, dir = 'to right') => `linear-gradient(${dir}, hsl(${from}), hsl(${to}))`;
 /** 조 그라데이션 — 막대는 가로(기본), 세로 띠는 'to bottom' */
 export const crewGradient = (key: CrewKey, dir?: string) => gradient(TONE[key][0], TONE[key][1], dir);
+/** 조의 옅은 단색 — 근무표 이미지의 칸(paintScheduleImage). 그라데이션의 옅은 쪽 끝과 같다 */
+export const crewFlat = (key: CrewKey) => `hsl(${TONE[key][0]})`;

@@ -213,11 +213,6 @@ export default function ScheduleBoard({ store, weekStart, onWeek: setWeekStart, 
   const exportMenu = (itemClass?: string) =>
     week && (
       <ExportMenu
-        title={`가든서비스 ${STORES.find((s) => s.id === store)?.label ?? ''} 근무표 ${fmtMd(weekStart)}~${fmtMd(addDays(weekStart, 6))}${view === 'actual' ? ' (실제)' : ''}`}
-        days={week.days}
-        rows={rows.filter((p) => shown.some((s) => s.store === store && s.staffId === p.id))}
-        shifts={shown}
-        store={store}
         printHref={`/garden/schedule/print?store=${store}&week=${weekStart}`}
         itemClass={itemClass}
       />

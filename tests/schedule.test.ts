@@ -292,9 +292,8 @@ describe('연차 소멸·주 시간 제안', () => {
 });
 
 import { monthRange, monthlyRows } from '@/lib/schedule/monthly';
-import { weekSvg } from '@/lib/schedule/export-svg';
 
-describe('월 집계·내보내기', () => {
+describe('월 집계', () => {
   const sh = (o: Partial<Shift> & { id: number; staffId: number; date: string }): Shift => ({ store: 'yangjae', kind: 'plan', isOff: false, source: 'app', uncertain: false, start: 420, end: 960, ...o });
   it('월 범위', () => {
     expect(monthRange('2026-02')).toEqual(['2026-02-01', '2026-02-28']);
@@ -310,12 +309,6 @@ describe('월 집계·내보내기', () => {
     const rows = monthlyRows(shifts, new Set(['yangjae|2026-11-02']), weekStartOf, (id) => (id === 1 ? 10000 : null));
     expect(rows.find((r) => r.staffId === 1)).toMatchObject({ planHours: 18, actualHours: 14, planDays: 2, actualDays: 2, estPay: 140000 });
     expect(rows.find((r) => r.staffId === 2)).toMatchObject({ planHours: 9, actualHours: 0, estPay: null });
-  });
-  it('SVG 에 이름·시간이 들어가고 특수문자는 이스케이프', () => {
-    const staff = { id: 1, name: '김<보영>', homeStore: 'yangjae' as const, stores: ['yangjae' as const], joinedOn: null, active: true, roles: [], dutyTag: null, employment: 'regular' as const, weeklyHours: null, hourlyWage: null };
-    const svg = weekSvg({ title: 't', days: ['2026-11-03'], rows: [staff], shifts: [sh({ id: 1, staffId: 1, date: '2026-11-03' })], store: 'yangjae' });
-    expect(svg).toContain('김&lt;보영&gt;');
-    expect(svg).toContain('7–16');
   });
 });
 
