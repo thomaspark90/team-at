@@ -25,17 +25,16 @@ export default function GardenSchedulePage() {
     const today = kstToday();
     setDate(today >= w && today <= addDays(w, 6) ? today : w);
   };
+  // 「일 · 주 · 월」은 날 · 주 · 달 고르기와 같은 줄 오른쪽 끝에 둔다(2026-12-29 대표 선택 · 화면 다시 짜기 2안) — 세 보기가 같은 자리에 그린다
+  const spans = <SegmentControl ariaLabel="보기" items={SPANS} value={span} onSelect={(id) => setSpan(id as Span)} />;
   return (
     <PeopleShell actions={<StoreDropdown value={store} onChange={setStore} />}>
-      <div className="mb-6">
-        <SegmentControl ariaLabel="보기" items={SPANS} value={span} onSelect={(id) => setSpan(id as Span)} />
-      </div>
       {!ready ? null : span === 'day' ? (
-        <DayView store={store} date={date} onDate={setDate} />
+        <DayView store={store} date={date} onDate={setDate} aside={spans} />
       ) : span === 'week' ? (
-        <ScheduleBoard store={store} weekStart={weekStartOf(date)} onWeek={openWeek} />
+        <ScheduleBoard store={store} weekStart={weekStartOf(date)} onWeek={openWeek} aside={spans} />
       ) : (
-        <MonthCalendar store={store} date={date} onDate={setDate} onOpenWeek={(w) => { openWeek(w); setSpan('week'); }} />
+        <MonthCalendar store={store} date={date} onDate={setDate} onOpenWeek={(w) => { openWeek(w); setSpan('week'); }} aside={spans} />
       )}
     </PeopleShell>
   );

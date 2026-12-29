@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { weekStartOf } from '@/lib/schedule/time';
 import type { WeekData } from '@/lib/schedule/types';
 import { addDays, fmtMd, kstToday } from '@/lib/teaching/kst';
@@ -12,7 +12,7 @@ import DayPicker from './DayPicker';
 // 위의 요일 띠로 같은 주의 다른 날로 바로 간다. 주 · 월 보기와 고른 날짜를 나눠 쓴다.
 const DOW = ['월', '화', '수', '목', '금', '토', '일'];
 
-export default function DayView({ store, date, onDate }: { store: StoreId; date: string; onDate: (date: string) => void }) {
+export default function DayView({ store, date, onDate, aside }: { store: StoreId; date: string; onDate: (date: string) => void; aside?: ReactNode }) { // aside — 날 고르기 줄 오른쪽 끝(일 · 주 · 월)
   const today = kstToday();
   const weekStart = weekStartOf(date);
   const [week, setWeek] = useState<WeekData | null>(null);
@@ -36,7 +36,10 @@ export default function DayView({ store, date, onDate }: { store: StoreId; date:
 
   return (
     <div className="space-y-8">
-      <DayPicker date={date} onChange={onDate} />
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <DayPicker date={date} onChange={onDate} />
+        {aside && <div className="sm:ml-auto">{aside}</div>}
+      </div>
       <div role="group" aria-label="이 주의 날" className="grid grid-cols-7 border-b border-border pb-2 sm:w-[420px]">
         {DOW.map((w, i) => {
           const d = addDays(weekStart, i);

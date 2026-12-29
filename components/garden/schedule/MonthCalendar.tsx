@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { fmtMd, kstToday } from '@/lib/teaching/kst';
 import { CREW_KEYS, CREW_LABEL, crewDefsFor, crewRows, crewsOfDay } from '@/lib/schedule/crews';
 import { monthWeeks, peopleByDay, shiftsByDay } from '@/lib/schedule/month';
@@ -17,7 +17,7 @@ import MonthPicker from './MonthPicker';
 // 보기 전용이다. 작성·배포는 주 보기에서 하므로 고른 날의 주로 가는 버튼을 둔다.
 const DOW = ['월', '화', '수', '목', '금', '토', '일'];
 
-export default function MonthCalendar({ store, date, onDate, onOpenWeek }: { store: StoreId; date: string; onDate: (date: string) => void; onOpenWeek: (weekStart: string) => void }) {
+export default function MonthCalendar({ store, date, onDate, onOpenWeek, aside }: { store: StoreId; date: string; onDate: (date: string) => void; onOpenWeek: (weekStart: string) => void; aside?: ReactNode }) { // aside — 달 고르기 줄 오른쪽 끝(일 · 주 · 월)
   const today = kstToday();
   const month = date.slice(0, 7);
   const [weeks, setWeeks] = useState<WeekData[] | null>(null);
@@ -56,7 +56,10 @@ export default function MonthCalendar({ store, date, onDate, onOpenWeek }: { sto
 
   return (
     <div className="space-y-8">
-      <MonthPicker month={month} onChange={(m) => onDate(today.startsWith(m) ? today : `${m}-01`)} />
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <MonthPicker month={month} onChange={(m) => onDate(today.startsWith(m) ? today : `${m}-01`)} />
+        {aside && <div className="sm:ml-auto">{aside}</div>}
+      </div>
       {error && <p className="m-0 text-body ta-tone-bad">{error}</p>}
       {!weeks && !error && <p className="m-0 text-body text-muted-foreground">불러오는 중…</p>}
       {weeks && (

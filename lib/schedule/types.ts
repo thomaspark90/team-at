@@ -1,5 +1,6 @@
 import type { StoreId } from '@/lib/types';
 import type { PublishChange } from './publish-diff';
+import type { SheetStatus } from './sheet-sync/status';
 
 // 근무 스케줄 공용 타입 — 화면·API·시트 이관이 함께 쓴다.
 
@@ -128,4 +129,5 @@ export interface WeekData {
   changes: PublishChange[]; // 직전 배포 대비 이번 배포에서 바뀐 칸(배포된 주만)
   unpublishedChanges: number; // 배포 후 고친 칸 수(운영진에게만) — 0 이 아니면 다시 배포해야 직원에게 보인다
   acked: number[]; // 이번 배포를 확인한 직원 id
+  sheet?: SheetStatus | null; // 이 지점 계획의 기준 시트와 마지막 반영(운영진에게만) — 없으면 시트 연결 안 됨
 }

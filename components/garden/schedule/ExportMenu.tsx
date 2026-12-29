@@ -5,7 +5,7 @@ import { weekSvg } from '@/lib/schedule/export-svg';
 import type { Shift, Staff } from '@/lib/schedule/types';
 
 // 근무표 내보내기 — PNG(카톡 단톡방용, SVG→canvas) · 인쇄/PDF(인쇄 보기). 브라우저 안에서만 만든다(서버 전송 없음).
-export default function ExportMenu({ title, days, rows, shifts, store, printHref }: { title: string; days: string[]; rows: Staff[]; shifts: Shift[]; store: string; printHref: string }) {
+export default function ExportMenu({ title, days, rows, shifts, store, printHref, itemClass }: { title: string; days: string[]; rows: Staff[]; shifts: Shift[]; store: string; printHref: string; itemClass?: string }) { // itemClass — 「⋯」 메뉴 안에서는 메뉴 줄 두 개로 그린다
   const [busy, setBusy] = useState(false);
   const png = async () => {
     setBusy(true);
@@ -37,6 +37,13 @@ export default function ExportMenu({ title, days, rows, shifts, store, printHref
       setBusy(false);
     }
   };
+  if (itemClass)
+    return (
+      <>
+        <button type="button" className={itemClass} disabled={busy || rows.length === 0} onClick={png}>이미지 저장</button>
+        <a href={printHref} target="_blank" rel="noreferrer" className={itemClass}>인쇄 · PDF</a>
+      </>
+    );
   return (
     <span className="flex items-center gap-3 text-caption">
       <button type="button" className="text-muted-foreground underline underline-offset-2 hover:text-foreground" disabled={busy || rows.length === 0} onClick={png}>이미지 저장</button>
