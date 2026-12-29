@@ -6,7 +6,6 @@ import { usePending } from '@/components/garden/people/usePending';
 import Dock from '@/components/ui/Dock';
 import { addDays, fmtMd, kstToday } from '@/lib/teaching/kst';
 import { effectiveActual, fmtSegment } from '@/lib/schedule/time';
-import { warningsByCell, weekWarnings } from '@/lib/schedule/warnings';
 import { LEAVE_LABEL } from '@/lib/schedule/types';
 import { STORES, type StoreId } from '@/lib/types';
 import type { Segment, ShiftKind, ShiftPreset, Staff, WeekData } from '@/lib/schedule/types';
@@ -55,7 +54,6 @@ export default function ScheduleBoard({ store, weekStart, onWeek: setWeekStart, 
   const [copyConflict, setCopyConflict] = useState<number | null>(null);
   const [copyDay, setCopyDay] = useState<string | null>(null); // 표 머리에서 복사해 둔 날
   const [editingPresets, setEditingPresets] = useState(false); // 근무 파트 편집 창
-  const [showWarnings, setShowWarnings] = useState(false); // 경고 목록 펼침
   // 교대 요청 — 처리할 게 있으면 펼쳐 둔다. 마지막 건을 처리해도 결과가 보이게 저절로 접지는 않는다
   const swaps = usePending()?.swaps ?? 0;
   const [swapsOpen, setSwapsOpen] = useState(false);
@@ -107,23 +105,16 @@ export default function ScheduleBoard({ store, weekStart, onWeek: setWeekStart, 
   const addable = week ? week.staff.filter((p) => p.active && !rows.some((r) => r.id === p.id)) : [];
   const nameOf = (id: number) => week?.staff.find((s) => s.id === id)?.name ?? String(id);
 
-  // 충돌 경고 — 운영진 계획 보기에서만. 전 지점 계획을 넣어 두 지점 겹침·주 합계를 본다. 막지 않고 표시만.
-  const warnings = useMemo(
-    () => (editor && view === 'plan' && week ? weekWarnings({ shifts: planShifts, days: week.days, leaves: week.leaves, streakBefore: week.streakBefore }) : []),
-    [editor, view, week, planShifts],
-  );
+  // 충돌 경고(연속 근무 · 주 52시간 · 겹침)는 뺐다(2026-12-29 대표 지시) — 건수 · 목록 · 칸 표시 · 배포 전 확인창 모두. 연차 · 불가 표시는 남는다.
   const cellMarks = useMemo(() => {
     const m = new Map<string, { warnings: string[]; leave?: string }>();
     if (!editor || view !== 'plan' || !week) return m;
-    for (const [k, w] of Array.from(warningsByCell(warnings))) m.set(k, { warnings: w });
     for (const l of week.leaves) {
       const k = `${l.staffId}|${l.date}`;
-      m.set(k, { warnings: m.get(k)?.warnings ?? [], leave: l.pending ? `${LEAVE_LABEL[l.type]} 신청` : LEAVE_LABEL[l.type] });
+      m.set(k, { warnings: [], leave: l.pending ? `${LEAVE_LABEL[l.type]} 신청` : LEAVE_LABEL[l.type] });
     }
     return m;
-  }, [editor, view, week, warnings]);
-  const weekWarn = useMemo(() => new Map(warnings.filter((w) => !w.date).map((w) => [w.staffId, w.text])), [warnings]);
-  const warnLine = (w: (typeof warnings)[number]) => `${nameOf(w.staffId)} ${w.date ? fmtMd(w.date) + ' ' : ''}${w.text}`;
+  }, [editor, view, week]);
   // 직원 확인 — 이번 배포 기준. 이 주 이 지점에 근무가 있는 사람이 대상
   const ackTargets = week ? week.staff.filter((p) => planShifts.some((s) => s.store === store && s.staffId === p.id)) : [];
   const unacked = ackTargets.filter((p) => !week!.acked.includes(p.id));
@@ -156,7 +147,6 @@ export default function ScheduleBoard({ store, weekStart, onWeek: setWeekStart, 
   };
 
   const publish = async (on: boolean) => {
-    if (on && warnings.length && !window.confirm(`경고 ${warnings.length}건이 있습니다.\n${warnings.slice(0, 6).map(warnLine).join('\n')}${warnings.length > 6 ? '\n…' : ''}\n\n그래도 배포할까요?`)) return;
     const r = await post('/publish', 'POST', { store, weekStart, publish: on });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) return setError(j.error ?? '배포하지 못했습니다.');
@@ -253,9 +243,6 @@ export default function ScheduleBoard({ store, weekStart, onWeek: setWeekStart, 
               {unacked.length > 0 && unacked.length < ackTargets.length && <span className="text-muted-foreground"> · 미확인 {unacked.map((p) => p.name).join(', ')}</span>}
             </span>
           )}
-          {warnings.length > 0 && (
-            <button type="button" className="ta-tone-warn" aria-expanded={showWarnings} onClick={() => setShowWarnings(!showWarnings)}>경고 {warnings.length}건 <Chevron open={showWarnings} className="ml-1 align-middle" /></button>
-          )}
           {hasSheet && <span>시트 이관 기록 포함</span>}
           {view === 'actual' && <span>달라진 칸만 고치면 됩니다. 기록이 없는 칸은 계획대로 근무한 것으로 봅니다.</span>}
           {notice && <span className="text-foreground">{notice}</span>}
@@ -303,11 +290,6 @@ export default function ScheduleBoard({ store, weekStart, onWeek: setWeekStart, 
         </div>
         {editor && week && <LeaveExpiryNotice staff={week.staff} today={kstToday()} />}
         {error && <p className="m-0 text-body ta-tone-bad">{error}</p>}
-        {showWarnings && warnings.length > 0 && (
-          <ul className="m-0 list-none space-y-1 rounded-md bg-tone-warn/40 px-4 py-3 text-caption">
-            {warnings.map((w, i) => <li key={i}>{warnLine(w)}</li>)}
-          </ul>
-        )}
         {week && (
           <HourlyStrip days={week.days} shifts={(view === 'actual' ? stripActual : shown).filter((s) => s.store === store)} planShifts={view === 'actual' ? planShifts.filter((s) => s.store === store) : undefined} staff={week.staff} roles={week.roles} store={store} />
         )}
@@ -327,7 +309,6 @@ export default function ScheduleBoard({ store, weekStart, onWeek: setWeekStart, 
             onCopyDay={editor ? setCopyDay : undefined}
             onPasteDay={editor ? (d) => pasteDay(d) : undefined}
             cellMarks={cellMarks}
-            weekWarn={weekWarn}
             onPrevWeek={() => setWeekStart(addDays(weekStart, -7))}
             onNextWeek={() => setWeekStart(addDays(weekStart, 7))}
           />
