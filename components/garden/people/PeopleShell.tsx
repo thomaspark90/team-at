@@ -9,15 +9,15 @@ import { badgeClass } from '@/components/nav/NavMenu';
 import { PEOPLE_TABS } from '@/lib/schedule/people';
 import { usePending } from './usePending';
 
-// 인사 화면 공통 머리 — 제목 「인사」 + 화면을 넘기는 밑줄 탭(근무표 · 직원 명부 · 연차 · 근무시간). 탭 옆 숫자 = 처리할 신청.
+// 인사 화면 공통 머리 — 제목 「스케줄」(2026-12-29 대표 지시: 탭 줄 이름과 같게. 그 전에는 「인사」) + 화면을 넘기는 밑줄 탭(근무표 · 직원 명부 · 연차 · 근무시간). 탭 옆 숫자 = 처리할 신청.
 // 운영진이 아니면 근무표만 볼 수 있어 탭을 감추고 제목도 「근무표」로 둔다.
 // actions — 제목 오른쪽 위(근무표의 지점 드롭다운).
 export default function PeopleShell({ actions, children }: { actions?: ReactNode; children: ReactNode }) {
   const pathname = usePathname();
   const pending = usePending();
   const editor = !!pending?.editor;
-  // 확인 전에는 「인사」로 — 운영진 화면에서 제목이 바뀌어 보이지 않게
-  const title = pending === undefined || editor ? '인사' : pathname === '/garden/schedule' ? '근무표' : '인사';
+  // 확인 전에는 「스케줄」로 — 운영진 화면에서 제목이 바뀌어 보이지 않게
+  const title = pending === undefined || editor ? '스케줄' : pathname === '/garden/schedule' ? '근무표' : '스케줄';
   return (
     <PageShell nav={<GardenNav />} title={title} actions={actions}>
       {/* 확인 전에도 탭 한 줄 높이를 잡아 둔다 — 아래 표가 밀리지 않게 */}
