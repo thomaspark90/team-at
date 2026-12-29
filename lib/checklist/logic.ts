@@ -175,5 +175,5 @@ export function groupBySection<T extends { section: string; dueTime?: string | n
   return out.map((g) => ({ ...g, items: byDueTime(g.items) }));
 }
 
-/** 업무 시각 형식 — 10분 단위 「HH:M0」 */
-export const isDueTime = (v: unknown): v is string => typeof v === 'string' && /^([01][0-9]|2[0-3]):[0-5]0$/.test(v);
+/** 업무 시각 형식 — 5분 단위 「HH:M0」 「HH:M5」(2026-12-16, 예전 10분) */
+export const isDueTime = (v: unknown): v is string => typeof v === 'string' && /^([01][0-9]|2[0-3]):[0-5][05]$/.test(v);

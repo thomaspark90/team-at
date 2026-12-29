@@ -12,6 +12,8 @@ import { topicEmails } from '@/lib/garden-notify-topics-server';
 import { notifyGardenEvent } from '@/lib/notify';
 import { APP_URL } from '@/lib/app-url';
 import { confirmedEnFor } from '@/lib/garden/receive';
+import { mergePriceLogs, priceChangeText, withPriceChange } from '@/lib/garden/price-log';
+import { priceActor } from '@/lib/garden/price-actor';
 
 // 같은 발주를 하루에 여러 번 저장(범위 확인 → 배수 책정)해도 기록이 한 건으로 정리되도록,
 // 같은 원두·같은 매입가·같은 날(KST)은 append 대신 대체한다.
@@ -120,6 +122,11 @@ export async function POST(req: Request) {
       record.chosenPrice = priced.chosenPrice;
       record.chosenMult = priced.chosenMult;
     }
+    // 판매가 변경 기록은 새 기록으로 이어받는다 — 원가가 바뀌어 책정이 풀렸으면 그것도 한 줄 남긴다
+    record.priceLog = mergePriceLogs(replaced);
+    if (priced && record.chosenPrice == null) {
+      record.priceLog = withPriceChange(record.priceLog, priced.chosenPrice, null, await priceActor(user), record.createdAt);
+    }
   }
   await purchaseRecords.writeOne(record);
   for (const r of replaced) await purchaseRecords.deleteOne(r.id);
@@ -227,6 +234,7 @@ export async function PATCH(req: Request) {
     return NextResponse.json(record);
   }
 
+  const before = record.chosenPrice ?? null;
   if (body.chosenPrice != null) {
     // 판매가 직접 확정(500원 단위 후보 중 선택) — 배수는 판매가 ÷ 재료비 실제 배수로 기록
     const price = Number(body.chosenPrice);
@@ -247,15 +255,17 @@ export async function PATCH(req: Request) {
     record.chosenMult = mult;
     record.chosenPrice = priceAtMult(record.purchasePrice, mult, { ...DEFAULT_SETTINGS, ...record.settings });
   }
+  // 누가 · 언제 · 얼마에서 얼마로 — 값이 실제로 바뀐 때만 기록 안에 남긴다(장부 펼침의 '변경 기록')
+  if (before !== record.chosenPrice) {
+    record.priceLog = withPriceChange(record.priceLog, before, record.chosenPrice, await priceActor(user), new Date().toISOString());
+  }
   record.priceReview = undefined; // 담당자가 다시 책정했으니 되돌리기 요청은 처리된 것으로 간주
   await purchaseRecords.writeOne(record);
   await logActivity(
     supabase,
     user,
     '가든서비스 판매가 책정',
-    record.chosenPrice != null
-      ? `${record.bean} · 판매가 ${record.chosenPrice.toLocaleString()}원`
-      : `${record.bean} · 책정 해제`
+    `${record.bean} · 판매가 ${before === record.chosenPrice ? '변경 없음' : priceChangeText({ from: before, to: record.chosenPrice })}`
   );
   return NextResponse.json(record);
 }

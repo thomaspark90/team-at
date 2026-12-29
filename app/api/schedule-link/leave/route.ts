@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { serviceClient } from '@/lib/supabase/service';
 import { leaveRemaining, substituteBalance } from '@/lib/schedule/time';
-import { leaveExpiry } from '@/lib/schedule/leave';
+import { STAFF_LEAVE_OPEN, leaveExpiry } from '@/lib/schedule/leave';
 import { kstToday } from '@/lib/teaching/kst';
 
 export const runtime = 'nodejs';
@@ -9,6 +9,7 @@ export const runtime = 'nodejs';
 // 직원 링크의 '내 연차' — GET ?token (그 지점 재직자 이름 목록) / ?token&staffId (잔여·대체·신청 상태).
 // 세션 없음: 토큰이 지점을 증명하고, 이름은 본인 확인 없이 고른다(확인했어요와 같은 원칙). 금액·메모는 싣지 않는다.
 export async function GET(req: Request) {
+  if (!STAFF_LEAVE_OPEN) return NextResponse.json({ error: '연차는 운영진에게 문의하세요.' }, { status: 403 });
   const svc = serviceClient();
   if (!svc) return NextResponse.json({ error: '서버 설정 누락' }, { status: 500 });
   const url = new URL(req.url);

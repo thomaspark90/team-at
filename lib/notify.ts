@@ -57,21 +57,25 @@ async function filterEmailEnabled(supabase: SupabaseClient, emails: string[]): P
   return emails.filter((e) => !off.has(e.toLowerCase()));
 }
 
-async function sendEmailTo(supabase: SupabaseClient, to: string[], subject: string, html: string) {
+// from — 기본은 our-hour.me. team-at.space 도 Resend 에 인증돼 있어(2026-12-29) 그 주소로 보낼 알림만 넘긴다.
+const DEFAULT_FROM = 'team at <goodday@our-hour.me>'; // Resend에 our-hour.me 도메인 검증돼 있음(ourhour-contract와 같은 계정)
+async function sendEmailTo(supabase: SupabaseClient, to: string[], subject: string, html: string, from: string = DEFAULT_FROM) {
   const key = process.env.RESEND_API_KEY;
   if (!key) return; // 키 없으면 조용히 스킵
   const finalTo = await filterEmailEnabled(supabase, to);
   if (finalTo.length === 0) return;
-  await fetch('https://api.resend.com/emails', {
+  const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      from: 'team at <goodday@our-hour.me>', // Resend에 our-hour.me 도메인 검증돼 있음(ourhour-contract와 같은 계정)
+      from,
       to: finalTo,
       subject,
       html,
     }),
   });
+  // 거부(인증 안 된 발신 주소 등)를 조용히 넘기면 메일이 안 간 것을 알 길이 없다
+  if (!res.ok) console.error('[notify] 메일 발송 거부:', res.status, await res.text().catch(() => ''));
 }
 
 async function sendPushTo(
@@ -177,11 +181,11 @@ export async function notifyBeanStockLow(
 // 원두카드 요청 등 토픽별 담당자 알림에서 사용. 어떤 실패도 호출부를 막지 않는다.
 export async function notifyGardenEvent(
   supabase: SupabaseClient,
-  n: { emails: string[]; subject: string; html: string; push: { title: string; body: string; url: string } }
+  n: { emails: string[]; subject: string; html: string; push: { title: string; body: string; url: string }; from?: string }
 ) {
   if (n.emails.length === 0) return;
   const results = await Promise.allSettled([
-    sendEmailTo(supabase, n.emails, n.subject, n.html),
+    sendEmailTo(supabase, n.emails, n.subject, n.html, n.from),
     sendPushTo(supabase, n.emails, n.push),
   ]);
   for (const r of results) {

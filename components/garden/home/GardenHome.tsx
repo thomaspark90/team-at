@@ -4,6 +4,8 @@ import { useMemo, useState, type ReactNode } from 'react';
 import GardenOps from '@/components/garden/GardenOps';
 import GrinderUpkeep from '@/components/garden/GrinderUpkeep';
 import UnderlineTabs from '@/components/garden/checklist/UnderlineTabs';
+import DailyReviewTask from '@/components/garden/schedule/DailyReviewTask';
+import MonthConfirmTasks, { useMonthConfirm } from '@/components/garden/schedule/MonthConfirmTasks';
 import { GoRow, TaskRow } from './HomeRows';
 import TeamList from './TeamList';
 import { useGardenBoard } from './useGardenBoard';
@@ -11,19 +13,24 @@ import { useGardenBoard } from './useGardenBoard';
 type Tab = 'mine' | 'team' | 'tools';
 
 // 가든 홈 본문(2026-12-29 대표 결정 — 시안 2안 「탭」): 한 번에 한 가지만 본다.
-//  · 내 차례 — 들어오면 먼저 보이는 내 일
+//  · 업무(옛 「내 차례」, 같은 날 이름 변경) — 들어오면 먼저 보이는 내 일. 달 단위 스케줄 확정 줄(MonthConfirmTasks) · 그날 근무 정리 줄(DailyReviewTask)이 맨 위.
+//    확정 담당 중 focusHome 인 계정은 「업무」에 스케줄 확정만 두고, 자기 차례 카드는 「팀 전체」에서만 본다.
 //  · 팀 전체 — 할 일 · 진행 중 · 완료 목록
 //  · 도구 — 원두 사용량 · 네임택 프린트 · 그라인더 관리 · 캘리브레이션
 // 날씨와 원두 수령은 홈에서 모두 뺐다(같은 날) — 수령 대기 발주는 홈 목록에 올리지 않고, 수령은 필터커피 화면 하단 [원두 수령](BeanReceiveFab)에서만 한다.
 // tabsEnd — 탭 줄 오른쪽 끝에 놓을 것(가든 홈은 가든서비스 로고).
 export default function GardenHome({ tabsEnd }: { tabsEnd?: ReactNode }) {
   const { data } = useGardenBoard();
+  const { data: monthConfirm, reload: reloadMonthConfirm } = useMonthConfirm(true);
   const [tab, setTab] = useState<Tab>('mine');
   // 수령 대기 카드는 홈에서 숨긴다 — 탭의 건수도 이 목록 기준
   const cards = useMemo(() => (data?.cards ?? []).filter((c) => !c.receive), [data]);
-  const mine = useMemo(() => cards.filter((c) => c.mine && c.column !== 'done'), [cards]);
+  const mine = useMemo(
+    () => (monthConfirm?.focusHome ? [] : cards.filter((c) => c.mine && c.column !== 'done')),
+    [cards, monthConfirm],
+  );
 
-  if (!data) return <p className="text-body text-muted-foreground">할 일을 불러오는 중…</p>;
+  if (!data || monthConfirm === null) return <p className="text-body text-muted-foreground">할 일을 불러오는 중…</p>;
 
   return (
     <div className="min-w-0">
@@ -33,7 +40,7 @@ export default function GardenHome({ tabsEnd }: { tabsEnd?: ReactNode }) {
           value={tab}
           onSelect={setTab}
           items={[
-            { id: 'mine', label: `내 차례 ${mine.length}` },
+            { id: 'mine', label: `업무 ${mine.length + monthConfirm.items.length}` },
             { id: 'team', label: `팀 전체 ${cards.length}` },
             { id: 'tools', label: '도구' },
           ]}
@@ -41,12 +48,19 @@ export default function GardenHome({ tabsEnd }: { tabsEnd?: ReactNode }) {
         {tabsEnd}
       </div>
       <div className="mt-4">
-        {tab === 'mine' &&
-          (mine.length === 0 ? (
-            <p className="m-0 py-3 text-body text-muted-foreground">지금 내 차례인 일은 없어요.</p>
-          ) : (
-            mine.map((c) => <TaskRow key={c.id} card={c} />)
-          ))}
+        {tab === 'mine' && (
+          <>
+            <MonthConfirmTasks data={monthConfirm} onChanged={reloadMonthConfirm} />
+            <DailyReviewTask />
+            {mine.length === 0 ? (
+              monthConfirm.items.length > 0 ? null : (
+                <p className="m-0 py-3 text-body text-muted-foreground">지금 내 차례인 일은 없어요.</p>
+              )
+            ) : (
+              mine.map((c) => <TaskRow key={c.id} card={c} />)
+            )}
+          </>
+        )}
         {tab === 'team' && (
           <div className="pt-3">
             <TeamList cards={cards} />

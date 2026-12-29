@@ -26,6 +26,8 @@ export default function ScanImport({
   staff,
   planShifts,
   onApplied,
+  triggerClass = 'ta-btn',
+  hint,
 }: {
   store: StoreId;
   weekStart: string;
@@ -33,6 +35,8 @@ export default function ScanImport({
   staff: Staff[];
   planShifts: Shift[];
   onApplied: (notice: string) => void;
+  triggerClass?: string; // 여는 버튼 모양 — 「⋯」 메뉴 안에서는 메뉴 줄(MENU_ITEM)
+  hint?: string; // 메뉴 줄 아래 한 줄 설명
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState<'read' | 'save' | null>(null);
@@ -89,8 +93,9 @@ export default function ScanImport({
 
   return (
     <>
-      <button type="button" className="ta-btn" disabled={busy === 'read'} onClick={() => fileRef.current?.click()}>
+      <button type="button" className={triggerClass} disabled={busy === 'read'} onClick={() => fileRef.current?.click()}>
         {busy === 'read' ? '읽는 중…' : '이미지로 읽기'}
+        {hint && <small className="block text-caption text-muted-foreground">{hint}</small>}
       </button>
       <input
         ref={fileRef}

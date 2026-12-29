@@ -8,6 +8,7 @@ import { toast } from '@/components/Toast';
 // 필터커피 목록의 판매가 칸 — 숫자를 누르면 그 자리에서 수정(2026-11-03 대표 요청).
 // 원두별 판매가 하나(ICE·HOT 공통). 저장은 판매가 설정 화면과 같은 PATCH /api/purchases { id, chosenPrice } —
 // 서버가 500원 단위·saleprice 탭 권한을 검증하고, 실제 배수(판매가÷재료비)도 함께 기록한다.
+// 저장은 [저장] 버튼 또는 Enter — 태블릿·폰 숫자 키패드에는 Enter 가 없어 버튼을 둔다(2026-12-17). 바깥을 눌러도 입력은 남는다.
 // 수정 권한이 없거나 발주 기록이 없으면 숫자만 보여준다.
 
 const num = (n: number) => Math.round(n).toLocaleString('ko-KR');
@@ -77,21 +78,28 @@ export default function LedgerPriceCell({
   }
 
   return (
-    <input
-      autoFocus
-      inputMode="numeric"
-      value={draft}
-      disabled={busy}
-      onClick={(e) => e.stopPropagation()}
-      onChange={(e) => setDraft(e.target.value)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter') save();
-        if (e.key === 'Escape') setEditing(false);
-      }}
-      onBlur={() => !busy && setEditing(false)}
-      placeholder="예: 7000"
-      className="ta-input tabular h-auto text-body"
-      style={{ width: 84, padding: '2px 6px', textAlign: 'right' }}
-    />
+    <span onClick={(e) => e.stopPropagation()} style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+      <input
+        autoFocus
+        inputMode="numeric"
+        value={draft}
+        disabled={busy}
+        onChange={(e) => setDraft(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') save();
+          if (e.key === 'Escape') setEditing(false);
+        }}
+        placeholder="예: 7000"
+        className="ta-input tabular h-auto text-body"
+        style={{ width: 84, padding: '2px 6px', textAlign: 'right' }}
+        aria-label="판매가(원, VAT 포함, 500원 단위)"
+      />
+      <button onClick={save} disabled={busy} className="fc-txt on" style={{ minHeight: 40 }}>
+        {busy ? '…' : '저장'}
+      </button>
+      <button onClick={() => setEditing(false)} disabled={busy} className="fc-txt" style={{ minHeight: 40 }}>
+        취소
+      </button>
+    </span>
   );
 }

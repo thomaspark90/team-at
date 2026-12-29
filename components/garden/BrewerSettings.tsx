@@ -9,7 +9,7 @@ import MatrixCheck, { type MatrixCellState } from '@/components/MatrixCheck';
 // (같은 날 직원 명부 통합으로 가든서비스 › 설정에서는 뺐다. 관리자는 직원 명부의 「업무 지정」 표에서 같은 값을 고친다.)
 // 필터커피 라인업 화면에서 원두를 누르면 뜨는 이름 버튼과 추출 평가 · 레시피 수정의 이름 선택지를 여기서 고른다.
 // 지점별 명단 — 후보는 그 지점에서 근무하는 재직자(직원 명부의 근무 지점)이고, 그중에서 켠 사람만 그 지점 화면에 나온다.
-// 스케줄 › 직원 명부의 역할 「커피」는 근무표를 짜는 사람이 보는 표기일 뿐이라 이 명단과 묶지 않는다.
+// 인사 › 직원 명부의 역할 「커피」는 근무표를 짜는 사람이 보는 표기일 뿐이라 이 명단과 묶지 않는다.
 // 화면은 설정 › 계정의 권한 표와 같은 사람 × 칸 표(2026-11-26 대표 지시) — 첫 열 인원, 지점마다 한 열, 그 지점에서 근무하지 않는 칸은 –.
 // 대표 · 운영진에게는 앞쪽에 「근무 지점」 칸도 보인다(2026-11-26 대표 지시) — 직원 명부의 근무 지점을 여기서 바로 켜고 끈다.
 // 저장은 직원 명부 API(/api/garden-schedule/staff)로 가므로 근무표 · 계정 지점도 명부에서 고친 것과 똑같이 따라간다. 기본 지점은 잠김.
@@ -166,7 +166,7 @@ export default function BrewerSettings({ standalone = false }: { standalone?: bo
 
             {rows.length === 0 ? (
               <p className="text-body text-muted-foreground" style={{ margin: 0 }}>
-                이 지점에서 근무하는 재직자가 없습니다. 스케줄 › 직원 명부에서 근무 지점을 지정해 주세요.
+                이 지점에서 근무하는 재직자가 없습니다. 인사 › 직원 명부에서 근무 지점을 지정해 주세요.
               </p>
             ) : (
               <div style={{ display: 'inline-block', maxWidth: '100%', overflowX: 'auto', verticalAlign: 'top' }}>
@@ -240,7 +240,7 @@ export default function BrewerSettings({ standalone = false }: { standalone?: bo
                                   onClick={() => toggleStore(p, s.id)}
                                   aria-pressed={state !== 'off'}
                                   aria-label={`${p.name} · ${s.label} 근무`}
-                                  title={clickable ? `${p.name} · ${s.label} 근무` : `${p.name} — 기본 지점(스케줄 › 직원 명부에서 바꿉니다)`}
+                                  title={clickable ? `${p.name} · ${s.label} 근무` : `${p.name} — 기본 지점(인사 › 직원 명부에서 바꿉니다)`}
                                   className={clickable ? 'bg-transparent hover:bg-muted' : 'bg-transparent'}
                                   style={{ width: COL_W, height: 52, border: 'none', cursor: clickable ? 'pointer' : 'default', opacity: pending === `store:${s.id}|${p.id}` ? 0.4 : 1 }}
                                 >
@@ -282,9 +282,9 @@ export default function BrewerSettings({ standalone = false }: { standalone?: bo
         {view && (
           <p className="text-body text-muted-foreground" style={{ margin: 0 }}>
             – = 그 지점에서 근무하지 않음.{' '}
-            {view.storeEdit && '근무 지점을 켜면 그 지점 근무표에도 줄이 생기고, 끄면 그 지점의 내리는 사람에서도 빠집니다. 흐린 칸은 기본 지점이라 스케줄 › 직원 명부에서 바꿉니다. '}
+            {view.storeEdit && '근무 지점을 켜면 그 지점 근무표에도 줄이 생기고, 끄면 그 지점의 내리는 사람에서도 빠집니다. 흐린 칸은 기본 지점이라 인사 › 직원 명부에서 바꿉니다. '}
             {anyDefault && '아직 한 번도 바꾸지 않은 지점은 직원 명부의 역할이 「커피」인 사람이 켜져 있습니다. 한 번 바꾸면 그 뒤로는 이 명단만 씁니다. '}
-            후보는 스케줄 › 직원 명부의 근무 지점을 따릅니다. 두 지점에서 근무하는 사람은 지점마다 따로 켭니다. 새로 들어온 사람은 여기서 켜야 나오고, 퇴사 처리한 사람은 자동으로 빠집니다.
+            후보는 인사 › 직원 명부의 근무 지점을 따릅니다. 두 지점에서 근무하는 사람은 지점마다 따로 켭니다. 새로 들어온 사람은 여기서 켜야 나오고, 퇴사 처리한 사람은 자동으로 빠집니다.
           </p>
         )}
       </div>

@@ -6,6 +6,7 @@ import { NAME_RE, newInternalEmail, newPin, normalizeName, pinToPassword } from 
 import { STORES, type StoreId } from '@/lib/types';
 import { loadRoles } from '@/lib/account/roles';
 import { notifySignupApproved } from '@/lib/account/signup-notify';
+import { IDENTITY_REQUIRED, identityConfirmed } from '@/lib/account/identity-check';
 import { SIMPLE_ACCOUNT_TABS } from '@/lib/garden/tabs';
 import { ensureStaffLink, syncStaffName } from '@/lib/staff/directory';
 
@@ -17,7 +18,7 @@ export const maxDuration = 15;
 // POST { name, role, stores }: 계정 발급 — 내부 이메일 auth 계정 + 프로필 + 기본 권한(가든 섹션·교육 탭).
 //   응답의 pin 은 이때 한 번만 보여준다(저장하지 않음). 첫 로그인 때 본인이 바꿔야 한다.
 // PATCH { userId, name?, role?, stores?, resetPin?, approve? }: 프로필 수정 / 비밀번호 초기화(새 pin 응답, 잠금 해제)
-//   / approve: true — 가입 신청(status=pending) 승인. 역할·지점을 함께 보내야 한다.
+//   / approve: true — 가입 신청(status=pending) 승인. 역할·지점과 identityConfirmed: true(본인 확인)를 함께 보내야 한다.
 // DELETE { userId }: 간편 계정 삭제(auth 계정·프로필·요청·기록 cascade + 권한 행). 구글 계정 프로필은 프로필만 삭제.
 
 const STORE_IDS = STORES.map((s) => s.id);
@@ -133,6 +134,7 @@ export async function PATCH(req: Request) {
     if (!(await parseRole(g.svc, body?.role)) || !parseStores(body?.stores)) {
       return NextResponse.json({ error: '승인하려면 역할과 지점을 지정하세요.' }, { status: 400 });
     }
+    if (!identityConfirmed(body)) return NextResponse.json({ error: IDENTITY_REQUIRED }, { status: 400 });
     patch.status = 'active';
   }
   if (body?.name !== undefined) {

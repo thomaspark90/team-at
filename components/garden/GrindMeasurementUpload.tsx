@@ -4,6 +4,7 @@ import { upload } from '@vercel/blob/client';
 import Dock from '@/components/ui/Dock';
 import Image from 'next/image';
 import { useEffect, useMemo, useState } from 'react';
+import { useHomeStore } from '@/lib/garden/home-store-client';
 import type { StoreId } from '@/lib/types';
 import { STORES } from '@/lib/types';
 import type { GrindMeasurement, RoastLevel } from '@/lib/grind-measurements';
@@ -155,6 +156,8 @@ export default function GrindMeasurementUpload() {
   }, [files]);
 
   const set = <K extends keyof Draft>(key: K, v: Draft[K]) => setDraft((d) => ({ ...d, [key]: v }));
+  // 측정한 지점 — 공용 기기 · 오늘 근무 지점으로 맞춰 둔다(lib/garden/home-store-client)
+  useHomeStore((s) => set('store', s));
 
   // 컴퍼스 캡처 자동 판독 — 이미지를 고르면 Gemini 가 평균·표준편차·미분(제목의 다이얼까지) 읽어
   // 빈 칸을 채운다. 사용자가 이미 입력한 값은 덮지 않고, 판독값은 저장 전 확인·수정 가능.

@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { StoreId } from '@/lib/types';
 import { loadRules } from '@/lib/checklist/hours';
 import { freezePast } from '@/lib/checklist/freeze';
 import { toColumns } from '@/lib/checklist/item-columns';
@@ -30,6 +32,15 @@ async function guardItem(a: ChecklistActor, id: number) {
   }
 }
 
+/** 그 조의 그 카테고리 맨 끝 자리와 파트 — 파트는 카테고리 단위라 같은 카테고리 업무를 따른다(2026-12-11). 순서가 같으면 나중에 만든 업무가 뒤에 온다 */
+async function placeIn(svc: SupabaseClient, store: StoreId, shiftType: string, section: unknown): Promise<{ sort_order: number; category_id: number | null }> {
+  const { data, error } = await svc.from('checklist_items').select('section, sort_order, category_id').eq('store', store).eq('shift_type', shiftType).is('deleted_at', null).order('sort_order', { ascending: false });
+  if (error) throw new Error(error.message);
+  const rows = data ?? [];
+  const peers = rows.filter((r) => r.section === section);
+  return { sort_order: peers[0]?.sort_order ?? (rows[0]?.sort_order ?? 0) + 10, category_id: peers.find((r) => r.category_id != null)?.category_id ?? null };
+}
+
 export async function GET(req: Request) {
   const a = await requireChecklistActor();
   if (a instanceof NextResponse) return a;
@@ -55,25 +66,16 @@ export async function POST(req: Request) {
   if (typeof cols === 'string') return badRequest(cols);
   if (!cols.label || !cols.section) return badRequest('카테고리와 업무를 적어주세요.');
   if (!(await loadShifts(a.svc, b.store)).some((s) => s.key === b.shiftType)) return badRequest('없는 조입니다. 새로고침해 주세요.');
-  // 새 항목은 들어가는 구역의 카테고리를 따른다(카테고리는 구역 단위로 지정 — 2026-12-11). 새 구역이면 비워 첫 카테고리.
-  const { data: peer } = await a.svc
-    .from('checklist_items')
-    .select('category_id')
-    .eq('store', b.store)
-    .eq('shift_type', b.shiftType)
-    .eq('section', cols.section)
-    .is('deleted_at', null)
-    .not('category_id', 'is', null)
-    .limit(1)
-    .maybeSingle();
+  let place: Awaited<ReturnType<typeof placeIn>>;
   try {
+    place = await placeIn(a.svc, b.store, b.shiftType, cols.section);
     await freezePast(a.svc, b.store);
   } catch (e) {
     return dbError(e as Error);
   }
   const { data, error } = await a.svc
     .from('checklist_items')
-    .insert({ ...cols, store: b.store, shift_type: b.shiftType, origin: 'app', category_id: peer?.category_id ?? null })
+    .insert({ ...place, ...cols, store: b.store, shift_type: b.shiftType, origin: 'app' })
     .select('*')
     .single();
   if (error) return dbError(error);
@@ -90,9 +92,23 @@ export async function PATCH(req: Request) {
   if (denied) return denied;
   const cols = toColumns(b);
   if (typeof cols === 'string') return badRequest(cols);
+  // 조 바꾸기(2026-12-16, 주간 · 월간 업무) — 옮겨 간 조의 그 카테고리 맨 끝으로
+  let moved: Record<string, unknown> = {};
+  if ('shiftType' in b) {
+    const { data: cur, error: curErr } = await a.svc.from('checklist_items').select('store, shift_type, section').eq('id', id).single();
+    if (curErr) return dbError(curErr);
+    if (cur.shift_type !== b.shiftType) {
+      try {
+        if (!isShiftType(b.shiftType) || !(await loadShifts(a.svc, cur.store)).some((s) => s.key === b.shiftType)) return badRequest('없는 조입니다. 새로고침해 주세요.');
+        moved = { shift_type: b.shiftType, ...(await placeIn(a.svc, cur.store, b.shiftType, cols.section ?? cur.section)) };
+      } catch (e) {
+        return dbError(e as Error);
+      }
+    }
+  }
   const { data, error } = await a.svc
     .from('checklist_items')
-    .update({ ...cols, updated_at: new Date().toISOString() })
+    .update({ ...moved, ...cols, updated_at: new Date().toISOString() })
     .eq('id', id)
     .select('*')
     .single();

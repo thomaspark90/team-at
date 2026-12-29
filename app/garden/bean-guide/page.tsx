@@ -3,6 +3,7 @@
 import PageShell from '@/components/PageShell';
 import GardenNav from '@/components/garden/GardenNav';
 import EducationTabs from '@/components/garden/EducationTabs';
+import GuideHead from '@/components/garden/GuideHead';
 import BeanCite from '@/components/garden/bean-guide/BeanCite';
 import { AltitudeChain, AltitudeFindings, AltitudeMeasures, FactorTable, LatitudeTable, MythTable, ReviewCounts } from '@/components/garden/bean-guide/FactorTables';
 import FarmList from '@/components/garden/bean-guide/FarmTables';
@@ -11,9 +12,8 @@ import { FoldedSection } from '@/components/garden/bean-guide/MoreDetails';
 import { MenuNameTable, NameAnatomy, NameTerms, ReadingSteps } from '@/components/garden/bean-guide/NameGuide';
 import OriginTables from '@/components/garden/bean-guide/OriginTables';
 import { HoneyTable, ProcessRules, ProcessTables } from '@/components/garden/bean-guide/ProcessGuide';
-import SectionNav from '@/components/garden/bean-guide/SectionNav';
 import VarietyGuide from '@/components/garden/bean-guide/VarietyGuide';
-import { GLOSSARY_ID } from '@/lib/garden/bean-guide/sections';
+import { BEAN_SECTIONS, GLOSSARY_ID } from '@/lib/garden/bean-guide/sections';
 import { BEAN_SOURCES } from '@/lib/garden/bean-guide/sources';
 
 // 원두에 대한 이해 — 스탭 교육·현장 참고용. 데이터는 lib/garden/bean-guide.
@@ -30,11 +30,11 @@ export default function GardenBeanGuidePage() {
   return (
     <PageShell nav={<GardenNav />}>
       <EducationTabs />
-      <header className="mb-16 pt-2 sm:mb-24 sm:pt-6">
-        <h1 className="m-0 text-display">원두에 대한 이해</h1>
-        <div className="ta-prose mt-3 text-body text-muted-foreground">산지, 농장, 이름, 품종, 가공, 재배 조건으로 원두를 읽는 법을 정리했습니다.</div>
-      </header>
-      <SectionNav />
+      <GuideHead
+        title="원두에 대한 이해"
+        lead="산지, 농장, 이름, 품종, 가공, 재배 조건으로 원두를 읽는 법을 정리했습니다."
+        sections={BEAN_SECTIONS}
+      />
       <div className="space-y-16 pb-10 sm:space-y-24 sm:pb-20">
         <section id="bean-origin" className="ta-panel scroll-mt-28">
           <Heading>원산지별 떼루아</Heading>

@@ -13,6 +13,26 @@ export async function staffNameRows(svc: SupabaseClient): Promise<StaffNameRow[]
   return (data ?? []) as StaffNameRow[];
 }
 
+/** 이메일 → 명부 이름. 명부에 연결되지 않은 계정은 빠진다. 안내 문구용이라 조회에 실패해도 throw 하지 않는다. */
+export async function staffNamesByEmail(svc: SupabaseClient, emails: string[]): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  const [users, staff] = await Promise.all([
+    svc.auth.admin.listUsers({ perPage: 200 }),
+    svc.from('schedule_staff').select('name, user_id').not('user_id', 'is', null),
+  ]);
+  if (users.error || staff.error) {
+    console.error('담당자 이름 조회 실패:', users.error?.message ?? staff.error?.message);
+    return out;
+  }
+  const nameOf = new Map((staff.data as { name: string; user_id: string }[]).map((r) => [r.user_id, r.name]));
+  for (const email of emails) {
+    const u = users.data.users.find((x) => x.email?.toLowerCase() === email.toLowerCase());
+    const name = u && nameOf.get(u.id);
+    if (name) out.set(email, name);
+  }
+  return out;
+}
+
 /** 드롭다운용 재직자 이름. */
 export const activeNames = (rows: StaffNameRow[]) =>
   rows
@@ -25,16 +45,16 @@ export const activeNames = (rows: StaffNameRow[]) =>
 /** 계정을 명부에 연결 — 같은 이름이 있으면 연결, 없으면 create 일 때 새로 만든다. 승인·등록을 막지 않게 실패는 로그만. */
 export async function ensureStaffLink(
   svc: SupabaseClient,
-  a: { userId: string; name: string; store: StoreId | undefined; create?: boolean },
+  a: { userId: string; name: string; store: StoreId | undefined; stores?: StoreId[]; create?: boolean }, // stores = 승인자가 고른 근무 지점(명부에도 적는다)
 ): Promise<void> {
   const { data: linked } = await svc.from('schedule_staff').select('id').eq('user_id', a.userId).maybeSingle();
   if (linked) return;
   const { data: row } = await svc.from('schedule_staff').select('id, user_id').eq('name', a.name).maybeSingle();
   if (row?.user_id) return; // 같은 이름이 다른 계정에 연결돼 있음 — 임의로 옮기지 않는다
   const { error } = row
-    ? await svc.from('schedule_staff').update({ user_id: a.userId, active: true }).eq('id', row.id)
+    ? await svc.from('schedule_staff').update({ user_id: a.userId, active: true, ...(a.stores?.length && a.store ? { home_store: a.store, stores: a.stores } : {}) }).eq('id', row.id)
     : a.create !== false && a.store
-      ? await svc.from('schedule_staff').insert({ name: a.name, home_store: a.store, stores: [a.store], user_id: a.userId })
+      ? await svc.from('schedule_staff').insert({ name: a.name, home_store: a.store, stores: a.stores?.length ? a.stores : [a.store], user_id: a.userId })
       : { error: null };
   if (error) console.error('직원 명부 연결 실패:', a.name, error.message);
 }

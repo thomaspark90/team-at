@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { STORES, type StoreId } from '@/lib/types';
 import type { ProfileRole } from '@/lib/account/roles';
+import IdentityCheck from '@/components/account/IdentityCheck';
 import AccountInfo from './AccountInfo';
 import PermissionMatrix from './PermissionMatrix';
 import RoleManager from './RoleManager';
@@ -16,7 +17,7 @@ import { accountsApi, useAccountsAdmin, type AccountsCtl } from './useAccountsAd
 // 발급·초기화 때 나오는 6자리 비밀번호는 그 자리에서 본인에게 전달하고, 첫 로그인 때 본인이 바꾼다.
 // 가입 신청(로그인 화면에서 본인이 신청)은 '가입 신청 대기'에 모이고, 역할·지점을 지정해 승인해야 로그인이 열린다.
 
-type Draft = { role: string; stores: StoreId[] };
+type Draft = { role: string; stores: StoreId[]; confirmed: boolean };
 type Filter = 'all' | 'simple' | 'email';
 
 // 화면 본체 — 데이터와 저장 동작(ctl)은 useAccountsAdmin 이 갖고, 직원 명부도 같은 ctl 로 이 화면을 아래쪽에 붙여 쓴다.
@@ -49,12 +50,12 @@ export function AccountsView({ ctl, hub = false, excludeIds }: { ctl: AccountsCt
       setName('');
     });
 
-  const draftOf = (r: ProfileRow): Draft => pendingDraft[r.user_id] ?? { role: 'staff', stores: [] };
+  const draftOf = (r: ProfileRow): Draft => pendingDraft[r.user_id] ?? { role: 'staff', stores: r.stores ?? [], confirmed: false }; // 지점은 신청자가 고른 값부터
   const setDraft = (r: ProfileRow, d: Partial<Draft>) => setPendingDraft((cur) => ({ ...cur, [r.user_id]: { ...draftOf(r), ...d } }));
   const approve = (r: ProfileRow) => {
     const d = draftOf(r);
     if (d.stores.length === 0) return setError(`${r.display_name}: 지점을 하나 이상 선택하세요.`);
-    void run(() => accountsApi('PATCH', { userId: r.user_id, approve: true, role: d.role, stores: d.stores }));
+    void run(() => accountsApi('PATCH', { userId: r.user_id, approve: true, role: d.role, stores: d.stores, identityConfirmed: d.confirmed }));
   };
   const reject = (r: ProfileRow) => {
     if (!window.confirm(`${r.display_name}의 가입 신청을 거절할까요? 계정이 삭제됩니다.`)) return;
@@ -144,7 +145,7 @@ export function AccountsView({ ctl, hub = false, excludeIds }: { ctl: AccountsCt
       {pending.length > 0 && (
         <div className="ta-panel space-y-3">
           <p className="ta-label">
-            가입 신청 대기 <span className="tabular">{pending.length}명</span> — 역할·지점을 지정해 승인하면 바로 로그인할 수 있고, 이메일을 적었으면 승인 안내 메일이 가요
+            가입 신청 대기 <span className="tabular">{pending.length}명</span> — 신청한 사람이 맞는지 본인에게 먼저 확인해 주세요. 역할·지점을 지정해 승인하면 바로 로그인할 수 있고, 이메일을 적었으면 승인 안내 메일이 가요
           </p>
           <ul className="space-y-3">
             {pending.map((r) => {
@@ -158,7 +159,8 @@ export function AccountsView({ ctl, hub = false, excludeIds }: { ctl: AccountsCt
                   <span className="text-caption text-muted-foreground">{r.contact_email ?? '이메일 미기재'}</span>
                   {roleSelect(d.role, (v) => setDraft(r, { role: v }))}
                   {storeToggles(d.stores, (id) => setDraft(r, { stores: flip(d.stores, id) }))}
-                  <button className="ta-btn h-8" disabled={busy || d.stores.length === 0} onClick={() => approve(r)}>
+                  <IdentityCheck name={r.display_name} checked={d.confirmed} disabled={busy} onChange={(v) => setDraft(r, { confirmed: v })} />
+                  <button className="ta-btn h-8" disabled={busy || d.stores.length === 0 || !d.confirmed} onClick={() => approve(r)}>
                     승인
                   </button>
                   <button className="text-caption text-muted-foreground underline underline-offset-2" disabled={busy} onClick={() => reject(r)}>

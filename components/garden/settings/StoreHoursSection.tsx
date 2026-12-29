@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
 import HoursEditor from '@/components/garden/checklist/HoursEditor';
 import UnderlineTabs from '@/components/garden/checklist/UnderlineTabs';
-import { STORES, type StoreId } from '@/lib/types';
+import { useInitialStore } from '@/lib/garden/home-store-client';
+import { STORES } from '@/lib/types';
 import SettingsSection from './SettingsSection';
 import type { useStoreHours } from './useStoreHours';
 
@@ -13,7 +13,7 @@ import type { useStoreHours } from './useStoreHours';
 export default function StoreHoursSection({ state }: { state: ReturnType<typeof useStoreHours> }) {
   const { data, error, save } = state;
   const stores = STORES.filter((s) => data?.[s.id]);
-  const [store, setStore] = useState<StoreId>('pangyo');
+  const { store, setStore } = useInitialStore('pangyo');
   const cur = data?.[store] ?? (stores[0] ? data?.[stores[0].id] : undefined);
   const curStore = data?.[store] ? store : stores[0]?.id;
   if (!data || !cur || !curStore) return null;

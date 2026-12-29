@@ -33,7 +33,7 @@ export interface ChecklistItem {
   active: boolean;
   origin: 'sheet' | 'proposal' | 'app';
   sortOrder: number;
-  dueTime?: string | null; // 하는 시각 「07:00」 — 10분 단위, 없어도 된다. 카테고리 안에서 이 순서로 보인다(없으면 맨 아래)
+  dueTime?: string | null; // 하는 시각 「07:00」 — 5분 단위, 없어도 된다. 카테고리 안에서 이 순서로 보인다(없으면 맨 아래)
   categoryId?: number | null; // 카테고리(2026-12-11) — 비었거나 지워졌으면 그 지점의 첫 카테고리로 본다
 }
 
@@ -100,6 +100,7 @@ export interface ChecklistCard {
   isLead: boolean; // 내가 책임자인가
   missed: boolean; // 지난날인데 제출되지 않았다
   closed: boolean; // 오늘의 체크 마감 시각이 지났다 — 누구도 체크·제출할 수 없다
+  trial?: boolean; // 시험 체크 중인 장(trial.ts) — 날짜 · 조 · 사진을 따지지 않는다
   deadline: string | null; // 이 지점의 체크 마감 시각('19:00'), 없으면 null
   takeovers: { name: string; at: string }[];
   reopens: { name: string; at: string }[];
@@ -120,6 +121,7 @@ export interface ChecklistDay {
   workers: Partial<Record<StoreId, Worker[]>>; // 공용 기기의 이름 고르기 목록(오늘 근무자 먼저)
   assignment: boolean; // 담당 지정 사용 여부(CREW_ASSIGNMENT) — 꺼져 있으면 지점 직원 누구나
   canAct: boolean; // 오늘 자리에서 체크할 수 있는 날인가
+  myName: string; // 체크하면 남을 내 이름 — 저장 전에 먼저 보여 준다
   linked: boolean; // 내 계정이 근무자 명부에 연결돼 있는가
   closedStores: StoreId[]; // 정기 휴무
   unpublishedStores: StoreId[]; // 그날의 주간 스케줄이 배포되지 않아 자동 제안을 못 한 지점

@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 
-export default function LoginButton() {
+// 구글 팀 계정 로그인 — 주 행동은 이름 로그인이라 여기서는 글자 버튼이다(2026-12-16).
+export default function GoogleLoginLink() {
   const [loading, setLoading] = useState(false);
 
   const signIn = async () => {
@@ -19,12 +20,8 @@ export default function LoginButton() {
   };
 
   return (
-    <button
-      onClick={signIn}
-      disabled={loading}
-      className="ta-btn-primary h-12 w-full"
-    >
-      {loading ? '이동 중…' : 'Google 계정으로 계속하기'}
+    <button type="button" onClick={signIn} disabled={loading} className="inline-flex h-10 items-center text-body text-muted-foreground transition-colors hover:text-foreground">
+      {loading ? '이동 중…' : 'Google 팀 계정 ›'}
     </button>
   );
 }

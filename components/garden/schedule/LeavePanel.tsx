@@ -71,7 +71,8 @@ export default function LeavePanel({ staff, onWeekChanged }: { staff: Staff[]; o
       </form>
       {error && <p className="m-0 mt-2 text-body ta-tone-bad">{error}</p>}
 
-      <table className="mt-4 w-full border-collapse">
+      <div className="mt-4 overflow-x-auto">
+      <table className="w-full min-w-[560px] border-collapse">
         <thead>
           <tr className="border-b border-foreground text-left text-caption text-muted-foreground">
             <th className="px-3 py-2 font-normal">이름</th>
@@ -122,6 +123,7 @@ export default function LeavePanel({ staff, onWeekChanged }: { staff: Staff[]; o
           })}
         </tbody>
       </table>
+      </div>
       </div>
     </div>
   );

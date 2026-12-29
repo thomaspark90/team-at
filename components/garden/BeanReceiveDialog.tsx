@@ -139,7 +139,7 @@ export default function BeanReceiveDialog({
       const j = await res.json().catch(() => null);
       if (!res.ok) throw new Error(j?.error ?? '요청에 실패했습니다.');
       onSaved(j.record as PurchaseRecord);
-      const to = (j.sentTo as string[] | undefined) ?? [];
+      const to = (j.sentNames as string[] | undefined) ?? [];
       toast(skip ? '원두카드 요청 없이 닫았어요' : cardRequestedToast(to));
       onClose();
     } catch (e) {
@@ -249,7 +249,7 @@ export default function BeanReceiveDialog({
               </p>
             )}
 
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div className="ta-sheet-foot" style={{ display: 'flex', gap: 8 }}>
               <button onClick={onClose} className="ta-btn" style={{ flex: 1 }}>
                 닫기
               </button>

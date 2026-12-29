@@ -190,7 +190,7 @@ export function useKakaoOrder(enabled = true) {
           className="ta-input text-caption"
           style={{ width: '100%', minWidth: 0, height: 'auto', padding: 10, lineHeight: 1.6, resize: 'vertical', fontFamily: 'inherit' }}
         />
-        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+        <div className="ta-sheet-foot" style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
           {/* 이미 직접 발주한 건 — 카톡 없이 완료로만 바꾼다. 전송 버튼과 떨어뜨려 왼쪽에 둔다 */}
           <button
             onClick={markManual}

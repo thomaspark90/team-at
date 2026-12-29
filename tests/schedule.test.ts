@@ -1,6 +1,6 @@
-import { honorific, rosterMatch, staffLabel } from '@/lib/staff/names';
+import { callName, honorific, rosterMatch, staffLabel } from '@/lib/staff/names';
 import { describe, it, expect } from 'vitest';
-import { effectiveActual, fmtSegment, hourlyStaff, hoursOf, laneOrder, roleCountsOf, leaveRemaining, needsActiveCheck, segmentError, substituteBalance, weekDays, weekStartOf } from '@/lib/schedule/time';
+import { effectiveActual, fmtSegment, hourRange, hourlyStaff, hoursOf, laneOrder, roleCountsOf, leaveRemaining, nameColumnWidth, needsActiveCheck, segmentError, substituteBalance, weekDays, weekLabel, weekStartOf } from '@/lib/schedule/time';
 import { namesInCell, parseCsv, parseGrid, parseJoined, parseLeave, segmentsByName } from '@/lib/schedule/sheet-parse';
 import type { Shift } from '@/lib/schedule/types';
 
@@ -152,6 +152,12 @@ describe('직원 이름 표시', () => {
     expect(honorific('길형님')).toBe('길형님');
     expect(honorific('한승희(퇴사)')).toBe('한승희님(퇴사)');
   });
+  it('부르는 이름은 세 글자 한글 이름만 성을 뗀다', () => {
+    expect(honorific(callName('이진희'))).toBe('진희님');
+    expect(honorific(callName('길형님'))).toBe('길형님');
+    expect(callName('이진')).toBe('이진');
+    expect(callName('graphic')).toBe('graphic');
+  });
 });
 
 describe('역할별 인원', () => {
@@ -286,9 +292,8 @@ describe('연차 소멸·주 시간 제안', () => {
 });
 
 import { monthRange, monthlyRows } from '@/lib/schedule/monthly';
-import { weekSvg } from '@/lib/schedule/export-svg';
 
-describe('월 집계·내보내기', () => {
+describe('월 집계', () => {
   const sh = (o: Partial<Shift> & { id: number; staffId: number; date: string }): Shift => ({ store: 'yangjae', kind: 'plan', isOff: false, source: 'app', uncertain: false, start: 420, end: 960, ...o });
   it('월 범위', () => {
     expect(monthRange('2026-02')).toEqual(['2026-02-01', '2026-02-28']);
@@ -304,12 +309,6 @@ describe('월 집계·내보내기', () => {
     const rows = monthlyRows(shifts, new Set(['yangjae|2026-11-02']), weekStartOf, (id) => (id === 1 ? 10000 : null));
     expect(rows.find((r) => r.staffId === 1)).toMatchObject({ planHours: 18, actualHours: 14, planDays: 2, actualDays: 2, estPay: 140000 });
     expect(rows.find((r) => r.staffId === 2)).toMatchObject({ planHours: 9, actualHours: 0, estPay: null });
-  });
-  it('SVG 에 이름·시간이 들어가고 특수문자는 이스케이프', () => {
-    const staff = { id: 1, name: '김<보영>', homeStore: 'yangjae' as const, stores: ['yangjae' as const], joinedOn: null, active: true, roles: [], dutyTag: null, employment: 'regular' as const, weeklyHours: null, hourlyWage: null };
-    const svg = weekSvg({ title: 't', days: ['2026-11-03'], rows: [staff], shifts: [sh({ id: 1, staffId: 1, date: '2026-11-03' })], store: 'yangjae' });
-    expect(svg).toContain('김&lt;보영&gt;');
-    expect(svg).toContain('7–16');
   });
 });
 
@@ -345,5 +344,28 @@ describe('직원 링크 열람 요약', () => {
     ]);
     expect(out.yangjae).toEqual({ views: 3, visitors: 2, lastAt: '2026-11-26T03:00:00Z' });
     expect(out.pangyo).toEqual({ views: 1, visitors: 1, lastAt: '2026-11-24T03:00:00Z' });
+  });
+});
+
+describe('근무표 왼쪽 칸 폭', () => {
+  it('7시부터 마지막 퇴근까지, 더 이른 출근이 있으면 그때부터', () => {
+    expect(hourRange([shift({ start: 480, end: 1020 }), shift({ id: 2, start: 720, end: 1260 })], 6, 7, 22)).toEqual([7, 21]);
+    expect(hourRange([shift({ start: 390, end: 540 })], 6, 7, 22)).toEqual([6, 9]);
+    expect(hourRange([shift({ start: 300, end: 1400 })], 6, 7, 22)).toEqual([6, 22]);
+  });
+  it('근무가 없으면 7시부터 전체', () => {
+    expect(hourRange([], 6, 7, 22)).toEqual([7, 22]);
+  });
+  it('이름 칸은 가장 긴 이름에 맞추고 상한이 있다', () => {
+    expect(nameColumnWidth([{ name: '김예시' }])).toBe(56);
+    expect(nameColumnWidth([{ name: '김예시' }, { name: '김예시', employment: 'part_time' }])).toBe(76);
+    expect(nameColumnWidth([{ name: 'very.long.account.name' }])).toBe(112);
+  });
+});
+
+describe('주 이름', () => {
+  it('이번 주 기준으로 부른다(해가 바뀌어도)', () => {
+    const now = '2026-12-14';
+    expect(['2026-11-30', '2026-12-07', now, '2026-12-21', '2027-01-04'].map((w) => weekLabel(w, now))).toEqual(['2주 전', '지난주', '이번 주', '다음 주', '3주 뒤']);
   });
 });

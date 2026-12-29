@@ -11,8 +11,8 @@ import { toast } from '@/components/Toast';
 // 영문명이 아직 확정 전이면 요청할 수 없으니 수령 창으로 넘긴다(onNeedReceive).
 
 /** 요청 완료 문구 — 수령 창(BeanReceiveDialog)과 같이 쓴다. 받은 담당자를 보여 줘 잘못 지정된 경우를 바로 알게 한다 */
-export function cardRequestedToast(sentTo: string[]): string {
-  const names = sentTo.map((e) => `${e.split('@')[0]}님`).join(', ');
+export function cardRequestedToast(sentNames: string[]): string {
+  const names = sentNames.join(', ');
   return names ? `원두카드 제작을 요청했어요 — ${names}에게 전달됐어요` : '원두카드 제작을 요청했어요';
 }
 
@@ -52,7 +52,7 @@ export default function BeanCardRequestDialog({
       const j = await res.json().catch(() => null);
       if (!res.ok) throw new Error(j?.error ?? '요청에 실패했습니다.');
       onSaved(j.record as PurchaseRecord);
-      toast(cardRequestedToast((j.sentTo as string[] | undefined) ?? []));
+      toast(cardRequestedToast((j.sentNames as string[] | undefined) ?? []));
       onClose();
     } catch (e) {
       setError((e as Error).message);

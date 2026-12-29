@@ -40,8 +40,8 @@ export default function TagListEditor({ kind, items, onSaved, onClose }: { kind:
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-foreground/20 p-4" onClick={onClose}>
       <div role="dialog" aria-modal="true" className="ta-card flex max-h-[85vh] w-full max-w-[440px] flex-col" onClick={(e) => e.stopPropagation()}>
         <h2 className="m-0 text-title">{TITLE[kind]}</h2>
-        <p className="m-0 mt-1 text-caption text-muted-foreground">{HINT[kind]}</p>
-        <div className="mt-4 min-h-0 space-y-2 overflow-y-auto">
+        <p className="m-0 mt-1 text-caption text-muted-foreground short:hidden">{HINT[kind]}</p>
+        <div className="mt-4 min-h-0 space-y-2 short:mt-2 overflow-y-auto">
           {list.map((t, i) => (
             <div key={t.key} className="flex items-center gap-2">
               {kind === 'role' && (
@@ -63,7 +63,7 @@ export default function TagListEditor({ kind, items, onSaved, onClose }: { kind:
           </button>
         )}
         {error && <p className="m-0 mt-3 text-body ta-tone-bad">{error}</p>}
-        <div className="mt-6 flex justify-end gap-2">
+        <div className="mt-6 flex shrink-0 justify-end gap-2 short:mt-2">
           <button type="button" className="ta-btn" onClick={onClose}>닫기</button>
           <button type="button" className="ta-btn-primary" disabled={busy} onClick={save}>저장</button>
         </div>

@@ -12,7 +12,7 @@ import { useStoreHours } from './settings/useStoreHours';
 
 // 가든 설정 — 화면 짜임(DESIGN_SYSTEM v2 §5, 2026-12-15 정리):
 //   맨 위 요약 면 하나(오늘 두 지점 영업 · 체크 기한 + 묶음 바로 가기) → 괘선 묶음: 운영시간 · 알림 · 요청 · 발주 명단 · 투두.
-// 묶음마다 모듈(components/garden/settings/*). 사람에게 거는 지정은 스케줄 › 직원 명부의 「업무 지정」(2026-11-26).
+// 묶음마다 모듈(components/garden/settings/*). 사람에게 거는 지정은 인사 › 직원 명부의 「업무 지정」(2026-11-26).
 
 export default function GardenSettings() {
   // 알림 수신자는 admin 전용 — 403이면 해당 부분을 숨긴다

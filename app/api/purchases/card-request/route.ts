@@ -8,6 +8,9 @@ import { notifyGardenEvent } from '@/lib/notify';
 import { APP_URL } from '@/lib/app-url';
 import { STORES } from '@/lib/types';
 import { denyReceive } from '@/lib/garden/receive-server';
+import { serviceClient } from '@/lib/supabase/service';
+import { staffNamesByEmail } from '@/lib/staff/directory';
+import { callName, honorific } from '@/lib/staff/names';
 
 // 원두카드 제작 요청: { id, skip? } — 수령한 사람이 [원두카드 요청하기]를 누를 때만 메일이 나간다
 // (2026-11-19 대표 결정: 발주 때 예고·자동 요청은 없앴다 — 확정된 한글·영문 원두명으로만 요청).
@@ -90,5 +93,9 @@ export async function POST(req: Request) {
     skip ? '가든서비스 원두카드 요청 생략' : '가든서비스 원두카드 제작 요청',
     `${record.bean} / ${record.beanEn}${sentTo.length ? ` → ${sentTo.join(', ')}` : ''}`
   );
-  return NextResponse.json({ record, sentTo });
+  // 완료 문구에 보일 이름 — 명부에 연결된 담당자는 '진희님', 아니면 이메일 아이디. 메일은 이미 나갔으니 이름 조회 실패로 막지 않는다
+  const svc = sentTo.length ? serviceClient() : null;
+  const names = svc ? await staffNamesByEmail(svc, sentTo).catch(() => new Map<string, string>()) : new Map<string, string>();
+  const sentNames = sentTo.map((e) => honorific(callName(names.get(e) ?? e.split('@')[0])));
+  return NextResponse.json({ record, sentTo, sentNames });
 }

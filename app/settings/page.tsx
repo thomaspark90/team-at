@@ -6,7 +6,7 @@ import PageShell from '@/components/PageShell';
 import Accounts from '@/components/settings/accounts/Accounts';
 
 // 계정 관리 — admin 전용(미들웨어가 강제).
-// 2026-11-26 직원 명부 통합(대표 결정): 계정 · 권한 관리는 가든 › 스케줄 › 직원 명부로 옮겼다(권한 묶음 + 명부에 없는 계정 · 계정 도구).
+// 2026-11-26 직원 명부 통합(대표 결정): 계정 · 권한 관리는 가든 › 인사 › 직원 명부로 옮겼다(권한 묶음 + 명부에 없는 계정 · 계정 도구).
 // 이 주소는 그 화면으로 넘긴다. 직원 명부를 열 수 없는 관리자(스케줄 운영진이 아닌 경우)에게만 예전 화면을 그대로 보여 준다 —
 // 권한을 고칠 길이 막히지 않게.
 export default function SettingsPage() {

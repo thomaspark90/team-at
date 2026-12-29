@@ -1,6 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { withCheck } from '@/lib/checklist/check-queue';
 import { categoryOf, categoryTabs, groupBySection, LEAD_ONLY_SUBMIT, unfinishedItems } from '@/lib/checklist/logic';
 import { type ChecklistCard, type ChecklistCategory, type ChecklistCheck, type ChecklistItem } from '@/lib/checklist/types';
 import { STORES } from '@/lib/types';
@@ -9,12 +11,13 @@ import CameraCapture from './CameraCapture';
 import CategoryTabs from './CategoryTabs';
 import Chevron from './Chevron';
 import ChecklistSummary from './ChecklistSummary';
+import { freqTone } from './freqText';
 import CrewEditor from './CrewEditor';
 import ItemGuide from './ItemGuide';
 import SuggestBox from './SuggestBox';
 import { useSwipe } from './useSwipe';
 
-// 체크리스트 한 장 — 항목 체크·사진·제안·확정(2026-12-11: 못 한 사유는 받지 않는다 — 체크하지 않은 항목은 제출 후 '안 함'으로 남는다)(진행 상황 확인 후 제출)·책임 넘기기·다시 열기. 읽기 전용(지난날·제출 후)도 같은 화면.
+// 체크리스트 한 장 — 항목 체크·사진·제안·확정(2026-12-11: 못 한 사유는 받지 않는다 — 체크하지 않은 항목은 제출 후 '미완료'로 남는다)(진행 상황 확인 후 제출)·책임 넘기기·다시 열기. 읽기 전용(지난날·제출 후)도 같은 화면.
 // 공용 기기(device)면 체크·확정·제안 전에 근무자 이름을 골라야 한다 — 고른 사람(worker)은 보드가 지점 단위로 들고 있다(2026-12-11).
 
 const kstTime = (iso: string) =>
@@ -31,27 +34,40 @@ export default function ChecklistCardView({
   categories = [],
   device = false,
   worker = null,
+  workerExpired,
   onNeedWorker,
+  onCheck,
+  checkError,
+  onFlush,
+  onSubmitted,
   onChange,
   onReload,
   hideTitle,
+  submitSlot,
+  onConfirming,
 }: {
   card: ChecklistCard;
-  canAct: boolean; // 오늘 + 그 조 사람(공용 기기는 고른 사람이 그 조)
+  canAct: boolean; // 오늘 + 그 조 사람(공용 기기는 모든 조)
   editor: boolean;
   assignment?: boolean; // 담당 지정 사용 여부 — 꺼져 있으면 조·책임자 표시와 조 수정을 숨기고 누구나 제출
   today: string;
   categories?: ChecklistCategory[]; // 이 지점의 카테고리 — 헤더 탭(누르거나 좌우로 밀어 넘긴다)
   device?: boolean; // 공용 기기 — 이름을 골라야 기록된다
   worker?: { id: number; name: string } | null; // 지금 체크하는 사람(공용 기기)
+  workerExpired?: () => boolean; // 고른 지 5분이 지나 다시 물어야 하는가(공용 기기)
   onNeedWorker?: () => void; // 이름을 고르지 않고 누름 — 보드가 고르기 창으로 안내
+  onCheck: (itemId: number, done: boolean) => void; // 체크 · 취소 — 바로 보이고 저장은 뒤에서 한다
+  checkError: (itemId: number) => string | undefined; // 저장하지 못해 되돌린 업무의 문구
+  onFlush: () => Promise<boolean>; // 저장 중인 체크가 모두 끝날 때까지 기다린다. 실패가 있으면 false
+  onSubmitted?: () => void; // 제출을 마쳤다 — 이 장을 계속 보여 준다
   onChange: (update: (cur: ChecklistCard) => ChecklistCard) => void; // 바뀐 부분만 — 그사이 다른 기기에서 온 체크를 덮지 않게
   hideTitle?: boolean; // 화면 머리(ChecklistHero)가 제목을 이미 보여 줄 때
+  submitSlot?: HTMLElement | null; // 하단 「오늘 · 주간 · 월간」을 쓰는 지점(2026-12-16) — 바 위의 제출 버튼 자리. undefined 면 바가 없는 지점
+  onConfirming?: (on: boolean) => void; // 확인 단계의 하단 버튼과 겹치지 않게 바를 숨긴다
   onReload: () => void; // 조·책임자·제출 상태가 바뀌어 하루치를 다시 읽는다
 }) {
-  const [busy, setBusy] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [camera, setCamera] = useState<ChecklistItem | null>(null);
+  const [camera, setCamera] = useState<{ item: ChecklistItem; staffId?: number } | null>(null); // staffId = 카메라를 연 사람 — 찍는 사이 5분이 지나도 그 이름으로
   const [viewPhoto, setViewPhoto] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [editingCrew, setEditingCrew] = useState(false);
@@ -77,45 +93,35 @@ export default function ChecklistCardView({
   const checkOf = useMemo(() => new Map(card.checks.map((c) => [c.itemId, c])), [card.checks]);
   const remaining = unfinishedItems(card.items, card.checks).length;
   const editable = canAct && !card.submittedAt && !card.closed;
+  const docking = !!hideTitle && confirming && editable; // 확인 단계의 버튼이 하단에 떠 있다
+  useEffect(() => {
+    if (!docking) return;
+    onConfirming?.(true);
+    return () => onConfirming?.(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [docking]);
   const storeLabel = STORES.find((s) => s.id === card.store)?.label ?? card.store;
   const base = { store: card.store, date: card.date, shiftType: card.shiftType, staffId: worker?.id };
   /** 공용 기기인데 이름을 고르지 않았으면 고르기 창으로 보내고 멈춘다 */
   const needsWorker = () => {
-    if (!device || worker) return false;
+    if (!device || (worker && !workerExpired?.())) return false;
     setError('체크하는 사람 이름을 먼저 골라 주세요.');
     onNeedWorker?.();
     return true;
   };
 
   const merge = (itemId: number, check: ChecklistCheck | null) =>
-    onChange((cur) => ({ ...cur, checks: [...cur.checks.filter((c) => c.itemId !== itemId), ...(check ? [check] : [])] }));
+    onChange((cur) => withCheck(cur, itemId, check));
 
-  const send = async (itemId: number, action: 'done' | 'skip' | 'clear', why?: string) => {
-    setBusy(itemId);
-    setError(null);
-    const r = await fetch('/api/garden-checklist/check', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...base, itemId, action, reason: why }),
-    }).catch(() => null);
-    const j = await r?.json().catch(() => null);
-    setBusy(null);
-    if (!r?.ok) {
-      setError(j?.error ?? '저장하지 못했습니다. 연결을 확인해 주세요.');
-      return false;
-    }
-    merge(itemId, j.check);
-    return true;
-  };
-
-  const uploadPhoto = async (item: ChecklistItem, photo: Blob): Promise<string | null> => {
+  const uploadPhoto = async (item: ChecklistItem, staffId: number | undefined, photo: Blob): Promise<string | null> => {
+    await onFlush(); // 방금 취소한 저장이 새 사진을 지우지 않게
     const form = new FormData();
     form.append('photo', new File([photo], 'photo.jpg', { type: 'image/jpeg' }));
     form.append('store', card.store);
     form.append('date', card.date);
     form.append('shiftType', card.shiftType);
     form.append('itemId', String(item.id));
-    if (worker) form.append('staffId', String(worker.id));
+    if (staffId) form.append('staffId', String(staffId));
     const r = await fetch('/api/garden-checklist/photo', { method: 'POST', body: form }).catch(() => null);
     const j = await r?.json().catch(() => null);
     if (!r?.ok) return j?.error ?? '사진을 올리지 못했습니다. 연결을 확인해 주세요.';
@@ -127,6 +133,12 @@ export default function ChecklistCardView({
   const submit = async () => {
     setSubmitting(true);
     setError(null);
+    // 아직 저장 중인 체크가 '미완료'로 굳지 않게 먼저 다 저장한다
+    if (!(await onFlush())) {
+      setSubmitting(false);
+      setConfirming(false);
+      return setError('저장되지 않은 업무가 있어 제출하지 않았습니다. 표시된 업무를 다시 눌러 주세요.');
+    }
     const r = await fetch('/api/garden-checklist/submit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -137,6 +149,7 @@ export default function ChecklistCardView({
     if (!r?.ok) return setError(j?.error ?? '제출하지 못했습니다.');
     setConfirming(false);
     onChange((cur) => ({ ...cur, submittedAt: j.submittedAt, submittedByName: j.submittedByName }));
+    onSubmitted?.();
   };
 
   /** 항목 제안 — 체크와 무관하게 관리 담당·운영진에게 보낸다. 실패하면 문구를 돌려준다. */
@@ -169,11 +182,12 @@ export default function ChecklistCardView({
   };
 
   const tap = (item: ChecklistItem, check?: ChecklistCheck) => {
-    if (!editable || busy != null) return;
+    if (!editable || submitting) return;
     if (needsWorker()) return;
-    if (check) return void send(item.id, 'clear');
-    if (item.photoRequired) return setCamera(item);
-    void send(item.id, 'done');
+    setError(null);
+    if (check) return onCheck(item.id, false);
+    if (item.photoRequired && !card.trial) return setCamera({ item, staffId: worker?.id });
+    onCheck(item.id, true);
   };
 
 
@@ -194,8 +208,8 @@ export default function ChecklistCardView({
         )}
         {card.submittedAt ? (
           <p className={`text-body ${remaining > 0 ? 'ta-tone-warn' : 'ta-tone-ok'}`}>
-            {card.submittedByName} · {kstTime(card.submittedAt)} 제출
-            {remaining > 0 && ` · ${remaining}개 안 함`}
+            제출됨 · {card.submittedByName} {kstTime(card.submittedAt)}
+            {remaining > 0 && ` · 미완료 ${remaining}개`}
           </p>
         ) : hideTitle && !card.missed && !card.closed ? null : (
           <p className={`text-body ${card.missed || card.closed ? 'ta-tone-warn' : 'text-muted-foreground'}`}>
@@ -281,15 +295,16 @@ export default function ChecklistCardView({
                 const isDone = check?.status === 'done';
                 const isSkipped = check?.status === 'skipped';
                 const tag = FREQ_TAG(item);
+                const failed = checkError(item.id);
                 return (
                   <li key={item.id} className="py-1">
                     <div className="flex items-start gap-2">
                       <button
                         type="button"
                         onClick={() => tap(item, check)}
-                        disabled={!editable || busy === item.id}
+                        disabled={!editable}
                         aria-pressed={!!check}
-                        className="flex min-h-12 min-w-0 flex-1 items-start gap-3 py-2 text-left disabled:cursor-default"
+                        className="flex min-h-12 min-w-0 flex-1 touch-manipulation items-start gap-3 py-2 text-left disabled:cursor-default"
                       >
                         {/* 하는 시각 — 맨 왼쪽(2026-12-11). 시각이 있는 업무가 하나라도 있을 때만 자리를 잡는다 */}
                         {timed && <span className="mt-1 w-10 shrink-0 text-caption tabular-nums text-muted-foreground">{item.dueTime ?? ''}</span>}
@@ -304,9 +319,10 @@ export default function ChecklistCardView({
                         <span className="min-w-0 flex-1">
                           <span className={`block text-body ${isDone ? 'text-muted-foreground' : ''}`}>
                             {item.label}
-                            {tag && <span className="ml-2 text-caption text-muted-foreground">{tag}</span>}
+                            {tag && <span className={`ml-2 text-caption ${freqTone(item.frequency)}`}>{tag}</span>}
                             {item.photoRequired && <span className="ml-2 text-caption ta-tone-warn">사진</span>}
                           </span>
+                          {failed && <span role="alert" className="block w-fit text-caption ta-tone-bad">{failed}</span>}
                           {(isSkipped || check?.photoExpired) && (
                             <span className="block w-fit text-caption ta-tone-warn">
                               {isSkipped && `못 함: ${check?.skipReason}`}
@@ -316,7 +332,7 @@ export default function ChecklistCardView({
                           )}
                         </span>
                         {/* 체크한 사람·시각은 오른쪽에 — 체크해도 줄 높이가 바뀌지 않게(2026-12-11) */}
-                        {!check && (card.submittedAt || card.missed || card.closed) && <span className="shrink-0 text-caption ta-tone-warn">안 함</span>}
+                        {!check && (card.submittedAt || card.missed || card.closed) && <span className="shrink-0 text-caption ta-tone-warn">미완료</span>}
                         {check && (
                           <span className="max-w-[7.5rem] shrink-0 text-right text-caption leading-tight text-muted-foreground">
                             <span className="block truncate">{check.doneByName}</span>
@@ -396,6 +412,15 @@ export default function ChecklistCardView({
             onClose={() => setConfirming(false)}
             docked={hideTitle}
           />
+        ) : hideTitle && submitSlot !== undefined ? (
+          // 하단 자리는 바가 쓴다(2026-12-16) — 다 했으면 바 위에 떠오르고, 남았으면 목록 끝에서 남기고 제출한다
+          remaining === 0 && card.items.length > 0 ? (
+            submitSlot && createPortal(<button type="button" className="ta-fab-sub" onClick={() => setConfirming(true)}>{card.shiftName} 제출하기</button>, submitSlot)
+          ) : (
+            <button type="button" className="ta-btn mt-10 h-12 w-full" onClick={() => setConfirming(true)} disabled={card.items.length === 0}>
+              {card.shiftName} 제출하기 · {remaining}개 남음
+            </button>
+          )
         ) : hideTitle ? (
           // 2026-12-12 디자인 시스템 v2(D7): 카드 한 장을 볼 때 「체크리스트 완료」는 하단 고정 알약. 전체(여러 장) 보기는 장마다 테두리 알약
           <Dock>
@@ -408,13 +433,13 @@ export default function ChecklistCardView({
             체크리스트 완료 · {done} / {card.items.length}
           </button>
         ))}
-      {editor && card.submittedAt && card.date === today && !card.closed && (
+      {editor && card.submittedAt && (card.trial || (card.date === today && !card.closed)) && (
         <button type="button" className="mt-5 min-h-11 w-full text-body text-muted-foreground hover:text-foreground disabled:opacity-40" disabled={submitting} onClick={() => act('reopen', {})}>
           다시 열기
         </button>
       )}
 
-      {camera && <CameraCapture title={camera.label} onClose={() => setCamera(null)} onUse={(p) => uploadPhoto(camera, p)} />}
+      {camera && <CameraCapture title={camera.item.label} onClose={() => setCamera(null)} onUse={(p) => uploadPhoto(camera.item, camera.staffId, p)} />}
     </section>
   );
 }

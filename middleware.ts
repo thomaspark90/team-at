@@ -4,6 +4,7 @@ import { isAllowedUser, isOwner, resolveRole, resolveMember } from '@/lib/financ
 import { SECTIONS, TA_ACCESS_HEADER, firstAllowedHref, sectionForPath, sectionsForApiPath } from '@/lib/access/sections';
 import { GARDEN_TABS, tabForPath as gardenTabForPath } from '@/lib/garden/tabs';
 import { STUDIO_TABS, tabForPath as studioTabForPath } from '@/lib/studio/tabs';
+import { isBlockedWhileViewing, parseViewAs, VIEW_AS_BLOCKED, VIEW_AS_COOKIE } from '@/lib/access/view-as';
 
 // 앱 전체 접근 통제의 단일 관문.
 //  1) 보호 페이지: 로그인 + 팀 도메인(@team-at.space) + 사용자별 섹션/가든탭 권한
@@ -42,6 +43,7 @@ const PUBLIC_API = [
   '/api/schedule-link/swap', // 직원 스케줄 링크의 교대 요청 — 공유 토큰, 배포된 근무만, 승인은 운영진
   '/api/schedule-link/clock', // 매장 태블릿 출퇴근 — 공유 토큰, 오늘 기록만
   '/api/schedule-link/view', // 직원 스케줄 링크 열람 기록 — 공유 토큰으로 지점 확인, 쓰기만(읽기 없음)
+  '/api/garden-schedule/sheet-sync', // 근무표 시트 동기화(맥미니 launchd) — 토큰(x-schedule-sync-token) 자체 인증
 ];
 
 const isPublicApi = (p: string) => PUBLIC_API.some((a) => p === a || p.startsWith(a + '/'));
@@ -80,8 +82,9 @@ export async function middleware(request: NextRequest) {
   if (isApi && isPublicApi(path)) return response;
 
   const {
-    data: { user },
+    data: { user: realUser },
   } = await supabase.auth.getUser();
+  let user: { id: string; email?: string | null } | null = realUser;
 
   const needsAuth = isApi || PROTECTED.some((p) => path === p || path.startsWith(p + '/'));
   if (!needsAuth) return response;
@@ -106,12 +109,20 @@ export async function middleware(request: NextRequest) {
   if (!(await isAllowedUser(supabase, user.email))) return deny(403, '허용된 계정만 이용할 수 있습니다.');
 
   // 여기부터는 사용자별 섹션/가든탭 접근 권한 — 대표는 항상 전체
-  if (isOwner(user.email)) return response;
+  if (isOwner(user.email)) {
+    // 직원 화면으로 보기(lib/access/view-as) — 대표가 켠 동안은 대상 계정의 권한으로 아래 판정을 그대로 탄다. 저장은 모두 막는다.
+    const viewAs = parseViewAs(request.cookies.get(VIEW_AS_COOKIE)?.value);
+    if (!viewAs) return response;
+    if (isBlockedWhileViewing(request.method, path)) return withCookies(NextResponse.json({ error: VIEW_AS_BLOCKED }, { status: 403 }));
+    if (path === '/api/view-as') return response;
+    user = { id: viewAs.id, email: viewAs.email };
+  }
+  const viewer = user; // 아래 클로저에서도 null 이 아님을 고정
 
   // 설정(계정별 접근 권한 관리)은 섹션 토글 대상이 아니라 admin 역할 전용 —
   // 다른 섹션처럼 켜고 끄게 두면 매장 계정이 자기 권한을 스스로 열 수 있게 된다.
   if (!isApi && (path === '/settings' || path.startsWith('/settings/'))) {
-    const role = await resolveRole(supabase, user);
+    const role = await resolveRole(supabase, viewer);
     if (role !== 'admin') return deny(403, '관리자만 접근할 수 있습니다.');
     return response;
   }
@@ -126,7 +137,7 @@ export async function middleware(request: NextRequest) {
       .schema('finance')
       .from('garden_tab_access')
       .select('tabs, sections')
-      .eq('user_id', user.id)
+      .eq('user_id', viewer.id)
       .maybeSingle();
     const allowed = (apiAccess?.sections as string[] | null) ?? null; // 행 없음/null = 전체 허용
     if (allowed && !needed.some((k) => allowed.includes(k))) {
@@ -137,7 +148,7 @@ export async function middleware(request: NextRequest) {
     h.delete(TA_ACCESS_HEADER);
     h.set(
       TA_ACCESS_HEADER,
-      JSON.stringify({ uid: user.id, tabs: (apiAccess?.tabs as string[] | null) ?? null, sections: allowed })
+      JSON.stringify({ uid: viewer.id, tabs: (apiAccess?.tabs as string[] | null) ?? null, sections: allowed })
     );
     const stamped = NextResponse.next({ request: { headers: h } });
     return withCookies(stamped);
@@ -155,16 +166,16 @@ export async function middleware(request: NextRequest) {
       .schema('finance')
       .from('garden_tab_access')
       .select('tabs, sections, studio_tabs')
-      .eq('user_id', user.id)
+      .eq('user_id', viewer.id)
       .maybeSingle(),
-    needsRole ? resolveMember(supabase, user) : Promise.resolve(null),
+    needsRole ? resolveMember(supabase, viewer) : Promise.resolve(null),
   ]);
 
   const withRoleStamp = () => {
     if (!needsRole || !member) return response;
     const h = new Headers(request.headers);
     h.delete(TA_ACCESS_HEADER);
-    h.set(TA_ACCESS_HEADER, JSON.stringify({ uid: user.id, role: member.role, brandScope: member.brandScope }));
+    h.set(TA_ACCESS_HEADER, JSON.stringify({ uid: viewer.id, role: member.role, brandScope: member.brandScope }));
     return withCookies(NextResponse.next({ request: { headers: h } }));
   };
 

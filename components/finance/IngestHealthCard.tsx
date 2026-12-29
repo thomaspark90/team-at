@@ -26,9 +26,10 @@ const DOT: Record<Status, string> = {
   late: 'hsl(var(--tone-warn))',
   failed: 'hsl(var(--tone-bad))',
   none: 'hsl(var(--muted-foreground) / 0.4)',
+  paused: 'hsl(var(--muted-foreground) / 0.4)',
 };
 
-const LABEL: Record<Status, string> = { ok: '정상', late: '지연', failed: '실패', none: '기록 없음' };
+const LABEL: Record<Status, string> = { ok: '정상', late: '지연', failed: '실패', none: '기록 없음', paused: '중단' };
 
 // compact: 회계 홈 보조 패널용 한 줄 — 점 + 이름 나열, 아래에 마지막 수신·이상 개수(2026-09-09 소프트 UI 4단계)
 export default function IngestHealthCard({ health, infra, compact = false }: { health: IngestHealth[]; infra?: InfraHealth | null; compact?: boolean }) {
@@ -38,7 +39,8 @@ export default function IngestHealthCard({ health, infra, compact = false }: { h
       const h = byKey.get(key) ?? { pipeline: key };
       return { key, label, ...judgeIngest(h), last: h.lastSuccessAt };
     });
-    const bad = rows.filter((r) => r.status !== 'ok').length + (infra && !infra.blob.ok ? 1 : 0);
+    const bad = rows.filter((r) => r.status !== 'ok' && r.status !== 'paused').length + (infra && !infra.blob.ok ? 1 : 0);
+    const paused = rows.filter((r) => r.status === 'paused').length;
     const latest = rows.map((r) => r.last).filter(Boolean).sort().at(-1);
     return (
       <div className="ta-panel">
@@ -58,7 +60,7 @@ export default function IngestHealthCard({ health, infra, compact = false }: { h
           ))}
         </div>
         <p className="mt-2 text-caption text-muted-foreground">
-          마지막 수신 {ago(latest)} · {bad === 0 ? '전부 정상' : `확인 필요 ${bad}`}
+          마지막 수신 {ago(latest)} · {[bad ? `확인 필요 ${bad}` : paused < rows.length ? '정상' : null, paused ? `중단 ${paused}` : null].filter(Boolean).join(' · ')}
         </p>
       </div>
     );

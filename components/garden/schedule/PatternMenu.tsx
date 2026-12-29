@@ -10,7 +10,7 @@ const DOW = ['월', '화', '수', '목', '금', '토', '일']; // 주는 월~일
 const api = '/api/garden-schedule/patterns';
 const json = (method: string, body: unknown) => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
-export default function PatternMenu({ store, weekStart, staff, presets, onApplied }: { store: StoreId; weekStart: string; staff: Staff[]; presets: ShiftPreset[]; onApplied: (notice: string) => void }) {
+export default function PatternMenu({ store, weekStart, staff, presets, onApplied, triggerClass = 'ta-btn', hint }: { store: StoreId; weekStart: string; staff: Staff[]; presets: ShiftPreset[]; onApplied: (notice: string) => void; triggerClass?: string; hint?: string }) { // triggerClass · hint — 「⋯」 메뉴 안에서는 메뉴 줄 모양 + 한 줄 설명
   const [open, setOpen] = useState(false);
   const [patterns, setPatterns] = useState<Record<number, PatternDay[]>>({});
   const [error, setError] = useState<string | null>(null);
@@ -62,7 +62,7 @@ export default function PatternMenu({ store, weekStart, staff, presets, onApplie
 
   return (
     <>
-      <button type="button" className="ta-btn" onClick={() => setOpen(true)}>고정 패턴</button>
+      <button type="button" className={triggerClass} onClick={() => setOpen(true)}>고정 패턴{hint && <small className="block text-caption text-muted-foreground">{hint}</small>}</button>
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/20 p-4" onClick={() => setOpen(false)}>
           <div role="dialog" aria-modal="true" className="ta-card flex max-h-[85vh] w-full max-w-[760px] flex-col" onClick={(e) => e.stopPropagation()}>

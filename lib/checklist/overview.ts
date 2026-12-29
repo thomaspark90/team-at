@@ -8,7 +8,7 @@ import type { ChecklistItem, ShiftType } from './types';
 
 // 체크리스트 현황(2026-12-11) — 지점·조·기간의 날짜별 완수. 읽기 전용이라 체크리스트 탭이 있으면 누구나 전 지점을 본다.
 // 그날의 항목: 제출한 날과 고정한 지난 날은 그때 목록(items_snapshot, lib/checklist/freeze), 아니면 지금 항목 중 그날 해당분.
-// 기록이 없는 날: 운영 시작(STORE_START) 이후 지난 날은 전부 '안 함', 그 전·휴무·미래는 기록 없음(null).
+// 기록이 없는 날: 운영 시작(STORE_START) 이후 지난 날은 전부 '미완료', 그 전·휴무·미래는 기록 없음(null).
 
 export interface OverviewItem {
   id: number;

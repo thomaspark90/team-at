@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import type { OverviewDay } from '@/lib/checklist/overview';
+import { byDueTime } from '@/lib/checklist/logic';
 import type { ShiftType } from '@/lib/checklist/types';
 import { addDays, fmtMd, kstToday } from '@/lib/teaching/kst';
 import { STORES, type StoreId } from '@/lib/types';
@@ -215,9 +216,10 @@ export default function ChecklistOverview({ store }: { store: StoreId }) {
                   {!selected.submitted && selected.date === today && ' · 진행 중'}
                 </p>
               </div>
-              <p className="mt-3 text-caption text-muted-foreground">안 한 업무가 위로</p>
+              <p className="mt-3 text-caption text-muted-foreground">안 한 업무가 위로 · 시각 순</p>
               <ul className="mt-1">
-                {[...selected.items]
+                {/* 안 한 업무가 위, 그 안에서는 시각 순(2026-12-29 대표 지시) — 시각이 없는 업무는 맨 아래 */}
+                {byDueTime(selected.items)
                   .sort((a, b) => Number(a.done) - Number(b.done))
                   .map((i) => (
                     <li key={i.id} className="flex min-h-14 items-center gap-3 py-2">

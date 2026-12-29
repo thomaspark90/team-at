@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { TEACHING_CATEGORIES, topicLabel } from '@/lib/teaching/topics';
 import { fmtMd } from '@/lib/teaching/kst';
+import { useInitialStore } from '@/lib/garden/home-store-client';
 import { STORES, type StoreId } from '@/lib/types';
 import { api, type Board, type TeachingMe } from './types';
 import { STORE_SURVEYS } from '@/lib/teaching/survey';
@@ -14,9 +15,12 @@ import { STORE_SURVEYS } from '@/lib/teaching/survey';
 type Draft = { topicKey: string; date: string; attendees: Set<string>; memo: string };
 
 export default function ManagerBoard({ me }: { me: TeachingMe }) {
-  // 기본 지점: 내 다음 출근 지점 → 내 소속 첫 지점 → 판교
+  // 기본 지점: 내 다음 교육 지점 → 공용 기기 · 오늘 근무 지점 → 내 소속 첫 지점 → 판교
   const myNext = me.shifts.find((s) => me.role === 'admin' || s.managerId === me.userId);
-  const [store, setStore] = useState<StoreId>(myNext?.store ?? me.profile?.stores[0] ?? 'pangyo');
+  const home = useInitialStore(me.profile?.stores[0] ?? 'pangyo');
+  const [picked, setStore] = useState<StoreId | null>(myNext?.store ?? null);
+  const store = picked ?? home.store;
+  const ready = !!picked || home.ready;
   const [board, setBoard] = useState<Board | null>(null);
   const [tab, setTab] = useState<'wish' | 'log'>('wish');
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -33,8 +37,8 @@ export default function ManagerBoard({ me }: { me: TeachingMe }) {
   }, [store]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (ready) void load();
+  }, [load, ready]);
 
   const wantersOf = (key: string) => board?.topics.find((t) => t.topicKey === key)?.wanters ?? [];
 

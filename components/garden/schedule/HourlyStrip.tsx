@@ -2,18 +2,22 @@
 
 import { useEffect, useState } from 'react';
 import { fmtMd } from '@/lib/teaching/kst';
-import { hourlyStaff, laneOrder, roleCountsOf } from '@/lib/schedule/time';
+import { hourRange, hourlyStaff, laneOrder, roleCountsOf } from '@/lib/schedule/time';
 import type { Shift, Staff, TagDef } from '@/lib/schedule/types';
 import type { StoreId } from '@/lib/types';
+import { crewDefsFor, crewsOfDay, extraSegments, type Seg } from '@/lib/schedule/crews';
+import CrewBars from './CrewBars';
 import RoleEditor from './RoleEditor';
 
-// 시간대별 인원 — 날짜마다 6~22시 칸에 인원수 · 역할별 요약(색 점+수) · 이름(옆에 역할 색 점).
+// 시간대별 인원 — 기본은 사람별 시간 막대(CrewBars, 2026-12-29): 오픈 · 미들 · 마감을 색으로 나눠 보여 준다.
+// 아래 표는 「담당 역할 보이기」를 켰을 때만 쓴다(ROLE_TOGGLE 이 꺼져 있는 동안은 나오지 않는다): 날짜마다 시간 칸에(7시부터 마지막 퇴근까지, 더 이른 출근이 있으면 6시부터) 인원수 · 역할별 요약(색 점+수) · 이름(옆에 역할 색 점).
 // 이름은 사람마다 한 줄만 쓰고(두 역할이어도 중복 없음), 출근 시각 순으로 줄을 고정한다 —
 // 먼저 퇴근한 사람 자리는 비워 두어 다른 이름이 위로 밀려 올라가지 않는다(2026-11-06 대표 지시).
 // 역할 표시는 우측 상단 버튼으로 숨길 수 있다(브라우저에 기억). 범례도 같은 자리. 운영진은 '역할 편집'으로 그 자리에서 역할을 고친다.
-const FROM = 6;
-const TO = 22;
-const HOURS = Array.from({ length: TO - FROM }, (_, i) => FROM + i);
+const EARLIEST = 6;
+const OPEN = 7; // 근무가 7시부터 있어 7시는 늘 보인다(2026-12-16 대표 지시)
+const CLOSE = 22;
+const DATE_W = 56; // 날짜 칸 — '12/14(월)'에 딱 맞춘 폭
 const NONE_COLOR = 'transparent';
 // 범례 — 같은 색(제빵·제과)은 한 항목으로
 const legendOf = (roles: TagDef[]) =>
@@ -25,6 +29,8 @@ const legendOf = (roles: TagDef[]) =>
     return acc;
   }, []);
 const STORAGE_KEY = 'garden-schedule-show-roles';
+// 「담당 역할 보이기」 버튼(2026-12-16 대표 지시로 뺌). true 로 바꾸면 버튼과 역할 표시가 돌아온다. 꺼 둔 동안은 예전에 보이기를 눌러 둔 기기에서도 역할이 보이지 않는다.
+const ROLE_TOGGLE: boolean = false;
 
 function Dot({ color, label }: { color: string; label: string }) {
   return (
@@ -45,6 +51,7 @@ export default function HourlyStrip({
   store,
   onStaffChanged,
   leadWarn,
+  planShifts,
 }: {
   days: string[];
   shifts: Shift[];
@@ -53,11 +60,12 @@ export default function HourlyStrip({
   store: StoreId;
   onStaffChanged?: () => Promise<void> | void; // 있으면 운영진 — 역할 편집 버튼을 보여준다
   leadWarn?: boolean; // 책임 태그 가진 사람이 없는 시간대를 노랗게(운영진 계획 보기)
+  planShifts?: Shift[]; // 있으면 실제 보기 — 계획보다 더 근무한 구간을 빨강으로 잇는다
 }) {
   const [showRoles, setShowRoles] = useState(false); // 기본은 숨김 — '보이기'를 누른 기기만 기억해서 보여 준다
   const [editingRoles, setEditingRoles] = useState(false);
   useEffect(() => {
-    setShowRoles(localStorage.getItem(STORAGE_KEY) === '1');
+    setShowRoles(ROLE_TOGGLE && localStorage.getItem(STORAGE_KEY) === '1');
   }, []);
   const toggleRoles = () => {
     setShowRoles((v) => {
@@ -73,13 +81,25 @@ export default function HourlyStrip({
   const LEGEND = legendOf(roles);
   const roleKeys = roles.map((r) => r.key);
   const hasLead = new Set(staff.filter((s) => s.dutyTag).map((s) => s.id));
+  const [FROM, TO] = hourRange(shifts, EARLIEST, OPEN, CLOSE);
+  const HOURS = Array.from({ length: TO - FROM }, (_, i) => FROM + i);
   let noLeadCells = 0;
   const rows = days.map((d) => {
     const dayShifts = shifts.filter((s) => s.date === d);
     const hours = hourlyStaff(dayShifts, FROM, TO);
+    // 계획보다 더 근무한 구간 — 사람별로 그날의 실제 근무에서 계획을 뺀 나머지
+    const segs = (list: Shift[]) => {
+      const m = new Map<number, Seg[]>();
+      for (const s of list) if (!s.isOff && s.start != null && s.end != null) m.set(s.staffId, [...(m.get(s.staffId) ?? []), { start: s.start, end: s.end }]);
+      return m;
+    };
+    const planOf = planShifts && segs(planShifts.filter((s) => s.date === d));
+    const extra = planOf && new Map(Array.from(segs(dayShifts.filter((s) => s.kind === 'actual'))).map(([id, a]) => [id, extraSegments(a, planOf.get(id) ?? [])] as const).filter(([, x]) => x.length > 0));
     const lanes = laneOrder(dayShifts, (id) => nameOf.get(id) ?? '');
     return {
       d,
+      crews: crewsOfDay(dayShifts, (id) => nameOf.get(id) ?? '', planShifts?.filter((s) => s.date === d), crewDefsFor(store, d)),
+      extra,
       cells: hours.map((ids) => {
         const byRole = roleCountsOf(ids, rolesOf, roleKeys);
         const noLead = !!leadWarn && ids.length > 0 && !ids.some((id) => hasLead.has(id));
@@ -115,7 +135,7 @@ export default function HourlyStrip({
             </ul>
           )}
           <div className="flex flex-col items-end gap-1">
-            <button type="button" className="ta-btn" onClick={toggleRoles}>{showRoles ? '담당 역할 숨기기' : '담당 역할 보이기'}</button>
+            {ROLE_TOGGLE && <button type="button" className="ta-btn" onClick={toggleRoles}>{showRoles ? '담당 역할 숨기기' : '담당 역할 보이기'}</button>}
             {onStaffChanged && (
               <button type="button" className="text-caption text-muted-foreground underline underline-offset-2 hover:text-foreground" onClick={() => setEditingRoles(true)}>
                 역할 편집하기
@@ -125,20 +145,21 @@ export default function HourlyStrip({
         </div>
       </div>
       {editingRoles && onStaffChanged && <RoleEditor staff={staff} roles={roles} store={store} onChanged={onStaffChanged} onClose={() => setEditingRoles(false)} />}
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[1120px] table-fixed border-collapse">
+      {!showRoles && <CrewBars store={store} showExtra={!!planShifts} days={rows.map((r) => ({ d: r.d, crews: r.crews, extra: r.extra, counts: r.cells.map((c) => c.ids.length), noLead: r.cells.map((c) => c.noLead) }))} hours={HOURS} nameOf={(id) => nameOf.get(id) ?? ''} />}
+      <div className={showRoles ? 'overflow-x-auto' : 'hidden'}>
+        <table className="w-full table-fixed border-collapse" style={{ minWidth: DATE_W + HOURS.length * 65 }}>
           <thead>
             <tr className="border-b border-foreground">
-              <th className="w-[72px]" />
+              <th style={{ width: DATE_W }} />
               {HOURS.map((h) => (
                 <th key={h} className="px-1 pb-1 text-left text-caption font-normal tabular text-muted-foreground">{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {rows.map(({ d, cells }) => (
+            {showRoles && rows.map(({ d, cells }) => (
               <tr key={d} className="border-t border-border">
-                <td className="py-2 pr-2 align-top text-caption tabular text-foreground">{fmtMd(d)}</td>
+                <td className="whitespace-nowrap py-2 align-top text-caption tabular text-foreground">{fmtMd(d)}</td>
                 {cells.map((c, i) => (
                   <td key={i} className={`px-1 py-2 align-top whitespace-nowrap ${c.noLead ? 'bg-tone-warn/45' : ''}`} title={c.ids.length ? `${HOURS[i]}시 ${c.ids.length}명${c.noLead ? ' · 책임자 없음' : ''}` : undefined}>
                     {c.ids.length > 0 && (

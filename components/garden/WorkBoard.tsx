@@ -10,6 +10,8 @@ import type { ReceiveTarget } from '@/lib/garden/receive';
 import GrinderUpkeep from './GrinderUpkeep';
 import Dock from '@/components/ui/Dock';
 import Chevron from '@/components/garden/checklist/Chevron';
+import MonthConfirmTasks, { useMonthConfirm } from './schedule/MonthConfirmTasks';
+import DailyReviewTask from './schedule/DailyReviewTask';
 
 // 작업 보드 — 브랜드별로 나뉜다. 가든(scope='garden')은 발주·리뷰·투두(+맨 아래 그라인더 관리 표),
 // 스탭밀(scope='staffmeal')은 메뉴 스토리·송금. 카드마다 흐름의 현재 단계를 표시하고,
@@ -157,6 +159,8 @@ function Card({ card, onReceive }: { card: BoardCard; onReceive: (c: BoardCard) 
   );
 }
 
+// 홈 「업무」(2026-12-29 대표 지시로 「내 차례」에서 이름 변경) — 달 단위 스케줄 확정 줄(MonthConfirmTasks)이 맨 위에 온다.
+// 확정 담당 중 focusHome 인 계정은 「업무」에 스케줄 확정만 두고, 자기 차례 카드는 「팀 전체」에서만 본다.
 export default function WorkBoard({ scope = 'garden', aside }: { scope?: BoardScope; aside?: ReactNode }) {
   const [cards, setCards] = useState<BoardCard[] | null>(null);
   // 그라인더 측정·얼라인 점검 — 카드가 아니라 맨 아래 표의 날짜 버튼(리마인더 없음)
@@ -197,7 +201,8 @@ export default function WorkBoard({ scope = 'garden', aside }: { scope?: BoardSc
     () => (cards ?? []).flatMap((c) => (c.receive ? [c.receive] : [])),
     [cards]
   );
-  const mineCards = useMemo(() => (cards ?? []).filter((c) => c.mine && c.column !== 'done'), [cards]);
+  const { data: monthConfirm, reload: reloadMonthConfirm } = useMonthConfirm(scope === 'garden');
+  const mineCards = useMemo(() => (monthConfirm?.focusHome ? [] : (cards ?? []).filter((c) => c.mine && c.column !== 'done')), [cards, monthConfirm]);
 
   const shown = useMemo(() => {
     const list = cards ?? [];
@@ -210,7 +215,7 @@ export default function WorkBoard({ scope = 'garden', aside }: { scope?: BoardSc
 
   const chip = (active: boolean): string => `fc-txt ${active ? 'on' : ''}`;
 
-  if (cards === null) {
+  if (cards === null || monthConfirm === null) {
     return <p className="text-body text-muted-foreground">할 일을 불러오는 중…</p>;
   }
 
@@ -242,7 +247,7 @@ export default function WorkBoard({ scope = 'garden', aside }: { scope?: BoardSc
       <div className="min-w-0" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px 18px', flexWrap: 'wrap' }}>
           <span className="text-title font-medium text-foreground">
-            내 차례 <span className="tabular">{mineCards.length}</span>
+            업무 <span className="tabular">{mineCards.length + monthConfirm.items.length}</span>
           </span>
           <span style={{ flex: 1 }} />
           {/* 네임택 프린트 — 브런치 네임택 고르기 화면으로 가는 지름길 (네임택 탭 권한이 있는 사람만 보인다, 2026-11-20) */}
@@ -267,7 +272,10 @@ export default function WorkBoard({ scope = 'garden', aside }: { scope?: BoardSc
             </Dock>
           )}
         </div>
+        <MonthConfirmTasks data={monthConfirm} onChanged={reloadMonthConfirm} />
+        <DailyReviewTask enabled={scope === 'garden'} />
         {mineCards.length === 0 ? (
+          monthConfirm.items.length > 0 ? null :
           <p className="text-body text-muted-foreground" style={{ margin: 0 }}>
             지금 내 차례인 일은 없어요. 아래 「팀 전체」에서 진행 상황을 볼 수 있습니다.
           </p>

@@ -1,27 +1,27 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import SegmentControl from '@/components/nav/SegmentControl';
-import UnderlineTabs from '@/components/garden/checklist/UnderlineTabs';
+import { usePending } from '@/components/garden/people/usePending';
 import Dock from '@/components/ui/Dock';
 import { addDays, fmtMd, kstToday } from '@/lib/teaching/kst';
-import { effectiveActual, fmtSegment, weekStartOf } from '@/lib/schedule/time';
+import { effectiveActual, fmtSegment } from '@/lib/schedule/time';
 import { warningsByCell, weekWarnings } from '@/lib/schedule/warnings';
 import { LEAVE_LABEL } from '@/lib/schedule/types';
 import { STORES, type StoreId } from '@/lib/types';
 import type { Segment, ShiftKind, ShiftPreset, Staff, WeekData } from '@/lib/schedule/types';
 import WeekGrid from './WeekGrid';
+import WeekPicker from './WeekPicker';
 import ShiftEditor, { type CellTarget } from './ShiftEditor';
 import PresetEditor from './PresetEditor';
 import HourlyStrip from './HourlyStrip';
-import LeavePanel from './LeavePanel';
 import ShareLinkPanel from './ShareLinkPanel';
 import TemplateMenu from './TemplateMenu';
 import LeaveExpiryNotice from './LeaveExpiryNotice';
 import PatternMenu from './PatternMenu';
 import ScanImport from './ScanImport';
 import ExportMenu from './ExportMenu';
+import BoardMenu, { MENU_ITEM, MenuLabel } from './BoardMenu';
 import SwapRequests from './SwapRequests';
 import CrewPlanner from '@/components/garden/checklist/CrewPlanner';
 import { CREW_ASSIGNMENT } from '@/lib/checklist/logic';
@@ -31,9 +31,19 @@ import Chevron from '@/components/garden/checklist/Chevron';
 const post = (path: string, method: string, body: unknown) =>
   fetch(`/api/garden-schedule${path}`, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
-export default function ScheduleBoard() {
-  const [store, setStore] = useState<StoreId>('yangjae');
-  const [weekStart, setWeekStart] = useState(() => weekStartOf(kstToday()));
+// 시트 반영 시각 — 오늘이면 「오늘 06:00」, 아니면 「12/28 06:00」
+const fmtSync = (iso: string) => {
+  const d = new Date(iso);
+  const day = d.toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
+  return `${day === kstToday() ? '오늘' : fmtMd(day)} ${d.toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false })}`;
+};
+const HINT = 'block text-caption text-muted-foreground';
+
+// 지점(제목 오른쪽 위 드롭다운)과 주는 페이지가 정한다 — 월 보기에서 고른 주로 넘어오고, 다녀와도 보던 주가 남는다.
+// 화면 짜임(2026-12-29 대표 선택 · 화면 다시 짜기 2안): 괘선 위에는 「언제를 볼지」만(주 고르기 + aside = 일 · 주 · 월),
+// 괘선 아래 상태 줄에 「계획 · 실제」 · 배포 상태 · 시트 반영 · 「⋯」(내보내기 · 앱에서 직접 채우기 · 배포 취소).
+// 계획은 지점별 구글 시트가 기준이라(lib/schedule/sheet-sync) 앱에서 채우는 기능은 메뉴 안으로 물렸다.
+export default function ScheduleBoard({ store, weekStart, onWeek: setWeekStart, aside }: { store: StoreId; weekStart: string; onWeek: (week: string) => void; aside?: ReactNode }) {
   const [view, setView] = useState<ShiftKind>('plan');
   const [week, setWeek] = useState<WeekData | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -46,6 +56,12 @@ export default function ScheduleBoard() {
   const [copyDay, setCopyDay] = useState<string | null>(null); // 표 머리에서 복사해 둔 날
   const [editingPresets, setEditingPresets] = useState(false); // 근무 파트 편집 창
   const [showWarnings, setShowWarnings] = useState(false); // 경고 목록 펼침
+  // 교대 요청 — 처리할 게 있으면 펼쳐 둔다. 마지막 건을 처리해도 결과가 보이게 저절로 접지는 않는다
+  const swaps = usePending()?.swaps ?? 0;
+  const [swapsOpen, setSwapsOpen] = useState(false);
+  useEffect(() => {
+    if (swaps > 0) setSwapsOpen(true);
+  }, [swaps]);
 
   const load = useCallback(async () => {
     const r = await fetch(`/api/garden-schedule?store=${store}&week=${weekStart}`, { cache: 'no-store' });
@@ -77,6 +93,8 @@ export default function ScheduleBoard() {
     return effectiveActual(week.shifts, (s) => week.publishedStores.includes(s.store));
   }, [week]);
   const shown = view === 'plan' ? planShifts : actualShifts;
+  // 시간대별 인원(실제 보기) — 기록이 없는 칸은 계획대로 근무한 것으로 그린다. 배포 전인 주도 계획을 보여 준다(근무시간 집계와 달리 화면 표시만, 2026-12-29).
+  const stripActual = useMemo(() => (week ? effectiveActual(week.shifts, () => true) : []), [week]);
   const editor = !!week?.editor;
   const hasSheet = week?.shifts.some((s) => s.source === 'sheet' && s.store === store);
   const onlyActual = view === 'plan' && !planShifts.some((s) => s.store === store) && week?.shifts.some((s) => s.kind === 'actual' && s.store === store);
@@ -192,42 +210,39 @@ export default function ScheduleBoard() {
     load();
   };
 
+  // 내보내기 — 운영진은 「⋯」 메뉴 줄로, 직원은 상태 줄 오른쪽 글자 링크로(예전 그대로)
+  const exportMenu = (itemClass?: string) =>
+    week && (
+      <ExportMenu
+        printHref={`/garden/schedule/print?store=${store}&week=${weekStart}`}
+        itemClass={itemClass}
+      />
+    );
+
   return (
     <div className="space-y-12">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <UnderlineTabs ariaLabel="지점" items={STORES.map((s) => ({ id: s.id, label: s.short }))} value={store} onSelect={(id) => setStore(id as StoreId)} />
-        <div className="flex items-center gap-3 text-body">
-          <button type="button" aria-label="지난주" className="ta-btn" onClick={() => setWeekStart(addDays(weekStart, -7))}>‹</button>
-          <span className="tabular">{fmtMd(weekStart)} ~ {fmtMd(addDays(weekStart, 6))}</span>
-          <button type="button" aria-label="다음주" className="ta-btn" onClick={() => setWeekStart(addDays(weekStart, 7))}>›</button>
-          <button type="button" className="text-muted-foreground" onClick={() => setWeekStart(weekStartOf(kstToday()))}>이번 주</button>
-        </div>
-        {editor && (
-          <>
-            <SegmentControl ariaLabel="계획/실제" items={[{ id: 'plan', label: '계획' }, { id: 'actual', label: '실제' }]} value={view} onSelect={(id) => setView(id as ShiftKind)} />
-            <div className="ml-auto flex items-center gap-3">
-              <button type="button" className="ta-btn" onClick={() => copyPrev()}>지난주 복사</button>
-              <TemplateMenu store={store} weekStart={weekStart} hasPlan={planShifts.some((s) => s.store === store)} onApplied={(n) => { setNotice(n); setView('plan'); load(); }} />
-              {week && (
-                <ScanImport store={store} weekStart={weekStart} days={week.days} staff={week.staff} planShifts={planShifts} onApplied={(n) => { setNotice(n); setView('plan'); load(); }} />
-              )}
-              {week && <PatternMenu store={store} weekStart={weekStart} staff={week.staff} presets={week.presets} onApplied={(n) => { setNotice(n); setView('plan'); load(); }} />}
-              {week?.published && <button type="button" className="ta-btn" onClick={() => publish(false)}>배포 취소</button>}
-              {/* 2026-12-12 디자인 시스템 v2(D7): 화면의 주 행동(배포 · 다시 배포)은 하단 고정 알약 */}
-              {week && (!week.published || week.unpublishedChanges > 0) && (
-                <Dock>
-                  <button type="button" className="ta-fab" onClick={() => publish(true)}>{week.published ? '다시 배포' : '배포'}</button>
-                </Dock>
-              )}
-            </div>
-          </>
-        )}
+        <WeekPicker week={weekStart} onChange={setWeekStart} />
+        {aside && <div className="sm:ml-auto">{aside}</div>}
       </div>
+      {/* 2026-12-12 디자인 시스템 v2(D7): 화면의 주 행동(배포 · 다시 배포)은 하단 고정 알약 */}
+      {editor && week && (!week.published || week.unpublishedChanges > 0) && (
+        <Dock>
+          <button type="button" className="ta-fab" onClick={() => publish(true)}>{week.published ? '다시 배포' : '배포'}</button>
+        </Dock>
+      )}
 
       <section className="ta-panel space-y-4">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-muted-foreground">
+          {editor && <SegmentControl ariaLabel="계획/실제" items={[{ id: 'plan', label: '계획' }, { id: 'actual', label: '실제' }]} value={view} onSelect={(id) => setView(id as ShiftKind)} />}
           {week && view === 'plan' && (
-            <span className={week.published ? 'ta-tone-ok' : 'ta-tone-warn'}>{week.published ? '배포됨' : editor ? '작성 중 · 직원에게 안 보임' : '아직 배포되지 않음'}</span>
+            <span className={week.published ? 'ta-tone-ok' : 'ta-tone-warn'}>{week.published ? '배포됨' : editor ? '작성 중 · 직원에게 안 보임' : '배포 전'}</span>
+          )}
+          {week?.sheet && view === 'plan' && (
+            <>
+              <span className={week.sheet.ok ? undefined : 'ta-tone-warn'}>{!week.sheet.ranAt ? '시트 반영 전' : `시트 반영 ${week.sheet.ok ? '' : '실패 '}${fmtSync(week.sheet.ranAt)}`}</span>
+              <a href={week.sheet.url} target="_blank" rel="noreferrer" className="text-foreground no-underline hover:underline">시트 열기 ›</a>
+            </>
           )}
           {week && editor && view === 'plan' && week.published && week.unpublishedChanges > 0 && (
             <span className="ta-tone-warn">배포 후 고친 칸 {week.unpublishedChanges} · 다시 배포해야 직원에게 보입니다</span>
@@ -250,14 +265,39 @@ export default function ScheduleBoard() {
           {onlyActual && <button type="button" className="text-foreground" onClick={() => setView('actual')}>이 주는 실제 기록만 있습니다. 실제 보기</button>}
           {week && (
             <span className="ml-auto">
-              <ExportMenu
-                title={`가든서비스 ${STORES.find((s) => s.id === store)?.label ?? ''} 근무표 ${fmtMd(weekStart)}~${fmtMd(addDays(weekStart, 6))}${view === 'actual' ? ' (실제)' : ''}`}
-                days={week.days}
-                rows={rows.filter((p) => shown.some((s) => s.store === store && s.staffId === p.id))}
-                shifts={shown}
-                store={store}
-                printHref={`/garden/schedule/print?store=${store}&week=${weekStart}`}
-              />
+              {editor ? (
+                <BoardMenu>
+                  {(close) => {
+                    const applied = (n: string) => {
+                      close();
+                      setNotice(n);
+                      setView('plan');
+                      load();
+                    };
+                    return (
+                      <>
+                        {exportMenu(MENU_ITEM)}
+                        <MenuLabel>{week.sheet ? '앱에서 직접 채우기 · 다음 시트 반영 때 덮입니다' : '계획 채우기'}</MenuLabel>
+                        <button type="button" className={MENU_ITEM} onClick={() => { close(); copyPrev(); }}>
+                          지난주 복사
+                          <small className={HINT}>지난주 근무를 이 주 계획으로</small>
+                        </button>
+                        <TemplateMenu store={store} weekStart={weekStart} hasPlan={planShifts.some((s) => s.store === store)} onApplied={applied} onSaved={setNotice} triggerClass={MENU_ITEM} hint="저장해 둔 주 불러오기 · 이 주 저장" />
+                        <PatternMenu store={store} weekStart={weekStart} staff={week.staff} presets={week.presets} onApplied={applied} triggerClass={MENU_ITEM} hint="사람별 요일 기본 근무로 빈 칸 채우기" />
+                        <ScanImport store={store} weekStart={weekStart} days={week.days} staff={week.staff} planShifts={planShifts} onApplied={applied} triggerClass={MENU_ITEM} hint="근무표 사진을 읽어 계획에 넣기" />
+                        {week.published && (
+                          <button type="button" className={`${MENU_ITEM} mt-2`} onClick={() => { close(); publish(false); }}>
+                            배포 취소
+                            <small className={HINT}>직원 화면에서 이 주 계획을 내립니다</small>
+                          </button>
+                        )}
+                      </>
+                    );
+                  }}
+                </BoardMenu>
+              ) : (
+                exportMenu()
+              )}
             </span>
           )}
         </div>
@@ -269,7 +309,7 @@ export default function ScheduleBoard() {
           </ul>
         )}
         {week && (
-          <HourlyStrip days={week.days} shifts={shown.filter((s) => s.store === store)} staff={week.staff} roles={week.roles} store={store} onStaffChanged={editor ? load : undefined} leadWarn={editor && view === 'plan'} />
+          <HourlyStrip days={week.days} shifts={(view === 'actual' ? stripActual : shown).filter((s) => s.store === store)} planShifts={view === 'actual' ? planShifts.filter((s) => s.store === store) : undefined} staff={week.staff} roles={week.roles} store={store} onStaffChanged={editor ? load : undefined} leadWarn={editor && view === 'plan'} />
         )}
         {week ? (
           <WeekGrid
@@ -314,16 +354,10 @@ export default function ScheduleBoard() {
             <summary className="cursor-pointer list-none text-body [&::-webkit-details-marker]:hidden">직원 공유 링크 <Chevron className="ml-1 align-middle group-open:rotate-180" /></summary>
             <div className="mt-4"><ShareLinkPanel /></div>
           </details>
-          <details className="ta-panel group">
-            <summary className="cursor-pointer list-none text-body [&::-webkit-details-marker]:hidden">교대 요청 <Chevron className="ml-1 align-middle group-open:rotate-180" /></summary>
+          <details className="ta-panel" open={swapsOpen} onToggle={(e) => setSwapsOpen(e.currentTarget.open)}>
+            <summary className="cursor-pointer text-body">교대 요청 {swaps > 0 && <span className="ta-tone-warn tabular">{swaps}</span>} ›</summary>
             <div className="mt-4"><SwapRequests staff={week.staff} onChanged={load} /></div>
           </details>
-          <details className="ta-panel group">
-            <summary className="cursor-pointer list-none text-body [&::-webkit-details-marker]:hidden">연차·휴무 <Chevron className="ml-1 align-middle group-open:rotate-180" /></summary>
-            <div className="mt-4 overflow-x-auto"><LeavePanel staff={week.staff} onWeekChanged={load} /></div>
-          </details>
-          <Link href="/garden/schedule/monthly" className="ta-panel block text-body">월 근무시간 집계 · 예상 인건비 ›</Link>
-          <Link href="/garden/schedule/staff" className="ta-panel block text-body">직원 명부 · 재직 관리 ›</Link>
         </div>
       )}
 
@@ -338,7 +372,7 @@ export default function ScheduleBoard() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/20 p-4" onClick={() => setNoteDate(null)}>
           <div role="dialog" aria-modal="true" className="ta-card w-full max-w-[420px]" onClick={(e) => e.stopPropagation()}>
             <h2 className="m-0 text-title">{fmtMd(noteDate)} 메모</h2>
-            <textarea aria-label="메모" className="ta-input mt-4 h-[140px] w-full py-2" value={noteText} onChange={(e) => setNoteText(e.target.value)} />
+            <textarea aria-label="메모" className="ta-input mt-4 h-[140px] w-full py-2 short:mt-2" value={noteText} onChange={(e) => setNoteText(e.target.value)} />
             <div className="mt-4 flex justify-end gap-2">
               <button type="button" className="ta-btn" onClick={() => setNoteDate(null)}>닫기</button>
               <button type="button" className="ta-btn-primary" onClick={saveNote}>저장</button>

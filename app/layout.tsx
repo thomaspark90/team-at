@@ -23,6 +23,8 @@ export const viewport: Viewport = {
   ],
   width: 'device-width',
   initialScale: 1,
+  // 안드로이드: 키보드가 뜨면 화면 높이를 남은 만큼으로 줄인다 — 시트와 저장 버튼이 키보드 뒤에 숨지 않게(2026-12-16). iOS 는 지원하지 않아 그대로
+  interactiveWidget: 'resizes-content',
 };
 
 // <html>에 .dark 를 붙인다(tailwind darkMode:'class'). 수동 선택(localStorage 'theme':

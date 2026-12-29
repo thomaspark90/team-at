@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import TabNav from '@/components/TabNav';
 import CloseLink from '@/components/nav/CloseLink';
+import ViewAsBar from '@/components/ViewAsBar';
 
 // 페이지 셸(2026-09-09 소프트 UI 3단계) — 전역 바 + 로컬 내비 + 본문 컨테이너 + 제목 줄을 한 곳에서 정한다.
 // 이전엔 페이지마다 max-w 가 12종이었다(1100·1120·1600·1680·860·720…). 이제 둘만:
@@ -40,6 +41,7 @@ export default function PageShell({
 }) {
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <ViewAsBar />
       <TabNav />
       {nav}
       <main className={`mx-auto ${WIDTH[width]} px-6 py-10 sm:py-12`}>

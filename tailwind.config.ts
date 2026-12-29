@@ -5,6 +5,10 @@ const config: Config = {
   content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}'],
   theme: {
     extend: {
+      screens: {
+        tablet: { raw: '(min-width: 900px) and (pointer: coarse)' }, // 가로로 놓은 매장 태블릿(2026-12-16) — 키보드가 떠도 같은 배치
+        short: { raw: '(max-height: 480px)' }, // 키보드가 떠서 낮아진 화면
+      },
       colors: {
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',

@@ -24,6 +24,7 @@ export interface DayCrews {
   people: Map<number, CrewPerson & { active: boolean; stores: StoreId[] }>; // stores = 근무 지점(여러 개)
   shifts: ChecklistShift[]; // 전 지점 · 지운 조 포함(지난 기록용). 순서대로
   of: (store: StoreId, shiftType: ShiftType) => Crew;
+  onDuty: (store: StoreId) => Set<number>; // 그날 그 지점 근무자 모두(배포된 근무표 + 조에 넣은 사람)
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -98,7 +99,13 @@ export async function loadCrews(svc: SupabaseClient, date: string): Promise<DayC
       .map((s) => s.end!);
     return { autoIds, ...resolved, override, takeovers: took, offAt: ends.length ? Math.max(...ends) : null };
   };
-  return { published, people, shifts: shiftDefs, of };
+  // 오픈 · 마감이 아닌 중간 근무자도 들어가게 조와 무관하게 근무표의 그날 근무자를 모두 넣는다
+  const onDuty = (store: StoreId): Set<number> =>
+    new Set([
+      ...assignmentsFor(allShifts, store, date, (s) => published.has(s.store)).all,
+      ...shiftDefs.filter((d) => d.store === store && !d.deleted).flatMap((d) => of(store, d.key).memberIds),
+    ]);
+  return { published, people, shifts: shiftDefs, of, onDuty };
 }
 
 /** 이 사람이 그날 이 조인가 — 정기 휴무·미운영 판정은 호출하는 쪽에서. */

@@ -8,6 +8,7 @@
 | 쿠팡 주문 | `COUPANG_INGEST_TOKEN` | `x-coupang-token` | `~/Projects/coupang-export/.env` → `CP_INGEST_TOKEN` |
 | 네이버페이 지출 | `NAVERPAY_INGEST_TOKEN` | `x-naverpay-token` | `~/Projects/naverpay-export/.env` |
 | 네이버 리뷰 | `REVIEW_INGEST_TOKEN` | `x-review-token` | `~/Projects/naver-review-manager/.env` → `REVIEW_INGEST_TOKEN` |
+| 근무표 시트 동기화 | `SCHEDULE_SYNC_TOKEN` | `x-schedule-sync-token` | 맥미니 `~/.config/team-at/schedule-sheet-sync.env` |
 | (크론 인증) | `CRON_SECRET` | `Authorization: Bearer` | 없음 — Vercel 크론 전용 |
 
 2026-08-08 기준 쿠팡 토큰을 네이버페이 폴백에서 분리(전용 값)했다. 코드에 폴백은 더 이상 없다.

@@ -56,12 +56,22 @@ export interface PurchaseRecord {
   rangeHigh: number; // 당시 권장가 상단 (배수 maxMult)
   chosenMult: number | null; // 사장님이 선택한 배수
   chosenPrice: number | null; // 선택한 배수의 책정 판매가
+  priceLog?: PriceChange[]; // 판매가 변경 기록(최신순) — lib/garden/price-log.ts (2026-12-17, 그 전 변경은 없음)
   createdBy?: string; // 저장한 사람 이메일 (구 기록엔 없음)
   priceReview?: StageReview; // 레시피 담당자가 요청한 판매가 재검토
   priceDismissed?: StageReview; // 판매가 설정 화면에서 X로 미책정 목록에서 숨김 (기록은 유지, 다시 보이기 가능)
   recipeReview?: StageReview; // 원두카드 담당자가 요청한 레시피 재검토
   cardRequested?: StageReview; // 원두카드 제작 요청 — 수령 후 [원두카드 요청하기]를 누른 표시(note 있으면 '요청 안 함'). 메일은 이때만 나간다 (2026-11-19)
   cardDone?: StageReview; // 원두카드 인쇄 완료 — 원두카드 담당(디자이너)이 표시, 발주한 사람에게 알림 (2026-11-03)
+}
+
+// 판매가 변경 한 줄 — 누가 · 언제 · 얼마에서 얼마로(양재천 책정가, VAT 포함 원). null = 미책정
+export interface PriceChange {
+  at: string; // ISO
+  by: string; // 바꾼 사람 이메일
+  byName: string; // 변경 당시 표시 이름
+  from: number | null;
+  to: number | null;
 }
 
 // 발주 흐름(발주→판매가→레시피→원두카드) 중간 단계 담당자가 이전 단계를 되돌릴 때 남기는 표시

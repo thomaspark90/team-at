@@ -7,6 +7,7 @@ import { MAX_DRAFTS, mergeOrder, parsePaste, splitDuplicates } from '@/lib/check
 import { daysToFreeze } from '@/lib/checklist/freeze';
 import { toColumns } from '@/lib/checklist/item-columns';
 import { buildOverview } from '@/lib/checklist/overview';
+import { loadCrews } from '@/lib/checklist/crew';
 import { openRun } from '@/lib/checklist/queries';
 import type { ChecklistItem } from '@/lib/checklist/types';
 import { STORES } from '@/lib/types';
@@ -28,9 +29,14 @@ describe('여러 줄 붙여넣기', () => {
     ]);
   });
   it('모르는 괄호는 이름에 남기고, 카테고리가 없거나 시간이 어긋난 줄은 알려 준다', () => {
-    const r = parsePaste('이름만\n# 바\n07:35 원두\n우유 채우기 (냉장고)', '');
+    const r = parsePaste('이름만\n# 바\n07:33 원두\n우유 채우기 (냉장고)', '');
     expect(r.drafts.map((d) => d.label)).toEqual(['우유 채우기 (냉장고)']);
     expect(r.problems.map((p) => p.line)).toEqual([1, 3]);
+  });
+  it('시간은 5분 단위까지 받는다', () => {
+    const r = parsePaste('# 바\n7:35 원두\n07:05 우유', '');
+    expect(r.problems).toEqual([]);
+    expect(r.drafts.map((d) => d.dueTime)).toEqual(['07:35', '07:05']);
   });
 });
 
@@ -152,11 +158,40 @@ describe('그날 그 조 사람만 체크한다(openRun)', () => {
     expect(await run(actor(null), 'open')).toMatchObject({ status: 403 });
     expect(await run(actor(2, { editor: true }), 'open')).toMatchObject({ status: 403 });
   });
-  it('공용 기기는 고른 사람으로 판정한다', async () => {
+  it('공용 기기는 이름을 고르면 조와 무관하게 체크한다 — 고르지 않았거나 다른 지점 사람이면 막는다', async () => {
     const tablet = actor(null, { deviceStores: ['pangyo'] });
     expect(await run(tablet, 'open', true, 1)).toMatchObject({ runId: 50 });
-    expect(await run(tablet, 'open', true, 2)).toMatchObject({ status: 403 });
+    expect(await run(tablet, 'open', true, 2)).toMatchObject({ runId: 50 });
+    expect(await run(tablet, 'open', false, 2)).toMatchObject({ runId: 50 }); // 근무표 배포 전
+    expect(await run(tablet, 'open', true, 3)).toMatchObject({ status: 403 });
     expect(await run(tablet, 'open', true, null)).toMatchObject({ status: 403 });
+  });
+  it('오픈도 마감도 아닌 중간 근무자도 오늘 근무에 들어간다 — 배포 전 근무표는 세지 않는다', async () => {
+    const withMiddle = (published: boolean) => {
+      const t = tables(published);
+      t.schedule_shifts.push(work(3, 3, 540, 1020)); // 양재 사람이 판교에 지원 온 중간 근무
+      return fakeDb(t);
+    };
+    expect(Array.from((await loadCrews(withMiddle(true), '2026-12-15')).onDuty('pangyo')).sort()).toEqual([1, 2, 3]);
+    expect((await loadCrews(withMiddle(false), '2026-12-15')).onDuty('pangyo').size).toBe(0);
+  });
+  it('다른 지점의 공용 기기로는 체크할 수 없다', async () => {
+    expect(await run(actor(null, { deviceStores: ['yangjae'] }), 'open', true, 1)).toMatchObject({ status: 403 });
+  });
+  it('시험 체크 명단에 든 지점은 조 · 기한 · 지난 날을 따지지 않는다 — 다른 지점 · 앞날 · 제출한 장은 그대로 막는다', async () => {
+    const tester = actor(null, { trialStores: ['pangyo'] });
+    expect(await run(tester, 'open')).toMatchObject({ runId: 50 });
+    expect(await run(tester, 'close')).toMatchObject({ runId: 51 });
+    vi.setSystemTime(new Date('2026-12-16T23:50:00+09:00')); // 다음 날 밤 — 지난 날 · 기한 뒤
+    expect(await run(tester, 'open')).toMatchObject({ runId: 50 });
+    expect(await run(actor(1), 'open')).toMatchObject({ status: 400 });
+    vi.setSystemTime(new Date('2026-12-14T09:00:00+09:00')); // 전날 — 앞날은 열지 않는다
+    expect(await run(tester, 'open')).toMatchObject({ status: 400 });
+    vi.setSystemTime(new Date('2026-12-15T09:00:00+09:00'));
+    expect(await run(actor(null, { trialStores: ['yangjae'] }), 'open')).toMatchObject({ status: 403 });
+    const t = tables(true);
+    t.checklist_runs[0].submitted_at = '2026-12-15T01:00:00Z';
+    expect(await openRun(fakeDb(t), tester, { store: 'pangyo', date: '2026-12-15', shiftType: 'open', pickedStaffId: null })).toMatchObject({ status: 409 });
   });
   it('배포 전이면 아무도 담당이 아니고 맡기를 안내한다', async () => {
     const r = await run(actor(1), 'open', false);

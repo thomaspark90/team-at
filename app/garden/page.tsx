@@ -4,7 +4,7 @@ import PageShell from '@/components/PageShell';
 import GardenNav from '@/components/garden/GardenNav';
 import GardenHome from '@/components/garden/home/GardenHome';
 
-// 가든 홈(옛 이름 "작업 보드") — 2026-12-29 대표 결정으로 탭 세 개(내 차례 · 팀 전체 · 도구)로 나눴다. 본문은 GardenHome.
+// 가든 홈(옛 이름 "작업 보드") — 2026-12-29 대표 결정으로 탭 세 개(업무 · 팀 전체 · 도구)로 나눴다. 본문은 GardenHome.
 //  · 같은 날 날씨를 홈에서 모두 뺐다(오늘·내일 한 줄, 2주 예보, 「판매 분석 ›」). 날씨 × 판매 분석 화면(/garden/weather)은 내비 「분석 ▾」 에 그대로 있다.
 //  · 하단 [원두 수령] 버튼은 필터커피 화면으로 옮겼다. 원두 사용량 · 네임택 프린트 링크와 그라인더 관리는 「도구」 탭 안으로.
 //  · 로고는 탭 줄 오른쪽 끝에 작게(같은 날 대표 결정, 시안 B) — 전역 바의 team at 로고 아래에 로고가 한 줄을 더 차지하지 않게.

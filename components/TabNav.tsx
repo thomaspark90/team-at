@@ -8,6 +8,7 @@ import ThemeToggle, { ThemeOptions } from '@/components/ThemeToggle';
 import { SECTIONS, inAccounting } from '@/lib/access/sections';
 import { fetchMyAccess } from '@/lib/access/tab-access-client';
 import { isOwner } from '@/lib/finance/access';
+import { forgetHomeStore } from '@/lib/garden/home-store-client';
 
 const TABS = SECTIONS.map((s) => ({ href: s.href, label: s.label, key: s.key, desc: s.desc }));
 
@@ -59,6 +60,7 @@ export default function TabNav() {
   const handleLogout = async () => {
     const supabase = createClient();
     await supabase.auth.signOut();
+    forgetHomeStore();
     router.push('/');
   };
 

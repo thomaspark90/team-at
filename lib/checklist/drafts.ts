@@ -92,7 +92,7 @@ export interface PasteResult {
 /**
  * 여러 줄 → 초안.
  *   # 커피 세팅            카테고리(「[커피 세팅]」도 된다). 첫 카테고리 전의 줄은 fallbackSection 으로
- *   07:30 호퍼 체결        시간은 맨 앞, 10분 단위
+ *   07:30 호퍼 체결        시간은 맨 앞, 5분 단위
  *   호퍼 세척 (매주 수)     반복은 괄호로, 안 적으면 매일
  *   바닥 물걸레 (사진)      사진 필수
  *     약품 1스푼, 10분 담그기   들여쓴 줄(또는 「> 」로 시작)은 윗 업무의 하는 방법
@@ -122,7 +122,7 @@ export function parsePaste(text: string, fallbackSection: string): PasteResult {
     const time = line.match(/^(\d{1,2}):(\d{2})(?=\s|$)\s*/);
     if (time) {
       dueTime = `${time[1].padStart(2, '0')}:${time[2]}`;
-      if (!isDueTime(dueTime)) return bad('시간은 10분 단위로 적어 주세요');
+      if (!isDueTime(dueTime)) return bad('시간은 5분 단위로 적어 주세요');
       line = line.slice(time[0].length);
     }
     let repeat: ReturnType<typeof parseRepeat> = null;

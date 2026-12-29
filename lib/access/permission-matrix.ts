@@ -105,7 +105,7 @@ export function buildMatrix(): MatrixGroup[] {
             {
               id: 'editor',
               label: '운영진',
-              desc: '스케줄 작성·배포·연차 기록, 체크리스트 전체 열람·조 수정·항목 관리·대리 체크, 가입 신청 알림 수신',
+              desc: '인사(근무표 작성·배포 · 직원 명부 · 연차 · 근무시간), 체크리스트 전체 열람·조 수정·항목 관리·대리 체크, 가입 신청 알림 수신',
               source: { type: 'editor' },
             },
             ...STORES.map((s) => ({

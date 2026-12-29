@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { serviceClient } from '@/lib/supabase/service';
 import { loadWeek } from '@/lib/schedule/queries';
+import { STAFF_LEAVE_OPEN } from '@/lib/schedule/leave';
 import { weekStartOf } from '@/lib/schedule/time';
 import { addDays, fmtMd, isYmd, kstToday } from '@/lib/teaching/kst';
 import { STORES, type StoreId } from '@/lib/types';
@@ -84,7 +85,7 @@ export default async function SharedSchedulePage({ params, searchParams }: { par
         )}
         <div className="mt-8 space-y-4">
           {shifts.length > 0 && <SwapRequest token={params.token} people={people} shifts={shifts} today={today} />}
-          <MyLeave token={params.token} />
+          {STAFF_LEAVE_OPEN && <MyLeave token={params.token} />}
           <Link href={`/schedule/${params.token}/clock`} className="ta-panel block text-body">출퇴근 기록(매장 태블릿) ›</Link>
         </div>
         <p className="mt-10 text-caption text-muted-foreground">이 링크는 외부로 전달하지 마세요.</p>
