@@ -13,6 +13,8 @@ import { paintScheduleImage } from './paintScheduleImage';
 
 // 근무표 이미지 저장(2026-12-29 대표 지시) — 앱을 쓰지 않는 직원에게 단톡방으로 돌릴 그림. 「일 / 주 / 월」 줄 오른쪽의 버튼 하나와 창 하나.
 // 운영진 · 대표에게만 보인다. 보던 주 또는 달이 먼저 골라져 있고, 배포하지 않은 계획도 받을 수 있다(그림에 「배포 전 초안」이 찍힌다).
+// 「내 스케줄」(MyScheduleFab, 같은 날 대표 지시) — 명부에 이어진 계정이면 누구에게나 화면 아래에 떠 있다. 누르면 같은 창이 열리되 내 줄만 색이 남고 나머지는 흐려진 그림이 나온다.
+// 직원에게는 배포된 계획만 온다(API 가 강제).
 // 그림의 모양은 lib/schedule/export-image, 칠하기는 paintScheduleImage. 브라우저 안에서만 만든다.
 type Range = 'week' | 'month';
 
@@ -49,7 +51,19 @@ export default function ImageExport({ store, date, initial }: { store: StoreId; 
   );
 }
 
-function ImageDialog({ store, date, initial, onClose }: { store: StoreId; date: string; initial: Range; onClose: () => void }) {
+export function MyScheduleFab({ store, date, initial }: { store: StoreId; date: string; initial: Range }) {
+  const me = usePending()?.me ?? null;
+  const [open, setOpen] = useState(false);
+  if (me == null) return null;
+  return (
+    <>
+      <button type="button" className="ta-fab ta-fab-side" onClick={() => setOpen(true)}>내 스케줄</button>
+      {open && <ImageDialog store={store} date={date} initial={initial} focus={me} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+function ImageDialog({ store, date, initial, focus = null, onClose }: { store: StoreId; date: string; initial: Range; focus?: number | null; onClose: () => void }) {
   const [range, setRange] = useState<Range>(initial);
   const [made, setMade] = useState<{ image: ScheduleImage; blob: Blob; url: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -65,7 +79,7 @@ function ImageDialog({ store, date, initial, onClose }: { store: StoreId; date: 
     setNotice(null);
     (async () => {
       const weeks = await loadWeeks(store, range === 'week' ? [week] : monthWeeks(month));
-      const image = range === 'week' ? weekImage(weeks[0], store, stampNow()) : monthImage(weeks, store, month, stampNow());
+      const image = range === 'week' ? weekImage(weeks[0], store, stampNow(), focus) : monthImage(weeks, store, month, stampNow(), focus);
       if (image.empty) throw new Error(range === 'week' ? '이 주에는 넣어 둔 근무 계획이 없습니다.' : '이 달에는 넣어 둔 근무 계획이 없습니다.');
       const blob = await paintScheduleImage(image);
       if (!on) return;
@@ -76,7 +90,7 @@ function ImageDialog({ store, date, initial, onClose }: { store: StoreId; date: 
       on = false;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [store, range, week, month]);
+  }, [store, range, week, month, focus]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -117,8 +131,8 @@ function ImageDialog({ store, date, initial, onClose }: { store: StoreId; date: 
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-foreground/20 p-4" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label="이미지로 저장" className="ta-card flex max-h-[90vh] w-full max-w-[460px] flex-col" onClick={(e) => e.stopPropagation()}>
-        <h2 className="m-0 text-title">이미지로 저장</h2>
+      <div role="dialog" aria-modal="true" aria-label={focus == null ? '이미지로 저장' : '내 스케줄'} className="ta-card flex max-h-[90vh] w-full max-w-[460px] flex-col" onClick={(e) => e.stopPropagation()}>
+        <h2 className="m-0 text-title">{focus == null ? '이미지로 저장' : '내 스케줄'}</h2>
         <div className="mt-4 short:mt-2">
           <SegmentControl
             ariaLabel="범위"
@@ -135,6 +149,7 @@ function ImageDialog({ store, date, initial, onClose }: { store: StoreId; date: 
         <p className="m-0 mt-2 flex min-h-6 flex-wrap items-center gap-x-3 text-caption text-muted-foreground">
           {made && <span className="tabular">{made.image.width} × {made.image.height}px</span>}
           {made?.image.draft && <span className="ta-tone-warn">배포 전 계획 포함 · 그림에 「배포 전 초안」 표시</span>}
+          {made && focus != null && !made.image.focused && <span>이 기간 이 지점에는 내 근무가 없어 전체를 보여 줍니다</span>}
           {notice && <span className="text-foreground">{notice}</span>}
         </p>
         <div className="mt-4 flex flex-wrap justify-end gap-2 short:mt-2">

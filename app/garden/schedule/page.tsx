@@ -4,7 +4,7 @@ import { useState } from 'react';
 import StoreDropdown from '@/components/garden/checklist/StoreDropdown';
 import PeopleShell from '@/components/garden/people/PeopleShell';
 import DayView from '@/components/garden/schedule/DayView';
-import ImageExport from '@/components/garden/schedule/ImageExport';
+import ImageExport, { MyScheduleFab } from '@/components/garden/schedule/ImageExport';
 import MonthCalendar from '@/components/garden/schedule/MonthCalendar';
 import ScheduleBoard from '@/components/garden/schedule/ScheduleBoard';
 import SegmentControl from '@/components/nav/SegmentControl';
@@ -43,6 +43,8 @@ export default function GardenSchedulePage() {
       ) : (
         <MonthCalendar store={store} date={date} onDate={setDate} onOpenWeek={(w) => { openWeek(w); setSpan('week'); }} aside={spans} />
       )}
+      {/* 「내 스케줄」 — 명부에 이어진 계정에게 떠 있는 버튼. 내 줄만 강조한 그림을 연다 */}
+      {ready && <MyScheduleFab store={store} date={date} initial={span === 'month' ? 'month' : 'week'} />}
     </PeopleShell>
   );
 }

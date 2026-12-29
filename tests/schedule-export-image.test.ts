@@ -84,6 +84,23 @@ describe('근무표 이미지', () => {
     expect(img.draft).toBe(true); // 넷째 · 다섯째 주가 배포 전
     expect(img.height).toBeGreaterThan(weekImage(weeks[1], 'pangyo', '').height * 3);
   });
+  it('내 스케줄 — 내 줄만 색이 남고 나머지 줄은 배경색 없이 글자 50%', () => {
+    const w = week('2027-01-04', [shift({}), shift({ staffId: 2, start: 600, end: 1140 })]);
+    const img = weekImage(w, 'pangyo', '', 2);
+    const of = (text: string) => img.ops.find((o) => o.t === 'text' && o.text === text) as Extract<ImageOp, { t: 'text' }>;
+    expect(img.focused).toBe(true);
+    expect([of('라마바').color, of('라마바').bold]).toEqual(['fg', true]);
+    expect([of('가나다').color, of('7–16').color, of('10–19').color]).toEqual(['dim', 'dim', 'fg']);
+    expect(img.ops.flatMap((o) => (o.t === 'rect' && o.r === 12 ? [o.fill] : []))).toEqual(['close']); // 칸 색은 내 칸 하나뿐(범례는 그대로 둔다)
+    expect(texts(img.ops)).toContain('라마바 님 근무');
+    expect(img.fileName).toBe('가든서비스_판교_근무표_2027-01-04_라마바.png');
+  });
+  it('내 스케줄 — 내 줄이 없는 그림은 흐리지 않는다', () => {
+    const img = weekImage(week('2027-01-04', [shift({})]), 'pangyo', '', 3);
+    expect(img.focused).toBe(false);
+    expect(img.ops.some((o) => o.t === 'text' && o.color === 'dim')).toBe(false);
+    expect(img.fileName).toBe('가든서비스_판교_근무표_2027-01-04.png');
+  });
   it('주말 · 공휴일은 요일을 붉게', () => {
     const img = weekImage(week('2026-12-28', [shift({ date: '2026-12-28' })]), 'pangyo', '');
     const red = img.ops.flatMap((o) => (o.t === 'text' && o.color === 'red' ? [o.text] : []));

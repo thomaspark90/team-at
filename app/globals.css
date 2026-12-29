@@ -308,6 +308,14 @@
   .ta-fab {
     @apply inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-primary px-6 text-body font-medium text-primary-foreground shadow-float transition-transform hover:-translate-y-0.5 active:scale-[0.98] disabled:translate-y-0 disabled:cursor-default disabled:opacity-55;
   }
+  /* 화면 오른쪽 아래에 따로 띄우는 알약(근무표 「내 스케줄」) — 가운데 Dock 과 겹치지 않게 Dock 이 있으면 그 위로 올린다 */
+  .ta-fab-side {
+    @apply fixed right-4 z-40;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+  body:has(.ta-dock:not(:empty)) .ta-fab-side {
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
   .ta-fab-sub {
     @apply inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-background px-6 text-body text-foreground shadow-float transition-transform hover:-translate-y-0.5 active:scale-[0.98];
   }
