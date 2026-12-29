@@ -87,7 +87,7 @@ export default function WeekGrid({
         </thead>
         <tbody>
           {rows.map((p) => (
-            <tr key={p.id} className="border-t border-border">
+            <tr key={p.id} data-staff={p.id} className="border-t border-border">
               <td className="truncate py-1 pr-2 text-body" title={p.name}>
                 {p.name}
                 {p.employment === 'part_time' && <span className="ml-1 text-caption text-muted-foreground" title="파트타임">PT</span>}

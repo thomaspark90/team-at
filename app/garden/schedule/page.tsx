@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import StoreDropdown from '@/components/garden/checklist/StoreDropdown';
 import PeopleShell from '@/components/garden/people/PeopleShell';
+import { usePending } from '@/components/garden/people/usePending';
 import DayView from '@/components/garden/schedule/DayView';
 import ImageExport, { MyScheduleFab } from '@/components/garden/schedule/ImageExport';
 import MonthCalendar from '@/components/garden/schedule/MonthCalendar';
@@ -21,6 +22,11 @@ export default function GardenSchedulePage() {
   const { store, setStore, ready } = useInitialStore('yangjae');
   const [span, setSpan] = useState<Span>('week');
   const [date, setDate] = useState(kstToday);
+  // 「내 스케줄」(2026-12-29 대표 지시) — 명부에 이어진 계정이면 켤 수 있다. 켜면 이 화면에서 내 줄만 남고 나머지 사람 줄은 색 없이 50% 로 흐려진다.
+  // 사람 줄마다 붙은 data-staff 로 가린다(WeekGrid · CrewBars · MonthCalendar). 이 화면에 내 줄이 하나도 없으면 흐리지 않는다(:has).
+  const me = usePending()?.me ?? null;
+  const [mine, setMine] = useState(false);
+  const focus = mine && me != null ? me : null;
   // 이번 주로 돌아오면 오늘을, 다른 주로 가면 그 주 월요일을 고른 날로 둔다
   const openWeek = (w: string) => {
     const today = kstToday();
@@ -31,7 +37,7 @@ export default function GardenSchedulePage() {
   const spans = (
     <div className="flex items-center gap-3">
       <SegmentControl ariaLabel="보기" items={SPANS} value={span} onSelect={(id) => setSpan(id as Span)} />
-      <ImageExport store={store} date={date} initial={span === 'month' ? 'month' : 'week'} />
+      <ImageExport store={store} date={date} initial={span === 'month' ? 'month' : 'week'} focus={focus} />
     </div>
   );
   return (
@@ -43,8 +49,10 @@ export default function GardenSchedulePage() {
       ) : (
         <MonthCalendar store={store} date={date} onDate={setDate} onOpenWeek={(w) => { openWeek(w); setSpan('week'); }} aside={spans} />
       )}
-      {/* 「내 스케줄」 — 명부에 이어진 계정에게 떠 있는 버튼. 내 줄만 강조한 그림을 연다 */}
-      {ready && <MyScheduleFab store={store} date={date} initial={span === 'month' ? 'month' : 'week'} />}
+      {focus != null && (
+        <style>{`body:has([data-staff="${focus}"]) [data-staff]:not([data-staff="${focus}"]) { opacity: 0.5; filter: grayscale(1); } [data-staff="${focus}"] { font-weight: 500; }`}</style>
+      )}
+      {ready && me != null && <MyScheduleFab on={mine} onToggle={() => setMine(!mine)} />}
     </PeopleShell>
   );
 }

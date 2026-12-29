@@ -99,7 +99,7 @@ export default function MonthCalendar({ store, date, onDate, onOpenWeek, aside }
                         {dayCrews &&
                           crewRows(dayCrews).flatMap(({ key, people: members }) =>
                             members.map((p) => (
-                              <span key={p.id} className="flex h-[18px] items-center gap-2" title={`${crews.name(p.id)} · ${CREW_LABEL[key]} ${timeOf.get(p.id) ?? ''}`}>
+                              <span key={p.id} data-staff={p.id} className="flex h-[18px] items-center gap-2" title={`${crews.name(p.id)} · ${CREW_LABEL[key]} ${timeOf.get(p.id) ?? ''}`}>
                                 <span className="w-[44px] shrink-0 truncate">{crews.name(p.id)}</span>
                                 <MiniBar segments={p.segments} crew={key} from={FROM * 60} to={TO * 60} />
                               </span>

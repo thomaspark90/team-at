@@ -13,8 +13,7 @@ import { paintScheduleImage } from './paintScheduleImage';
 
 // 근무표 이미지 저장(2026-12-29 대표 지시) — 앱을 쓰지 않는 직원에게 단톡방으로 돌릴 그림. 「일 / 주 / 월」 줄 오른쪽의 버튼 하나와 창 하나.
 // 운영진 · 대표에게만 보인다. 보던 주 또는 달이 먼저 골라져 있고, 배포하지 않은 계획도 받을 수 있다(그림에 「배포 전 초안」이 찍힌다).
-// 「내 스케줄」(MyScheduleFab, 같은 날 대표 지시) — 명부에 이어진 계정이면 누구에게나 화면 아래에 떠 있다. 누르면 같은 창이 열리되 내 줄만 색이 남고 나머지는 흐려진 그림이 나온다.
-// 직원에게는 배포된 계획만 온다(API 가 강제).
+// 「내 스케줄」(MyScheduleFab, 같은 날 대표 지시) — 창을 띄우지 않고 근무표 화면에서 바로 내 줄만 강조한다. 켜 둔 채 「이미지」를 열면 그림도 내 줄만 강조된다(focus).
 // 그림의 모양은 lib/schedule/export-image, 칠하기는 paintScheduleImage. 브라우저 안에서만 만든다.
 type Range = 'week' | 'month';
 
@@ -34,7 +33,7 @@ async function loadWeeks(store: StoreId, starts: string[]): Promise<WeekData[]> 
   );
 }
 
-export default function ImageExport({ store, date, initial }: { store: StoreId; date: string; initial: Range }) {
+export default function ImageExport({ store, date, initial, focus = null }: { store: StoreId; date: string; initial: Range; focus?: number | null }) {
   const editor = !!usePending()?.editor;
   const [open, setOpen] = useState(false);
   if (!editor) return null;
@@ -46,20 +45,17 @@ export default function ImageExport({ store, date, initial }: { store: StoreId; 
         </svg>
         이미지
       </button>
-      {open && <ImageDialog store={store} date={date} initial={initial} onClose={() => setOpen(false)} />}
+      {open && <ImageDialog store={store} date={date} initial={initial} focus={focus} onClose={() => setOpen(false)} />}
     </>
   );
 }
 
-export function MyScheduleFab({ store, date, initial }: { store: StoreId; date: string; initial: Range }) {
-  const me = usePending()?.me ?? null;
-  const [open, setOpen] = useState(false);
-  if (me == null) return null;
+/** 「내 스케줄」 — 화면 오른쪽 아래에 떠 있는 켜고 끄는 버튼. 켜면 근무표 화면에서 내 줄만 남고 나머지는 흐려진다(흐리게 하는 일은 페이지가 한다). */
+export function MyScheduleFab({ on, onToggle }: { on: boolean; onToggle: () => void }) {
   return (
-    <>
-      <button type="button" className="ta-fab ta-fab-side" onClick={() => setOpen(true)}>내 스케줄</button>
-      {open && <ImageDialog store={store} date={date} initial={initial} focus={me} onClose={() => setOpen(false)} />}
-    </>
+    <button type="button" aria-pressed={on} className={`${on ? 'ta-fab-sub' : 'ta-fab'} ta-fab-side`} onClick={onToggle}>
+      {on ? '전체 보기' : '내 스케줄'}
+    </button>
   );
 }
 
@@ -131,8 +127,8 @@ function ImageDialog({ store, date, initial, focus = null, onClose }: { store: S
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-foreground/20 p-4" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={focus == null ? '이미지로 저장' : '내 스케줄'} className="ta-card flex max-h-[90vh] w-full max-w-[460px] flex-col" onClick={(e) => e.stopPropagation()}>
-        <h2 className="m-0 text-title">{focus == null ? '이미지로 저장' : '내 스케줄'}</h2>
+      <div role="dialog" aria-modal="true" aria-label="이미지로 저장" className="ta-card flex max-h-[90vh] w-full max-w-[460px] flex-col" onClick={(e) => e.stopPropagation()}>
+        <h2 className="m-0 text-title">이미지로 저장</h2>
         <div className="mt-4 short:mt-2">
           <SegmentControl
             ariaLabel="범위"

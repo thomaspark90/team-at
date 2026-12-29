@@ -92,7 +92,7 @@ export default function CrewBars({ days, hours, nameOf, showExtra, store }: { da
                       <div style={{ width: CREW_W }} className="shrink-0 text-caption font-medium leading-[20px]">{CREW_LABEL[key]} {count}</div>
                       <div className="flex-1 pb-1">
                         {people.map((p) => (
-                          <div key={p.id} className="flex h-[20px] items-center">
+                          <div key={p.id} data-staff={p.id} className="flex h-[20px] items-center">
                             <div style={{ width: NAME_W }} className="shrink-0 truncate text-caption leading-[20px]">{nameOf(p.id)}</div>
                             <div className="relative h-[10px] flex-1" style={{ backgroundImage: `repeating-linear-gradient(to right, hsl(var(--border)) 0 1px, transparent 1px ${cell}%)` }}>
                               {p.segments.map((s, i) => (
