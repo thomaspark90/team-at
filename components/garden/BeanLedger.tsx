@@ -80,10 +80,7 @@ export default function BeanLedger({
           <>
             {canOrder && (
               <button type="button" onClick={() => setOpen(true)} className="fc-fab text-body" title="원두 발주 — 원두 정보·매입가를 입력해 발주 기록을 저장">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
-                원두 발주
+                <span><span className="hidden sm:inline">원두 </span>발주</span>
               </button>
             )}
             {/* 원두 수령 — 홈 하단에서 옮겨 왔다(2026-12-29 대표 지시). 수령 담당에게만 보인다 */}

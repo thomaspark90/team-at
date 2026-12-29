@@ -28,6 +28,7 @@ import RecipeForm, { type RecipeFormDraft } from '@/components/garden/RecipeForm
 import SegmentControl from '@/components/nav/SegmentControl';
 import RecipeLedger, { type LedgerRow, type LedgerSlot } from '@/components/garden/RecipeLedger';
 import ArchiveCountryTabs, { TAB_ALL, TAB_ETC, useCountryTabs } from '@/components/garden/board/ArchiveCountryTabs';
+import FilterTools from '@/components/garden/FilterTools';
 import RecipeBoardFab from './RecipeBoardFab';
 import { fetchMyAccess } from '@/lib/access/tab-access-client';
 import { cachedLedger, loadLedger } from '@/lib/garden/ledger-client';
@@ -1210,7 +1211,7 @@ export default function GardenDashboard({
               </div>
               {store === 'pangyo' && <span className="text-caption text-muted-foreground">없는 원두는 양재천 레시피를 보여줘요</span>}
             </div>
-            <div style={{ display: 'flex', gap: '0 24px', flexWrap: 'wrap' }}>
+            <FilterTools>
               <Link href="/garden/filtercoffee/feedback" className="fc-go" title="필터커피 라인업에서 남긴 추출 평가 모아보기">
                 추출 평가
               </Link>
@@ -1230,7 +1231,7 @@ export default function GardenDashboard({
                   원두카드 인쇄
                 </Link>
               )}
-            </div>
+            </FilterTools>
           </div>
 
           {/* 화면 하단 가운데 고정 버튼 묶음(2026-11-25) — 레시피 보드(레시피가 있는 원두가 있을 때만) · 원두 발주(발주 권한) */}

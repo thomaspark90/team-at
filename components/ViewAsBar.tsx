@@ -45,7 +45,7 @@ export default function ViewAsBar() {
     );
 
   return (
-    <div className="fixed bottom-5 left-5 z-[100] text-body">
+    <div className="ta-viewas fixed bottom-5 left-5 z-[100] text-body">
       {open && (
         <div className="mb-2 max-h-[60vh] w-[280px] overflow-y-auto border border-border bg-background p-2" style={{ boxShadow: 'var(--shadow-float)', borderRadius: 10 }}>
           {error && <p className="m-0 px-2 py-1 ta-tone-bad">{error}</p>}

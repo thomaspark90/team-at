@@ -40,10 +40,9 @@ export default function BeanReceiveFab({ onSaved }: { onSaved?: () => void }) {
         type="button"
         onClick={() => setPickerOpen(true)}
         className="fc-fab text-body"
-        style={{ paddingLeft: 22 }}
         title="지점 선택 → 받은 봉투 촬영 → 영문명 확정 → 원두카드 요청"
       >
-        원두 수령
+        <span><span className="hidden sm:inline">원두 </span>수령</span>
         {targets.length > 0 && <span className="tabular" style={{ opacity: 0.7 }}>{targets.length}</span>}
       </button>
       {pickerOpen &&

@@ -10,7 +10,8 @@ export default function RecipeBoardFab() {
         <rect x="9.5" y="5" width="5" height="14" rx="1.2" />
         <rect x="16" y="5" width="5" height="14" rx="1.2" />
       </svg>
-      필터커피 라인업
+      {/* 휴대폰에서는 세 버튼이 한 줄에 들어가게 짧은 이름으로 */}
+      <span><span className="hidden sm:inline">필터커피 </span>라인업</span>
     </Link>
   );
 }

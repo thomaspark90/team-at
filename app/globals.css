@@ -423,13 +423,40 @@ select.ta-input {
   bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   z-index: 40;
   transform: translateX(-50%);
-  display: flex;
-  gap: 10px;
-  /* 버튼이 셋(라인업 · 원두 발주 · 원두 수령)이면 휴대폰 폭을 넘는다 — 넘치면 두 줄로 접는다(2026-12-29) */
-  flex-wrap: wrap;
-  justify-content: center;
+  /* 한 줄 묶음(2026-12-29 대표 결정 — 시안 1안): 검은 알약 하나에 버튼을 나란히 넣고 세로선으로 나눈다.
+     버튼 셋(라인업 · 발주 · 수령)이 휴대폰 한 줄에 들어간다. 하나만 있으면 보통 알약과 같은 모양 */
+  display: inline-flex;
+  align-items: center;
   width: max-content;
   max-width: calc(100vw - 24px);
+  padding: 0 6px;
+  border-radius: 999px;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  box-shadow: var(--shadow-float);
+}
+.fc-dock .fc-fab {
+  position: relative;
+  padding: 0 16px;
+  background: none;
+  box-shadow: none;
+}
+.fc-dock .fc-fab:hover {
+  transform: none;
+}
+.fc-dock .fc-fab + .fc-fab::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 15px;
+  bottom: 15px;
+  width: 1px;
+  background: hsl(var(--primary-foreground) / 0.28);
+}
+/* 대표 전용 「직원 화면으로 보기」(ViewAsBar)는 하단 고정 버튼이 있는 화면에서 그 위로 올린다 — 휴대폰에서 겹친다 */
+body:has(.fc-dock:not(:empty)) .ta-viewas,
+body:has(.ta-dock:not(:empty)) .ta-viewas {
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
 }
 .fc-dock:empty {
   display: none;
@@ -516,6 +543,47 @@ body:has(.ta-fab) .ta-toasts {
   bottom: -1px;
   height: 2px;
   background: hsl(var(--foreground));
+}
+/* 도구 링크 묶음(FilterTools) — 넓은 화면은 탭 오른쪽에 나란히, 좁은 화면(1024px 미만)은 「도구」 버튼 뒤로 접는다(2026-12-29) */
+.fc-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+.fc-tools-btn {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  height: 46px;
+}
+@media (max-width: 1023px) {
+  .fc-tools-btn {
+    display: inline-flex;
+    /* 탭 줄 아래 선이 버튼 밑까지 끊기지 않게 — 줄 사이 간격(26px)만큼 왼쪽으로 늘린다 */
+    margin-left: -26px;
+    padding-left: 26px;
+    box-shadow: 0 1px 0 var(--fc-line);
+  }
+  .fc-tools {
+    display: none;
+    flex-basis: 100%;
+    flex-direction: column;
+    padding: 4px 0 10px;
+  }
+  .fc-tools.open {
+    display: flex;
+  }
+  /* 펼친 목록의 한 줄 — 줄 전체가 누르는 자리(48px), 오른쪽 끝에 「›」 */
+  .fc-tools .fc-go {
+    display: flex;
+    width: 100%;
+    height: 48px;
+    justify-content: space-between;
+    text-align: left;
+  }
+  .fc-tools .fc-go::after {
+    content: '›';
+  }
 }
 .fc-go {
   display: inline-flex;
