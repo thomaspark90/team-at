@@ -4,13 +4,13 @@ import { useCallback, useEffect, useState } from 'react';
 import Dock from '@/components/ui/Dock';
 import SegmentControl from '@/components/nav/SegmentControl';
 import { useInitialStore } from '@/lib/garden/home-store-client';
-import { ADJUST_KINDS, ADJUST_LABEL, OVERTIME_REASONS, REDUCE_REASONS, adjustedShift, changeText, daysLate, fmtDuration, lateLabel, type AdjustKind, type Adjustment } from '@/lib/schedule/adjust';
+import { ADJUST_LABEL, OVERTIME_REASONS, REDUCE_REASONS, adjustedShift, daysLate, fmtDuration, lateLabel, type AdjustKind, type Adjustment } from '@/lib/schedule/adjust';
 import { invalidatePending } from '@/lib/schedule/pending-client';
 import { fmtSegment } from '@/lib/schedule/time';
 import type { Segment } from '@/lib/schedule/types';
 import { addDays, fmtMd, kstToday } from '@/lib/teaching/kst';
 import { STORES, type StoreId } from '@/lib/types';
-import { Chips, MinuteChips, TimeRange, sendAdjust } from './AdjustFields';
+import { NoteRow, Pick, Row, Stepper, TimeRow, sendAdjust } from './AdjustFields';
 import Pending from './PendingAdjust';
 
 // 스케줄 › 근무 정리(2026-12-29 대표 지시) — 운영진이 그날 마감하면서 한 화면에서 끝낸다.
@@ -43,22 +43,34 @@ function RecordForm({ store, date, staffId, base, onDone, onCancel }: { store: S
     onDone();
   };
   return (
-    <div className="mt-3 space-y-4 border-t border-border pt-4">
-      {base ? (
-        <Chips label="무엇이 달랐나요" items={['early', 'late', 'off', 'overtime'] as AdjustKind[]} value={kind} onChange={(k) => { setKind(k); setReason(null); }} text={(k) => ADJUST_LABEL[k]} />
-      ) : (
-        <p className="m-0 text-caption text-muted-foreground">이 날 근무가 없던 사람입니다. 추가근무(대타)로 기록합니다.</p>
-      )}
-      {kind !== 'off' && (base ? <MinuteChips label="얼마나 (30분 단위)" value={minutes} onChange={setMinutes} /> : <TimeRange start={range[0]} end={range[1]} onChange={(s, e) => setRange([s, e])} />)}
-      {typeof r !== 'string' && <p className="m-0 text-caption text-muted-foreground">{changeText(base, r)} 로 기록됩니다.</p>}
-      <Chips label="사유" items={kind === 'overtime' ? OVERTIME_REASONS : REDUCE_REASONS} value={reason} onChange={setReason} />
-      <input aria-label="한 줄 메모" className="ta-input w-full" placeholder="한 줄 메모 (선택)" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} />
-      <div className="flex items-center gap-3">
+    <div className="mt-3">
+      {/* 줄 목록 — 근무자 시트와 같은 모양(2026-12-29 대표 지시): 무엇이 달랐나 → 계획 → 얼마나 → 실제 → 사유 → 메모 */}
+      <div className="border-t border-foreground">
+        {base && (
+          <Row label="무엇이 달랐나요">
+            <Pick label="무엇이 달랐나요" value={kind} options={(['early', 'late', 'off', 'overtime'] as AdjustKind[]).map((k) => ({ value: k, text: ADJUST_LABEL[k] }))} onChange={(k) => { setKind(k); setReason(null); }} />
+          </Row>
+        )}
+        <Row label="계획" muted>{base ? fmtSegment(base) : '없음'}</Row>
+        {base ? (
+          <>
+            {kind !== 'off' && <Row label={kind === 'overtime' ? '추가 근무 시간' : '줄어든 시간'}><Stepper value={minutes} onChange={setMinutes} /></Row>}
+            <Row label="실제">{typeof r === 'string' ? <span className="text-muted-foreground">{fmtSegment(base)}</span> : r.off || !r.segment ? '쉬었음' : fmtSegment(r.segment)}</Row>
+          </>
+        ) : (
+          <TimeRow start={range[0]} end={range[1]} onChange={(s, e) => setRange([s, e])} />
+        )}
+        <Row label="사유">
+          <Pick label="사유" value={reason} options={(kind === 'overtime' ? OVERTIME_REASONS : REDUCE_REASONS).map((x) => ({ value: x, text: x }))} onChange={setReason} />
+        </Row>
+        <NoteRow value={note} onChange={setNote} />
+      </div>
+      <p className="m-0 mt-3 text-caption text-muted-foreground">{base ? '' : '이 날 근무가 없던 사람은 추가근무(대타)로 기록합니다. '}승인 없이 바로 반영되고, 본인에게 알림이 갑니다.</p>
+      <div className="mt-3 flex items-center gap-3">
         <button type="button" className="ta-btn-primary" disabled={busy || typeof r === 'string'} onClick={save}>저장</button>
         <button type="button" className="fc-txt text-body" onClick={onCancel}>취소</button>
       </div>
-      <p className="m-0 text-caption text-muted-foreground">운영진이 남긴 기록은 승인 없이 바로 반영되고, 본인에게 알림이 갑니다.</p>
-      {error && <p role="alert" className="m-0 text-caption ta-tone-bad">{error}</p>}
+      {error && <p role="alert" className="m-0 mt-2 text-caption ta-tone-bad">{error}</p>}
     </div>
   );
 }

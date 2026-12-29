@@ -1,15 +1,14 @@
 'use client';
 
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CloseButton } from '@/components/nav/CloseLink';
 import { ADJUST_LABEL, ADJUST_STATUS_LABEL, OVERTIME_REASONS, adjustedShift, fmtDuration, staffDeadline, type Adjustment } from '@/lib/schedule/adjust';
-import { fmtMin, fmtSegment } from '@/lib/schedule/time';
+import { fmtSegment } from '@/lib/schedule/time';
 import type { Segment } from '@/lib/schedule/types';
 import { fmtMd } from '@/lib/teaching/kst';
 import { STORES } from '@/lib/types';
-import Chevron from '@/components/garden/checklist/Chevron';
-import { TimeRange, sendAdjust } from './AdjustFields';
+import { NoteRow, Pick, Row, Stepper, TimeRow, sendAdjust } from './AdjustFields';
 
 // 근무표 오른쪽 아래 흰 알약 「추가근무」 → 아래 시트(2026-12-29 대표 선택 C안 — 근무표 위 칸을 없애 근무표가 바로 보이게). 확인 대기 건수는 알약에 붙는다.
 // 추가근무 기록(2026-12-29 대표 지시) — 로그인한 근무자 본인이 계획보다 더 일한 날을 남긴다.
@@ -18,37 +17,6 @@ import { TimeRange, sendAdjust } from './AdjustFields';
 type Day = { date: string; shifts: (Segment & { store: string })[] };
 type Mine = { me: { id: number; name: string; stores: string[] } | null; today?: string; days?: Day[]; items?: Adjustment[] };
 const AGO = ['오늘', '어제', '2일 전'];
-const STEP_MIN = 30;
-const MAX_MIN = 240; // 앱에서 남기는 추가 근무는 4시간까지(그보다 길면 운영진이 근무 정리에서 기록)
-const STEP = 'flex h-10 w-10 items-center justify-center rounded-full text-body ring-1 ring-inset ring-foreground/20 disabled:opacity-40';
-
-/** 시트의 한 줄 — 라벨 왼쪽, 고른 값(과 그 아래 작은 설명) 오른쪽 */
-function Row({ label, sub, children }: { label: string; sub?: string; children: ReactNode }) {
-  return (
-    <div className="flex min-h-[56px] items-center gap-4 border-b border-border py-2">
-      <span className="shrink-0 text-muted-foreground">{label}</span>
-      <span className="ml-auto min-w-0 text-right">
-        <span className="flex items-center justify-end">{children}</span>
-        {sub && <span className="block text-caption text-muted-foreground tabular">{sub}</span>}
-      </span>
-    </div>
-  );
-}
-
-/** 눌러서 고르는 값 — 보이는 글자 위에 투명한 select 를 덮어 폰의 기본 고르기 창을 쓴다 */
-function Pick<T extends string>({ label, value, options, onChange, placeholder }: { label: string; value: T | null; options: { value: T; text: string }[]; onChange: (v: T) => void; placeholder?: string }) {
-  const cur = options.find((o) => o.value === value);
-  return (
-    <span className="relative inline-flex min-h-[40px] items-center">
-      <span className={`tabular ${cur ? '' : 'text-muted-foreground'}`}>{cur?.text ?? placeholder}</span>
-      <Chevron className="ml-2" />
-      <select aria-label={label} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" value={value ?? ''} onChange={(e) => e.target.value && onChange(e.target.value as T)}>
-        {!cur && <option value="">{placeholder}</option>}
-        {options.map((o) => <option key={o.value} value={o.value}>{o.text}</option>)}
-      </select>
-    </span>
-  );
-}
 
 export default function MyOvertime() {
   const [data, setData] = useState<Mine | null>(null);
@@ -116,35 +84,29 @@ export default function MyOvertime() {
             <div className="mt-4 min-h-0 flex-1 overflow-y-auto">
               {/* 줄 목록(2026-12-29 대표 선택 C안) — 칸마다 한 줄: 라벨 왼쪽 · 고른 값 오른쪽. 날짜 · 사유는 눌러서 고르고, 시간은 − + 로 30분씩 */}
               <div className="border-t border-foreground">
-                <Row label="날짜" sub={split ? undefined : base ? `계획 ${fmtSegment(base)}` : '계획된 근무 없음'}>
+                <Row label="날짜">
                   <Pick label="날짜" value={day.date} options={data.days.map((d, n) => ({ value: d.date, text: `${AGO[n] ?? ''} ${fmtMd(d.date)}`.trim() }))} onChange={(d) => { setDate(d); reset(); setSent(false); setError(null); }} />
                 </Row>
-                {!split && base && (
-                  <Row label="추가 근무 시간" sub={preview && typeof preview !== 'string' && preview.segment ? `실제 ${fmtMin(preview.segment.start)}–${fmtMin(preview.segment.end)}` : '30분 단위'}>
-                    <span className={`tabular ${minutes ? '' : 'text-muted-foreground'}`}>{minutes ? fmtDuration(minutes) : '0분'}</span>
-                    <span className="ml-3 flex gap-1.5">
-                      <button type="button" aria-label="30분 줄이기" className={STEP} disabled={!minutes} onClick={() => setMinutes(minutes && minutes > STEP_MIN ? minutes - STEP_MIN : null)}>−</button>
-                      <button type="button" aria-label="30분 늘리기" className={STEP} disabled={(minutes ?? 0) >= MAX_MIN} onClick={() => setMinutes((minutes ?? 0) + STEP_MIN)}>+</button>
-                    </span>
-                  </Row>
-                )}
-                {!split && !base && (
-                  <div className="border-b border-border py-3"><TimeRange start={range[0]} end={range[1]} onChange={(s, e) => setRange([s, e])} /></div>
-                )}
-                {!split && needStore && (
-                  <Row label="지점">
-                    <Pick label="지점" value={store} placeholder="고르기" options={me.stores.map((x) => ({ value: x, text: STORES.find((y) => y.id === x)?.short ?? x }))} onChange={setStore} />
-                  </Row>
-                )}
                 {!split && (
                   <>
+                    <Row label="계획" muted>{base ? fmtSegment(base) : '없음'}</Row>
+                    {base ? (
+                      <>
+                        <Row label="추가 근무 시간"><Stepper value={minutes} onChange={setMinutes} /></Row>
+                        <Row label="실제">{preview && typeof preview !== 'string' && preview.segment ? fmtSegment(preview.segment) : <span className="text-muted-foreground">{fmtSegment(base)}</span>}</Row>
+                      </>
+                    ) : (
+                      <TimeRow start={range[0]} end={range[1]} onChange={(s, e) => setRange([s, e])} />
+                    )}
+                    {needStore && (
+                      <Row label="지점">
+                        <Pick label="지점" value={store} options={me.stores.map((x) => ({ value: x, text: STORES.find((y) => y.id === x)?.short ?? x }))} onChange={setStore} />
+                      </Row>
+                    )}
                     <Row label="사유">
-                      <Pick label="사유" value={reason} placeholder="고르기" options={OVERTIME_REASONS.map((x) => ({ value: x, text: x }))} onChange={setReason} />
+                      <Pick label="사유" value={reason} options={OVERTIME_REASONS.map((x) => ({ value: x, text: x }))} onChange={setReason} />
                     </Row>
-                    <label className="flex min-h-[56px] items-center gap-4 border-b border-border">
-                      <span className="shrink-0 text-muted-foreground">메모</span>
-                      <input aria-label="한 줄 메모" className="min-w-0 flex-1 bg-transparent text-right text-body outline-none placeholder:text-muted-foreground/70" placeholder="선택" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} />
-                    </label>
+                    <NoteRow value={note} onChange={setNote} />
                   </>
                 )}
               </div>
