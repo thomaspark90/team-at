@@ -21,7 +21,7 @@ export default function DayCrewBars({ weeks, store, date }: { weeks: WeekData[];
   return (
     <>
       <div className="mt-4">
-        <CrewBars days={[{ d: date, crews: crewsOfDay(shifts, name, undefined, crewDefsFor(store, date)), counts: hourlyStaff(shifts, from, to).map((ids) => ids.length), noLead: hours.map(() => false) }]} hours={hours} nameOf={name} />
+        <CrewBars days={[{ d: date, crews: crewsOfDay(shifts, name, undefined, crewDefsFor(store, date)), counts: hourlyStaff(shifts, from, to).map((ids) => ids.length), noLead: hours.map(() => false) }]} hours={hours} nameOf={name} store={store} />
       </div>
       <ul className="m-0 mt-3 list-none divide-y divide-border p-0 sm:hidden">
         {picked.map((p) => (

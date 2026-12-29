@@ -1,4 +1,4 @@
-import { isKrHoliday } from '@/lib/garden/krHolidays';
+import { dayKind } from './hours';
 import type { StoreId } from '@/lib/types';
 import type { Shift } from './types';
 
@@ -12,7 +12,7 @@ export const CREW_KEYS: CrewKey[] = ['open', 'middle', 'close'];
 export const CREW_LABEL: Record<CrewKey, string> = { open: '오픈', middle: '미들', close: '마감' };
 
 /**
- * 지점별 조 시각(2026-12-29 대표 지정) — [출근, 퇴근] 시. 주말 = 토 · 일 · 공휴일(공휴일은 주말처럼 운영한다 — 같은 날 대표 지시. 목록은 lib/garden/krHolidays).
+ * 지점별 조 시각(2026-12-29 대표 지정) — [출근, 퇴근] 시. 주말 = 토 · 일 · 공휴일, 양재천은 금요일도(공휴일은 주말처럼 운영한다 — 같은 날 대표 지시. 기준은 lib/schedule/hours dayKind).
  * 양재천: 평일 오픈 7–16 · 마감 10–19 / 주말 오픈 7–16 · 미들 10–19 · 마감 13–22.
  * 판교: 평일은 양재천 평일과 같다 / 주말 오픈 9–18 · 마감 10–19.
  * 여기 없는 지점은 가장 일찍 = 오픈, 가장 늦게 = 마감 규칙을 쓴다. 체크리스트 담당(lib/checklist)은 이 표를 쓰지 않는다.
@@ -37,8 +37,7 @@ export interface CrewDef {
 export function crewDefsFor(store: StoreId, date: string): CrewDef[] | null {
   const t = CREW_TIMES[store];
   if (!t) return null;
-  const dow = new Date(date + 'T00:00:00Z').getUTCDay();
-  const times = dow === 0 || dow === 6 || isKrHoliday(date) ? t.weekend : t.weekday;
+  const times = dayKind(date, store) ? t.weekend : t.weekday;
   return CREW_KEYS.filter((k) => times[k]).map((k) => ({ key: k, start: times[k]![0] * 60 }));
 }
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { dayKind, fmtHour, storeHours } from '@/lib/schedule/hours';
 import { crewDefsFor, crewRows, crewsOfDay, extraSegments } from '@/lib/schedule/crews';
 import { shiftsByDay } from '@/lib/schedule/month';
 import type { Shift, WeekData } from '@/lib/schedule/types';
@@ -87,5 +88,30 @@ describe('조 시각을 정해 둔 지점(양재천)', () => {
   });
   it('조 시각을 주지 않으면 기존 규칙(가장 일찍 = 오픈, 가장 늦게 = 마감)', () => {
     expect(ids(crewsOfDay([sh(1, 7, 16), sh(2, 9, 16), sh(3, 10, 19)], name, undefined, null))).toEqual({ open: [1], middle: [2], close: [3] });
+  });
+});
+
+describe('주말처럼 운영하는 날 · 운영시간', () => {
+  it('토 · 일은 주말, 공휴일은 평일이어도 공휴일, 나머지는 null', () => {
+    expect(dayKind('2027-01-02')).toBe('weekend');
+    expect(dayKind('2027-01-03')).toBe('weekend');
+    expect(dayKind('2027-01-01')).toBe('holiday'); // 금 · 신정
+    expect(dayKind('2026-12-29')).toBeNull();
+  });
+  it('금요일 — 양재천만 길게 운영(주말 조 시각), 판교는 평일', () => {
+    expect(dayKind('2027-01-08', 'yangjae')).toBe('friday');
+    expect(dayKind('2027-01-08', 'pangyo')).toBeNull();
+    expect(dayKind('2027-01-08')).toBeNull();
+    expect(crewDefsFor('yangjae', '2027-01-08')).toEqual(crewDefsFor('yangjae', '2027-01-09'));
+    expect(crewDefsFor('pangyo', '2027-01-08')).toEqual(crewDefsFor('pangyo', '2026-12-29'));
+  });
+  it('운영시간 — 양재천 평일 8–18:30 · 금 · 주말 · 공휴일 7–21:30, 판교 평일 8–18 · 주말 미정', () => {
+    expect(storeHours('yangjae', '2026-12-29')).toEqual([8, 18.5]);
+    expect(storeHours('yangjae', '2027-01-08')).toEqual([7, 21.5]);
+    expect(storeHours('yangjae', '2027-01-01')).toEqual([7, 21.5]);
+    expect(storeHours('yangjae', '2027-01-02')).toEqual([7, 21.5]);
+    expect(storeHours('pangyo', '2026-12-29')).toEqual([8, 18]);
+    expect(storeHours('pangyo', '2027-01-02')).toBeNull();
+    expect([7, 18.5, 21.5].map(fmtHour)).toEqual(['7', '18:30', '21:30']);
   });
 });
