@@ -59,11 +59,18 @@ async function filterEmailEnabled(supabase: SupabaseClient, emails: string[]): P
 
 // from — 기본은 our-hour.me. team-at.space 도 Resend 에 인증돼 있어(2026-12-29) 그 주소로 보낼 알림만 넘긴다.
 const DEFAULT_FROM = 'team at <goodday@our-hour.me>'; // Resend에 our-hour.me 도메인 검증돼 있음(ourhour-contract와 같은 계정)
-async function sendEmailTo(supabase: SupabaseClient, to: string[], subject: string, html: string, from: string = DEFAULT_FROM) {
+// 메일 발송 결과 — sent: 메일 서비스가 접수함(받은 편지함 도착까지 보장하진 않는다) / off: 받는 사람이 모두 이메일 알림을 끔 / failed: 발송 실패.
+// 대부분의 알림은 결과를 무시하고, 실패를 사용자에게 알려야 하는 곳(원두카드 요청)만 본다.
+export interface MailResult {
+  mail: 'sent' | 'off' | 'failed';
+  mailTo: string[]; // 실제로 보낸 주소 — 이메일 알림을 끈 사람은 빠진다
+}
+
+async function sendEmailTo(supabase: SupabaseClient, to: string[], subject: string, html: string, from: string = DEFAULT_FROM): Promise<MailResult> {
   const key = process.env.RESEND_API_KEY;
-  if (!key) return; // 키 없으면 조용히 스킵
+  if (!key) return { mail: 'failed', mailTo: [] }; // 키 없으면 조용히 스킵
   const finalTo = await filterEmailEnabled(supabase, to);
-  if (finalTo.length === 0) return;
+  if (finalTo.length === 0) return { mail: 'off', mailTo: [] };
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
@@ -75,7 +82,11 @@ async function sendEmailTo(supabase: SupabaseClient, to: string[], subject: stri
     }),
   });
   // 거부(인증 안 된 발신 주소 등)를 조용히 넘기면 메일이 안 간 것을 알 길이 없다
-  if (!res.ok) console.error('[notify] 메일 발송 거부:', res.status, await res.text().catch(() => ''));
+  if (!res.ok) {
+    console.error('[notify] 메일 발송 거부:', res.status, (await res.text().catch(() => '')).slice(0, 300));
+    return { mail: 'failed', mailTo: [] };
+  }
+  return { mail: 'sent', mailTo: finalTo };
 }
 
 async function sendPushTo(
@@ -178,12 +189,12 @@ export async function notifyBeanStockLow(
 }
 
 // 가든 공통 알림 — 지정 이메일들에게 이메일+웹푸시 동시 발송. 레시피 등록/수정,
-// 원두카드 요청 등 토픽별 담당자 알림에서 사용. 어떤 실패도 호출부를 막지 않는다.
+// 원두카드 요청 등 토픽별 담당자 알림에서 사용. 어떤 실패도 throw 하지 않는다 — 메일 결과가 필요한 호출부만 반환값을 본다.
 export async function notifyGardenEvent(
   supabase: SupabaseClient,
   n: { emails: string[]; subject: string; html: string; push: { title: string; body: string; url: string }; from?: string }
-) {
-  if (n.emails.length === 0) return;
+): Promise<MailResult> {
+  if (n.emails.length === 0) return { mail: 'off', mailTo: [] };
   const results = await Promise.allSettled([
     sendEmailTo(supabase, n.emails, n.subject, n.html, n.from),
     sendPushTo(supabase, n.emails, n.push),
@@ -191,6 +202,7 @@ export async function notifyGardenEvent(
   for (const r of results) {
     if (r.status === 'rejected') console.error('garden notify 실패:', r.reason);
   }
+  return results[0].status === 'fulfilled' ? results[0].value : { mail: 'failed', mailTo: [] };
 }
 
 // 분쇄도 측정 요청 → 지정 담당자(기본: 원두 수신자 전체)에게 이메일+웹푸시.

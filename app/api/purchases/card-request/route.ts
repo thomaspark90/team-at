@@ -59,7 +59,7 @@ export async function POST(req: Request) {
       );
     }
     {
-      await notifyGardenEvent(supabase, {
+      const sent = await notifyGardenEvent(supabase, {
         emails: sentTo,
         subject: `[원두카드 요청${reorder ? ' · 재발주' : ''}] ${record.bean} / ${record.beanEn}`,
         html: `
@@ -82,6 +82,19 @@ export async function POST(req: Request) {
           url: `/garden/beancard?recordId=${record.id}`,
         },
       });
+      // 메일이 안 나갔으면 '요청함'으로 기록하지 않고 실패를 알린다 — 다시 누를 수 있게
+      if (sent.mail !== 'sent') {
+        return NextResponse.json(
+          {
+            error:
+              sent.mail === 'off'
+                ? '원두카드 담당자가 이메일 알림을 꺼 두어서 메일을 보내지 못했어요. 담당자에게 직접 알려 주세요.'
+                : '메일을 보내지 못했어요. 잠시 뒤 다시 요청해 주세요. 계속 안 되면 담당자에게 직접 알려 주세요.',
+          },
+          { status: 502 }
+        );
+      }
+      sentTo = sent.mailTo;
     }
   }
 
