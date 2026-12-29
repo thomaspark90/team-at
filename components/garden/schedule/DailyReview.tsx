@@ -10,6 +10,7 @@ import { fmtClockSegment } from '@/lib/schedule/time';
 import type { Segment } from '@/lib/schedule/types';
 import { addDays, fmtMd, kstToday } from '@/lib/teaching/kst';
 import { STORES, type StoreId } from '@/lib/types';
+import DayStrip from './DayStrip';
 import { NoteRow, Pick, Row, Stepper, TimeRow, sendAdjust } from './AdjustFields';
 import Pending from './PendingAdjust';
 
@@ -75,8 +76,7 @@ function RecordForm({ store, date, staffId, base, onDone, onCancel }: { store: S
   );
 }
 
-export default function DailyReview() {
-  const { store, setStore, ready } = useInitialStore('yangjae');
+export default function DailyReview({ store, ready }: { store: StoreId; ready: boolean }) {
   const [date, setDate] = useState(kstToday);
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -115,20 +115,14 @@ export default function DailyReview() {
   };
   const today = kstToday();
   const waiting = data?.roster.reduce((n, r) => n + r.items.filter((i) => i.status === 'pending').length, 0) ?? 0;
+  // 날짜 띠의 점 — 이 지점에서 확인을 기다리는 날
+  const marked = new Set<string>([...(data?.past.map((i) => i.date) ?? []), ...(waiting > 0 ? [date] : [])]);
   const inRoster = new Set(data?.roster.map((r) => r.staffId));
   const addId = Number(adding);
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <SegmentControl ariaLabel="지점" items={STORES.map((s) => ({ id: s.id, label: s.short }))} value={store} onSelect={(id) => setStore(id as StoreId)} />
-        <div className="flex items-center gap-3 text-body">
-          <button type="button" aria-label="전날" className="ta-btn" onClick={() => setDate(addDays(date, -1))}>‹</button>
-          <span className="tabular">{fmtMd(date)}{date === today ? ' · 오늘' : ''}</span>
-          <button type="button" aria-label="다음 날" className="ta-btn" disabled={date >= today} onClick={() => setDate(addDays(date, 1))}>›</button>
-          {date !== today && <button type="button" className="fc-txt text-body" onClick={() => setDate(today)}>오늘로</button>}
-        </div>
-      </div>
+      <DayStrip date={date} today={today} marked={marked} onChange={setDate} />
 
       {error && <p role="alert" className="m-0 text-body ta-tone-bad">{error}</p>}
       {!data && !error && <p className="m-0 text-body text-muted-foreground">불러오는 중…</p>}
