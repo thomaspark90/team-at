@@ -6,6 +6,7 @@ import PeopleShell from '@/components/garden/people/PeopleShell';
 import DayView from '@/components/garden/schedule/DayView';
 import ImageExport from '@/components/garden/schedule/ImageExport';
 import MonthCalendar from '@/components/garden/schedule/MonthCalendar';
+import MyOvertime from '@/components/garden/schedule/MyOvertime';
 import ScheduleBoard from '@/components/garden/schedule/ScheduleBoard';
 import SegmentControl from '@/components/nav/SegmentControl';
 import { useInitialStore } from '@/lib/garden/home-store-client';
@@ -36,6 +37,8 @@ export default function GardenSchedulePage() {
   );
   return (
     <PeopleShell actions={<StoreDropdown value={store} onChange={setStore} />}>
+      {/* 추가근무 기록(2026-12-29) — 명부에 계정이 이어진 근무자 본인에게만 보인다 */}
+      <MyOvertime />
       {!ready ? null : span === 'day' ? (
         <DayView store={store} date={date} onDate={setDate} aside={spans} />
       ) : span === 'week' ? (

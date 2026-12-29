@@ -10,6 +10,7 @@ import type { ReceiveTarget } from '@/lib/garden/receive';
 import GrinderUpkeep from './GrinderUpkeep';
 import Dock from '@/components/ui/Dock';
 import MonthConfirmTasks, { useMonthConfirm } from './schedule/MonthConfirmTasks';
+import DailyReviewTask from './schedule/DailyReviewTask';
 
 // 작업 보드 — 브랜드별로 나뉜다. 가든(scope='garden')은 발주·리뷰·투두(+맨 아래 그라인더 관리 표),
 // 스탭밀(scope='staffmeal')은 메뉴 스토리·송금. 카드마다 흐름의 현재 단계를 표시하고,
@@ -271,6 +272,7 @@ export default function WorkBoard({ scope = 'garden', aside }: { scope?: BoardSc
           )}
         </div>
         <MonthConfirmTasks data={monthConfirm} onChanged={reloadMonthConfirm} />
+        <DailyReviewTask enabled={scope === 'garden'} />
         {mineCards.length === 0 ? (
           monthConfirm.items.length > 0 ? null :
           <p className="text-body text-muted-foreground" style={{ margin: 0 }}>
