@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { badRequest, dbError, isStore, requireScheduleActor, requireScheduleEditor, type ScheduleActor } from '@/lib/schedule/access';
 import { ADJUST_KINDS, ADJUST_LABEL, adjustedShift, canStaffRecord, changeText, fmtDuration, recordableDates, type AdjustKind } from '@/lib/schedule/adjust';
 import { baseOf, loadDay, notifyStaff, toAdjustment, writeActual } from '@/lib/schedule/adjust-server';
-import { fmtSegment } from '@/lib/schedule/time';
+import { fmtClockSegment } from '@/lib/schedule/time';
 import type { Segment } from '@/lib/schedule/types';
 import { addDays, isYmd, kstToday } from '@/lib/teaching/kst';
 import { STORES } from '@/lib/types';
@@ -52,6 +52,26 @@ export async function GET(req: Request) {
 
   const a = await requireScheduleEditor();
   if (a instanceof NextResponse) return a;
+  // 확인 대기 전부(모든 지점 · 모든 날) — 홈 「업무」에서 바로 승인 · 반려한다(2026-12-29 대표 지시: 운영진은 마감 체크리스트를 거의 하지 않아 홈에서 끝내게)
+  if (u.searchParams.get('pending')) {
+    const [adj, staff] = await Promise.all([
+      a.svc.from('schedule_adjustments').select('*').eq('status', 'pending').order('work_date').order('id'),
+      a.svc.from('schedule_staff').select('id, name'),
+    ]);
+    if (adj.error ?? staff.error) return dbError((adj.error ?? staff.error)!);
+    const items = (adj.data ?? []).map(toAdjustment);
+    const nameOf = new Map((staff.data ?? []).map((s: any) => [Number(s.id), s.name as string]));
+    const days = new Map<string, Awaited<ReturnType<typeof loadDay>>>();
+    for (const k of Array.from(new Set(items.map((i) => `${i.store}|${i.date}`)))) {
+      const [st, d] = k.split('|');
+      const day = await loadDay(a.svc, st, d);
+      if ('error' in day) return NextResponse.json({ error: day.error }, { status: 500 });
+      days.set(k, day);
+    }
+    return NextResponse.json({
+      items: items.map((i) => ({ ...i, name: nameOf.get(i.staffId) ?? String(i.staffId), base: baseOf((days.get(`${i.store}|${i.date}`) as Map<number, any>).get(i.staffId)) })),
+    });
+  }
   const store = u.searchParams.get('store');
   const date = u.searchParams.get('date');
   if (!isStore(store)) return badRequest('지점을 선택하세요.');
@@ -124,7 +144,7 @@ export async function POST(req: Request) {
       .select('*')
       .single();
     if (error) return dbError(error);
-    await notifyStaff(a.svc, staffId, date, '근무 기록이 바뀌었어요', `운영진이 ${r.off ? '쉬었음으로' : `${fmtSegment(r.segment!)} 로`} 기록했어요 (${ADJUST_LABEL[kind]})`);
+    await notifyStaff(a.svc, staffId, date, '근무 기록이 바뀌었어요', `운영진이 ${r.off ? '쉬었음으로' : `${fmtClockSegment(r.segment!)} 로`} 기록했어요 (${ADJUST_LABEL[kind]})`);
     return NextResponse.json({ ok: true, item: toAdjustment(data) });
   }
 

@@ -4,11 +4,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CloseButton } from '@/components/nav/CloseLink';
 import { ADJUST_LABEL, ADJUST_STATUS_LABEL, OVERTIME_REASONS, adjustedShift, fmtDuration, staffDeadline, type Adjustment } from '@/lib/schedule/adjust';
-import { fmtMin, fmtSegment } from '@/lib/schedule/time';
+import { fmtClockSegment } from '@/lib/schedule/time';
 import type { Segment } from '@/lib/schedule/types';
 import { fmtMd } from '@/lib/teaching/kst';
 import { STORES } from '@/lib/types';
-import { Chips, MinuteChips, TimeRange, sendAdjust } from './AdjustFields';
+import { NoteRow, Pick, Row, Stepper, TimeRow, sendAdjust } from './AdjustFields';
 
 // 근무표 오른쪽 아래 흰 알약 「추가근무」 → 아래 시트(2026-12-29 대표 선택 C안 — 근무표 위 칸을 없애 근무표가 바로 보이게). 확인 대기 건수는 알약에 붙는다.
 // 추가근무 기록(2026-12-29 대표 지시) — 로그인한 근무자 본인이 계획보다 더 일한 날을 남긴다.
@@ -81,29 +81,44 @@ export default function MyOvertime() {
               <h3 className="text-title">추가근무</h3>
               <span className="-mr-3"><CloseButton onClick={close} label="닫기" /></span>
             </div>
-            <div className="mt-4 min-h-0 flex-1 space-y-5 overflow-y-auto">
-              <Chips label="날짜" items={data.days.map((d) => d.date)} value={day.date} onChange={(d) => { setDate(d); reset(); setSent(false); setError(null); }} text={(d) => `${fmtMd(d)} · ${AGO[data.days!.findIndex((x) => x.date === d)] ?? ''}`} />
-              <p className="m-0 text-caption text-muted-foreground">
-                {split ? '이 날은 근무 구간이 여럿이라 앱에서 남길 수 없어요. 운영진에게 말해 주세요.' : base ? `계획 ${fmtSegment(base)}` : '이 날은 계획된 근무가 없어요. 근무한 시각을 넣어주세요.'}
-                {' · '}{fmtMd(staffDeadline(day.date))}까지 남길 수 있어요.
+            <div className="mt-4 min-h-0 flex-1 overflow-y-auto">
+              {/* 줄 목록(2026-12-29 대표 선택 C안) — 칸마다 한 줄: 라벨 왼쪽 · 고른 값 오른쪽. 날짜 · 사유는 눌러서 고르고, 시간은 − + 로 30분씩 */}
+              <div className="border-t border-foreground">
+                <Row label="날짜">
+                  <Pick label="날짜" value={day.date} options={data.days.map((d, n) => ({ value: d.date, text: `${AGO[n] ?? ''} ${fmtMd(d.date)}`.trim() }))} onChange={(d) => { setDate(d); reset(); setSent(false); setError(null); }} />
+                </Row>
+                {!split && (
+                  <>
+                    <Row label="계획" muted>{base ? fmtClockSegment(base) : '없음'}</Row>
+                    {base ? (
+                      <>
+                        <Row label="추가 근무 시간"><Stepper value={minutes} onChange={setMinutes} /></Row>
+                        <Row label="실제">{preview && typeof preview !== 'string' && preview.segment ? fmtClockSegment(preview.segment) : <span className="text-muted-foreground">{fmtClockSegment(base)}</span>}</Row>
+                      </>
+                    ) : (
+                      <TimeRow start={range[0]} end={range[1]} onChange={(s, e) => setRange([s, e])} />
+                    )}
+                    {needStore && (
+                      <Row label="지점">
+                        <Pick label="지점" value={store} options={me.stores.map((x) => ({ value: x, text: STORES.find((y) => y.id === x)?.short ?? x }))} onChange={setStore} />
+                      </Row>
+                    )}
+                    <Row label="사유">
+                      <Pick label="사유" value={reason} options={OVERTIME_REASONS.map((x) => ({ value: x, text: x }))} onChange={setReason} />
+                    </Row>
+                    <NoteRow value={note} onChange={setNote} />
+                  </>
+                )}
+              </div>
+              <p className="m-0 mt-3 text-caption text-muted-foreground">
+                {split ? '이 날은 근무 구간이 여럿이라 앱에서 남길 수 없어요. 운영진에게 말해 주세요.' : `${fmtMd(day.date)} 근무는 ${fmtMd(staffDeadline(day.date))}까지 남길 수 있어요.`}
               </p>
-              {!split && (
-                <>
-                  {base ? <MinuteChips label="더 일한 시간 (30분 단위)" value={minutes} onChange={setMinutes} /> : <TimeRange start={range[0]} end={range[1]} onChange={(s, e) => setRange([s, e])} />}
-                  {needStore && <Chips label="지점" items={me.stores} value={store} onChange={setStore} text={(s) => STORES.find((x) => x.id === s)?.short ?? s} />}
-                  {preview && typeof preview !== 'string' && preview.segment && (
-                    <p className="m-0 text-caption text-muted-foreground">실제 근무 {fmtMin(preview.segment.start)}–{fmtMin(preview.segment.end)} 로 기록됩니다.</p>
-                  )}
-                  <Chips label="사유" items={OVERTIME_REASONS} value={reason} onChange={setReason} />
-                  <input aria-label="한 줄 메모" className="ta-input w-full" placeholder="한 줄 메모 (선택)" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} />
-                  <button type="button" className="ta-btn-primary" disabled={!ready || busy} onClick={submit}>보내기</button>
-                </>
-              )}
-              {error && <p role="alert" className="m-0 text-body ta-tone-bad">{error}</p>}
-              {sent && <p className="m-0 text-body ta-tone-ok">보냈어요. 운영진이 확인하면 알림이 옵니다.</p>}
+              {!split && <button type="button" className="ta-btn-primary mt-4 h-12 w-full" disabled={!ready || busy} onClick={submit}>보내기</button>}
+              {error && <p role="alert" className="m-0 mt-4 text-body ta-tone-bad">{error}</p>}
+              {sent && <p className="m-0 mt-4 text-body ta-tone-ok">보냈어요. 운영진이 확인하면 알림이 옵니다.</p>}
 
               {items.length > 0 && (
-                <section className="ta-panel">
+                <section className="ta-panel mt-8">
                   <p className="m-0 text-caption text-muted-foreground">{Number(items[0].date.slice(5, 7))}월 기록</p>
                   <ul className="m-0 list-none p-0 text-body">
                     {items.map((i, n) => (

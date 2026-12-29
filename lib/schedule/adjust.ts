@@ -1,5 +1,5 @@
 import { addDays } from '@/lib/teaching/kst';
-import { STEP_MIN, fmtMin, segmentError } from './time';
+import { STEP_MIN, fmtClock, segmentError } from './time';
 import type { Segment } from './types';
 
 // 근무 변동(순수, 2026-12-29 대표 지시) — 추가근무는 근무자가 앱에서 남기고 운영진이 승인한다. 줄어든 근무는 운영진이 표기한다.
@@ -92,7 +92,7 @@ export function adjustDelta(kind: AdjustKind, minutes: number, base: Segment | n
 
 /** '계획 7–16 → 실제 7–17:30' */
 export function changeText(base: Segment | null, r: { segment: Segment | null; off: boolean }): string {
-  const from = base ? `${fmtMin(base.start)}–${fmtMin(base.end)}` : '계획 없음';
-  const to = r.off || !r.segment ? '쉬었음' : `실제 ${fmtMin(r.segment.start)}–${fmtMin(r.segment.end)}`;
+  const from = base ? `${fmtClock(base.start)}–${fmtClock(base.end)}` : '계획 없음';
+  const to = r.off || !r.segment ? '쉬었음' : `실제 ${fmtClock(r.segment.start)}–${fmtClock(r.segment.end)}`;
   return `${base ? '계획 ' : ''}${from} → ${to}`;
 }

@@ -1,4 +1,4 @@
-import { fmtSegment } from './time';
+import { fmtClockSegment } from './time';
 import type { Segment, Shift } from './types';
 
 // 월말 본인 확인(순수, 2026-12-29 대표 지시) — 운영진이 직접 보내고, 근무자가 「맞아요 / 다른 점이 있어요」로 답한다.
@@ -33,7 +33,7 @@ export type CheckStatus = 'none' | 'waiting' | 'ok' | 'differs' | 'changed';
 export const CHECK_LABEL: Record<CheckStatus, string> = { none: '안 보냄', waiting: '아직', ok: '맞아요', differs: '다른 점 있음', changed: '내역 바뀜' };
 
 const minutesOf = (list: Segment[]) => list.reduce((n, s) => n + s.end - s.start, 0);
-const textOf = (list: Segment[], empty: string) => (list.length ? list.map(fmtSegment).join(', ') : empty);
+const textOf = (list: Segment[], empty: string) => (list.length ? list.map(fmtClockSegment).join(', ') : empty);
 
 /** 사람 · 날짜 · 지점마다 계획과 달라진 날 — 날짜순. 실제 기록이 없는 날은 계획대로 일한 것이라 나오지 않는다 */
 export function dayChanges(shifts: Pick<Shift, 'staffId' | 'date' | 'store' | 'kind' | 'start' | 'end' | 'isOff'>[]): DayChange[] {

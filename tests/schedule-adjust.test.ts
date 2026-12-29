@@ -61,8 +61,8 @@ describe('근무 변동 — 실제 근무 계산', () => {
     expect(fmtDuration(90)).toBe('1시간 30분');
     expect(fmtDuration(30)).toBe('30분');
     expect(fmtDuration(120)).toBe('2시간');
-    expect(changeText(plan, { segment: { start: 420, end: 1050 }, off: false })).toBe('계획 7–16 → 실제 7–17:30');
-    expect(changeText(null, { segment: { start: 1080, end: 1200 }, off: false })).toBe('계획 없음 → 실제 18–20');
-    expect(changeText(plan, { segment: null, off: true })).toBe('계획 7–16 → 쉬었음');
+    expect(changeText(plan, { segment: { start: 420, end: 1050 }, off: false })).toBe('계획 7:00–16:00 → 실제 7:00–17:30');
+    expect(changeText(null, { segment: { start: 1080, end: 1200 }, off: false })).toBe('계획 없음 → 실제 18:00–20:00');
+    expect(changeText(plan, { segment: null, off: true })).toBe('계획 7:00–16:00 → 쉬었음');
   });
 });
