@@ -3,6 +3,7 @@ import { isShiftType } from '@/lib/checklist/types';
 import { del } from '@vercel/blob';
 import { badRequest, dbError, recordedBy, requireChecklistActor } from '@/lib/checklist/access';
 import { openRun, toCheck } from '@/lib/checklist/queries';
+import { isTrialFor } from '@/lib/checklist/trial';
 import { isStore } from '@/lib/schedule/access';
 
 export const runtime = 'nodejs';
@@ -42,7 +43,7 @@ export async function POST(req: Request) {
   if (b.action !== 'done' && b.action !== 'skip') return badRequest('요청이 올바르지 않습니다.');
   const reason = typeof b.reason === 'string' ? b.reason.trim().slice(0, 300) : '';
   if (b.action === 'skip' && !reason) return badRequest('못 한 사유를 적어주세요.');
-  if (b.action === 'done' && item.photo_required) return badRequest('사진을 찍어야 완료됩니다.');
+  if (b.action === 'done' && item.photo_required && !isTrialFor(a, b.store)) return badRequest('사진을 찍어야 완료됩니다.');
 
   const { data, error } = await a.svc
     .from('checklist_checks')

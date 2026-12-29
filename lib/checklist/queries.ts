@@ -1,11 +1,12 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { kstToday } from '@/lib/teaching/kst';
+import { isYmd, kstToday } from '@/lib/teaching/kst';
 import { STORES, type StoreId } from '@/lib/types';
 import { canPickOnDevice, canTakeOver, isCrewDecided, NO_OVERRIDE } from './assignment';
 import type { ChecklistActor } from './access';
 import { loadCrews, type Crew } from './crew';
 import { loadRules } from './hours';
 import { CREW_ASSIGNMENT, deadlineOf, shiftDeadline, isClosedDay, isDeviceFor, isPastDeadline, kstHm, isEnabledStore, isMissed, itemsDue, STORE_START } from './logic';
+import { isTrialFor } from './trial';
 import { type ChecklistCard, type ChecklistCategory, type ChecklistCheck, type ChecklistDay, type ChecklistItem, type CrewPlan, type ShiftType } from './types';
 
 // 조회·쓰기 공용 — 조 구성은 lib/checklist/crew 가 근무표·수정값에서 매번 계산한다(스케줄을 고치면 바로 반영).
@@ -97,7 +98,8 @@ export async function loadDay(svc: SupabaseClient, date: string, actor: Checklis
   const unlinked = new Set<string>();
   for (const store of openStores) {
     // 휴무로 바꾸기 전에 남긴 지난 기록은 보여 준다
-    if (isClosedDay(store, date, closed) && !(date < today && runs.some((r: any) => r.store === store))) continue;
+    const trial = isTrialFor(actor, store); // 시험 체크 — 이 지점의 잠금을 따지지 않는다
+    if (!trial && isClosedDay(store, date, closed) && !(date < today && runs.some((r: any) => r.store === store))) continue;
     // 조는 그 지점에 만들어 둔 순서대로. 지운 조는 그날 기록이 있을 때만 보여 준다
     for (const def of crews.shifts.filter((d) => d.store === store)) {
       const shiftType = def.key;
@@ -111,14 +113,14 @@ export async function loadDay(svc: SupabaseClient, date: string, actor: Checklis
       });
       const device = isDeviceFor(actor, store);
       // 공용 기기로 지정된 지점은 직원 공개(ENABLED_STORES) 전이라도 그 기기에서 체크한다 — 양재천 태블릿 시범(2026-12-11)
-      const usable = editor || device || isEnabledStore(store);
-      const onCrew = usable && (CREW_ASSIGNMENT ? staffId != null && crew.memberIds.includes(staffId) : device || canTakeOver(actor, store));
+      const usable = trial || editor || device || isEnabledStore(store);
+      const onCrew = trial || usable && (CREW_ASSIGNMENT ? staffId != null && crew.memberIds.includes(staffId) : device || canTakeOver(actor, store));
       const crewDecided = isCrewDecided(crew.autoIds, crew.override);
       // 운영 시작 전 지난 날짜에 기록도 없으면 카드를 만들지 않는다
       const start = STORE_START[store];
-      if (!run && date < today && (!start || date < start)) continue;
+      if (!trial && !run && date < today && (!start || date < start)) continue;
       // 제출한 날과 고정한 지난 날은 그때 목록 그대로. 고정했는데 행이 없으면 할 업무가 없던 날이다
-      if (!run && date <= (frozen[store] ?? '')) continue;
+      if (!trial && !run && date <= (frozen[store] ?? '')) continue;
       const snapshot = run?.submitted_at || date < today ? ((run?.items_snapshot ?? null) as ChecklistItem[] | null) : null;
       const cardItems = snapshot ?? itemsDue(items.filter((i) => i.store === store && i.shiftType === shiftType), date);
       // 그날 할 항목이 없고 기록도 없으면 장을 만들지 않는다(미들은 항목을 만든 지점에만 생긴다)
@@ -139,7 +141,8 @@ export async function loadDay(svc: SupabaseClient, date: string, actor: Checklis
         canSeePhotos: editor || onCrew || (device && date === today),
         isLead: staffId != null && crew.leadId === staffId,
         missed: isMissed(store, date, today, run?.submitted_at ?? null),
-        closed: date === today && isPastDeadline(limit, date, today, hm),
+        closed: !trial && date === today && isPastDeadline(limit, date, today, hm),
+        trial,
         deadline: limit,
         takeovers: crew.takeovers.map((t) => ({ name: t.name, at: t.at })),
         reopens: run ? (reopensRes.data ?? []).filter((x: any) => x.run_id === run.id).map((x: any) => ({ name: x.reopened_by_name, at: x.reopened_at })) : [],
@@ -215,13 +218,15 @@ export async function loadCrewPlan(svc: SupabaseClient, store: StoreId, date: st
 }
 
 /** 체크 대상 항목 + 쓸 수 있는 run — 오늘·운영 지점·그 조 사람(운영진도 예외 없음, 담당 지정이 꺼져 있으면 지점 직원. 공용 기기는 고른 근무자면 조와 무관)·미제출만 통과. 실패 시 문구.
- *  pickedStaffId = 공용 기기에서 고른 사람(recordedBy 의 staffId). 개인 계정은 명부에 연결된 자기 자신. */
+ *  pickedStaffId = 공용 기기에서 고른 사람(recordedBy 의 staffId). 개인 계정은 명부에 연결된 자기 자신.
+ *  시험 체크 명단에 든 지점(trial.ts)은 날짜(앞날 제외) · 기한 · 조 · 휴무를 따지지 않는다 — 있는 조 · 미제출만 본다. */
 export async function openRun(
   svc: SupabaseClient,
-  actor: Pick<ChecklistActor, 'staffId' | 'editor' | 'staff' | 'stores' | 'deviceStores'>,
+  actor: Pick<ChecklistActor, 'staffId' | 'editor' | 'staff' | 'stores' | 'deviceStores'> & { trialStores?: StoreId[] },
   input: { store: StoreId; date: string; shiftType: ShiftType; pickedStaffId: number | null },
 ): Promise<{ runId: number } | { error: string; status: number }> {
-  if (input.date !== kstToday()) return { error: '오늘 체크리스트만 기록할 수 있습니다.', status: 400 };
+  const trial = isTrialFor(actor, input.store);
+  if (trial ? !isYmd(input.date) || input.date > kstToday() : input.date !== kstToday()) return { error: '오늘 체크리스트만 기록할 수 있습니다.', status: 400 };
   // 직접 만든 조만 — 없는 조나 지운 조에는 기록을 만들지 않는다
   const [{ deadlines, closed }, defRes, crews] = await Promise.all([
     loadRules(svc),
@@ -234,10 +239,12 @@ export async function openRun(
   const crew = crews.of(input.store, input.shiftType);
   // 기한이 지나면 운영진을 포함해 누구도 기록할 수 없다. 여는 조는 그 조 근무자 퇴근 시각까지
   const limit = shiftDeadline(def.crew_rule, deadlineOf(deadlines, input.store, input.date), CREW_ASSIGNMENT ? crew.offAt : null);
-  if (isPastDeadline(limit, input.date, input.date, kstHm())) return { error: `오늘 ${def.name} 체크 기한(${limit})이 지났습니다.`, status: 400 };
+  if (!trial && isPastDeadline(limit, input.date, input.date, kstHm())) return { error: `오늘 ${def.name} 체크 기한(${limit})이 지났습니다.`, status: 400 };
   const device = isDeviceFor(actor, input.store);
-  if ((!isEnabledStore(input.store) && !actor.editor && !device) || isClosedDay(input.store, input.date, closed)) return { error: '오늘 이 지점은 체크리스트가 없습니다.', status: 400 };
-  if (device) {
+  if (trial) {
+    // 시험 체크 — 지점 공개 · 휴무 · 조를 따지지 않는다
+  } else if ((!isEnabledStore(input.store) && !actor.editor && !device) || isClosedDay(input.store, input.date, closed)) return { error: '오늘 이 지점은 체크리스트가 없습니다.', status: 400 };
+  else if (device) {
     // 공용 기기는 이름만 고르면 조를 따지지 않는다(2026-12-16 대표 지시) — 고르기 목록에 있는 사람인지만 본다
     const who = input.pickedStaffId == null ? undefined : crews.people.get(input.pickedStaffId);
     if (!who || !canPickOnDevice(who, input.store, crews.onDuty(input.store))) return { error: '이 지점 근무자 이름을 먼저 골라 주세요.', status: 403 };

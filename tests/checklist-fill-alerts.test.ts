@@ -178,6 +178,21 @@ describe('그날 그 조 사람만 체크한다(openRun)', () => {
   it('다른 지점의 공용 기기로는 체크할 수 없다', async () => {
     expect(await run(actor(null, { deviceStores: ['yangjae'] }), 'open', true, 1)).toMatchObject({ status: 403 });
   });
+  it('시험 체크 명단에 든 지점은 조 · 기한 · 지난 날을 따지지 않는다 — 다른 지점 · 앞날 · 제출한 장은 그대로 막는다', async () => {
+    const tester = actor(null, { trialStores: ['pangyo'] });
+    expect(await run(tester, 'open')).toMatchObject({ runId: 50 });
+    expect(await run(tester, 'close')).toMatchObject({ runId: 51 });
+    vi.setSystemTime(new Date('2026-12-16T23:50:00+09:00')); // 다음 날 밤 — 지난 날 · 기한 뒤
+    expect(await run(tester, 'open')).toMatchObject({ runId: 50 });
+    expect(await run(actor(1), 'open')).toMatchObject({ status: 400 });
+    vi.setSystemTime(new Date('2026-12-14T09:00:00+09:00')); // 전날 — 앞날은 열지 않는다
+    expect(await run(tester, 'open')).toMatchObject({ status: 400 });
+    vi.setSystemTime(new Date('2026-12-15T09:00:00+09:00'));
+    expect(await run(actor(null, { trialStores: ['yangjae'] }), 'open')).toMatchObject({ status: 403 });
+    const t = tables(true);
+    t.checklist_runs[0].submitted_at = '2026-12-15T01:00:00Z';
+    expect(await openRun(fakeDb(t), tester, { store: 'pangyo', date: '2026-12-15', shiftType: 'open', pickedStaffId: null })).toMatchObject({ status: 409 });
+  });
   it('배포 전이면 아무도 담당이 아니고 맡기를 안내한다', async () => {
     const r = await run(actor(1), 'open', false);
     expect(r).toMatchObject({ status: 403 });

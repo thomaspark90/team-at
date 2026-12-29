@@ -100,6 +100,7 @@ export interface ChecklistCard {
   isLead: boolean; // 내가 책임자인가
   missed: boolean; // 지난날인데 제출되지 않았다
   closed: boolean; // 오늘의 체크 마감 시각이 지났다 — 누구도 체크·제출할 수 없다
+  trial?: boolean; // 시험 체크 중인 장(trial.ts) — 날짜 · 조 · 사진을 따지지 않는다
   deadline: string | null; // 이 지점의 체크 마감 시각('19:00'), 없으면 null
   takeovers: { name: string; at: string }[];
   reopens: { name: string; at: string }[];

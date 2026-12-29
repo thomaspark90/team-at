@@ -186,7 +186,7 @@ export default function ChecklistCardView({
     if (needsWorker()) return;
     setError(null);
     if (check) return onCheck(item.id, false);
-    if (item.photoRequired) return setCamera({ item, staffId: worker?.id });
+    if (item.photoRequired && !card.trial) return setCamera({ item, staffId: worker?.id });
     onCheck(item.id, true);
   };
 
@@ -433,7 +433,7 @@ export default function ChecklistCardView({
             체크리스트 완료 · {done} / {card.items.length}
           </button>
         ))}
-      {editor && card.submittedAt && card.date === today && !card.closed && (
+      {editor && card.submittedAt && (card.trial || (card.date === today && !card.closed)) && (
         <button type="button" className="mt-5 min-h-11 w-full text-body text-muted-foreground hover:text-foreground disabled:opacity-40" disabled={submitting} onClick={() => act('reopen', {})}>
           다시 열기
         </button>

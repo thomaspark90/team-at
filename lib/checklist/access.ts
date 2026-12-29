@@ -28,6 +28,7 @@ export interface ChecklistActor {
   lockedStores: StoreId[]; // 공용 기기인데 아직 열지 않은 지점 — 4자리를 넣으면 manageStores 로 옮겨 간다
   unlockedUntil: number | null; // 공용 기기를 열어 둔 시각(ms)까지
   deviceStores: StoreId[]; // 이 계정이 공용 기기로 지정된 지점 — 이 지점에서는 근무자 이름을 골라야 기록된다
+  trialStores: StoreId[]; // 시험 체크 명단에 든 지점 — 잠금 없이 체크 · 제출한다(trial.ts)
   staffId: number | null; // 명부에 연결되지 않았으면 null
   staff: { active: boolean; stores: StoreId[] } | null; // stores = 명부의 근무 지점
   stores: string[]; // 계정에 지정된 지점
@@ -58,17 +59,19 @@ export async function requireChecklistActor(): Promise<ChecklistActor | NextResp
   if (!svc) return NextResponse.json({ error: '서버 설정 누락' }, { status: 500 });
 
   const email = (user.email ?? '').toLowerCase();
-  const [{ data: profile }, { data: editorRow }, { data: staff }, { data: managerRows }, { data: deviceRows }] = await Promise.all([
+  const [{ data: profile }, { data: editorRow }, { data: staff }, { data: managerRows }, { data: deviceRows }, { data: testerRows }] = await Promise.all([
     svc.from('profiles').select('display_name, stores').eq('user_id', user.id).maybeSingle(),
     svc.from('schedule_editors').select('email').eq('email', email).maybeSingle(),
     svc.from('schedule_staff').select('id, name, active, home_store, stores').eq('user_id', user.id).maybeSingle(),
     svc.from('checklist_managers').select('store').eq('email', email),
     svc.from('checklist_devices').select('store').eq('email', email),
+    svc.from('checklist_testers').select('store').eq('email', email), // 표가 없거나 못 읽으면 시험 없음
   ]);
   const editor = isOwner(user.email) || !!editorRow;
   const assigned = new Set(((managerRows ?? []) as { store: string }[]).map((r) => r.store));
   const devices = new Set(((deviceRows ?? []) as { store: string }[]).map((r) => r.store));
   const deviceStores = STORES.map((s) => s.id).filter((id) => devices.has(id));
+  const testers = new Set(((testerRows ?? []) as { store: string }[]).map((r) => r.store));
   const grant = deviceStores.length ? await liveGrant(user.id) : null;
   const open = grant && devices.has(grant.store) ? grant : null;
   const manageStores = deviceStores.length ? deviceStores.filter((id) => id === open?.store) : STORES.map((s) => s.id).filter((id) => editor || assigned.has(id));
@@ -82,6 +85,7 @@ export async function requireChecklistActor(): Promise<ChecklistActor | NextResp
     lockedStores: deviceStores.filter((id) => !manageStores.includes(id)),
     unlockedUntil: open?.until ?? null,
     deviceStores,
+    trialStores: STORES.map((s) => s.id).filter((id) => testers.has(id)),
     staffId: staff ? Number(staff.id) : null,
     staff: staff ? { active: !!staff.active, stores: (Array.isArray(staff.stores) && staff.stores.length ? staff.stores : [staff.home_store]) as StoreId[] } : null,
     stores: (profile?.stores as string[] | null) ?? [],

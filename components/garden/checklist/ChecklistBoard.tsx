@@ -156,6 +156,7 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
   const workerId = store ? worker.workerOf(store) : undefined;
   /** 체크할 수 있는 장 — 내 조. 공용 기기는 이름만 고르면 모든 조(2026-12-16). 고르기 전에 누르면 고르기로 안내한다 */
   const canCheck = (c: ChecklistCard) => {
+    if (c.trial) return true; // 시험 체크 — 날짜 · 조를 따지지 않는다
     if (!day.canAct) return false;
     return c.onCrew || day.deviceStores.includes(c.store);
   };
@@ -298,7 +299,7 @@ export default function ChecklistBoard({ store: askedStore, onStores }: { store?
       )}
 
         <>
-          {date !== day.today && <p className="text-body text-muted-foreground">{fmtMd(date)} 기록 · 지난 날은 보기만 됩니다. 체크는 당일에만 할 수 있습니다.</p>}
+          {date !== day.today && !shown.some((c) => c.trial) && <p className="text-body text-muted-foreground">{fmtMd(date)} 기록 · 지난 날은 보기만 됩니다. 체크는 당일에만 할 수 있습니다.</p>}
           {day.editor && day.closedStores.length > 0 && (
             <p className="text-body text-muted-foreground">{day.closedStores.map(storeLabel).join(', ')} 정기 휴무</p>
           )}
