@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { IMAGE_WIDTH, monthImage, weekImage, type ImageOp } from '@/lib/schedule/export-image';
+import { IMAGE_WIDTH, monthImage, monthImages, weekImage, type ImageOp } from '@/lib/schedule/export-image';
 import { monthWeeks } from '@/lib/schedule/month';
 import { weekDays } from '@/lib/schedule/time';
 import type { LeaveMark, Shift, WeekData } from '@/lib/schedule/types';
@@ -83,6 +83,11 @@ describe('근무표 이미지', () => {
     expect(t).not.toContain('1/11(월)–1/17(일)');
     expect(img.draft).toBe(true); // 넷째 · 다섯째 주가 배포 전
     expect(img.height).toBeGreaterThan(weekImage(weeks[1], 'pangyo', '').height * 3);
+    // 주마다 한 장 — 카카오톡이 긴 변 기준으로 줄여도 글자가 남게, 한 장이 가로의 3배보다 길지 않다
+    const each = monthImages(weeks, 'pangyo', '2027-01', '');
+    expect(each.length).toBeGreaterThan(3);
+    for (const one of each) expect(one.height).toBeLessThan(IMAGE_WIDTH * 3);
+    expect(new Set(each.map((e) => e.fileName)).size).toBe(each.length);
   });
   it('내 스케줄 — 내 줄만 색이 남고 나머지 줄은 배경색 없이 글자 50%', () => {
     const w = week('2027-01-04', [shift({}), shift({ staffId: 2, start: 600, end: 1140 })]);

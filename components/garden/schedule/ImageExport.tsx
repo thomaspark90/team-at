@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import SegmentControl from '@/components/nav/SegmentControl';
 import { usePending } from '@/components/garden/people/usePending';
-import { monthImage, weekImage, type ScheduleImage } from '@/lib/schedule/export-image';
+import { monthImages, weekImage, type ScheduleImage } from '@/lib/schedule/export-image';
 import { monthWeeks } from '@/lib/schedule/month';
 import { weekStartOf } from '@/lib/schedule/time';
 import type { WeekData } from '@/lib/schedule/types';
@@ -61,7 +61,8 @@ export function MyScheduleFab({ on, onToggle }: { on: boolean; onToggle: () => v
 
 function ImageDialog({ store, date, initial, focus = null, onClose }: { store: StoreId; date: string; initial: Range; focus?: number | null; onClose: () => void }) {
   const [range, setRange] = useState<Range>(initial);
-  const [made, setMade] = useState<{ image: ScheduleImage; blob: Blob; url: string } | null>(null);
+  // 월 전체는 주마다 한 장씩 — 한 장으로 이으면 카카오톡이 긴 변 기준으로 줄여 글자가 뭉개진다(2026-12-29)
+  const [made, setMade] = useState<{ image: ScheduleImage; blob: Blob; url: string }[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const week = weekStartOf(date);
@@ -69,22 +70,22 @@ function ImageDialog({ store, date, initial, focus = null, onClose }: { store: S
 
   useEffect(() => {
     let on = true; // 범위를 빨리 바꾸면 늦게 온 앞 그림은 버린다
-    let url: string | null = null;
+    let urls: string[] = [];
     setMade(null);
     setError(null);
     setNotice(null);
     (async () => {
       const weeks = await loadWeeks(store, range === 'week' ? [week] : monthWeeks(month));
-      const image = range === 'week' ? weekImage(weeks[0], store, stampNow(), focus) : monthImage(weeks, store, month, stampNow(), focus);
-      if (image.empty) throw new Error(range === 'week' ? '이 주에는 넣어 둔 근무 계획이 없습니다.' : '이 달에는 넣어 둔 근무 계획이 없습니다.');
-      const blob = await paintScheduleImage(image);
+      const images = (range === 'week' ? [weekImage(weeks[0], store, stampNow(), focus)] : monthImages(weeks, store, month, stampNow(), focus)).filter((i) => !i.empty);
+      if (images.length === 0) throw new Error(range === 'week' ? '이 주에는 넣어 둔 근무 계획이 없습니다.' : '이 달에는 넣어 둔 근무 계획이 없습니다.');
+      const blobs = await Promise.all(images.map(paintScheduleImage));
       if (!on) return;
-      url = URL.createObjectURL(blob);
-      setMade({ image, blob, url });
+      urls = blobs.map((b) => URL.createObjectURL(b));
+      setMade(images.map((image, i) => ({ image, blob: blobs[i], url: urls[i] })));
     })().catch((e: Error) => on && setError(e.message || '이미지를 만들지 못했습니다.'));
     return () => {
       on = false;
-      if (url) URL.revokeObjectURL(url);
+      urls.forEach((u) => URL.revokeObjectURL(u));
     };
   }, [store, range, week, month, focus]);
 
@@ -94,23 +95,28 @@ function ImageDialog({ store, date, initial, focus = null, onClose }: { store: S
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  const file = useMemo(() => (made ? new File([made.blob], made.image.fileName, { type: 'image/png' }) : null), [made]);
+  const files = useMemo(() => (made ? made.map((m) => new File([m.blob], m.image.fileName, { type: 'image/png' })) : null), [made]);
+  const many = (made?.length ?? 0) > 1;
   // 폰은 공유 창(카카오톡으로 바로), 공유 창이 없는 PC 브라우저는 클립보드 복사가 주 행동
-  const canShare = !!file && typeof navigator !== 'undefined' && !!navigator.canShare?.({ files: [file] });
+  const canShare = !!files && typeof navigator !== 'undefined' && !!navigator.canShare?.({ files });
   const canCopy = typeof navigator !== 'undefined' && !!navigator.clipboard?.write && typeof ClipboardItem !== 'undefined';
 
   const save = () => {
     if (!made) return;
-    const a = document.createElement('a');
-    a.href = made.url;
-    a.download = made.image.fileName;
-    a.click();
-    setNotice('저장했습니다.');
+    made.forEach((m, i) =>
+      setTimeout(() => {
+        const a = document.createElement('a');
+        a.href = m.url;
+        a.download = m.image.fileName;
+        a.click();
+      }, i * 250), // 여러 장을 한꺼번에 누르면 브라우저가 뒤의 것을 막는다
+    );
+    setNotice(many ? `${made.length}장을 저장했습니다.` : '저장했습니다.');
   };
   const share = async () => {
-    if (!file || !made) return;
+    if (!files || !made) return;
     try {
-      await navigator.share({ files: [file], title: made.image.title });
+      await navigator.share({ files, title: made[0].image.title });
     } catch (e) {
       if ((e as Error).name !== 'AbortError') setError('공유하지 못했습니다. 「사진으로 저장」을 써 주세요.');
     }
@@ -118,7 +124,7 @@ function ImageDialog({ store, date, initial, focus = null, onClose }: { store: S
   const copy = async () => {
     if (!made) return;
     try {
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': made.blob })]);
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': made[0].blob })]);
       setNotice('복사했습니다. 카카오톡 대화창에 붙여넣으세요.');
     } catch {
       setError('복사하지 못했습니다. 「사진으로 저장」을 써 주세요.');
@@ -138,14 +144,14 @@ function ImageDialog({ store, date, initial, focus = null, onClose }: { store: S
           />
         </div>
         <div className="mt-3 min-h-[160px] flex-1 overflow-y-auto rounded-md bg-muted/50 p-3">
-          {made && <img src={made.url} alt={made.image.title} className="block w-full" />}
+          {made?.map((m) => <img key={m.url} src={m.url} alt={m.image.title} className="mb-3 block w-full last:mb-0" />)}
           {!made && !error && <p className="m-0 text-body text-muted-foreground">그리는 중…</p>}
           {error && <p className="m-0 text-body ta-tone-bad">{error}</p>}
         </div>
         <p className="m-0 mt-2 flex min-h-6 flex-wrap items-center gap-x-3 text-caption text-muted-foreground">
-          {made && <span className="tabular">{made.image.width} × {made.image.height}px</span>}
-          {made?.image.draft && <span className="ta-tone-warn">배포 전 계획 포함 · 그림에 「배포 전 초안」 표시</span>}
-          {made && focus != null && !made.image.focused && <span>이 기간 이 지점에는 내 근무가 없어 전체를 보여 줍니다</span>}
+          {made && <span className="tabular">{many ? `사진 ${made.length}장(주마다 한 장) · ` : ''}가로 {made[0].image.width * 2}px</span>}
+          {made?.some((m) => m.image.draft) && <span className="ta-tone-warn">배포 전 계획 포함 · 그림에 「배포 전 초안」 표시</span>}
+          {made && focus != null && !made.some((m) => m.image.focused) && <span>이 기간 이 지점에는 내 근무가 없어 전체를 보여 줍니다</span>}
           {notice && <span className="text-foreground">{notice}</span>}
         </p>
         <div className="mt-4 flex flex-wrap justify-end gap-2 short:mt-2">
@@ -154,7 +160,7 @@ function ImageDialog({ store, date, initial, focus = null, onClose }: { store: S
           {canShare ? (
             <button type="button" className="ta-btn-primary" onClick={share}>공유</button>
           ) : (
-            canCopy && <button type="button" className="ta-btn-primary" disabled={!made} onClick={copy}>복사</button>
+            canCopy && !many && <button type="button" className="ta-btn-primary" disabled={!made} onClick={copy}>복사</button>
           )}
         </div>
       </div>

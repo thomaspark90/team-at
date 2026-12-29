@@ -14,7 +14,8 @@ const MAX_AREA = 16_000_000;
 export async function paintScheduleImage(image: ScheduleImage): Promise<Blob> {
   // 앱 글꼴이 아직 안 실렸으면 기다린다 — 안 그러면 첫 그림만 시스템 글꼴로 나온다
   await Promise.all([document.fonts.load(`400 40px Freesentation`), document.fonts.load(`500 40px Freesentation`)]).catch(() => undefined);
-  const scale = Math.min(1, Math.sqrt(MAX_AREA / (image.width * image.height)));
+  // 2배로 칠한다(가로 2160px) — 카카오톡이 줄여 보내거나 받는 사람이 확대해도 글자가 또렷하게(2026-12-29 대표 지시). 한도를 넘는 그림만 덜 키운다
+  const scale = Math.min(2, Math.sqrt(MAX_AREA / (image.width * image.height)));
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(image.width * scale);
   canvas.height = Math.round(image.height * scale);

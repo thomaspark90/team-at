@@ -174,3 +174,24 @@ export function monthImage(weeks: WeekData[], store: StoreId, month: string, sta
     return y - top;
   });
 }
+
+/**
+ * 월 이미지를 주마다 한 장씩(2026-12-29 대표 지시 — 카카오톡에서 흐리게 보임).
+ * 한 달을 한 장으로 이으면 세로가 1만 px 를 넘는데, 카카오톡은 긴 변을 기준으로 줄여 보내서 가로가 200px 안팎으로 뭉개진다.
+ * 주마다 나누면 한 장이 가로 1 : 세로 2 안쪽이라 줄여도 글자가 남는다. 근무가 없는 주는 건너뛴다.
+ */
+export function monthImages(weeks: WeekData[], store: StoreId, month: string, stamp: string, focus: number | null = null): ScheduleImage[] {
+  const parts = weeks.map((w) => ({ week: w, days: w.days.filter((d) => d.startsWith(month)) })).filter((p) => p.days.length > 0 && hasWork(p.week, store, p.days));
+  const m = `${Number(month.slice(5, 7))}월`;
+  return parts.map((p, i) =>
+    compose(
+      `${storeShort(store)} 근무표`,
+      `${m} ${i + 1}/${parts.length} · ${fmtMd(p.days[0])}–${fmtMd(p.days[p.days.length - 1])}`,
+      `가든서비스_${storeShort(store)}_근무표_${month}_${i + 1}`,
+      !p.week.published,
+      stamp,
+      focus,
+      (ops, y, ctx) => drawTable(ops, y, p.week, store, p.days, ctx),
+    ),
+  );
+}
