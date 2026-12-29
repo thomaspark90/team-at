@@ -20,3 +20,12 @@ export function submitAlertText(n: { store: StoreId; shiftName: string; byName: 
     body: n.left.length ? `${head} · 미완료: ${n.left.slice(0, SHOWN).join(', ')}${more}` : `${head} · 모두 완료`,
   };
 }
+
+/**
+ * 마감 제출 알림에 덧붙이는 줄(2026-12-29 대표 지시) — 운영진이 마감하면서 그날 근무 정리를 잊지 않게.
+ * 마감 조만, 그날 「정리 끝」을 이미 눌렀으면 붙이지 않는다. waiting = 그 지점에서 승인을 기다리는 추가근무.
+ */
+export function reviewLine(n: { rule: ChecklistShift['rule']; closed: boolean; waiting: number }): string {
+  if (n.rule !== 'close' || (n.closed && !n.waiting)) return '';
+  return n.waiting ? `근무 정리 · 추가근무 ${n.waiting}건 확인 대기` : '오늘 근무 정리도 확인해 주세요';
+}

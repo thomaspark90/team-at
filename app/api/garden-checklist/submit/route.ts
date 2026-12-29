@@ -39,7 +39,7 @@ export async function POST(req: Request) {
   if (error) return dbError(error);
   // 오픈 · 마감 제출 알림 — 두 기기에서 동시에 눌러도 실제로 저장된 한 번만
   if (saved?.length) {
-    afterResponse('체크리스트 제출 알림', () => notifySubmitted(a.svc, { runId: run.runId, store: b.store, shiftType: b.shiftType, byName: by.name, items: due }));
+    afterResponse('체크리스트 제출 알림', () => notifySubmitted(a.svc, { runId: run.runId, store: b.store, date: b.date, shiftType: b.shiftType, byName: by.name, items: due }));
   }
   return NextResponse.json({ submittedAt, submittedByName: by.name });
 }
