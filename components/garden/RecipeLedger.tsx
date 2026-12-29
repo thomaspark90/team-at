@@ -4,6 +4,7 @@ import { Fragment, useMemo, useState, type ReactNode } from 'react';
 import type { BrewType } from '@/lib/types';
 import { restStage, restTitle, type RoastInfo } from '@/lib/garden/roast';
 import LedgerPriceCell from '@/components/garden/LedgerPriceCell';
+import LedgerTasting from '@/components/garden/LedgerTasting';
 import type { PurchaseRecord } from '@/lib/types';
 
 // 필터커피 목록(2026-11-03 대표 결정: 시안 C3 '인덱스 + 펼침').
@@ -20,6 +21,8 @@ import type { PurchaseRecord } from '@/lib/types';
 // 같은 날 정돈(대표 결정 — 레이아웃 시안 3 「두 줄」): 번호 · 점선 · Index 안내 문단 · 묶음 설명 · 상태 글자색을 덜고,
 // 원두마다 두 줄(원두명 / 국가 · 로스터리 · 로스팅 · D+N)로. HOT · ICE 추출비 칸은 뺐다(대표 지시) — 숫자 칸은 판매가 · 재료비율 둘뿐.
 // 레시피가 빈 쪽은 둘째 줄 아래 「● ○○ 레시피 설정 필요」로 남는다. 추출비 · 레시피 값은 펼침의 레시피 카드에서 본다.
+// 2026-12-14: 펼침 맨 위에 「노트」 칸(LedgerTasting) — 테이스팅 노트를 여기서 바로 넣는다. 노트가 빈 원두는 줄에 「● 노트 입력 필요」.
+// 노트는 묶음(설정 필요 · 판매 중 · 판매 대기)을 가르는 기준이 아니다 — 표시만 한다.
 // 모양은 globals.css 의 .fc-ledger-*.
 
 export type LedgerSlot = {
@@ -49,6 +52,7 @@ export type LedgerRow = {
   ice: LedgerSlot | null;
   hot: LedgerSlot | null;
   hasRecipe: boolean; // ICE·HOT 중 하나라도 있으면 기존 카드 펼침 가능
+  tasting: string; // 테이스팅 노트(레시피에서 쓴 노트 → 없으면 발주 때 노트). 비면 줄에 「노트 입력 필요」
   waiting: boolean; // 보고 있는 지점에서 판매 대기(필터커피 라인업의 '대기 중') — 묶음 2 · 3 을 가른다
 };
 
@@ -95,6 +99,7 @@ export default function RecipeLedger({
   renderPricing,
   canEditPrice = false,
   onPriceSaved,
+  onSaveTasting,
 }: {
   rows: LedgerRow[]; // 국가 탭으로 거른 뒤
   filters?: ReactNode; // 국가 탭(전체 · 국가… · 그 외) — 정렬과 한 줄에 놓는다
@@ -107,6 +112,7 @@ export default function RecipeLedger({
   renderPricing?: (beanKey: string) => ReactNode; // 줄 펼침의 '판매가'(LedgerPricing) — 두 지점 가격·재료비율·책정·공유
   canEditPrice?: boolean; // saleprice 탭 권한 — 판매가 칸을 눌러 바로 수정
   onPriceSaved?: (rec: PurchaseRecord) => void;
+  onSaveTasting?: (row: LedgerRow, tasting: string) => Promise<boolean>; // 넘기면 펼침에 「노트」 칸이 생긴다
 }) {
   const [sort, setSort] = useState<SortKey>('recent');
   const [flip, setFlip] = useState(false); // 같은 정렬을 한 번 더 누른 상태 — 반대 순서
@@ -125,6 +131,21 @@ export default function RecipeLedger({
       else n.add(k);
       return n;
     });
+  // 「노트 입력 필요」로 연 줄 — 펼치면서 노트 입력 칸에 커서를 둔다
+  const [noteFocus, setNoteFocus] = useState<string | null>(null);
+  const needNote = (row: LedgerRow) => (
+    <button
+      onClick={(e) => {
+        e.stopPropagation();
+        setNoteFocus(row.beanKey);
+        setOpen((s) => new Set(s).add(row.beanKey));
+      }}
+      className="fc-need text-body"
+      title="테이스팅 노트 입력 — 레시피 보드 · 원두카드에 나와요"
+    >
+      노트 입력 필요
+    </button>
+  );
 
   // 'recent' 는 부모가 넘긴 순서(최신 발주) 그대로 — 묶음으로 나눠도 순서가 유지된다
   // 값이 없는 원두(이익 미정 · 로스팅일 없음)는 방향과 상관없이 맨 뒤
@@ -236,6 +257,7 @@ export default function RecipeLedger({
     const none = !row.ice && !row.hot;
     // 발주 기록 슬롯이 있으면 레시피가 아직 없는 원두(새 발주)도 펼쳐서 수령·발주를 한다
     const canOpen = row.hasRecipe || !!renderOrders;
+    const noNote = !!onSaveTasting && canOpen && !row.tasting.trim();
     return (
       <Fragment key={row.beanKey}>
         <div
@@ -255,9 +277,12 @@ export default function RecipeLedger({
             <span className="fc-ledger-name text-body">{row.bean}</span>
             {subLine(row)}
             {/* 레시피가 빈 쪽 — 누르면 바로 설정(둘 다 없으면 HOT → ICE 순서) */}
-            {(none || !row.hot || !row.ice) && (
-              <span className="fc-ledger-todo">
-                {none ? needRecipe(row, 'hot', true) : !row.hot ? needRecipe(row, 'hot', false) : needRecipe(row, 'ice', false)}
+            {/* 노트가 빈 원두 — 누르면 펼쳐서 바로 입력 */}
+            {(none || !row.hot || !row.ice || noNote) && (
+              <span className="fc-ledger-todo" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 16px' }}>
+                {(none || !row.hot || !row.ice) &&
+                  (none ? needRecipe(row, 'hot', true) : !row.hot ? needRecipe(row, 'hot', false) : needRecipe(row, 'ice', false))}
+                {noNote && needNote(row)}
               </span>
             )}
           </span>
@@ -285,9 +310,14 @@ export default function RecipeLedger({
           )}
         </div>
 
-        {/* 펼침 — 판매가 · 발주 기록 · 레시피 세 블록을 같은 틀(왼쪽 이름표 + 오른쪽 내용)로. 서랍 음영 없이 가는 괘선만 */}
+        {/* 펼침 — 노트 · 판매가 · 발주 기록 · 레시피 블록을 같은 틀(왼쪽 이름표 + 오른쪽 내용)로. 서랍 음영 없이 가는 괘선만 */}
         {isOpen && (
           <div className="fc-ledger-open text-body">
+            {onSaveTasting && (
+              <Block label="노트">
+                <LedgerTasting value={row.tasting} onSave={(v) => onSaveTasting(row, v)} autoFocus={noteFocus === row.beanKey} />
+              </Block>
+            )}
             {renderPricing && (
               <Block label="판매가">
                 {renderPricing(row.beanKey)}

@@ -401,6 +401,7 @@ export default function GardenDashboard({
         ice: slotOf(g?.ice ?? null, latest),
         hot: slotOf(g?.hot ?? null, latest),
         hasRecipe: !!g,
+        tasting: tastingByBean.get(beanKey) ?? '',
         waiting: !!metaByBean.get(beanKey)?.waitingStores?.includes(store),
       };
     };
@@ -411,7 +412,7 @@ export default function GardenDashboard({
     const need = (r: LedgerRow) => (!r.ice || !r.hot || r.priceNeeded ? 1 : 0);
     return rows.sort((a, b) => need(b) - need(a) || (b.orderDate ?? '').localeCompare(a.orderDate ?? ''));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- isFallback 는 fallbackIds 만 참조
-  }, [activeGroups, unsetBeans, latestByBean, fallbackIds, store, storeOffsets, metaByBean]);
+  }, [activeGroups, unsetBeans, latestByBean, fallbackIds, store, storeOffsets, metaByBean, tastingByBean]);
   // 국가 탭 — 아카이브와 같은 규칙(2종 이상 다룬 국가만 따로, 나머지는 「그 외」, 한 줄에 안 들어가면 기준을 올린다)
   const ledgerCountryList = useMemo(() => ledgerRows.map((r) => r.country), [ledgerRows]);
   const { tabs: ledgerTabs, listed: ledgerListed, rowRef: ledgerTabsRef } = useCountryTabs(ledgerCountryList);
@@ -532,23 +533,30 @@ export default function GardenDashboard({
         : [...ms, { beanKey, bean, tasting, tastingEdited: true, updatedAt: new Date().toISOString() }]
     );
 
-  // 테이스팅 노트 저장 (비우면 삭제)
-  const saveTasting = async () => {
-    if (!tastingEdit || tastingSaving) return;
-    setTastingSaving(true);
+  // 테이스팅 노트 한 건 저장 (비우면 삭제) — 카드의 한 줄 편집 · 장부 펼침의 「노트」 칸이 같이 쓴다
+  const saveTastingFor = async (beanKey: string, bean: string, value: string): Promise<boolean> => {
     const res = await fetch('/api/garden-beans', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ beanKey: tastingEdit.beanKey, bean: tastingEdit.bean, tasting: tastingEdit.value }),
+      body: JSON.stringify({ beanKey, bean, tasting: value }),
     }).catch(() => null);
     if (!res?.ok) {
-      // 실패 시 편집창을 닫지 않는다 — 입력값 유실 방지
-      toast('테이스팅 노트 저장에 실패했어요. 다시 시도해 주세요.', 'error');
+      toast(res?.status === 403 ? '테이스팅 노트를 고칠 권한이 없어요.' : '테이스팅 노트 저장에 실패했어요. 다시 시도해 주세요.', 'error');
+      return false;
+    }
+    // 화면에 먼저 반영한다 — 전체 재조회를 기다리지 않는다(뒤에서 조용히 맞춘다)
+    applyTasting(beanKey, bean, value.trim());
+    return true;
+  };
+
+  const saveTasting = async () => {
+    if (!tastingEdit || tastingSaving) return;
+    setTastingSaving(true);
+    // 실패 시 편집창을 닫지 않는다 — 입력값 유실 방지
+    if (!(await saveTastingFor(tastingEdit.beanKey, tastingEdit.bean, tastingEdit.value))) {
       setTastingSaving(false);
       return;
     }
-    // 화면에 먼저 반영하고 닫는다 — 전체 재조회를 기다리지 않는다(뒤에서 조용히 맞춘다)
-    applyTasting(tastingEdit.beanKey, tastingEdit.bean, tastingEdit.value.trim());
     setTastingEdit(null);
     setTastingSaving(false);
     refresh();
@@ -820,7 +828,8 @@ export default function GardenDashboard({
             </span>
             )}
           </div>
-          {/* 테이스팅 노트(좌) + 판매가/재료비율(우) */}
+          {/* 테이스팅 노트(좌) + 판매가/재료비율(우) — 장부 펼침에서는 위 「노트」 · 「판매가」 블록에 같은 것이 있어 생략 */}
+          {!sideBySide && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <div style={{ flex: 1, minWidth: 0 }}>
               {tastingEdit?.beanKey === g.beanKey ? (
@@ -865,6 +874,7 @@ export default function GardenDashboard({
               </span>
             )}
           </div>
+          )}
           {/* 되돌리기 — 원두카드 담당자가 이 레시피를 되돌렸으면 배지로, 이 레시피의 판매가가
               잘못됐으면 판매가 담당자에게 되돌리기 요청 */}
           {latest && (latest.recipeReview || latest.chosenPrice != null) && (
@@ -1259,6 +1269,7 @@ export default function GardenDashboard({
               deleting={deletingBean}
               canEditPrice={canEditPrice}
               onPriceSaved={(rec) => setPurchases((prev) => prev.map((r) => (r.id === rec.id ? rec : r)))}
+              onSaveTasting={(r, v) => saveTastingFor(r.beanKey, r.bean, v)}
               renderOrders={orders.history}
               renderPricing={pricing.block}
               renderDetail={(k) => {

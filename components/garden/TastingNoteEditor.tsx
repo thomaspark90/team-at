@@ -8,7 +8,15 @@ import { useState } from 'react';
 
 const split = (v: string) => v.split(/[,，·]/).map((x) => x.trim()).filter(Boolean);
 
-export default function TastingNoteEditor({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+export default function TastingNoteEditor({
+  value,
+  onChange,
+  autoFocus = false,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  autoFocus?: boolean; // 열리자마자 입력 칸에 커서(장부의 「노트 입력 필요」)
+}) {
   const [input, setInput] = useState('');
   const notes = split(value);
 
@@ -58,6 +66,7 @@ export default function TastingNoteEditor({ value, onChange }: { value: string; 
           }}
           placeholder="노트 추가 (예: 자두) — Enter"
           className="ta-input w-full"
+          autoFocus={autoFocus}
         />
         <button onClick={add} disabled={!input.trim()} className="ta-btn disabled:opacity-30" style={{ flexShrink: 0 }}>
           추가
