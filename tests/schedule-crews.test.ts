@@ -73,7 +73,13 @@ describe('조 시각을 정해 둔 지점(양재천)', () => {
   it('한 사람은 한 조에만 — 모두 7–16 이어도 오픈만', () => {
     expect(ids(crewsOfDay([sh(1, 7, 16), sh(2, 7, 16)], name, undefined, crewDefsFor('yangjae', '2027-01-03')))).toEqual({ open: [1, 2], middle: [], close: [] });
   });
-  it('정해 두지 않은 지점은 기존 규칙', () => {
-    expect(crewDefsFor('pangyo', '2026-12-29')).toBeNull();
+  it('판교 — 평일은 양재천과 같고, 주말은 오픈 9–18 · 마감 10–19', () => {
+    expect(crewDefsFor('pangyo', '2026-12-29')).toEqual(crewDefsFor('yangjae', '2026-12-29'));
+    const defs = crewDefsFor('pangyo', '2027-01-02'); // 토
+    expect(defs).toEqual([{ key: 'open', start: 540 }, { key: 'close', start: 600 }]);
+    expect(ids(crewsOfDay([sh(1, 9, 18), sh(2, 10, 19), sh(3, 8, 17), sh(4, 12, 19)], name, undefined, defs))).toEqual({ open: [3, 1], middle: [], close: [2, 4] });
+  });
+  it('조 시각을 주지 않으면 기존 규칙(가장 일찍 = 오픈, 가장 늦게 = 마감)', () => {
+    expect(ids(crewsOfDay([sh(1, 7, 16), sh(2, 9, 16), sh(3, 10, 19)], name, undefined, null))).toEqual({ open: [1], middle: [2], close: [3] });
   });
 });

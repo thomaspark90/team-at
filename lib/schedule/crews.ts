@@ -13,12 +13,18 @@ export const CREW_LABEL: Record<CrewKey, string> = { open: '오픈', middle: '�
 /**
  * 지점별 조 시각(2026-12-29 대표 지정) — [출근, 퇴근] 시. 주말 = 토 · 일(공휴일은 요일대로 본다).
  * 양재천: 평일 오픈 7–16 · 마감 10–19 / 주말 오픈 7–16 · 미들 10–19 · 마감 13–22.
+ * 판교: 평일은 양재천 평일과 같다 / 주말 오픈 9–18 · 마감 10–19.
  * 여기 없는 지점은 가장 일찍 = 오픈, 가장 늦게 = 마감 규칙을 쓴다. 체크리스트 담당(lib/checklist)은 이 표를 쓰지 않는다.
  */
 type CrewTimes = Partial<Record<CrewKey, [number, number]>>;
+const WEEKDAY: CrewTimes = { open: [7, 16], close: [10, 19] };
 const CREW_TIMES: Partial<Record<StoreId, { weekday: CrewTimes; weekend: CrewTimes }>> = {
+  pangyo: {
+    weekday: WEEKDAY,
+    weekend: { open: [9, 18], close: [10, 19] },
+  },
   yangjae: {
-    weekday: { open: [7, 16], close: [10, 19] },
+    weekday: WEEKDAY,
     weekend: { open: [7, 16], middle: [10, 19], close: [13, 22] },
   },
 };
