@@ -11,7 +11,7 @@ describe('인사 메뉴', () => {
     for (const t of PEOPLE_TABS) expect(tabForPath(t.href)?.key).toBe('schedule');
   });
   it('메뉴 숫자는 탭 숫자의 합이고, 모든 신청이 어느 탭엔가 잡힌다', () => {
-    expect(pendingTotal({ editor: true, signups: 1, leaves: 2, swaps: 4, adjusts: 8 })).toBe(15);
+    expect(pendingTotal({ editor: true, signups: 1, leaves: 2, swaps: 4, adjusts: 8, checks: 16 })).toBe(31);
     expect(pendingTotal(NO_PENDING)).toBe(0);
   });
 });

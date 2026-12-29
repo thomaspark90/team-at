@@ -8,7 +8,7 @@ describe('근무 변동 — 근무자가 직접 남길 수 있는 기한', () =>
     expect(canStaffRecord('2026-12-28', '2026-12-30')).toBe(true);
     expect(canStaffRecord('2026-12-28', '2026-12-31')).toBe(false);
   });
-  it('달이 바뀌면 다음 달 1일까지만 — 1일이 급여일', () => {
+  it('달이 바뀌면 다음 달 1일까지만 — 급여일은 5일', () => {
     expect(staffDeadline('2026-12-30')).toBe('2027-01-01');
     expect(staffDeadline('2026-12-31')).toBe('2027-01-01');
     expect(canStaffRecord('2026-12-31', '2027-01-02')).toBe(false);
