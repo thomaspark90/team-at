@@ -23,6 +23,16 @@ export interface DayPerson {
   time: string; // '8–17', 나눠 일하면 '8–12, 17–21'
 }
 
+/** 날짜별 근무(시각 있는 것만) — 조 나누기 · 시간 막대용. 기준은 peopleByDay 와 같다. */
+export function shiftsByDay(weeks: WeekData[], store: StoreId): Map<string, Shift[]> {
+  const out = new Map<string, Shift[]>();
+  for (const w of weeks) {
+    const shifts = effectiveActual(w.shifts.filter((s) => s.store === store), () => true).filter((s) => !s.isOff && s.start != null && s.end != null);
+    for (const d of w.days) out.set(d, shifts.filter((s) => s.date === d));
+  }
+  return out;
+}
+
 /** 날짜별 근무자 — 출근이 빠른 순. 실제 기록이 있으면 그것, 없으면 계획(직원 응답에는 배포된 계획만 온다). */
 export function peopleByDay(weeks: WeekData[], store: StoreId): Map<string, DayPerson[]> {
   const out = new Map<string, DayPerson[]>();

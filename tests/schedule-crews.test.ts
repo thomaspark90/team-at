@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { crewRows, crewsOfDay, extraSegments } from '@/lib/schedule/crews';
-import type { Shift } from '@/lib/schedule/types';
+import { shiftsByDay } from '@/lib/schedule/month';
+import type { Shift, WeekData } from '@/lib/schedule/types';
 
 let n = 0;
 const sh = (staffId: number, a: number, b: number, o: Partial<Shift> = {}): Shift => ({ id: ++n, date: '2026-12-29', store: 'pangyo', staffId, kind: 'plan', isOff: false, source: 'app', uncertain: false, start: a * 60, end: b * 60, ...o });
@@ -46,5 +47,13 @@ describe('계획보다 더 근무한 구간', () => {
   it('계획이 없던 날은 전부, 나눠 짠 계획 사이를 메우면 그 사이', () => {
     expect(extraSegments([m(9, 13)], [])).toEqual([m(9, 13)]);
     expect(extraSegments([m(7, 19)], [m(7, 11), m(15, 19)])).toEqual([m(11, 15)]);
+  });
+});
+
+describe('월 보기의 날짜별 근무', () => {
+  it('그 지점의 시각 있는 근무만, 실제 기록이 있으면 계획 대신 그것', () => {
+    const week = { days: ['2026-12-29'], staff: [], shifts: [sh(1, 7, 16), sh(1, 8, 17, { kind: 'actual' }), sh(2, 7, 14), sh(3, 7, 14, { isOff: true }), sh(4, 9, 18, { store: 'yangjae' })] } as unknown as WeekData;
+    const day = shiftsByDay([week], 'pangyo').get('2026-12-29')!;
+    expect(day.map((s) => [s.staffId, s.start! / 60, s.kind]).sort()).toEqual([[1, 8, 'actual'], [2, 7, 'plan']]);
   });
 });

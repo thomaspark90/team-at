@@ -3,18 +3,14 @@
 import { fmtMd } from '@/lib/teaching/kst';
 import { CREW_KEYS, CREW_LABEL, crewRows, type CrewKey, type DayCrews, type Seg } from '@/lib/schedule/crews';
 import { fmtMin } from '@/lib/schedule/time';
+import { crewGradient, gradient } from './crewColors';
 
 // 시간대별 인원 — 사람마다 한 줄, 근무 시간을 막대로(2026-12-29 대표 결정 · 시안 C1).
-// 조는 막대 색으로: 오픈 노랑 · 미들 초록 · 마감 남색. 상태색(--tone-warn 42° · --tone-ok 158°)과 같은 계열의 옅은 면이고 글자는 늘 검정(디자인 시스템 D5-B).
+// 조는 막대 색으로: 오픈 노랑 · 미들 초록 · 마감 남색(crewColors).
 // 실제 보기에서는 계획보다 더 근무한 구간을 그 막대의 앞(일찍 출근) · 뒤(늦게 퇴근)에 빨강으로 잇는다(--tone-bad 8° 계열).
 // 날짜마다 맨 윗줄에 시간대별 인원수. 책임자 없는 시간대는 그 숫자 칸을 노랗게.
-const grad = (from: string, to: string) => `linear-gradient(to right, hsl(${from}), hsl(${to}))`;
-const BAR: Record<CrewKey, string> = {
-  open: grad('42 86% 90%', '42 86% 74%'),
-  middle: grad('158 48% 88%', '158 48% 68%'),
-  close: grad('222 46% 86%', '222 46% 64%'),
-};
-const EXTRA = grad('8 84% 84%', '8 80% 70%');
+const BAR: Record<CrewKey, string> = { open: crewGradient('open'), middle: crewGradient('middle'), close: crewGradient('close') };
+const EXTRA = gradient('8 84% 84%', '8 80% 70%');
 const DATE_W = 56; // '12/14(월)'에 딱 맞춘 폭
 const CREW_W = 52;
 const NAME_W = 64;
