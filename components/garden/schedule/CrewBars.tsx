@@ -2,7 +2,7 @@
 
 import { fmtMd } from '@/lib/teaching/kst';
 import { CREW_KEYS, CREW_LABEL, crewRows, type CrewKey, type DayCrews, type Seg } from '@/lib/schedule/crews';
-import { DAY_KIND_LABEL, dayKind, fmtHour, storeHours } from '@/lib/schedule/hours';
+import { DAY_KIND_LABEL, dayKind, storeHours } from '@/lib/schedule/hours';
 import { fmtMin } from '@/lib/schedule/time';
 import type { StoreId } from '@/lib/types';
 import { crewGradient, gradient } from './crewColors';
@@ -11,12 +11,12 @@ import { crewGradient, gradient } from './crewColors';
 // 조는 막대 색으로: 오픈 노랑 · 미들 초록 · 마감 남색(crewColors).
 // 실제 보기에서는 계획보다 더 근무한 구간을 그 막대의 앞(일찍 출근) · 뒤(늦게 퇴근)에 빨강으로 잇는다(--tone-bad 8° 계열).
 // 날짜마다 맨 윗줄에 시각(2026-12-29 대표 지시 — 동시 근무 인원수 대신. 아래로 내려가도 몇 시인지 보이게). 인원수는 칸에 마우스를 올리면 나온다. 책임자 없는 시간대는 그 시각 칸을 노랗게.
-// 주말 · 공휴일(양재천은 금요일도)은 평일과 구분한다(2026-12-29 대표 선택 B안): 그날 윗선을 진하게, 날짜 아래 검은 꼬리표. store 를 주면 운영시간을 날짜 아래 적고 문 열기 전 · 닫은 뒤 시간대를 빗금 면으로 덮는다(운영시간을 정해 둔 지점만 — lib/schedule/hours).
+// 주말 · 공휴일(양재천은 금요일도)은 평일과 구분한다(2026-12-29 대표 선택 B안): 그날 윗선을 진하게, 날짜 아래 검은 꼬리표. store 를 주면 문 열기 전 · 닫은 뒤 시간대를 빗금 면으로 덮는다(운영시간을 정해 둔 지점만 — lib/schedule/hours).
+// 왼쪽 정리(2026-12-29 대표 결정 · 시안 2안): 날짜 칸 · 조 이름 칸을 없애고 날짜를 그날 시각 줄의 맨 왼쪽(이름 칸 자리)에 둔다 — 막대가 108px 왼쪽으로 당겨져 휴대폰에서 더 많은 시간대가 보인다.
+// 같이 뺀 것: 그날 인원수(「2명」) · 운영시간 글자(「8–18:30」) · 조 이름과 인원(「오픈 1」). 조는 막대 색과 범례로, 운영시간은 빗금으로 남는다.
 const BAR: Record<CrewKey, string> = { open: crewGradient('open'), middle: crewGradient('middle'), close: crewGradient('close') };
 const EXTRA = gradient('8 84% 84%', '8 80% 70%');
-const DATE_W = 56; // '12/14(월)'에 딱 맞춘 폭
-const CREW_W = 52;
-const NAME_W = 64;
+const NAME_W = 64; // 이름 칸 — 날짜('12/14(월)')도 이 폭에 들어간다
 const CLOSED = 'repeating-linear-gradient(135deg, hsl(var(--foreground) / 0.16) 0 1px, transparent 1px 6px), hsl(var(--muted) / 0.6)';
 
 export interface CrewBarsDay {
@@ -35,7 +35,7 @@ export default function CrewBars({ days, hours, nameOf, showExtra, store }: { da
   const total = (c: DayCrews) => new Set(CREW_KEYS.flatMap((k) => c[k].map((p) => p.id))).size;
   return (
     <div className="overflow-x-auto">
-      <div style={{ minWidth: DATE_W + CREW_W + NAME_W + hours.length * 44 }}>
+      <div style={{ minWidth: NAME_W + hours.length * 44 }}>
         <ul className="m-0 mb-2 flex list-none items-center gap-3 whitespace-nowrap p-0 text-caption text-muted-foreground" aria-label="조 범례">
             {CREW_KEYS.map((k) => (
               <li key={k} className="flex items-center gap-1">
@@ -51,7 +51,7 @@ export default function CrewBars({ days, hours, nameOf, showExtra, store }: { da
             )}
         </ul>
         <div className="flex border-b border-foreground pb-1 text-caption tabular text-muted-foreground">
-          <div style={{ width: DATE_W + CREW_W + NAME_W }} className="shrink-0" />
+          <div style={{ width: NAME_W }} className="shrink-0" />
           <div className="relative h-[18px] flex-1">
             {hours.map((h, i) => (
               <span key={h} className="absolute" style={{ left: `${i * cell}%` }}>{h}</span>
@@ -66,19 +66,19 @@ export default function CrewBars({ days, hours, nameOf, showExtra, store }: { da
           const openAt = open ? Math.min(1, Math.max(0, (open[0] * 60 - from) / span)) : 0;
           const closedFrom = open ? Math.max(0, (open[1] * 60 - from) / span) : 1;
           return (
-            <div key={d} className={`flex border-t py-2 ${kind ? 'border-foreground' : 'border-border'}`}>
-              <div style={{ width: DATE_W }} className="shrink-0 whitespace-nowrap text-caption tabular">
-                <span className={kind ? 'font-medium' : ''}>{fmtMd(d)}</span>
-                {n > 0 && <div className="text-muted-foreground">{n}명</div>}
-                {kind && <div className="mt-1"><span className="inline-flex h-[20px] items-center rounded-full bg-foreground px-2 text-background">{DAY_KIND_LABEL[kind]}</span></div>}
-                {open && <div className={`mt-1 ${kind ? 'font-medium' : 'text-muted-foreground'}`}>{fmtHour(open[0])}–{fmtHour(open[1])}</div>}
-              </div>
+            <div key={d} className={`border-t py-2 ${kind ? 'border-foreground' : 'border-border'}`}>
+              {/* 근무가 없는 날은 날짜만 */}
+              {n === 0 && <div className="whitespace-nowrap text-caption tabular">{fmtMd(d)}</div>}
               {n > 0 && (
-                <div className="relative flex-1">
-                  {openAt > 0 && <div aria-hidden className="pointer-events-none absolute inset-y-0" style={{ left: CREW_W + NAME_W, width: `calc((100% - ${CREW_W + NAME_W}px) * ${openAt})`, background: CLOSED }} />}
-                  {closedFrom < 1 && <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0" style={{ left: `calc(${CREW_W + NAME_W}px + (100% - ${CREW_W + NAME_W}px) * ${closedFrom})`, background: CLOSED }} />}
+                <div className="relative">
+                  {openAt > 0 && <div aria-hidden className="pointer-events-none absolute inset-y-0" style={{ left: NAME_W, width: `calc((100% - ${NAME_W}px) * ${openAt})`, background: CLOSED }} />}
+                  {closedFrom < 1 && <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0" style={{ left: `calc(${NAME_W}px + (100% - ${NAME_W}px) * ${closedFrom})`, background: CLOSED }} />}
                   <div className="relative flex pb-1">
-                    <div style={{ width: CREW_W + NAME_W }} className="shrink-0" />
+                    {/* 날짜 — 시각 줄의 맨 왼쪽. 주말 · 공휴일은 아래에 꼬리표 */}
+                    <div style={{ width: NAME_W }} className="shrink-0 whitespace-nowrap text-caption tabular leading-[18px]">
+                      <span className="font-medium">{fmtMd(d)}</span>
+                      {kind && <div className="mb-1 mt-0.5"><span className="inline-flex h-[20px] items-center rounded-full bg-foreground px-2 text-background">{DAY_KIND_LABEL[kind]}</span></div>}
+                    </div>
                     <div className="flex flex-1">
                       {counts.map((c, i) => (
                         <div key={i} style={{ width: `${cell}%` }} className={`h-[18px] text-caption leading-[18px] tabular text-muted-foreground ${noLead[i] ? 'bg-tone-warn/45' : ''}`} title={`${hours[i]}시 ${c}명${noLead[i] ? ' · 책임자 없음' : ''}`}>
@@ -87,9 +87,8 @@ export default function CrewBars({ days, hours, nameOf, showExtra, store }: { da
                       ))}
                     </div>
                   </div>
-                  {crewRows(crews).map(({ key, count, people }) => (
+                  {crewRows(crews).map(({ key, people }) => (
                     <div key={key} className="relative flex">
-                      <div style={{ width: CREW_W }} className="shrink-0 text-caption font-medium leading-[20px]">{CREW_LABEL[key]} {count}</div>
                       <div className="flex-1 pb-1">
                         {people.map((p) => (
                           <div key={p.id} data-staff={p.id} className="flex h-[20px] items-center">

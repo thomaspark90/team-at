@@ -15,7 +15,7 @@ export default function FilterTools({ children }: { children: ReactNode }) {
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className={`fc-txt fc-tools-btn text-body ${open ? 'on' : ''}`}
+        className={`fc-txt fc-tools-btn text-caption ${open ? 'on' : ''}`}
       >
         도구 <Chevron open={open} />
       </button>
