@@ -35,7 +35,7 @@ export default function GardenSchedulePage() {
     setDate(today >= w && today <= addDays(w, 6) ? today : w);
   };
   // 「일 · 주 · 월」은 날 · 주 · 달 고르기와 같은 줄 오른쪽 끝에 둔다(2026-12-29 대표 선택 · 화면 다시 짜기 2안) — 세 보기가 같은 자리에 그린다
-  // 그 옆 「이미지」(운영진만) — 근무표를 단톡방에 올릴 그림으로. 월 보기에서 열면 그 달, 일 · 주 보기에서 열면 그 주가 먼저 골라진다
+  // 그 옆 「공유하기」(운영진만) — 근무표를 단톡방에 올릴 그림으로. 월 보기에서 열면 그 달, 일 · 주 보기에서 열면 그 주가 먼저 골라진다
   const spans = (
     <div className="flex items-center gap-3">
       <SegmentControl ariaLabel="보기" items={SPANS} value={span} onSelect={(id) => setSpan(id as Span)} />

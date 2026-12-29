@@ -20,7 +20,7 @@ describe('월말 확인 — 변동은 계획과 실제의 차이', () => {
       ['2026-12-20', -540, '10:00–19:00', '쉬었음'],
       ['2026-12-25', 120, '계획 없음', '18:00–20:00'],
     ]);
-    expect(sumChanges(list)).toEqual({ added: 210, reduced: 600, count: 4 });
+    expect(sumChanges(list)).toEqual({ added: 210, count: 4 });
   });
   it('구간이 여럿인 날은 합쳐서 견준다', () => {
     const list = dayChanges([row(1, '2026-12-03', 'plan', 1020, 1320), row(1, '2026-12-03', 'plan', 420, 600), row(1, '2026-12-03', 'actual', 420, 600), row(1, '2026-12-03', 'actual', 1020, 1260)]);

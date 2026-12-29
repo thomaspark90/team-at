@@ -13,8 +13,8 @@ import { STORES, type StoreId } from '@/lib/types';
 import MonthCheckRequest, { sendRequest, type CheckPerson } from './MonthCheckRequest';
 
 // 월 근무시간 집계 — 사람별 계획/실제 시간·근무일, 시급이 있으면 예상 인건비(실제 시간 × 시급). 급여 확정은 아니고 참고용.
-// 추가 · 줄어든 · 변동 · 본인 확인 열(2026-12-29 대표 지시) — 급여 담당이 이 표를 보고 조정한다. 이름을 누르면 날짜별 내역이 열린다.
-type Row = CheckPerson & { added: number; reduced: number; count: number; changes: (DayChange & { reasons: string[] })[]; active: boolean; employment: Employment; planHours: number; actualHours: number; planDays: number; actualDays: number; hourlyWage: number | null; estPay: number | null };
+// 추가 · 변동 · 본인 확인 열(2026-12-29 대표 지시) — 급여 담당이 이 표를 보고 조정한다. 이름을 누르면 날짜별 내역이 열린다.
+type Row = CheckPerson & { added: number; count: number; changes: (DayChange & { reasons: string[] })[]; active: boolean; employment: Employment; planHours: number; actualHours: number; planDays: number; actualDays: number; hourlyWage: number | null; estPay: number | null };
 const won = (n: number) => n.toLocaleString('ko-KR');
 const addMonth = (ym: string, n: number) => {
   const [y, m] = ym.split('-').map(Number);
@@ -60,7 +60,7 @@ export default function MonthlyReport() {
     load();
   };
   const hours = (min: number) => (min ? min / 60 : '');
-  const sum = (k: 'planHours' | 'actualHours' | 'added' | 'reduced' | 'count') => (rows ?? []).reduce((n, r) => n + r[k], 0);
+  const sum = (k: 'planHours' | 'actualHours' | 'added' | 'count') => (rows ?? []).reduce((n, r) => n + r[k], 0);
   const pay = (rows ?? []).reduce((n, r) => n + (r.estPay ?? 0), 0);
 
   return (
@@ -88,7 +88,6 @@ export default function MonthlyReport() {
                   <th className="px-3 py-2 font-normal">형태</th>
                   <th className="px-3 py-2 text-right font-normal">계획(시간)</th>
                   <th className="px-3 py-2 text-right font-normal">추가(시간)</th>
-                  <th className="px-3 py-2 text-right font-normal">줄어든(시간)</th>
                   <th className="px-3 py-2 text-right font-normal">실제(시간)</th>
                   <th className="px-3 py-2 text-right font-normal">근무일</th>
                   <th className="px-3 py-2 text-right font-normal">변동(건)</th>
@@ -108,7 +107,6 @@ export default function MonthlyReport() {
                     <td className="px-3 py-2 text-caption text-muted-foreground">{EMPLOYMENT_LABEL[r.employment]}</td>
                     <td className="px-3 py-2 text-right tabular">{r.planHours || ''}</td>
                     <td className="px-3 py-2 text-right font-medium tabular">{hours(r.added)}</td>
-                    <td className="px-3 py-2 text-right font-medium tabular">{hours(r.reduced)}</td>
                     <td className="px-3 py-2 text-right tabular">{r.actualHours || ''}</td>
                     <td className="px-3 py-2 text-right tabular">{r.actualDays || ''}</td>
                     <td className="px-3 py-2 text-right tabular">{r.count || ''}</td>
@@ -120,7 +118,7 @@ export default function MonthlyReport() {
                   </tr>
                   {open === r.staffId && (
                     <tr>
-                      <td colSpan={11} className="px-3 pb-4 text-body">
+                      <td colSpan={10} className="px-3 pb-4 text-body">
                         {r.changes.map((c) => (
                           <p key={c.date} className="m-0 py-1">
                             <span className="tabular">{fmtMd(c.date)} · {c.delta === 0 ? '시각만 바뀜' : `${c.delta > 0 ? '+' : '−'}${fmtDuration(Math.abs(c.delta))}`}</span>
@@ -144,7 +142,6 @@ export default function MonthlyReport() {
                   <td />
                   <td className="px-3 py-2 text-right tabular">{sum('planHours')}</td>
                   <td className="px-3 py-2 text-right tabular">{hours(sum('added'))}</td>
-                  <td className="px-3 py-2 text-right tabular">{hours(sum('reduced'))}</td>
                   <td className="px-3 py-2 text-right tabular">{sum('actualHours')}</td>
                   <td />
                   <td className="px-3 py-2 text-right tabular">{sum('count') || ''}</td>
@@ -156,7 +153,7 @@ export default function MonthlyReport() {
             </table>
           </div>
         )}
-        <p className="m-0 mt-4 text-caption text-muted-foreground">실제 = 실제 기록이 있으면 그것, 없으면 배포된 계획. 추가 · 줄어든 = 실제 기록이 계획과 다른 날의 차이(이 지점). 본인 확인은 두 지점을 합쳐 받습니다. 휴게시간은 빼지 않았습니다. 예상 인건비 = 실제 시간 × 시급(주휴·수당 미반영, 참고용).</p>
+        <p className="m-0 mt-4 text-caption text-muted-foreground">실제 = 실제 기록이 있으면 그것, 없으면 배포된 계획. 추가 = 실제 기록이 계획보다 길어진 날의 차이(이 지점). 본인 확인은 두 지점을 합쳐 받습니다. 휴게시간은 빼지 않았습니다. 예상 인건비 = 실제 시간 × 시급(주휴·수당 미반영, 참고용).</p>
       </section>
     </div>
   );

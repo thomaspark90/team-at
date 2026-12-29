@@ -9,7 +9,7 @@ import type { Shift } from '@/lib/schedule/types';
 export const runtime = 'nodejs';
 
 // GET ?store&month=YYYY-MM — 지점·월의 사람별 근무시간 집계(운영진 전용). 실제 = 실제 기록 우선, 없으면 배포된 계획.
-// 추가 · 줄어든 · 변동은 이 지점 것만, 본인 확인(2026-12-29)은 두 지점을 합친 사람 단위 — 규칙은 lib/schedule/month-check.ts
+// 추가 · 변동은 이 지점 것만, 본인 확인(2026-12-29)은 두 지점을 합친 사람 단위 — 규칙은 lib/schedule/month-check.ts
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export async function GET(req: Request) {
   const a = await requireScheduleEditor();

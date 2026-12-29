@@ -3,7 +3,7 @@ import type { Segment, Shift } from './types';
 
 // 월말 본인 확인(순수, 2026-12-29 대표 지시) — 운영진이 직접 보내고, 근무자가 「맞아요 / 다른 점이 있어요」로 답한다.
 //  · 변동 = 그날 「실제」 기록이 계획과 다른 날. 신청 기록이 아니라 근무 자체를 비교해, 운영진이 근무표에서 고친 날도 빠지지 않고
-//    급여에 쓰는 집계(계획 + 추가 − 줄어든 = 실제)와 늘 맞는다. 금액은 다루지 않는다.
+//    급여에 쓰는 집계(실제 시간)와 늘 맞는다. 합계는 추가근무만 낸다(2026-12-29 대표 지시 — 줄어든 근무는 따로 세지 않는다). 금액은 다루지 않는다.
 //  · 답한 뒤 내역이 바뀌면(digest 가 달라지면) 그 답은 풀리고 다시 확인을 받는다.
 
 export interface DayChange {
@@ -16,7 +16,6 @@ export interface DayChange {
 }
 export interface ChangeSum {
   added: number; // 분
-  reduced: number; // 분
   count: number; // 변동이 있는 날 수
 }
 export type CheckAnswer = 'ok' | 'differs';
@@ -60,7 +59,6 @@ export function dayChanges(shifts: Pick<Shift, 'staffId' | 'date' | 'store' | 'k
 
 export const sumChanges = (list: DayChange[]): ChangeSum => ({
   added: list.reduce((n, c) => n + Math.max(0, c.delta), 0),
-  reduced: list.reduce((n, c) => n + Math.max(0, -c.delta), 0),
   count: list.length,
 });
 

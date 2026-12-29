@@ -96,7 +96,7 @@ export async function PUT(req: Request) {
     await Promise.allSettled(
       targets.map((t) => {
         const s = sumChanges(changes.filter((c) => c.staffId === t.id));
-        const parts = [s.added && `추가 ${fmtDuration(s.added)}`, s.reduced && `줄어든 ${fmtDuration(s.reduced)}`].filter(Boolean);
+        const parts = [s.added && `추가 ${fmtDuration(s.added)}`].filter(Boolean);
         return sendPushToUsers(a.svc, [t.userId], { title: requestTitle(b.month, s.count), body: `${parts.length ? `${parts.join(' · ')}. ` : ''}급여에 반영하기 전에 확인해 주세요.`, url: '/garden/schedule' });
       }),
     );

@@ -71,7 +71,7 @@ export default function MyMonthCheck() {
             {check.status === 'changed' ? <span className="ta-tone-warn">답한 뒤에 내역이 바뀌었어요. 다시 확인해 주세요.</span> : '급여에 반영하기 전에 맞는지 확인해 주세요.'}
           </p>
           <dl className="m-0 mt-4 space-y-1 text-body">
-            {[['추가근무', check.changes.filter((c) => c.delta > 0).length, check.sum.added] as const, ['줄어든 근무', check.changes.filter((c) => c.delta < 0).length, check.sum.reduced] as const].map(([name, n, min]) => (
+            {[['추가근무', check.changes.filter((c) => c.delta > 0).length, check.sum.added] as const].map(([name, n, min]) => (
               <div key={name} className="flex justify-between gap-4">
                 <dt>{name}</dt>
                 <dd className="m-0 font-medium tabular">{n ? `${n}건 · ${fmtDuration(min)}` : '없음'}</dd>

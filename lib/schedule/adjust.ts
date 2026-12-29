@@ -2,16 +2,15 @@ import { addDays } from '@/lib/teaching/kst';
 import { STEP_MIN, fmtClock, segmentError } from './time';
 import type { Segment } from './types';
 
-// 근무 변동(순수, 2026-12-29 대표 지시) — 추가근무는 근무자가 앱에서 남기고 운영진이 승인한다. 줄어든 근무는 운영진이 표기한다.
+// 근무 변동(순수, 2026-12-29 대표 지시) — 추가근무는 근무자가 앱에서 남기고 운영진이 승인한다. 줄어든 근무(일찍 퇴근 · 늦게 출근 · 쉬었음)는 받지 않는다(같은 날 대표 지시 — 거의 없어 뺌. 드문 경우엔 근무표에서 그날 실제를 직접 고친다). 예전 기록을 읽을 수 있게 종류 · 이름만 남긴다.
 // 승인 · 운영진 기록은 그날 「실제」 근무로 반영된다. 금액은 다루지 않고 시간만 모은다. 30분 단위.
 
 export type AdjustKind = 'overtime' | 'early' | 'late' | 'off';
 export type AdjustStatus = 'pending' | 'approved' | 'rejected';
-export const ADJUST_KINDS: AdjustKind[] = ['overtime', 'early', 'late', 'off'];
+export const ADJUST_KINDS: AdjustKind[] = ['overtime']; // 새로 남길 수 있는 종류
 export const ADJUST_LABEL: Record<AdjustKind, string> = { overtime: '추가근무', early: '일찍 퇴근', late: '늦게 출근', off: '쉬었음' };
 export const ADJUST_STATUS_LABEL: Record<AdjustStatus, string> = { pending: '확인 대기', approved: '승인', rejected: '반려' };
 export const OVERTIME_REASONS = ['교대 지연', '손님 많음', '대타', '행사 · 준비', '기타'];
-export const REDUCE_REASONS = ['한가해서 일찍 마감', '개인 사정', '몸이 안 좋음', '기타'];
 /** 고르는 시간 — 30분부터 4시간까지 */
 export const MINUTE_CHOICES = [30, 60, 90, 120, 150, 180, 210, 240];
 

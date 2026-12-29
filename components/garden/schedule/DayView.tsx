@@ -3,14 +3,13 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { weekStartOf } from '@/lib/schedule/time';
 import type { WeekData } from '@/lib/schedule/types';
-import { addDays, fmtMd, kstToday } from '@/lib/teaching/kst';
+import { fmtMd, kstToday } from '@/lib/teaching/kst';
 import type { StoreId } from '@/lib/types';
 import DayCrewBars from './DayCrewBars';
-import DayPicker from './DayPicker';
+import DayStrip from './DayStrip';
 
 // 근무표 일 보기(2026-12-29 대표 선택 A안) — 하루를 주 보기와 같은 시간 막대로 크게 본다. 보기 전용.
-// 위의 요일 띠로 같은 주의 다른 날로 바로 간다. 주 · 월 보기와 고른 날짜를 나눠 쓴다.
-const DOW = ['월', '화', '수', '목', '금', '토', '일'];
+// 날짜는 근무 정리와 같은 날짜 띠 하나로 고른다(같은 날 대표 선택 PC C안 — ← 오늘 · 어제 · 내일 네 칸과 요일 띠 두 벌을 걷어냄). 주 · 월 보기와 고른 날짜를 나눠 쓴다.
 
 export default function DayView({ store, date, onDate, aside }: { store: StoreId; date: string; onDate: (date: string) => void; aside?: ReactNode }) { // aside — 날 고르기 줄 오른쪽 끝(일 · 주 · 월)
   const today = kstToday();
@@ -37,20 +36,8 @@ export default function DayView({ store, date, onDate, aside }: { store: StoreId
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <DayPicker date={date} onChange={onDate} />
+        <div className="min-w-0 basis-full sm:basis-0 sm:flex-1"><DayStrip date={date} today={today} ahead={62} onChange={onDate} /></div>
         {aside && <div className="sm:ml-auto">{aside}</div>}
-      </div>
-      <div role="group" aria-label="이 주의 날" className="grid grid-cols-7 border-b border-border pb-2 sm:w-[420px]">
-        {DOW.map((w, i) => {
-          const d = addDays(weekStart, i);
-          const on = d === date;
-          return (
-            <button key={d} type="button" aria-pressed={on} aria-label={fmtMd(d)} onClick={() => onDate(d)} className="flex min-h-10 flex-col items-center gap-1 hover:bg-accent">
-              <span className="text-caption text-muted-foreground">{w}</span>
-              <span className={`flex h-8 w-8 items-center justify-center rounded-full text-body tabular ${on ? 'bg-foreground text-background' : d === today ? 'ring-1 ring-inset ring-foreground' : ''}`}>{Number(d.slice(8))}</span>
-            </button>
-          );
-        })}
       </div>
       {error && <p className="m-0 text-body ta-tone-bad">{error}</p>}
       {!week && !error && <p className="m-0 text-body text-muted-foreground">불러오는 중…</p>}

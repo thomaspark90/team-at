@@ -7,7 +7,7 @@ export const NO_PENDING: PeoplePending = { editor: false, signups: 0, leaves: 0,
 export type PeopleTab = { href: string; label: string; count: (p: PeoplePending) => number };
 export const PEOPLE_TABS: PeopleTab[] = [
   { href: '/garden/schedule', label: '근무표', count: (p) => p.swaps }, // 교대 요청은 근무표를 바꾸는 일이라 여기서 처리한다
-  { href: '/garden/schedule/daily', label: '근무 정리', count: (p) => p.adjusts }, // 추가근무 확인 대기(2026-12-29) — 그날 마감하면서 승인 · 줄어든 근무 표기
+  { href: '/garden/schedule/daily', label: '근무 정리', count: (p) => p.adjusts }, // 추가근무 확인 대기(2026-12-29) — 승인 · 대신 기록
   { href: '/garden/schedule/staff', label: '직원 명부', count: (p) => p.signups },
   { href: '/garden/schedule/leave', label: '연차', count: (p) => p.leaves },
   { href: '/garden/schedule/monthly', label: '근무시간', count: (p) => p.checks }, // 월말 확인에서 「다른 점이 있어요」라고 답한 사람(2026-12-29)

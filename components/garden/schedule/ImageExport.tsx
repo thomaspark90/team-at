@@ -11,9 +11,9 @@ import { addDays, fmtMd } from '@/lib/teaching/kst';
 import type { StoreId } from '@/lib/types';
 import { paintScheduleImage } from './paintScheduleImage';
 
-// 근무표 이미지 저장(2026-12-29 대표 지시) — 앱을 쓰지 않는 직원에게 단톡방으로 돌릴 그림. 「일 / 주 / 월」 줄 오른쪽의 버튼 하나와 창 하나.
+// 근무표 이미지 저장(2026-12-29 대표 지시) — 앱을 쓰지 않는 직원에게 단톡방으로 돌릴 그림. 「일 / 주 / 월」 줄 오른쪽의 버튼 하나와 창 하나. 버튼 · 창 이름은 「공유하기」(같은 날 대표 지시 — 「이미지」에서 바꿈).
 // 운영진 · 대표에게만 보인다. 보던 주 또는 달이 먼저 골라져 있고, 배포하지 않은 계획도 받을 수 있다(그림에 「배포 전 초안」이 찍힌다).
-// 「내 스케줄」(MyScheduleFab, 같은 날 대표 지시) — 창을 띄우지 않고 근무표 화면에서 바로 내 줄만 강조한다. 켜 둔 채 「이미지」를 열면 그림도 내 줄만 강조된다(focus).
+// 「내 스케줄」(MyScheduleFab, 같은 날 대표 지시) — 창을 띄우지 않고 근무표 화면에서 바로 내 줄만 강조한다. 켜 둔 채 「공유하기」를 열면 그림도 내 줄만 강조된다(focus).
 // 그림의 모양은 lib/schedule/export-image, 칠하기는 paintScheduleImage. 브라우저 안에서만 만든다.
 type Range = 'week' | 'month';
 
@@ -41,9 +41,9 @@ export default function ImageExport({ store, date, initial, focus = null }: { st
     <>
       <button type="button" className="ta-btn" onClick={() => setOpen(true)}>
         <svg aria-hidden viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.2">
-          <path d="M8 2v8m0 0L5 7m3 3 3-3M2.5 11v2.5h11V11" />
+          <path d="M8 10V2m0 0L5 5m3-3 3 3M2.5 11v2.5h11V11" />
         </svg>
-        이미지
+        공유하기
       </button>
       {open && <ImageDialog store={store} date={date} initial={initial} focus={focus} onClose={() => setOpen(false)} />}
     </>
@@ -127,8 +127,8 @@ function ImageDialog({ store, date, initial, focus = null, onClose }: { store: S
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-foreground/20 p-4" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label="이미지로 저장" className="ta-card flex max-h-[90vh] w-full max-w-[460px] flex-col" onClick={(e) => e.stopPropagation()}>
-        <h2 className="m-0 text-title">이미지로 저장</h2>
+      <div role="dialog" aria-modal="true" aria-label="공유하기" className="ta-card flex max-h-[90vh] w-full max-w-[460px] flex-col" onClick={(e) => e.stopPropagation()}>
+        <h2 className="m-0 text-title">공유하기</h2>
         <div className="mt-4 short:mt-2">
           <SegmentControl
             ariaLabel="범위"

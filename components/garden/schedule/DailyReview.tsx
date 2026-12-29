@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Dock from '@/components/ui/Dock';
 import SegmentControl from '@/components/nav/SegmentControl';
 import { useInitialStore } from '@/lib/garden/home-store-client';
-import { ADJUST_LABEL, OVERTIME_REASONS, REDUCE_REASONS, adjustedShift, daysLate, fmtDuration, lateLabel, type AdjustKind, type Adjustment } from '@/lib/schedule/adjust';
+import { ADJUST_LABEL, OVERTIME_REASONS, adjustedShift, daysLate, fmtDuration, lateLabel, type Adjustment } from '@/lib/schedule/adjust';
 import { invalidatePending } from '@/lib/schedule/pending-client';
 import { fmtClockSegment } from '@/lib/schedule/time';
 import type { Segment } from '@/lib/schedule/types';
@@ -15,7 +15,7 @@ import { NoteRow, Pick, Row, Stepper, TimeRow, sendAdjust } from './AdjustFields
 import Pending from './PendingAdjust';
 
 // 스케줄 › 근무 정리(2026-12-29 대표 지시) — 운영진이 그날 마감하면서 한 화면에서 끝낸다.
-//  · 근무자가 남긴 추가근무를 승인 · 반려  · 줄어든 근무(일찍 퇴근 · 늦게 출근 · 쉬었음)를 표기  · 2일이 지난 날 · 앱을 안 쓰는 근무자는 대신 기록
+//  · 근무자가 남긴 추가근무를 승인 · 반려  · 2일이 지난 날 · 앱을 안 쓰는 근무자는 대신 기록
 // 손대지 않은 사람은 계획대로 일한 것으로 남는다. 다른 날은 위의 날짜를 넘겨서 고친다.
 type Row = { staffId: number; name: string; plan: Segment | null; actual: Segment | null; off: boolean; split: boolean; items: Adjustment[] };
 type Data = { store: StoreId; date: string; today: string; closed: { by: string; at: string } | null; roster: Row[]; people: { id: number; name: string }[]; past: (Adjustment & { name: string })[] };
@@ -24,9 +24,9 @@ const fmtAt = (iso: string) => new Date(iso).toLocaleString('ko-KR', { timeZone:
 const itemText = (i: Adjustment) => (i.kind === 'off' ? ADJUST_LABEL.off : `${ADJUST_LABEL[i.kind]} ${fmtDuration(i.minutes)}`);
 
 
-/** 운영진이 직접 남기는 변동 — 바로 반영된다 */
+/** 운영진이 대신 남기는 추가근무 — 바로 반영된다. 줄어든 근무는 받지 않는다(2026-12-29 대표 지시) */
 function RecordForm({ store, date, staffId, base, onDone, onCancel }: { store: StoreId; date: string; staffId: number; base: Segment | null; onDone: () => void; onCancel: () => void }) {
-  const [kind, setKind] = useState<AdjustKind>(base ? 'early' : 'overtime');
+  const kind = 'overtime' as const;
   const [minutes, setMinutes] = useState<number | null>(null);
   const [range, setRange] = useState<[number | null, number | null]>([null, null]);
   const [reason, setReason] = useState<string | null>(null);
@@ -45,28 +45,23 @@ function RecordForm({ store, date, staffId, base, onDone, onCancel }: { store: S
   };
   return (
     <div className="mt-3">
-      {/* 줄 목록 — 근무자 시트와 같은 모양(2026-12-29 대표 지시): 무엇이 달랐나 → 계획 → 얼마나 → 실제 → 사유 → 메모 */}
+      {/* 줄 목록 — 근무자 시트와 같은 모양(2026-12-29 대표 지시): 계획 → 추가 근무 시간 → 실제 → 사유 → 메모 */}
       <div className="border-t border-foreground">
-        {base && (
-          <Row label="무엇이 달랐나요">
-            <Pick label="무엇이 달랐나요" value={kind} options={(['early', 'late', 'off', 'overtime'] as AdjustKind[]).map((k) => ({ value: k, text: ADJUST_LABEL[k] }))} onChange={(k) => { setKind(k); setReason(null); }} />
-          </Row>
-        )}
         <Row label="계획" muted>{base ? fmtClockSegment(base) : '없음'}</Row>
         {base ? (
           <>
-            {kind !== 'off' && <Row label={kind === 'overtime' ? '추가 근무 시간' : '줄어든 시간'}><Stepper value={minutes} onChange={setMinutes} /></Row>}
+            <Row label="추가 근무 시간"><Stepper value={minutes} onChange={setMinutes} /></Row>
             <Row label="실제">{typeof r === 'string' ? <span className="text-muted-foreground">{fmtClockSegment(base)}</span> : r.off || !r.segment ? '쉬었음' : fmtClockSegment(r.segment)}</Row>
           </>
         ) : (
           <TimeRow start={range[0]} end={range[1]} onChange={(s, e) => setRange([s, e])} />
         )}
         <Row label="사유">
-          <Pick label="사유" value={reason} options={(kind === 'overtime' ? OVERTIME_REASONS : REDUCE_REASONS).map((x) => ({ value: x, text: x }))} onChange={setReason} />
+          <Pick label="사유" value={reason} options={OVERTIME_REASONS.map((x) => ({ value: x, text: x }))} onChange={setReason} />
         </Row>
         <NoteRow value={note} onChange={setNote} />
       </div>
-      <p className="m-0 mt-3 text-caption text-muted-foreground">{base ? '' : '이 날 근무가 없던 사람은 추가근무(대타)로 기록합니다. '}승인 없이 바로 반영되고, 본인에게 알림이 갑니다.</p>
+      <p className="m-0 mt-3 text-caption text-muted-foreground">{base ? '추가근무를 대신 기록합니다. ' : '이 날 근무가 없던 사람은 추가근무(대타)로 기록합니다. '}승인 없이 바로 반영되고, 본인에게 알림이 갑니다.</p>
       <div className="mt-3 flex items-center gap-3">
         <button type="button" className="ta-btn-primary" disabled={busy || typeof r === 'string'} onClick={save}>저장</button>
         <button type="button" className="fc-txt text-body" onClick={onCancel}>취소</button>
@@ -80,7 +75,7 @@ export default function DailyReview({ store, ready }: { store: StoreId; ready: b
   const [date, setDate] = useState(kstToday);
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [editing, setEditing] = useState<number | null>(null); // 변동 기록을 펼친 사람
+  const [editing, setEditing] = useState<number | null>(null); // 추가근무 기록을 펼친 사람
   const [adding, setAdding] = useState(''); // 근무가 없던 사람 추가
   const [busy, setBusy] = useState(false);
   const load = useCallback(() => {
@@ -128,7 +123,7 @@ export default function DailyReview({ store, ready }: { store: StoreId; ready: b
       {!data && !error && <p className="m-0 text-body text-muted-foreground">불러오는 중…</p>}
       {data && (
         <>
-          {/* 한 줄씩(2026-12-29 대표 선택 C안) — 확인할 건은 줄 오른쪽에서 바로 「반려 · 승인」, 그 밖의 사람은 「⋯」로 변동 기록. 「정리 끝」은 아래 고정 버튼 */}
+          {/* 한 줄씩(2026-12-29 대표 선택 C안) — 확인할 건은 줄 오른쪽에서 바로 「반려 · 승인」, 그 밖의 사람은 「⋯」로 추가근무 대신 기록. 「정리 끝」은 아래 고정 버튼 */}
           <section className="ta-panel pt-0">
             {data.closed && <p className="m-0 pt-3 text-caption"><span className="ta-tone-ok">정리 끝 · {fmtAt(data.closed.at)}</span></p>}
             {data.roster.length === 0 && <p className="m-0 py-3 text-body text-muted-foreground">이 날 근무 기록이 없습니다.</p>}
@@ -152,7 +147,7 @@ export default function DailyReview({ store, ready }: { store: StoreId; ready: b
                       {r.split ? (
                         <span className="shrink-0 text-caption text-muted-foreground">구간이 여럿 — 근무표에서 고치기</span>
                       ) : (
-                        <button type="button" aria-label={`${r.name} 변동 기록`} aria-expanded={editing === r.staffId} className="-mr-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-title leading-none text-muted-foreground hover:text-foreground" onClick={() => setEditing(editing === r.staffId ? null : r.staffId)}>⋯</button>
+                        <button type="button" aria-label={`${r.name} 추가근무 기록`} aria-expanded={editing === r.staffId} className="-mr-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-title leading-none text-muted-foreground hover:text-foreground" onClick={() => setEditing(editing === r.staffId ? null : r.staffId)}>⋯</button>
                       )}
                     </div>
                   )}
