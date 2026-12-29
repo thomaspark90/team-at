@@ -46,8 +46,6 @@ export default function GardenSchedulePage() {
     <PeopleShell actions={<StoreDropdown value={store} onChange={setStore} />}>
       {/* 월말 본인 확인(2026-12-29) — 운영진이 확인 요청을 보낸 근무자 본인에게만 보인다 */}
       <MyMonthCheck />
-      {/* 추가근무 기록(2026-12-29) — 명부에 계정이 이어진 근무자 본인에게만 보인다 */}
-      <MyOvertime />
       {!ready ? null : span === 'day' ? (
         <DayView store={store} date={date} onDate={setDate} aside={spans} />
       ) : span === 'week' ? (
@@ -58,7 +56,13 @@ export default function GardenSchedulePage() {
       {focus != null && (
         <style>{`body:has([data-staff="${focus}"]) [data-staff]:not([data-staff="${focus}"]) { opacity: 0.5; filter: grayscale(1); } [data-staff="${focus}"] { font-weight: 500; }`}</style>
       )}
-      {ready && me != null && <MyScheduleFab on={mine} onToggle={() => setMine(!mine)} />}
+      {/* 오른쪽 아래 떠 있는 줄 — 흰 알약 「추가근무」(누르면 아래 시트에서 남기고 이번 달 기록을 본다) + 「내 스케줄」. 둘 다 명부에 계정이 이어진 본인에게만 */}
+      {ready && me != null && (
+        <div className="ta-fab-side flex gap-2.5 print:hidden">
+          <MyOvertime />
+          <MyScheduleFab on={mine} onToggle={() => setMine(!mine)} />
+        </div>
+      )}
     </PeopleShell>
   );
 }

@@ -53,7 +53,7 @@ export default function ImageExport({ store, date, initial, focus = null }: { st
 /** 「내 스케줄」 — 화면 오른쪽 아래에 떠 있는 켜고 끄는 버튼. 켜면 근무표 화면에서 내 줄만 남고 나머지는 흐려진다(흐리게 하는 일은 페이지가 한다). */
 export function MyScheduleFab({ on, onToggle }: { on: boolean; onToggle: () => void }) {
   return (
-    <button type="button" aria-pressed={on} className={`${on ? 'ta-fab-sub' : 'ta-fab'} ta-fab-side`} onClick={onToggle}>
+    <button type="button" aria-pressed={on} className={on ? 'ta-fab-sub' : 'ta-fab'} onClick={onToggle}>
       {on ? '전체 보기' : '내 스케줄'}
     </button>
   );
