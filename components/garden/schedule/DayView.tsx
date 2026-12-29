@@ -37,7 +37,7 @@ export default function DayView({ store, date, onDate, aside }: { store: StoreId
     <div className="space-y-8">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <div className="min-w-0 basis-full sm:basis-0 sm:flex-1"><DayStrip date={date} today={today} ahead={62} onChange={onDate} /></div>
-        {aside && <div className="sm:ml-auto">{aside}</div>}
+        {aside && <div className="w-full sm:ml-auto sm:w-auto">{aside}</div>}
       </div>
       {error && <p className="m-0 text-body ta-tone-bad">{error}</p>}
       {!week && !error && <p className="m-0 text-body text-muted-foreground">불러오는 중…</p>}

@@ -39,11 +39,11 @@ export default function ImageExport({ store, date, initial, focus = null }: { st
   if (!editor) return null;
   return (
     <>
-      <button type="button" className="ta-btn" onClick={() => setOpen(true)}>
-        <svg aria-hidden viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.2">
+      {/* 아이콘만 · 테두리 없이 · 줄 오른쪽 끝(2026-12-29 대표 선택 A안) — 누르는 면은 40×40 */}
+      <button type="button" aria-label="공유하기" title="공유하기" className="-mr-2.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-accent" onClick={() => setOpen(true)}>
+        <svg aria-hidden viewBox="0 0 16 16" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.2">
           <path d="M8 10V2m0 0L5 5m3-3 3 3M2.5 11v2.5h11V11" />
         </svg>
-        공유하기
       </button>
       {open && <ImageDialog store={store} date={date} initial={initial} focus={focus} onClose={() => setOpen(false)} />}
     </>

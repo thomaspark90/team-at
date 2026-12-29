@@ -66,7 +66,7 @@ export default function MonthCalendar({ store, date, onDate, onOpenWeek, aside, 
     <div className="space-y-8">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <MonthPicker month={month} onChange={(m) => onDate(today.startsWith(m) ? today : `${m}-01`)} />
-        {aside && <div className="sm:ml-auto">{aside}</div>}
+        {aside && <div className="w-full sm:ml-auto sm:w-auto">{aside}</div>}
       </div>
       {error && <p className="m-0 text-body ta-tone-bad">{error}</p>}
       {!weeks && !error && <p className="m-0 text-body text-muted-foreground">불러오는 중…</p>}

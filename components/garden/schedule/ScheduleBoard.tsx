@@ -223,7 +223,7 @@ export default function ScheduleBoard({ store, weekStart, onWeek: setWeekStart, 
     <div className="space-y-12">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <WeekPicker week={weekStart} onChange={setWeekStart} />
-        {aside && <div className="sm:ml-auto">{aside}</div>}
+        {aside && <div className="w-full sm:ml-auto sm:w-auto">{aside}</div>}
       </div>
       {/* 2026-12-12 디자인 시스템 v2(D7): 화면의 주 행동(배포 · 다시 배포)은 하단 고정 알약 */}
       {editor && week && (!week.published || week.unpublishedChanges > 0) && (
