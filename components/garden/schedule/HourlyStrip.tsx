@@ -5,7 +5,7 @@ import { fmtMd } from '@/lib/teaching/kst';
 import { hourRange, hourlyStaff, laneOrder, roleCountsOf } from '@/lib/schedule/time';
 import type { Shift, Staff, TagDef } from '@/lib/schedule/types';
 import type { StoreId } from '@/lib/types';
-import { crewsOfDay } from '@/lib/schedule/crews';
+import { crewsOfDay, extraSegments, type Seg } from '@/lib/schedule/crews';
 import CrewBars from './CrewBars';
 import RoleEditor from './RoleEditor';
 
@@ -51,6 +51,7 @@ export default function HourlyStrip({
   store,
   onStaffChanged,
   leadWarn,
+  planShifts,
 }: {
   days: string[];
   shifts: Shift[];
@@ -59,6 +60,7 @@ export default function HourlyStrip({
   store: StoreId;
   onStaffChanged?: () => Promise<void> | void; // 있으면 운영진 — 역할 편집 버튼을 보여준다
   leadWarn?: boolean; // 책임 태그 가진 사람이 없는 시간대를 노랗게(운영진 계획 보기)
+  planShifts?: Shift[]; // 있으면 실제 보기 — 계획보다 더 근무한 구간을 빨강으로 잇는다
 }) {
   const [showRoles, setShowRoles] = useState(false); // 기본은 숨김 — '보이기'를 누른 기기만 기억해서 보여 준다
   const [editingRoles, setEditingRoles] = useState(false);
@@ -85,10 +87,19 @@ export default function HourlyStrip({
   const rows = days.map((d) => {
     const dayShifts = shifts.filter((s) => s.date === d);
     const hours = hourlyStaff(dayShifts, FROM, TO);
+    // 계획보다 더 근무한 구간 — 사람별로 그날의 실제 근무에서 계획을 뺀 나머지
+    const segs = (list: Shift[]) => {
+      const m = new Map<number, Seg[]>();
+      for (const s of list) if (!s.isOff && s.start != null && s.end != null) m.set(s.staffId, [...(m.get(s.staffId) ?? []), { start: s.start, end: s.end }]);
+      return m;
+    };
+    const planOf = planShifts && segs(planShifts.filter((s) => s.date === d));
+    const extra = planOf && new Map(Array.from(segs(dayShifts.filter((s) => s.kind === 'actual'))).map(([id, a]) => [id, extraSegments(a, planOf.get(id) ?? [])] as const).filter(([, x]) => x.length > 0));
     const lanes = laneOrder(dayShifts, (id) => nameOf.get(id) ?? '');
     return {
       d,
-      crews: crewsOfDay(dayShifts, (id) => nameOf.get(id) ?? ''),
+      crews: crewsOfDay(dayShifts, (id) => nameOf.get(id) ?? '', planShifts?.filter((s) => s.date === d)),
+      extra,
       cells: hours.map((ids) => {
         const byRole = roleCountsOf(ids, rolesOf, roleKeys);
         const noLead = !!leadWarn && ids.length > 0 && !ids.some((id) => hasLead.has(id));
@@ -134,7 +145,7 @@ export default function HourlyStrip({
         </div>
       </div>
       {editingRoles && onStaffChanged && <RoleEditor staff={staff} roles={roles} store={store} onChanged={onStaffChanged} onClose={() => setEditingRoles(false)} />}
-      {!showRoles && <CrewBars days={rows.map((r) => ({ d: r.d, crews: r.crews, counts: r.cells.map((c) => c.ids.length), noLead: r.cells.map((c) => c.noLead) }))} hours={HOURS} nameOf={(id) => nameOf.get(id) ?? ''} />}
+      {!showRoles && <CrewBars showExtra={!!planShifts} days={rows.map((r) => ({ d: r.d, crews: r.crews, extra: r.extra, counts: r.cells.map((c) => c.ids.length), noLead: r.cells.map((c) => c.noLead) }))} hours={HOURS} nameOf={(id) => nameOf.get(id) ?? ''} />}
       <div className={showRoles ? 'overflow-x-auto' : 'hidden'}>
         <table className="w-full table-fixed border-collapse" style={{ minWidth: DATE_W + HOURS.length * 65 }}>
           <thead>

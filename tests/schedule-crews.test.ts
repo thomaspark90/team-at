@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { crewRows, crewsOfDay } from '@/lib/schedule/crews';
+import { crewRows, crewsOfDay, extraSegments } from '@/lib/schedule/crews';
 import type { Shift } from '@/lib/schedule/types';
 
 let n = 0;
@@ -21,7 +21,30 @@ describe('스케줄 조 나누기', () => {
     expect(ids(c)).toEqual({ open: [1], middle: [2], close: [1] });
     expect(c.open[0].segments).toHaveLength(2);
   });
+  it('실제 보기 — 조는 계획 시각으로 정하고 막대는 실제 시각, 계획 없던 사람은 실제 시각으로', () => {
+    const plan = [sh(1, 7, 16), sh(2, 7, 16), sh(3, 10, 19)];
+    const actual = [sh(1, 6.5, 17), sh(2, 7, 16), sh(3, 10, 20), sh(4, 9, 12)];
+    const c = crewsOfDay(actual, name, plan);
+    expect(ids(c)).toEqual({ open: [1, 2], middle: [4], close: [3] });
+    expect(c.open[0]).toMatchObject({ start: 390, end: 1020 });
+  });
   it('근무가 없으면 빈 조', () => {
     expect(crewRows(crewsOfDay([], name))).toEqual([]);
+  });
+});
+
+describe('계획보다 더 근무한 구간', () => {
+  const m = (a: number, b: number) => ({ start: a * 60, end: b * 60 });
+  it('일찍 나오면 앞, 늦게 가면 뒤', () => {
+    expect(extraSegments([m(6, 17)], [m(7, 16)])).toEqual([m(6, 7), m(16, 17)]);
+    expect(extraSegments([m(7, 18)], [m(7, 16)])).toEqual([m(16, 18)]);
+  });
+  it('계획대로거나 덜 일했으면 없다', () => {
+    expect(extraSegments([m(7, 16)], [m(7, 16)])).toEqual([]);
+    expect(extraSegments([m(8, 14)], [m(7, 16)])).toEqual([]);
+  });
+  it('계획이 없던 날은 전부, 나눠 짠 계획 사이를 메우면 그 사이', () => {
+    expect(extraSegments([m(9, 13)], [])).toEqual([m(9, 13)]);
+    expect(extraSegments([m(7, 19)], [m(7, 11), m(15, 19)])).toEqual([m(11, 15)]);
   });
 });

@@ -80,6 +80,8 @@ export default function ScheduleBoard({ store, weekStart, onWeek: setWeekStart }
     return effectiveActual(week.shifts, (s) => week.publishedStores.includes(s.store));
   }, [week]);
   const shown = view === 'plan' ? planShifts : actualShifts;
+  // 시간대별 인원(실제 보기) — 기록이 없는 칸은 계획대로 근무한 것으로 그린다. 배포 전인 주도 계획을 보여 준다(근무시간 집계와 달리 화면 표시만, 2026-12-29).
+  const stripActual = useMemo(() => (week ? effectiveActual(week.shifts, () => true) : []), [week]);
   const editor = !!week?.editor;
   const hasSheet = week?.shifts.some((s) => s.source === 'sheet' && s.store === store);
   const onlyActual = view === 'plan' && !planShifts.some((s) => s.store === store) && week?.shifts.some((s) => s.kind === 'actual' && s.store === store);
@@ -266,7 +268,7 @@ export default function ScheduleBoard({ store, weekStart, onWeek: setWeekStart }
           </ul>
         )}
         {week && (
-          <HourlyStrip days={week.days} shifts={shown.filter((s) => s.store === store)} staff={week.staff} roles={week.roles} store={store} onStaffChanged={editor ? load : undefined} leadWarn={editor && view === 'plan'} />
+          <HourlyStrip days={week.days} shifts={(view === 'actual' ? stripActual : shown).filter((s) => s.store === store)} planShifts={view === 'actual' ? planShifts.filter((s) => s.store === store) : undefined} staff={week.staff} roles={week.roles} store={store} onStaffChanged={editor ? load : undefined} leadWarn={editor && view === 'plan'} />
         )}
         {week ? (
           <WeekGrid

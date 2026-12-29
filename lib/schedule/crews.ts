@@ -16,8 +16,7 @@ export interface PersonSpan {
 }
 export type DayCrews = Record<CrewKey, PersonSpan[]>;
 
-/** 하루 근무를 조로 나눈다. 조 안은 출근 → 퇴근 → 이름 순. 오픈이면서 마감인 사람은 두 조에 다 든다. */
-export function crewsOfDay(dayShifts: Shift[], nameOf: (id: number) => string): DayCrews {
+const spansOf = (dayShifts: Shift[]): Map<number, PersonSpan> => {
   const by = new Map<number, PersonSpan>();
   for (const s of dayShifts) {
     if (s.isOff || s.start == null || s.end == null) continue;
@@ -27,13 +26,44 @@ export function crewsOfDay(dayShifts: Shift[], nameOf: (id: number) => string): 
     p.segments.push({ start: s.start, end: s.end });
     by.set(s.staffId, p);
   }
-  const people = Array.from(by.values()).sort((a, b) => a.start - b.start || a.end - b.end || nameOf(a.id).localeCompare(nameOf(b.id), 'ko'));
+  return by;
+};
+
+/**
+ * 하루 근무를 조로 나눈다. 조 안은 출근 → 퇴근 → 이름 순. 오픈이면서 마감인 사람은 두 조에 다 든다.
+ * planShifts 를 주면(실제 보기) 조는 계획 시각으로 정한다 — 30분 일찍 나오거나 늦게 갔다고 다른 사람의 조가 바뀌지 않게. 계획이 없던 사람은 실제 시각으로.
+ */
+export function crewsOfDay(dayShifts: Shift[], nameOf: (id: number) => string, planShifts?: Shift[]): DayCrews {
+  const by = spansOf(dayShifts);
+  const plan = planShifts ? spansOf(planShifts) : null;
+  const at = (p: PersonSpan) => plan?.get(p.id) ?? p;
+  const people = Array.from(by.values()).sort((a, b) => at(a).start - at(b).start || at(a).end - at(b).end || nameOf(a.id).localeCompare(nameOf(b.id), 'ko'));
   if (!people.length) return { open: [], middle: [], close: [] };
-  const first = Math.min(...people.map((p) => p.start));
-  const last = Math.max(...people.map((p) => p.end));
-  const open = people.filter((p) => p.start === first);
-  const close = people.filter((p) => p.end === last);
+  const first = Math.min(...people.map((p) => at(p).start));
+  const last = Math.max(...people.map((p) => at(p).end));
+  const open = people.filter((p) => at(p).start === first);
+  const close = people.filter((p) => at(p).end === last);
   return { open, close, middle: people.filter((p) => !open.includes(p) && !close.includes(p)) };
+}
+
+export interface Seg {
+  start: number;
+  end: number;
+}
+/** 계획보다 더 근무한 구간(2026-12-29) — 실제 근무에서 계획과 겹치는 부분을 뺀 나머지. 일찍 나왔으면 앞, 늦게 갔으면 뒤, 계획이 없던 날이면 전부. */
+export function extraSegments(actual: Seg[], plan: Seg[]): Seg[] {
+  const cuts = [...plan].sort((a, b) => a.start - b.start);
+  const out: Seg[] = [];
+  for (const a of actual) {
+    let at = a.start;
+    for (const p of cuts) {
+      if (p.end <= at || p.start >= a.end) continue;
+      if (p.start > at) out.push({ start: at, end: p.start });
+      at = Math.max(at, p.end);
+    }
+    if (at < a.end) out.push({ start: at, end: a.end });
+  }
+  return out;
 }
 
 /** 줄로 그릴 묶음 — 오픈이면서 마감인 사람은 오픈 줄에 한 번만. 빈 조는 뺀다. */
