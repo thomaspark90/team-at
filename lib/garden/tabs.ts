@@ -56,7 +56,8 @@ export const SIMPLE_ACCOUNT_TABS = ['dashboard', 'teaching', 'theory', 'beanguid
 // 묶음은 화면 표시 전용 — 권한 키·경로는 위 GARDEN_TAB_GROUPS 그대로. 항목은 key 로 참조한다.
 // hidden — 메뉴에는 안 보이지만 이 묶음에 속하는 탭. 설정의 권한 표·항목별 담당자 묶음이 같은 자리에 놓도록(2026-11-24 발주 → 장부 통합).
 // ownerOnly — 대표에게만 보이는 메뉴. 권한 표(설정)에도 안 나온다(켜도 페이지가 대표만 남기므로).
-export type GardenNavEntry = { label: string; keys: string[]; hidden?: string[]; ownerOnly?: boolean };
+// navLabel — 탭 줄에만 쓰는 이름. 화면 제목 · 권한 표는 탭의 label 그대로다.
+export type GardenNavEntry = { label: string; keys: string[]; hidden?: string[]; ownerOnly?: boolean; navLabel?: string };
 export const GARDEN_NAV: GardenNavEntry[] = [
   { label: '홈', keys: ['dashboard'] }, // 2026-11-20 대표 결정: '작업 보드' → '홈'(화면 제목은 가든서비스 로고 + 홈)
   // 2026-11-24 대표 결정: 발주 + 레시피 = 원두 장부 한 화면. 매일 쓰는 화면이라 묶음 없이 바로 연다. 발주(pricing)는 장부 안 버튼이라 메뉴에서 뺐다.
@@ -65,12 +66,22 @@ export const GARDEN_NAV: GardenNavEntry[] = [
   { label: '발주', keys: ['reorder'] }, // 재료 반복 발주(2026-11-26). 원두 발주는 필터커피 화면 안에 있다
   { label: '메뉴 원가', keys: ['menucost'] }, // 2026-12-22 대표 결정: 발주 옆
   { label: '분석', keys: ['sales', 'weather', 'reviews'] },
-  { label: '인사', keys: ['schedule'] }, // 2026-12-16 대표 지시: 스케줄 → 인사. 사람에 관한 화면은 안의 탭으로 오간다
+  // 2026-12-16 대표 지시: 스케줄 → 인사. 사람에 관한 화면은 안의 탭으로 오간다.
+  // 2026-12-29 대표 지시: 탭 줄 이름은 다시 「스케줄」 — 첫 화면이 근무표라서. 화면 제목 · 권한 표는 「인사」 그대로.
+  { label: '인사', keys: ['schedule'], navLabel: '스케줄' },
   { label: '체크리스트', keys: ['checklist'] }, // 항목 관리는 체크리스트 화면에서 들어간다 — 직원이 매일 쓰는 메뉴를 한 번에 열리게
   { label: '네임택', keys: ['nametags'] }, // 인쇄·메뉴 관리는 네임택 화면에서 들어간다(체크리스트 항목 관리와 같은 방식)
   { label: '교육', keys: ['teaching'], hidden: ['theory', 'beanguide', 'roasting', 'recommended'] }, // 읽는 자료는 화면 위 탭(EducationTabs)으로 오간다
   { label: '설정', keys: ['settings'] },
   { label: '세일즈', keys: ['sales_report'], ownerOnly: true }, // 2026-12-07 대표 지시: 맨 오른쪽
+];
+
+// 탭 줄 「더보기 ▾」(2026-12-29 대표 결정: 탭 줄에는 홈 · 필터커피 · 스케줄 · 체크리스트 · 설정만 두고 나머지는 더보기 하나로).
+// 탭 줄 표시 전용 — 권한 표 · 항목별 담당자 묶음은 위 GARDEN_NAV 를 그대로 읽는다. 항목은 GARDEN_NAV 의 label 로 참조한다.
+// 화면이 여럿인 묶음(분석)은 더보기 안에서 화면마다 한 줄로 풀린다.
+export const GARDEN_NAV_MORE: { title: string; entries: string[] }[] = [
+  { title: '매장', entries: ['발주', '메뉴 원가', '네임택', '교육'] },
+  { title: '분석', entries: ['분석', '세일즈'] },
 ];
 export const GARDEN_TAB_KEYS = GARDEN_TABS.map((t) => t.key);
 

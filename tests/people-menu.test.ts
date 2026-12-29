@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GARDEN_NAV, GARDEN_TABS, tabForPath } from '@/lib/garden/tabs';
+import { GARDEN_NAV, GARDEN_NAV_MORE, GARDEN_TABS, tabForPath } from '@/lib/garden/tabs';
 import { NO_PENDING, PEOPLE_TABS, pendingTotal } from '@/lib/schedule/people';
 
 describe('인사 메뉴', () => {
@@ -13,5 +13,23 @@ describe('인사 메뉴', () => {
   it('메뉴 숫자는 탭 숫자의 합이고, 모든 신청이 어느 탭엔가 잡힌다', () => {
     expect(pendingTotal({ editor: true, signups: 1, leaves: 2, swaps: 4 })).toBe(7);
     expect(pendingTotal(NO_PENDING)).toBe(0);
+  });
+});
+
+describe('탭 줄 — 다섯 개 + 더보기', () => {
+  const inMore = new Set(GARDEN_NAV_MORE.flatMap((s) => s.entries));
+  it('탭 줄에는 홈 · 필터커피 · 스케줄 · 체크리스트 · 설정만 남는다', () => {
+    expect(GARDEN_NAV.filter((e) => !inMore.has(e.label)).map((e) => e.navLabel ?? e.label)).toEqual([
+      '홈',
+      '필터커피',
+      '스케줄',
+      '체크리스트',
+      '설정',
+    ]);
+  });
+  it('더보기의 이름은 모두 실제 메뉴이고 겹치지 않는다', () => {
+    const labels = GARDEN_NAV.map((e) => e.label);
+    inMore.forEach((l) => expect(labels).toContain(l));
+    expect(GARDEN_NAV_MORE.flatMap((s) => s.entries)).toHaveLength(inMore.size);
   });
 });

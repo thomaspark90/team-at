@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { GARDEN_NAV, GARDEN_TABS, WORDS_CHANGED_EVENT, tabForPath, type GardenNavEntry } from '@/lib/garden/tabs';
+import { GARDEN_NAV, GARDEN_NAV_MORE, GARDEN_TABS, WORDS_CHANGED_EVENT, tabForPath, type GardenNavEntry } from '@/lib/garden/tabs';
 import { REVIEWS_CHANGED_EVENT } from '@/lib/garden/review-constants';
 import { fetchMyAccess } from '@/lib/access/tab-access-client';
 import { NAV_COUNTS_CHANGED_EVENT, fetchNavCounts } from '@/lib/garden/nav-counts-client';
@@ -12,7 +12,7 @@ import LocalNav from '@/components/nav/LocalNav';
 import NavLink from '@/components/nav/NavLink';
 import NavMenu from '@/components/nav/NavMenu';
 
-// 가든 로컬 내비 — 한 줄: 홈 · 필터커피 · 분석 ▾ · … · 교육 · 설정 (구성은 lib/garden/tabs.ts GARDEN_NAV).
+// 가든 로컬 내비 — 한 줄: 홈 · 필터커피 · 스케줄 · 체크리스트 · 설정 · 더보기 ▾ (구성은 lib/garden/tabs.ts GARDEN_NAV · GARDEN_NAV_MORE).
 // 2026-09-09 탭 14개 나열 → 묶음으로 접음(소프트 UI 내비 통합). 권한·배지·리다이렉트 동작은 이전과 같다:
 //  · 설정의 '가든 탭 권한'에서 허용된 탭만 활성, 미허용은 흐리게 자리 유지(왜 못 가는지 보이게).
 //  · 미허용 경로 직접 접근 → 첫 허용 탭으로.
@@ -131,22 +131,37 @@ export default function GardenNav() {
     const main = itemOf(e.keys[0]);
     return {
       ...main,
+      label: e.navLabel ?? main.label,
       href: target ? GARDEN_TABS.find((x) => x.key === target)!.href : main.href,
       active: !!current && all.includes(current.key),
       disabled: !target,
     };
   };
 
-  // 설정도 같은 줄 끝에 — 오른쪽 슬롯은 모바일에서 숨겨져 설정에 못 들어가게 된다
+  // 더보기 — 탭 줄에서 뺀 메뉴를 구역별로. 화면이 여럿인 묶음(분석)은 화면마다 한 줄로 푼다
+  const shown = GARDEN_NAV.filter((e) => !e.ownerOnly || owner);
+  const inMore = new Set(GARDEN_NAV_MORE.flatMap((s) => s.entries));
+  const moreItems = GARDEN_NAV_MORE.flatMap((s) =>
+    s.entries.flatMap((label) => {
+      const e = shown.find((x) => x.label === label);
+      if (!e) return [];
+      return (e.keys.length === 1 ? [entryLink(e)] : e.keys.map(itemOf)).map((it) => ({ ...it, section: s.title }));
+    }),
+  );
+
+  // 설정은 탭 줄에 그대로 둔다 — 오른쪽 슬롯은 모바일에서 숨겨져 설정에 못 들어가게 된다
   return (
     <LocalNav>
-      {GARDEN_NAV.filter((e) => !e.ownerOnly || owner).map((e) =>
-        e.keys.length === 1 ? (
-          <NavLink key={e.label} {...entryLink(e)} />
-        ) : (
-          <NavMenu key={e.label} label={e.label} items={e.keys.map(itemOf)} />
-        ),
-      )}
+      {shown
+        .filter((e) => !inMore.has(e.label))
+        .map((e) =>
+          e.keys.length === 1 ? (
+            <NavLink key={e.label} {...entryLink(e)} />
+          ) : (
+            <NavMenu key={e.label} label={e.label} items={e.keys.map(itemOf)} />
+          ),
+        )}
+      {moreItems.length > 0 && <NavMenu label="더보기" items={moreItems} />}
     </LocalNav>
   );
 }

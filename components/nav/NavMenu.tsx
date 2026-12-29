@@ -20,6 +20,7 @@ export type NavMenuItem = {
   disabled?: boolean;
   title?: string;
   badge?: number;
+  section?: string; // 구역 제목 — 앞 항목과 달라지는 자리에 제목 한 줄을 넣는다(더보기)
 };
 
 export const badgeClass =
@@ -101,7 +102,15 @@ export default function NavMenu({ label, items }: { label: string; items: NavMen
             style={{ left: Math.max(96, Math.min(pos.left, window.innerWidth - 96)), top: pos.top }}
           >
             <div className="min-w-[160px] rounded-md bg-popover p-1.5 shadow-float">
-              {items.map((it) =>
+              {items.flatMap((it, i) => [
+                it.section && it.section !== items[i - 1]?.section ? (
+                  <div
+                    key={`section-${it.section}`}
+                    className={`px-3 pb-1 text-caption text-muted-foreground ${i > 0 ? 'mt-1.5 border-t border-border pt-2.5' : 'pt-1'}`}
+                  >
+                    {it.section}
+                  </div>
+                ) : null,
                 it.disabled ? (
                   <span
                     key={it.href}
@@ -128,7 +137,7 @@ export default function NavMenu({ label, items }: { label: string; items: NavMen
                     {(it.badge ?? 0) > 0 && <span className={badgeClass}>{it.badge! > 999 ? '999+' : it.badge}</span>}
                   </Link>
                 ),
-              )}
+              ])}
             </div>
           </div>,
           document.body,
