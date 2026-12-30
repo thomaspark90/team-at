@@ -8,6 +8,7 @@ import type { Shift, WeekData } from './types';
 // 근무표 이미지 — 단톡방에 올려 폰에서 확대 없이 읽는 그림. 순수 함수. 가로 1080px(폰 화면 폭에 꽉 참).
 // 모양(2026-12-30 대표 선택 · 시안 5-1안 「요일별 명단 · 머리줄」): 요일을 가로로 놓고, 조마다 머리줄 한 줄(O 오픈 7–16) 아래 그날 그 조의 이름을 세로로 적는다.
 //   이름 × 요일 표는 칸마다 시각이 있어 피로하다는 지시로 바꿨다(2026-12-29 W1 · M1 → 12-30).
+// 크기 · 간격(같은 날 대표 선택 · 시안 2안 「작게 · 여백」): 이름 34px · 줄 높이는 하나(62px — 시각이 붙은 사람도 같은 줄 안에), 조 사이는 선 대신 여백, 요일 · 날짜는 한 줄, 「배포 전 초안」은 색 상자 대신 글자.
 // 조 묶음은 시각으로 정한다(같은 날 대표 선택): 7–16 = O · 10–19 = M · 13–22 = C — 요일 · 지점과 상관없이. 그 밖의 시각(7–14 · 30분 단위 · 나눠 일한 날)은 그날의 조 묶음에 넣고 이름 아래에 시각을 작게 적는다.
 // 파트타임은 따로 묶지 않고 이름 옆 회색 「PT」(같은 날 대표 결정 — 일 · 주 · 월 보기와 같은 표기). 휴가인 사람(week.away)은 맨 아래 「휴가」 묶음에 회색 이름 — 종류는 적지 않는다.
 // 월은 주마다 한 장(monthImages). 범위는 달력의 1일~말일(다른 달 날짜는 비운다).
@@ -16,9 +17,9 @@ import type { Shift, WeekData } from './types';
 // 여기서는 그릴 것의 목록(ops)만 만든다 — 캔버스에 칠하는 일은 components/garden/schedule/paintScheduleImage.
 
 export type ImageFill = CrewKey | 'rest' | 'warn';
-export type ImageColor = 'fg' | 'muted' | 'faint' | 'red' | 'dim'; // dim = 글자 50%
+export type ImageColor = 'fg' | 'muted' | 'faint' | 'red' | 'dim' | 'warn'; // dim = 글자 50%, warn = 「배포 전 초안」
 export type ImageOp =
-  | { t: 'rect'; x: number; y: number; w: number; h: number; r: number; fill: ImageFill }
+  | { t: 'rect'; x: number; y: number; w: number; h: number; r: number; fill: ImageFill; deep?: boolean } // deep = 조 색의 진한 쪽(작은 점)
   | { t: 'line'; x1: number; x2: number; y: number; color: 'fg' | 'line' }
   | { t: 'text'; x: number; y: number; text: string; size: number; color: ImageColor; align: 'left' | 'center' | 'right'; bold?: boolean; maxW?: number }; // y = 글자 세로 가운데
 
@@ -36,14 +37,15 @@ export interface ScheduleImage {
 export const IMAGE_WIDTH = 1080;
 const PAD = 30;
 const COL_W = (IMAGE_WIDTH - PAD * 2) / 7;
-const HEAD_H = 96; // 요일 · 날짜
-const SEC_H = 74; // 조 머리줄
-const NAME_H = 56;
-const SUB_H = 28; // 이름 아래 시각 한 줄
-const SEC_PAD = 22;
-const COUNT_H = 72;
-const NAME_SIZE = 40;
-const PT_SIZE = 22;
+const HEAD_H = 76; // 요일 · 날짜 한 줄
+const SEC_H = 68; // 조 머리줄
+const SEC_GAP = 26; // 조 사이 여백(선 없음)
+const ROW_H = 62; // 이름 한 줄 — 시각이 붙어도 같은 높이
+const SEC_PAD = 8;
+const COUNT_H = 68;
+const NAME_SIZE = 34;
+const NAME_PAD = 28; // 칸 안 좌우 여백 합
+const PT_SIZE = 18;
 const DOW = ['월', '화', '수', '목', '금', '토', '일'];
 // 조 묶음의 시각 — [출근, 퇴근] 분
 const LETTERS: { key: CrewKey; letter: string; start: number; end: number }[] = [
@@ -58,7 +60,7 @@ interface Person {
   id: number;
   name: string;
   pt: boolean;
-  sub: string[]; // 묶음의 시각과 다를 때만 — 이름 아래 시각
+  sub: string; // 묶음의 시각과 다를 때만 — 이름 아래 시각(나눠 일하면 「8–12 · 17–21」)
 }
 type SectionKey = CrewKey | 'away';
 const SECTIONS: SectionKey[] = [...CREW_KEYS, 'away'];
@@ -78,13 +80,13 @@ function dayLists(week: WeekData, store: StoreId, days: string[]) {
         const segs = [...p.segments].sort((a, b) => a.start - b.start);
         const fixed = segs.length === 1 ? LETTERS.find((l) => l.start === segs[0].start && l.end === segs[0].end) : undefined;
         working.add(p.id);
-        lists[fixed?.key ?? g.key].push({ id: p.id, name: nameOf(p.id), pt: staffOf.get(p.id)?.employment === 'part_time', sub: fixed ? [] : segs.slice(0, 2).map(fmtSegment) });
+        lists[fixed?.key ?? g.key].push({ id: p.id, name: nameOf(p.id), pt: staffOf.get(p.id)?.employment === 'part_time', sub: fixed ? '' : segs.slice(0, 2).map(fmtSegment).join(' · ') });
       }
     }
     for (const a of week.away ?? []) {
       const p = staffOf.get(a.staffId);
       if (a.date !== d || !p || working.has(p.id) || lists.away.some((x) => x.id === p.id)) continue;
-      lists.away.push({ id: p.id, name: p.name, pt: p.employment === 'part_time', sub: [] });
+      lists.away.push({ id: p.id, name: p.name, pt: p.employment === 'part_time', sub: '' });
     }
     lists.away.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
     out.set(d, lists);
@@ -92,7 +94,6 @@ function dayLists(week: WeekData, store: StoreId, days: string[]) {
   return out;
 }
 
-const heightOf = (list: Person[]) => list.reduce((h, p) => h + NAME_H + SUB_H * p.sub.length, 0);
 
 /** 한 주를 y 부터 그리고 높이를 돌려준다. days 에 없는 요일(다른 달)은 비운다. */
 function drawTable(ops: ImageOp[], y: number, week: WeekData, store: StoreId, days: string[], ctx: Ctx): number {
@@ -106,50 +107,54 @@ function drawTable(ops: ImageOp[], y: number, week: WeekData, store: StoreId, da
   week.days.forEach((d, i) => {
     if (!days.includes(d)) return;
     const color = dayKind(d) ? 'red' : 'muted';
-    ops.push({ t: 'text', x: cx(i), y: y + 20, text: DOW[i], size: 33, color, align: 'center' });
-    ops.push({ t: 'text', x: cx(i), y: y + 62, text: String(Number(d.slice(8))), size: 42, color: color === 'red' ? 'red' : 'fg', align: 'center' });
+    // 요일(작게) + 날짜를 한 덩어리로 칸 가운데에
+    const date = String(Number(d.slice(8)));
+    const dowW = widthOf(DOW[i], 30);
+    const x = cx(i) - (dowW + 8 + widthOf(date, 36)) / 2;
+    ops.push({ t: 'text', x, y: y + HEAD_H / 2, text: DOW[i], size: 30, color, align: 'left' });
+    ops.push({ t: 'text', x: x + dowW + 8, y: y + HEAD_H / 2, text: date, size: 36, color: color === 'red' ? 'red' : 'fg', align: 'left' });
   });
   y += HEAD_H;
   ops.push({ t: 'line', x1: PAD, x2: IMAGE_WIDTH - PAD, y, color: 'fg' });
   let first = true;
   for (const k of SECTIONS) {
-    const body = Math.max(...days.map((d) => heightOf(of(d, k))));
-    if (!body) continue;
-    if (!first) ops.push({ t: 'line', x1: PAD, x2: IMAGE_WIDTH - PAD, y, color: 'line' });
+    const rows = Math.max(...days.map((d) => of(d, k).length));
+    if (!rows) continue;
+    if (!first) y += SEC_GAP;
     first = false;
+    const hy = y + SEC_H / 2 + 4;
     const def = LETTERS.find((l) => l.key === k);
     if (def) {
-      ops.push({ t: 'rect', x: PAD + 6, y: y + 16, w: 48, h: 48, r: 24, fill: def.key });
-      ops.push({ t: 'text', x: PAD + 30, y: y + 40, text: def.letter, size: 30, color: 'fg', align: 'center' });
-      ops.push({ t: 'text', x: PAD + 68, y: y + 40, text: `${CREW_LABEL[def.key]} ${fmtSegment(def)}`, size: 32, color: 'fg', align: 'left' });
-    } else ops.push({ t: 'text', x: PAD + 6, y: y + 40, text: '휴가', size: 32, color: 'muted', align: 'left' });
+      ops.push({ t: 'rect', x: PAD + 6, y: hy - 5, w: 10, h: 10, r: 5, fill: def.key, deep: true });
+      ops.push({ t: 'text', x: PAD + 26, y: hy, text: def.letter, size: 30, color: 'fg', align: 'left', bold: true });
+      ops.push({ t: 'text', x: PAD + 61, y: hy, text: `${CREW_LABEL[def.key]} ${fmtSegment(def)}`, size: 30, color: 'muted', align: 'left' });
+    } else ops.push({ t: 'text', x: PAD + 6, y: hy, text: '휴가', size: 30, color: 'muted', align: 'left' });
     y += SEC_H;
     week.days.forEach((d, i) => {
       if (!days.includes(d)) return;
-      let py = y;
-      for (const p of of(d, k)) {
+      of(d, k).forEach((p, n) => {
         const mine = !!me && p.id === me.id;
         const color: ImageColor = me && !mine ? 'dim' : k === 'away' ? 'muted' : 'fg';
-        const yc = py + NAME_H / 2;
+        const py = y + ROW_H * n;
+        const yc = py + 21;
         if (p.pt) {
           // 이름 + 「PT」를 한 덩어리로 칸 가운데에
-          const maxW = COL_W - 10 - widthOf('PT', PT_SIZE) - 6;
+          const maxW = COL_W - NAME_PAD - widthOf('PT', PT_SIZE) - 5;
           const nameW = Math.min(widthOf(p.name, NAME_SIZE), maxW);
-          const x = cx(i) - (nameW + 6 + widthOf('PT', PT_SIZE)) / 2;
+          const x = cx(i) - (nameW + 5 + widthOf('PT', PT_SIZE)) / 2;
           ops.push({ t: 'text', x, y: yc, text: p.name, size: NAME_SIZE, color, align: 'left', bold: mine, maxW });
-          ops.push({ t: 'text', x: x + nameW + 6, y: yc + 3, text: 'PT', size: PT_SIZE, color: color === 'fg' ? 'muted' : color, align: 'left' });
-        } else ops.push({ t: 'text', x: cx(i), y: yc, text: p.name, size: NAME_SIZE, color, align: 'center', bold: mine, maxW: COL_W - 10 });
-        p.sub.forEach((text, n) => ops.push({ t: 'text', x: cx(i), y: py + NAME_H + SUB_H * n + 6, text, size: 24, color: color === 'fg' ? 'muted' : color, align: 'center', maxW: COL_W - 10 }));
-        py += NAME_H + SUB_H * p.sub.length;
-      }
+          ops.push({ t: 'text', x: x + nameW + 5, y: yc + 2, text: 'PT', size: PT_SIZE, color: 'dim', align: 'left' });
+        } else ops.push({ t: 'text', x: cx(i), y: yc, text: p.name, size: NAME_SIZE, color, align: 'center', bold: mine, maxW: COL_W - NAME_PAD });
+        if (p.sub) ops.push({ t: 'text', x: cx(i), y: py + 49, text: p.sub, size: 20, color: color === 'fg' ? 'muted' : color, align: 'center', maxW: COL_W - 10 });
+      });
     });
-    y += body + SEC_PAD;
+    y += ROW_H * rows + SEC_PAD;
   }
   ops.push({ t: 'line', x1: PAD, x2: IMAGE_WIDTH - PAD, y, color: 'fg' });
   week.days.forEach((d, i) => {
     if (!days.includes(d)) return;
     const n = working(d).length;
-    ops.push({ t: 'text', x: cx(i), y: y + COUNT_H / 2, text: n ? `${n}명` : '', size: 33, color: 'muted', align: 'center' });
+    ops.push({ t: 'text', x: cx(i), y: y + COUNT_H / 2, text: n ? `${n}명` : '', size: 30, color: 'muted', align: 'center' });
   });
   return y + COUNT_H - top;
 }
@@ -169,19 +174,16 @@ function compose(head: string, range: string, file: string, draft: boolean, stam
   body([], 0, probe);
   const ctx: Ctx = { focus, focusName: null };
   // 제목은 왼쪽, 기간은 같은 줄 오른쪽 끝(2026-12-29)
-  ops.push({ t: 'text', x: PAD + 6, y: 84, text: head, size: 60, color: 'fg', align: 'left', bold: true, maxW: 520 });
-  ops.push({ t: 'text', x: IMAGE_WIDTH - PAD - 6, y: 88, text: range, size: 39, color: 'muted', align: 'right' });
+  ops.push({ t: 'text', x: PAD + 6, y: 80, text: head, size: 52, color: 'fg', align: 'left', bold: true, maxW: 560 });
+  ops.push({ t: 'text', x: IMAGE_WIDTH - PAD - 6, y: 84, text: range, size: 30, color: 'muted', align: 'right' });
   const second = draft || !!probe.focusName;
-  const top = second ? 196 : 144;
+  const top = second ? 170 : 118;
   const h = body(ops, top, ctx);
-  if (draft) {
-    ops.push({ t: 'rect', x: PAD + 6, y: 127, w: 196, h: 46, r: 12, fill: 'warn' });
-    ops.push({ t: 'text', x: PAD + 6 + 98, y: 150, text: '배포 전 초안', size: 30, color: 'fg', align: 'center' });
-  }
-  if (ctx.focusName) ops.push({ t: 'text', x: IMAGE_WIDTH - PAD - 6, y: 150, text: `${ctx.focusName} 님 근무`, size: 33, color: 'fg', align: 'right' });
-  const foot = top + h + 36;
-  ops.push({ t: 'text', x: PAD + 6, y: foot + 20, text: '가든서비스', size: 33, color: 'muted', align: 'left' });
-  ops.push({ t: 'text', x: IMAGE_WIDTH - PAD - 6, y: foot + 20, text: stamp, size: 33, color: 'muted', align: 'right' });
+  if (draft) ops.push({ t: 'text', x: PAD + 6, y: 138, text: '배포 전 초안', size: 24, color: 'warn', align: 'left' });
+  if (ctx.focusName) ops.push({ t: 'text', x: IMAGE_WIDTH - PAD - 6, y: 138, text: `${ctx.focusName} 님 근무`, size: 26, color: 'fg', align: 'right' });
+  const foot = top + h + 30;
+  ops.push({ t: 'text', x: PAD + 6, y: foot + 20, text: '가든서비스', size: 30, color: 'muted', align: 'left' });
+  ops.push({ t: 'text', x: IMAGE_WIDTH - PAD - 6, y: foot + 20, text: stamp, size: 30, color: 'muted', align: 'right' });
   const fileName = `${file}${ctx.focusName ? `_${ctx.focusName.replace(/[\\/:*?"<>|\s]+/g, '')}` : ''}.png`;
   return { width: IMAGE_WIDTH, height: foot + 40 + 48, ops, title: `${head} · ${range}`, fileName, draft, focused: !!ctx.focusName, empty: h === 0 };
 }

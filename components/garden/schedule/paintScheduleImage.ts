@@ -1,10 +1,10 @@
 import type { CrewKey } from '@/lib/schedule/crews';
 import type { ImageColor, ImageFill, ScheduleImage } from '@/lib/schedule/export-image';
-import { crewFlat } from './crewColors';
+import { crewDeep, crewFlat } from './crewColors';
 
 // 근무표 이미지를 캔버스에 칠해 PNG 로 만든다. 무엇을 그릴지는 lib/schedule/export-image 가 정한다. 브라우저 안에서만 만든다(서버 전송 없음).
 // 그림은 늘 밝은 바탕이다 — 단톡방에 올라가는 사진이라 앱의 어두운 화면 설정을 따르지 않는다.
-const COLOR: Record<ImageColor, string> = { fg: 'hsl(0 0% 7%)', muted: 'hsl(0 0% 38%)', faint: 'hsl(0 0% 7% / 0.22)', red: 'hsl(8 60% 45%)', dim: 'hsl(0 0% 7% / 0.5)' };
+const COLOR: Record<ImageColor, string> = { fg: 'hsl(0 0% 7%)', muted: 'hsl(0 0% 38%)', faint: 'hsl(0 0% 7% / 0.22)', red: 'hsl(8 60% 45%)', dim: 'hsl(0 0% 7% / 0.5)', warn: 'hsl(30 70% 38%)' };
 const LINE = { fg: 'hsl(0 0% 7%)', line: 'hsl(0 0% 91.8%)' };
 const fillOf = (f: ImageFill) => (f === 'rest' ? 'hsl(40 11% 94.5%)' : f === 'warn' ? 'hsl(42 86% 80%)' : crewFlat(f as CrewKey));
 const FONT = "Freesentation, system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
@@ -27,7 +27,7 @@ export async function paintScheduleImage(image: ScheduleImage): Promise<Blob> {
   ctx.textBaseline = 'middle';
   for (const op of image.ops) {
     if (op.t === 'rect') {
-      ctx.fillStyle = fillOf(op.fill);
+      ctx.fillStyle = op.deep ? crewDeep(op.fill as CrewKey) : fillOf(op.fill);
       ctx.beginPath();
       if (ctx.roundRect) ctx.roundRect(op.x, op.y, op.w, op.h, op.r);
       else ctx.rect(op.x, op.y, op.w, op.h);

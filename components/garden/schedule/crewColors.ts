@@ -12,3 +12,5 @@ export const gradient = (from: string, to: string, dir = 'to right') => `linear-
 export const crewGradient = (key: CrewKey, dir?: string) => gradient(TONE[key][0], TONE[key][1], dir);
 /** 조의 옅은 단색 — 근무표 이미지의 칸(paintScheduleImage). 그라데이션의 옅은 쪽 끝과 같다 */
 export const crewFlat = (key: CrewKey) => `hsl(${TONE[key][0]})`;
+/** 조의 진한 단색 — 근무표 이미지의 조 머리줄 점. 그라데이션의 진한 쪽 끝과 같다 */
+export const crewDeep = (key: CrewKey) => `hsl(${TONE[key][1]})`;
