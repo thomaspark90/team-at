@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { monthWeeks, peopleByDay, shiftMonth } from '@/lib/schedule/month';
+import { awayByDay, monthWeeks, peopleByDay, shiftMonth } from '@/lib/schedule/month';
 import { weekDays } from '@/lib/schedule/time';
 import type { Shift, WeekData } from '@/lib/schedule/types';
 
@@ -19,6 +19,12 @@ describe('근무표 월 보기', () => {
     const r = peopleByDay([week([shift({ staffId: 2, start: 720, end: 1260 }), shift({ start: 480, end: 720 }), shift({ start: 1020, end: 1260 })])], 'yangjae').get('2026-12-15')!;
     expect(r.map((p) => p.name)).toEqual(['가', '나']);
     expect(r[0].time).toContain(', ');
+  });
+  it('휴가자는 이름순으로, 그날 근무한 사람은 뺀다', () => {
+    const w = { ...week([shift({ staffId: 1 })]), away: [{ staffId: 2, date: '2026-12-15' }, { staffId: 1, date: '2026-12-15' }, { staffId: 1, date: '2026-12-16' }, { staffId: 9, date: '2026-12-16' }] } as WeekData;
+    const r = awayByDay([w], 'yangjae');
+    expect(r.get('2026-12-15')).toEqual([{ staffId: 2, name: '나' }]);
+    expect(r.get('2026-12-16')).toEqual([{ staffId: 1, name: '가' }]); // 명부에 없는 9 는 뺀다
   });
   it('실제 기록이 계획을 이기고, 쉬었음·다른 지점은 빼고 보여준다', () => {
     const r = peopleByDay([week([shift({}), shift({ kind: 'actual', isOff: true, start: undefined, end: undefined }), shift({ staffId: 2, store: 'pangyo' }), shift({ date: '2026-12-16', kind: 'actual', staffId: 2 })])], 'yangjae');

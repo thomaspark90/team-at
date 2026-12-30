@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { fmtMd, kstToday } from '@/lib/teaching/kst';
 import { CREW_KEYS, CREW_LABEL, crewDefsFor, crewRows, crewsOfDay } from '@/lib/schedule/crews';
-import { monthWeeks, peopleByDay, shiftsByDay } from '@/lib/schedule/month';
+import { awayByDay, monthWeeks, peopleByDay, shiftsByDay } from '@/lib/schedule/month';
 import { hourRange, weekStartOf } from '@/lib/schedule/time';
 import type { WeekData } from '@/lib/schedule/types';
 import type { StoreId } from '@/lib/types';
@@ -14,9 +14,11 @@ import MonthPicker from './MonthPicker';
 
 // 근무표 월 보기 — 날짜마다 인원수, 날짜를 누르면 아래에 그날 근무자. PC 는 칸 안에 이름·시간까지(2026-12-16 대표 선택 A안).
 // 주 보기와 같은 맥락(2026-12-29 대표 선택 A안 · M1): PC 칸에는 이름 옆에 미니 시간 막대(조 색, 오픈 → 미들 → 마감 순)를 두고, 고른 날은 주 보기와 같은 시간 막대(DayCrewBars)로 보여 준다. 칸에 시각 숫자는 없다.
-// 폰 칸(2026-12-29 대표 선택 2안)은 폭이 50px 안팎이라 이름을 못 싣는다 — 조마다 한 줄: 그 조의 가장 이른 출근 ~ 가장 늦은 퇴근 막대 + 인원수. 누가인지는 날짜를 눌러 본다.
-// 「내 스케줄」(focus = 내 직원 id, 2026-12-29 대표 지시)을 켜면 내가 근무하지 않는 날은 날짜 숫자와 폰 칸의 조 줄이 색 없이 30% 로 흐려진다(사람 줄의 50% 보다 더 옅게 — 같은 날 대표 지시) — 폰 칸은 조로 묶여 내 줄을 따로 남길 수 없어 날 단위로 가린다. 이 달에 내 근무가 하루도 없으면 흐리지 않는다(PC 칸의 사람 줄은 페이지가 data-staff 로 가린다).
+// 폰 칸도 PC 와 같은 순서로 이름을 적는다(2026-12-30 대표 선택 — 12-29 의 조별 막대 + 인원수 2안을 대신함). 폭이 46px 안팎이라 미니 막대 대신 이름 앞 조 색 세로 띠. 시각은 날짜를 눌러 본다.
+// 휴가자(연차 · 병가 · 오프 · 대체휴무, 2026-12-30 대표 지시)는 근무자 줄 아래에 회색 이름으로 — 누구에게나 보이고 종류는 적지 않는다(WeekData.away).
+// 「내 스케줄」(focus = 내 직원 id, 2026-12-29 대표 지시)을 켜면 내가 근무하지 않는 날은 날짜 숫자가 색 없이 30% 로 흐려진다(사람 줄의 50% 보다 더 옅게 — 같은 날 대표 지시). 이 달에 내 근무가 하루도 없으면 흐리지 않는다(칸의 사람 줄은 페이지가 data-staff 로 가린다).
 // 보기 전용이다. 작성·배포는 주 보기에서 하므로 고른 날의 주로 가는 버튼을 둔다.
+const NAME = 'min-w-0 overflow-hidden whitespace-nowrap sm:w-[44px] sm:shrink-0 sm:text-ellipsis'; // 칸의 이름 — 폰은 남는 폭 전부(넘치면 자름), PC 는 44px
 const DOW = ['월', '화', '수', '목', '금', '토', '일'];
 
 export default function MonthCalendar({ store, date, onDate, onOpenWeek, aside, focus = null }: { store: StoreId; date: string; onDate: (date: string) => void; onOpenWeek: (weekStart: string) => void; aside?: ReactNode; focus?: number | null }) { // aside — 달 고르기 줄 오른쪽 끝(일 · 주 · 월)
@@ -45,6 +47,7 @@ export default function MonthCalendar({ store, date, onDate, onOpenWeek, aside, 
   }, [store, month]);
 
   const people = useMemo(() => peopleByDay(weeks ?? [], store), [weeks, store]);
+  const away = useMemo(() => awayByDay(weeks ?? [], store), [weeks, store]);
   // 날짜별 조 — 주 보기와 같은 규칙(lib/schedule/crews)
   const crews = useMemo(() => {
     const nameOf = new Map((weeks ?? []).flatMap((w) => w.staff.map((s) => [s.id, s.name] as const)));
@@ -80,6 +83,7 @@ export default function MonthCalendar({ store, date, onDate, onOpenWeek, aside, 
                   {CREW_LABEL[k]}
                 </li>
               ))}
+              <li>회색 이름 휴가</li>
             </ul>
             <div className="grid grid-cols-7 border-b border-foreground pb-2">
               {DOW.map((d) => <span key={d} className="text-center text-caption text-muted-foreground sm:pl-4 sm:text-left">{d}</span>)}
@@ -89,6 +93,7 @@ export default function MonthCalendar({ store, date, onDate, onOpenWeek, aside, 
                 {w.days.map((d) => {
                   if (!d.startsWith(month)) return <span key={d} />;
                   const list = people.get(d) ?? [];
+                  const off = away.get(d) ?? [];
                   const timeOf = new Map(list.map((p) => [p.staffId, p.time]));
                   const dayCrews = crews.of.get(d);
                   const rows = dayCrews ? crewRows(dayCrews) : [];
@@ -99,30 +104,29 @@ export default function MonthCalendar({ store, date, onDate, onOpenWeek, aside, 
                       key={d}
                       type="button"
                       aria-pressed={on}
-                      aria-label={`${fmtMd(d)} ${list.length ? `${list.length}명` : w.published ? '근무 없음' : '배포 전'}`}
+                      aria-label={`${fmtMd(d)} ${list.length ? `${list.length}명` : w.published ? '근무 없음' : '배포 전'}${off.length ? ` · 휴가 ${off.length}명` : ''}`}
                       onClick={() => onDate(d)}
                       className="flex min-h-[64px] min-w-0 flex-col items-center gap-1 py-2 hover:bg-accent sm:min-h-[128px] sm:items-start sm:px-2"
                     >
                       <span className={`flex h-8 w-8 items-center justify-center rounded-full text-body tabular ${dim} ${on ? 'bg-foreground text-background' : d === today ? 'ring-1 ring-inset ring-foreground' : ''}`}>{Number(d.slice(8))}</span>
-                      <span className={`flex w-full flex-col gap-[2px] pl-1 pr-[2px] sm:hidden ${dim}`}>
-                        {rows.map(({ key, people: members }) => (
-                          <span key={key} className="flex h-3 items-center gap-[3px]">
-                            <MiniBar segments={[{ start: Math.min(...members.map((p) => p.start)), end: Math.max(...members.map((p) => p.end)) }]} crew={key} from={FROM * 60} to={TO * 60} />
-                            <span className="min-w-[7px] shrink-0 text-right text-caption leading-3 tabular text-muted-foreground">{members.length}</span>
+                      <span className="flex w-full flex-col pl-[2px] text-left text-caption sm:pl-0">
+                        {rows.flatMap(({ key, people: members }) =>
+                          members.map((p) => (
+                            <span key={p.id} data-staff={p.id} className="flex h-[18px] items-center gap-[3px] sm:gap-2" title={`${crews.name(p.id)} · ${CREW_LABEL[key]} ${timeOf.get(p.id) ?? ''}`}>
+                              <span aria-hidden className="h-[10px] w-[3px] shrink-0 rounded-full sm:hidden" style={{ background: crewGradient(key, 'to bottom') }} />
+                              <span className={NAME}>{crews.name(p.id)}</span>
+                              <span className="hidden min-w-0 flex-1 items-center sm:flex"><MiniBar segments={p.segments} crew={key} from={FROM * 60} to={TO * 60} /></span>
+                            </span>
+                          )),
+                        )}
+                        {off.map((p) => (
+                          <span key={`away${p.staffId}`} data-staff={p.staffId} className="flex h-[18px] items-center gap-[3px] text-muted-foreground sm:gap-2" title={`${p.name} · 휴가`}>
+                            <span aria-hidden className="w-[3px] shrink-0 sm:hidden" />
+                            <span className={NAME}>{p.name}</span>
+                            <span className="hidden sm:inline">휴가</span>
                           </span>
                         ))}
-                        {!list.length && !w.published && <span className="text-center text-caption text-muted-foreground">–</span>}
-                      </span>
-                      <span className="hidden w-full flex-col text-left text-caption sm:flex">
-                        {rows.flatMap(({ key, people: members }) =>
-                            members.map((p) => (
-                              <span key={p.id} data-staff={p.id} className="flex h-[18px] items-center gap-2" title={`${crews.name(p.id)} · ${CREW_LABEL[key]} ${timeOf.get(p.id) ?? ''}`}>
-                                <span className="w-[44px] shrink-0 truncate">{crews.name(p.id)}</span>
-                                <MiniBar segments={p.segments} crew={key} from={FROM * 60} to={TO * 60} />
-                              </span>
-                            )),
-                        )}
-                        {!list.length && !w.published && <span className="text-muted-foreground">–</span>}
+                        {!list.length && !off.length && !w.published && <span className="text-center text-muted-foreground sm:text-left">–</span>}
                       </span>
                     </button>
                   );

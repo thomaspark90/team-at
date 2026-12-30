@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { StoreId } from '@/lib/types';
-import type { Shift, Staff, WeekData } from './types';
+import { AWAY_TYPES, type Shift, type Staff, type WeekData } from './types';
 import { weekDays } from './time';
 import { addDays } from '@/lib/teaching/kst';
 import { diffSnapshots, isSnapshot, snapshotOf } from './publish-diff';
@@ -55,9 +55,8 @@ export async function loadWeek(svc: SupabaseClient, store: StoreId, weekStart: s
       ? svc.from('schedule_day_notes').select('work_date, note').eq('store', store).gte('work_date', days[0]).lte('work_date', days[6])
       : Promise.resolve({ data: [], error: null }),
     svc.from('schedule_shift_presets').select('label, start_min, end_min').eq('store', store).order('position'),
-    editor
-      ? svc.from('leave_records').select('staff_id, leave_date, type').gte('leave_date', days[0]).lte('leave_date', days[6])
-      : Promise.resolve({ data: [], error: null }),
+    // 휴가 기록 — 종류는 운영진에게만(leaves). 직원에게는 누가 쉬는지만 away 로 나간다
+    svc.from('leave_records').select('staff_id, leave_date, type').gte('leave_date', days[0]).lte('leave_date', days[6]),
     editor
       ? svc.from('leave_requests').select('staff_id, leave_date, type').eq('status', 'pending').gte('leave_date', days[0]).lte('leave_date', days[6])
       : Promise.resolve({ data: [], error: null }),
@@ -93,7 +92,16 @@ export async function loadWeek(svc: SupabaseClient, store: StoreId, weekStart: s
   const acked = (acksRes.data ?? []).filter((x: any) => mine?.published_at && x.published_at === mine.published_at).map((x: any) => Number(x.staff_id));
   // 직원 화면엔 근무자만 — 근무가 빠진 사람도 '바뀐 칸'에 이름이 나와야 하므로 함께 싣는다
   const changedIds = new Set(changes.map((c) => c.staffId));
-  const staff = editor ? allStaff : allStaff.filter((s) => onDuty.has(s.id) || changedIds.has(s.id));
+  // 휴가인 사람(달력 칸의 회색 이름) — 이 지점 재직자만, 종류 없이. 직원에게는 배포된 주만
+  const here = new Set(allStaff.filter((s) => s.active && s.stores.includes(store)).map((s) => s.id));
+  const awayKeys = new Set(
+    editor || published
+      ? (leavesRes.data ?? []).filter((l: any) => AWAY_TYPES.includes(l.type) && here.has(Number(l.staff_id))).map((l: any) => `${Number(l.staff_id)}|${l.leave_date}`)
+      : [],
+  );
+  const away = Array.from(awayKeys, (k) => ({ staffId: Number(k.split('|')[0]), date: k.split('|')[1] }));
+  const awayIds = new Set(away.map((a) => a.staffId));
+  const staff = editor ? allStaff : allStaff.filter((s) => onDuty.has(s.id) || changedIds.has(s.id) || awayIds.has(s.id));
 
   return {
     weekStart,
@@ -108,8 +116,9 @@ export async function loadWeek(svc: SupabaseClient, store: StoreId, weekStart: s
     notes: Object.fromEntries((notesRes.data ?? []).map((n: any) => [n.work_date, n.note])),
     presets: (presetsRes.data ?? []).map((p: any) => ({ label: p.label, start: p.start_min, end: p.end_min })),
     roles,
+    away,
     leaves: [
-      ...(leavesRes.data ?? []).map((l: any) => ({ staffId: Number(l.staff_id), date: l.leave_date, type: l.type })),
+      ...(editor ? leavesRes.data ?? [] : []).map((l: any) => ({ staffId: Number(l.staff_id), date: l.leave_date, type: l.type })),
       ...(reqRes.data ?? []).map((l: any) => ({ staffId: Number(l.staff_id), date: l.leave_date, type: l.type, pending: true })),
     ],
     streakBefore,

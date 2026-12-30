@@ -23,6 +23,13 @@ export interface LeaveMark {
   pending?: boolean; // 아직 승인되지 않은 신청 — 표에는 보이되 경고는 내지 않는다
 }
 
+// 그날 휴가인 사람 — 누구에게나 내려가므로 종류(연차 · 병가 …)는 싣지 않는다. 승인된 연차 · 병가 · 오프 · 대체휴무만(신청 중 · 근무 불가 · 대체근무 제외).
+export const AWAY_TYPES: LeaveType[] = ['annual', 'sick', 'off', 'sub_off'];
+export interface AwayMark {
+  staffId: number;
+  date: string;
+}
+
 // 연차 신청 — 승인되면 leave_records 가 된다. 지금은 운영진이 대신 접수(source editor), 직원 앱 신청은 app.
 export const LEAVE_REQUEST_TYPES: LeaveType[] = ['annual', 'sick', 'off'];
 export interface LeaveRequest {
@@ -125,6 +132,7 @@ export interface WeekData {
   presets: ShiftPreset[]; // 이 지점의 근무 파트
   roles: TagDef[]; // 역할 목록(색 점·버튼)
   leaves: LeaveMark[]; // 이 주의 연차·불가 기록(운영진에게만) — 칸 표시·충돌 경고
+  away: AwayMark[]; // 이 주에 휴가인 이 지점 사람 — 달력 칸의 회색 이름(2026-12-30). 직원에게는 배포된 주만
   streakBefore: Record<number, number>; // 사람별 주 시작 전날까지의 연속 근무일(운영진에게만)
   changes: PublishChange[]; // 직전 배포 대비 이번 배포에서 바뀐 칸(배포된 주만)
   unpublishedChanges: number; // 배포 후 고친 칸 수(운영진에게만) — 0 이 아니면 다시 배포해야 직원에게 보인다

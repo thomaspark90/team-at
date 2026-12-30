@@ -11,7 +11,7 @@ import { crewGradient, gradient } from './crewColors';
 // 조는 막대 색으로: 오픈 노랑 · 미들 초록 · 마감 남색(crewColors).
 // 실제 보기에서는 계획보다 더 근무한 구간을 그 막대의 앞(일찍 출근) · 뒤(늦게 퇴근)에 빨강으로 잇는다(--tone-bad 8° 계열).
 // 날짜마다 맨 윗줄에 시각(2026-12-29 대표 지시 — 동시 근무 인원수 대신. 아래로 내려가도 몇 시인지 보이게). 인원수는 칸에 마우스를 올리면 나온다. 책임자 없는 시간대는 그 시각 칸을 노랗게.
-// 주말 · 공휴일(양재천은 금요일도)은 평일과 구분한다(2026-12-29 대표 선택 B안): 그날 윗선을 진하게, 날짜 아래 검은 꼬리표. store 를 주면 문 열기 전 · 닫은 뒤 시간대를 빗금 면으로 덮는다(운영시간을 정해 둔 지점만 — lib/schedule/hours).
+// 주말 · 공휴일(양재천은 금요일도)은 평일과 구분한다(2026-12-29 대표 선택 B안): 그날 윗선을 진하게, 날짜 아래 검은 꼬리표. 공휴일 꼬리표만 옅은 빨강(2026-12-30 대표 지시 — --tone-bad, 글자는 검정). store 를 주면 문 열기 전 · 닫은 뒤 시간대를 빗금 면으로 덮는다(운영시간을 정해 둔 지점만 — lib/schedule/hours).
 // 왼쪽 정리(2026-12-29 대표 결정 · 시안 2안): 날짜 칸 · 조 이름 칸을 없애고 날짜를 그날 시각 줄의 맨 왼쪽(이름 칸 자리)에 둔다 — 막대가 108px 왼쪽으로 당겨져 휴대폰에서 더 많은 시간대가 보인다.
 // 같이 뺀 것: 그날 인원수(「2명」) · 운영시간 글자(「8–18:30」) · 조 이름과 인원(「오픈 1」). 조는 막대 색과 범례로, 운영시간은 빗금으로 남는다.
 const BAR: Record<CrewKey, string> = { open: crewGradient('open'), middle: crewGradient('middle'), close: crewGradient('close') };
@@ -79,7 +79,7 @@ export default function CrewBars({ days, hours, nameOf, showExtra, store, fit }:
                     {/* 날짜 — 시각 줄의 맨 왼쪽. 주말 · 공휴일은 아래에 꼬리표 */}
                     <div style={{ width: NAME_W }} className="shrink-0 whitespace-nowrap text-caption tabular leading-[18px]">
                       <span className="font-medium">{fmtMd(d)}</span>
-                      {kind && <div className="mb-1 mt-0.5"><span className="inline-flex h-[20px] items-center rounded-full bg-foreground px-2 text-background">{DAY_KIND_LABEL[kind]}</span></div>}
+                      {kind && <div className="mb-1 mt-0.5"><span className={`inline-flex h-[20px] items-center rounded-full px-2 ${kind === 'holiday' ? 'bg-tone-bad text-foreground' : 'bg-foreground text-background'}`}>{DAY_KIND_LABEL[kind]}</span></div>}
                     </div>
                     <div className="flex flex-1">
                       {counts.map((c, i) => (

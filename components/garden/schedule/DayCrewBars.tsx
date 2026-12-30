@@ -1,7 +1,7 @@
 'use client';
 
 import { CREW_LABEL, crewDefsFor, crewRows, crewsOfDay } from '@/lib/schedule/crews';
-import { peopleByDay, shiftsByDay } from '@/lib/schedule/month';
+import { awayByDay, peopleByDay, shiftsByDay } from '@/lib/schedule/month';
 import { hourlyStaff, hourRange } from '@/lib/schedule/time';
 import type { WeekData } from '@/lib/schedule/types';
 import type { StoreId } from '@/lib/types';
@@ -21,6 +21,7 @@ export default function DayCrewBars({ weeks, store, date }: { weeks: WeekData[];
   const hours = Array.from({ length: to - from }, (_, i) => from + i);
   const crews = crewsOfDay(shifts, name, undefined, crewDefsFor(store, date));
   const timeOf = new Map(picked.map((p) => [p.staffId, p.time]));
+  const away = awayByDay(weeks, store).get(date) ?? []; // 휴가자 — 명단 맨 아래 회색(2026-12-30 대표 지시)
   return (
     <>
       <div className="mt-4">
@@ -39,6 +40,15 @@ export default function DayCrewBars({ weeks, store, date }: { weeks: WeekData[];
             </li>
           )),
         )}
+        {away.map((p) => (
+          <li key={`away${p.staffId}`} data-staff={p.staffId} className="flex break-inside-avoid items-center justify-between gap-4 border-t border-border py-3 text-body text-muted-foreground">
+            <span className="flex min-w-0 items-center gap-2">
+              <span aria-hidden className="inline-block w-[18px] shrink-0" />
+              <span className="truncate">{p.name}</span>
+            </span>
+            <span className="shrink-0">휴가</span>
+          </li>
+        ))}
       </ul>
     </>
   );

@@ -33,6 +33,27 @@ export function shiftsByDay(weeks: WeekData[], store: StoreId): Map<string, Shif
   return out;
 }
 
+export interface DayAway {
+  staffId: number;
+  name: string;
+}
+/** 날짜별 휴가자(2026-12-30) — 이름순. 그날 이 지점에서 근무한 사람은 뺀다(근무자 줄에 이미 있다). */
+export function awayByDay(weeks: WeekData[], store: StoreId): Map<string, DayAway[]> {
+  const working = shiftsByDay(weeks, store);
+  const out = new Map<string, DayAway[]>();
+  for (const w of weeks) {
+    const nameOf = new Map(w.staff.map((s) => [s.id, s.name]));
+    for (const a of w.away ?? []) {
+      if (!nameOf.has(a.staffId) || working.get(a.date)?.some((s) => s.staffId === a.staffId)) continue;
+      const list = out.get(a.date) ?? [];
+      if (!list.some((p) => p.staffId === a.staffId)) list.push({ staffId: a.staffId, name: nameOf.get(a.staffId)! });
+      out.set(a.date, list);
+    }
+  }
+  out.forEach((list) => list.sort((a, b) => a.name.localeCompare(b.name, 'ko')));
+  return out;
+}
+
 /** 날짜별 근무자 — 출근이 빠른 순. 실제 기록이 있으면 그것, 없으면 계획(직원 응답에는 배포된 계획만 온다). */
 export function peopleByDay(weeks: WeekData[], store: StoreId): Map<string, DayPerson[]> {
   const out = new Map<string, DayPerson[]>();
