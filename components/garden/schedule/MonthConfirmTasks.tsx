@@ -134,10 +134,10 @@ export default function MonthConfirmTasks({ data, onChanged }: { data: MonthConf
             {help === key && (
               <span className="rounded-[8px] bg-muted/50 px-3 py-2.5 text-caption text-muted-foreground" style={{ flexBasis: '100%' }}>
                 <span className="block">
-                  <span className="text-foreground">초안 확정</span> — 확정 담당이 누릅니다. 직원에게는 아직 보이지 않고, 운영진 · 대표의 홈에 검토 대기로 올라갑니다.
+                  <span className="text-foreground">초안 확정</span> — 확정 담당이 누릅니다. 직원에게는 아직 보이지 않고, 운영진의 홈에 검토 대기로 올라갑니다.
                 </span>
                 <span className="mt-1 block">
-                  <span className="text-foreground">확정</span> — 운영진 · 대표가 누릅니다. 그 달의 주를 모두 배포해 직원 화면에 바로 보입니다. 초안 확정 없이 바로 확정해도 됩니다.
+                  <span className="text-foreground">확정</span> — 운영진이 누릅니다. 그 달의 주를 모두 배포해 직원 화면에 바로 보입니다. 초안 확정 없이 바로 확정해도 됩니다.
                 </span>
                 <span className="mt-1 block">이미 시작한 주는 어느 쪽을 눌러도 바뀌지 않습니다. 그 주는 근무표의 「배포」 버튼을 씁니다.</span>
               </span>
