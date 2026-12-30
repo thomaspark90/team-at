@@ -14,12 +14,12 @@ import MonthPicker from './MonthPicker';
 
 // 근무표 월 보기 — 날짜마다 인원수, 날짜를 누르면 아래에 그날 근무자. PC 는 칸 안에 이름·시간까지(2026-12-16 대표 선택 A안).
 // 주 보기와 같은 맥락(2026-12-29 대표 선택 A안 · M1): PC 칸에는 이름 옆에 미니 시간 막대(조 색, 오픈 → 미들 → 마감 순)를 두고, 고른 날은 주 보기와 같은 시간 막대(DayCrewBars)로 보여 준다. 칸에 시각 숫자는 없다.
-// 폰 칸도 PC 와 같은 순서로 이름을 적는다(2026-12-30 대표 선택 — 12-29 의 조별 막대 + 인원수 2안을 대신함). 폭이 46px 안팎이라 미니 막대 대신 이름 앞 조 색 세로 띠. 시각은 날짜를 눌러 본다.
+// 폰 칸도 PC 와 같은 순서로 이름을 적는다(2026-12-30 대표 선택 — 12-29 의 조별 막대 + 인원수 2안을 대신함). 폭이 46px 안팎이라 미니 막대 대신 조 색 세로 띠 — 조마다 하나로 길게 잇는다(같은 날 대표 지시. 이름마다 짧은 띠를 두니 복잡해 보였다). 시각은 날짜를 눌러 본다.
 // 휴가자(연차 · 병가 · 오프 · 대체휴무, 2026-12-30 대표 지시)는 근무자 줄 아래에 회색 이름으로 — 누구에게나 보이고 종류는 적지 않는다(WeekData.away).
 // 「내 스케줄」(focus = 내 직원 id, 2026-12-29 대표 지시)을 켜면 내가 근무하지 않는 날은 날짜 숫자가 색 없이 30% 로 흐려진다(사람 줄의 50% 보다 더 옅게 — 같은 날 대표 지시). 이 달에 내 근무가 하루도 없으면 흐리지 않는다(칸의 사람 줄은 페이지가 data-staff 로 가린다).
 // 보기 전용이다. 작성·배포는 주 보기에서 하므로 고른 날의 주로 가는 버튼을 둔다.
-const NAME = 'min-w-0 overflow-hidden whitespace-nowrap sm:w-[44px] sm:shrink-0 sm:text-ellipsis lg:w-[62px]'; // 칸의 이름 — 폰은 남는 폭 전부(넘치면 자름), 태블릿 44px, PC 는 「PT」 자리까지 62px
-const PT = <span className="ml-1 hidden text-muted-foreground lg:inline">PT</span>;
+const NAME = 'min-w-0 overflow-hidden whitespace-nowrap sm:w-[44px] sm:shrink-0 sm:text-ellipsis'; // 칸의 이름 — 폰은 남는 폭 전부(넘치면 자름), PC 는 44px(이름 26px + 「PT」)
+const PT = <span className="ml-[2px] text-[9px] text-muted-foreground">PT</span>; // 칸 안에서만 9px — 폰 칸(46px 안팎)에 이름과 같이 들어가게(2026-12-30 대표 지시 「폰트 작게」. 캡션 12px 램프의 예외)
 const DOW = ['월', '화', '수', '목', '금', '토', '일'];
 
 export default function MonthCalendar({ store, date, onDate, onOpenWeek, aside, focus = null }: { store: StoreId; date: string; onDate: (date: string) => void; onOpenWeek: (weekStart: string) => void; aside?: ReactNode; focus?: number | null }) { // aside — 달 고르기 줄 오른쪽 끝(일 · 주 · 월)
@@ -48,7 +48,7 @@ export default function MonthCalendar({ store, date, onDate, onOpenWeek, aside, 
   }, [store, month]);
 
   const people = useMemo(() => peopleByDay(weeks ?? [], store), [weeks, store]);
-  // 파트타임은 이름 옆 회색 「PT」(2026-12-30 대표 결정) — 칸이 넓은 화면(lg)에서만. 좁은 칸은 자리가 없어 날짜를 눌렀을 때의 명단 · 막대에서 본다
+  // 파트타임은 이름 옆 작은 회색 「PT」(2026-12-30 대표 결정) — 폰 칸에도
   const partTime = useMemo(() => {
     const pt = new Set((weeks ?? []).flatMap((w) => w.staff.filter((s) => s.employment === 'part_time').map((s) => s.id)));
     return (id: number) => pt.has(id);
@@ -116,18 +116,19 @@ export default function MonthCalendar({ store, date, onDate, onOpenWeek, aside, 
                     >
                       <span className={`flex h-8 w-8 items-center justify-center rounded-full text-body tabular ${dim} ${on ? 'bg-foreground text-background' : d === today ? 'ring-1 ring-inset ring-foreground' : ''}`}>{Number(d.slice(8))}</span>
                       <span className="flex w-full flex-col pl-[2px] text-left text-caption sm:pl-0">
-                        {rows.flatMap(({ key, people: members }) =>
-                          members.map((p) => (
-                            <span key={p.id} data-staff={p.id} className="flex h-[18px] items-center gap-[3px] sm:gap-2" title={`${crews.name(p.id)}${partTime(p.id) ? ' · 파트타임' : ''} · ${CREW_LABEL[key]} ${timeOf.get(p.id) ?? ''}`}>
-                              <span aria-hidden className="h-[10px] w-[3px] shrink-0 rounded-full sm:hidden" style={{ background: crewGradient(key, 'to bottom') }} />
+                        {rows.map(({ key, people: members }, gi) => (
+                          <span key={key} className={`relative flex flex-col pl-[6px] sm:mt-0 sm:pl-0 ${gi > 0 ? 'mt-[3px]' : ''}`}>
+                            <span aria-hidden className="absolute inset-y-[3px] left-0 w-[3px] rounded-full sm:hidden" style={{ background: crewGradient(key, 'to bottom') }} />
+                            {members.map((p) => (
+                            <span key={p.id} data-staff={p.id} className="flex h-[18px] items-center sm:gap-2" title={`${crews.name(p.id)}${partTime(p.id) ? ' · 파트타임' : ''} · ${CREW_LABEL[key]} ${timeOf.get(p.id) ?? ''}`}>
                               <span className={NAME}>{crews.name(p.id)}{partTime(p.id) && PT}</span>
                               <span className="hidden min-w-0 flex-1 items-center sm:flex"><MiniBar segments={p.segments} crew={key} from={FROM * 60} to={TO * 60} /></span>
                             </span>
-                          )),
-                        )}
+                            ))}
+                          </span>
+                        ))}
                         {off.map((p, i) => (
-                          <span key={`away${p.staffId}`} data-staff={p.staffId} className={`flex h-[18px] items-center gap-[3px] text-muted-foreground sm:gap-2 ${i === 0 && list.length ? 'mt-1' : ''}`} title={`${p.name} · 휴가`}>
-                            <span aria-hidden className="w-[3px] shrink-0 sm:hidden" />
+                          <span key={`away${p.staffId}`} data-staff={p.staffId} className={`flex h-[18px] items-center pl-[6px] text-muted-foreground sm:gap-2 sm:pl-0 ${i === 0 && list.length ? 'mt-1' : ''}`} title={`${p.name} · 휴가`}>
                             <span className={NAME}>{p.name}{partTime(p.staffId) && PT}</span>
                             <span className="hidden sm:inline">휴가</span>
                           </span>
