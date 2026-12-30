@@ -9,7 +9,11 @@ import CrewBars from './CrewBars';
 import { crewGradient } from './crewColors';
 
 // 고른 하루의 근무 — 주 보기와 같은 시간 막대(CrewBars). 월 보기의 고른 날과 일 보기가 같이 쓴다.
-// 막대는 화면 폭에 맞춰 하루 전체를 한 번에 보여 주고(CrewBars fit), 그 아래 이름 · 시각을 글자로도 적는다 — 기기 구분 없이(2026-12-30 대표 선택. 터치 화면은 막대에 마우스를 올릴 수 없어 시각을 볼 길이 없었다). 넓은 화면은 2 · 3단. 순서는 막대 · 월 보기 PC 칸과 같다(2026-12-30 대표 지시) — 오픈 → 미들 → 마감, 조 안은 출근 → 퇴근 → 이름(crewRows). 조는 이름 앞 색 알약으로.
+// 막대는 화면 폭에 맞춰 하루 전체를 한 번에 보여 주고(CrewBars fit), 그 아래 이름 · 시각을 글자로도 적는다 — 기기 구분 없이(터치 화면은 막대에 마우스를 올릴 수 없다).
+// 글자 명단은 조별 묶음(2026-12-30 대표 선택 · 시안 2안 — 사람마다 가로줄을 긋던 명단이 폰에서 너무 길었다): 조마다 머리 한 줄(조 색 · 조 이름 · 그 조에서 가장 흔한 시각 · 인원), 이름은 옆으로 흘려 적고 머리의 시각과 다른 사람만 이름 옆에 시각. 파트타임은 이름 옆 「PT」, 휴가자는 맨 아래 회색 묶음.
+// 순서는 막대 · 월 보기 칸과 같다 — 오픈 → 미들 → 마감, 조 안은 출근 → 퇴근 → 이름(crewRows).
+const commonTime = (times: string[]) => times.reduce((best, t) => (times.filter((x) => x === t).length > times.filter((x) => x === best).length ? t : best), times[0] ?? '');
+
 export default function DayCrewBars({ weeks, store, date }: { weeks: WeekData[]; store: StoreId; date: string }) {
   const picked = peopleByDay(weeks, store).get(date) ?? [];
   const week = weeks.find((w) => w.days.includes(date));
@@ -29,29 +33,42 @@ export default function DayCrewBars({ weeks, store, date }: { weeks: WeekData[];
       <div className="mt-4">
         <CrewBars days={[{ d: date, crews, counts: hourlyStaff(shifts, from, to).map((ids) => ids.length), noLead: hours.map(() => false), away }]} hours={hours} nameOf={name} store={store} fit partTime={partTime} />
       </div>
-      <ul className="m-0 mt-3 list-none gap-x-12 p-0 sm:columns-2 lg:columns-3">
-        {crewRows(crews).flatMap(({ key, people }) =>
-          people.map((p) => (
-            <li key={p.id} data-staff={p.id} className="flex break-inside-avoid items-center justify-between gap-4 border-t border-border py-3 text-body">
-              <span className="flex min-w-0 items-center gap-2">
+      <div className="mt-5 grid gap-3">
+        {crewRows(crews).map(({ key, people }) => {
+          const main = commonTime(people.map((p) => timeOf.get(p.id) ?? ''));
+          return (
+            <div key={key}>
+              <div className="flex items-center gap-2 text-caption text-muted-foreground">
                 <span aria-hidden className="inline-block h-[10px] w-[18px] shrink-0 rounded-full" style={{ background: crewGradient(key) }} />
-                <span className="truncate">{name(p.id)}{partTime(p.id) && <span className="ml-1 text-caption text-muted-foreground">PT</span>}</span>
-                <span className="sr-only">{CREW_LABEL[key]}</span>
-              </span>
-              <span className="shrink-0 tabular">{timeOf.get(p.id)}</span>
-            </li>
-          )),
+                <span className="font-medium text-foreground">{CREW_LABEL[key]}</span>
+                <span className="tabular">{main} · {people.length}명</span>
+              </div>
+              <ul className="m-0 flex list-none flex-wrap gap-x-4 p-0 pl-[26px] text-body leading-7">
+                {people.map((p) => (
+                  <li key={p.id} data-staff={p.id} className="whitespace-nowrap">
+                    {name(p.id)}
+                    {partTime(p.id) && <span className="ml-1 text-caption text-muted-foreground">PT</span>}
+                    {timeOf.get(p.id) !== main && <span className="ml-1 text-caption tabular text-muted-foreground">{timeOf.get(p.id)}</span>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+        {away.length > 0 && (
+          <div className="text-muted-foreground">
+            <div className="pl-[26px] text-caption">휴가 · {away.length}명</div>
+            <ul className="m-0 flex list-none flex-wrap gap-x-4 p-0 pl-[26px] text-body leading-7">
+              {away.map((p) => (
+                <li key={p.staffId} data-staff={p.staffId} className="whitespace-nowrap">
+                  {p.name}
+                  {partTime(p.staffId) && <span className="ml-1 text-caption">PT</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
-        {away.map((p) => (
-          <li key={`away${p.staffId}`} data-staff={p.staffId} className="flex break-inside-avoid items-center justify-between gap-4 border-t border-border py-3 text-body text-muted-foreground">
-            <span className="flex min-w-0 items-center gap-2">
-              <span aria-hidden className="inline-block w-[18px] shrink-0" />
-              <span className="truncate">{p.name}{partTime(p.staffId) && <span className="ml-1 text-caption">PT</span>}</span>
-            </span>
-            <span className="shrink-0">휴가</span>
-          </li>
-        ))}
-      </ul>
+      </div>
     </>
   );
 }
