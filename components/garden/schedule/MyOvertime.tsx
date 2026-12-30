@@ -73,7 +73,7 @@ export default function MyOvertime() {
         {waiting > 0 && <span className="tabular rounded-full bg-tone-warn px-1.5 text-caption" aria-label={`확인 대기 ${waiting}건`}>{waiting}</span>}
       </button>
       {open && createPortal(
-        <div className="fixed inset-0 z-50 flex items-end justify-center print:hidden" role="dialog" aria-modal="true" aria-label="추가근무">
+        <div className="ta-btnc fixed inset-0 z-50 flex items-end justify-center print:hidden" role="dialog" aria-modal="true" aria-label="추가근무">
           <button type="button" aria-label="닫기" className="absolute inset-0 bg-black/30" onClick={close} />
           <div className="relative flex max-h-[90dvh] w-full max-w-[640px] flex-col rounded-t-sheet bg-background px-6 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3 shadow-float sm:mb-6 sm:rounded-sheet short:max-h-[calc(100dvh-8px)]">
             <div aria-hidden className="mx-auto mb-4 h-1 w-9 shrink-0 rounded-full bg-border short:hidden" />

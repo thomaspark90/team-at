@@ -15,7 +15,8 @@ import { paintScheduleImage } from './paintScheduleImage';
 // 운영진 · 대표에게만 보인다. 보던 주 또는 달이 먼저 골라져 있고, 배포하지 않은 계획도 받을 수 있다(그림에 「배포 전 초안」이 찍힌다).
 // 「내 스케줄」(MyScheduleFab, 같은 날 대표 지시) — 창을 띄우지 않고 근무표 화면에서 바로 내 줄만 강조한다. 켜 둔 채 「공유하기」를 열면 그림도 내 줄만 강조된다(focus).
 // 그림의 모양은 lib/schedule/export-image, 칠하기는 paintScheduleImage. 브라우저 안에서만 만든다.
-// 그림의 모양은 둘 중에 고른다(2026-12-30 대표 지시): 날짜별 명단(기본) · 이름별 표(이름이 왼쪽에 한 줄씩, 칸에 O · M · C). 고른 모양은 이 기기에 기억해 다음에도 그대로 열린다.
+// 그림의 모양(Layout)은 둘 중에 고른다(2026-12-30 대표 지시): Name = 요일 아래 이름(기본) · Symbol = 이름이 왼쪽에 한 줄씩, 칸에 O · M · C. 고른 모양은 이 기기에 기억해 다음에도 그대로 열린다.
+// 고르는 자리는 미리보기 아래 정보 줄의 오른쪽 끝, 글자만(같은 날 대표 선택 · 시안 3안).
 type Range = 'week' | 'month';
 const LAYOUT_KEY = 'ta.schedule.shareLayout';
 const savedLayout = (): ImageLayout => {
@@ -161,10 +162,6 @@ function ImageDialog({ store, date, initial, focus = null, onClose }: { store: S
             onSelect={(id) => setRange(id as Range)}
           />
         </div>
-        <div className="mt-2 flex items-center gap-3">
-          <span className="shrink-0 text-caption text-muted-foreground">모양</span>
-          <SegmentControl ariaLabel="모양" items={[{ id: 'list', label: '날짜별 명단' }, { id: 'grid', label: '이름별 표' }]} value={layout} onSelect={(id) => pickLayout(id as ImageLayout)} />
-        </div>
         <div className="mt-3 min-h-[160px] flex-1 overflow-y-auto rounded-md bg-muted/50 p-3">
           {made?.map((m) => <img key={m.url} src={m.url} alt={m.image.title} className="mb-3 block w-full last:mb-0" />)}
           {!made && !error && <p className="m-0 text-body text-muted-foreground">그리는 중…</p>}
@@ -175,6 +172,14 @@ function ImageDialog({ store, date, initial, focus = null, onClose }: { store: S
           {made?.some((m) => m.image.draft) && <span className="ta-tone-warn">배포 전 계획 포함 · 그림에 「배포 전 초안」 표시</span>}
           {made && focus != null && !made.some((m) => m.image.focused) && <span>이 기간 이 지점에는 내 근무가 없어 전체를 보여 줍니다</span>}
           {notice && <span className="text-foreground">{notice}</span>}
+          <span role="radiogroup" aria-label="Layout" className="ml-auto flex items-center gap-3">
+            <span>Layout</span>
+            {(['grid', 'list'] as const).map((id) => (
+              <button key={id} type="button" role="radio" aria-checked={layout === id} className={`min-h-9 underline-offset-4 ${layout === id ? 'text-foreground underline' : 'hover:text-foreground'}`} onClick={() => pickLayout(id)}>
+                {id === 'grid' ? 'Symbol' : 'Name'}
+              </button>
+            ))}
+          </span>
         </p>
         <div className="mt-4 flex flex-wrap justify-end gap-2 short:mt-2">
           <button type="button" className="ta-btn mr-auto" onClick={onClose}>닫기</button>
