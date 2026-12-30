@@ -293,6 +293,16 @@
   .ta-btn-primary {
     @apply inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-primary px-5 text-body font-medium text-primary-foreground transition-opacity hover:opacity-90 active:opacity-80 disabled:cursor-not-allowed disabled:opacity-40;
   }
+  /* 옅은 면 버튼(2026-12-30 대표 선택 · 홈 버튼 시안 4안) — 홈 「업무」 줄의 실행 버튼. 옅은 회색 면 + 글자 앞 아이콘(components/garden/schedule/TaskIcons).
+     치수는 낮은 버튼과 같다(높이 36px · 라운드 8px, 손가락 기기 40px). 다른 화면으로 가는 링크(미리 보기 등)는 글자(.fc-txt)로 둔다. */
+  .ta-btn-soft {
+    @apply inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] bg-muted/70 pl-2.5 pr-3 text-body text-foreground transition-colors hover:bg-muted active:bg-foreground/10 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  @media (pointer: coarse) {
+    .ta-btn-soft {
+      @apply h-10;
+    }
+  }
   /* 낮은 버튼(2026-12-30 대표 선택 · 시안 C) — 스케줄 · 인사 화면에만 먼저 쓴다(.ta-btnc 안쪽 — PeopleShell 과 그 화면의 창). 확인 뒤 앱 전체로 넓힐지 정한다.
      보조 버튼은 테두리 없이 글자만(누르면 옅은 면), 주 버튼만 검정, 고르는 컨트롤은 고른 것에 옅은 면. 높이 36px · 라운드 8px. 손가락으로 누르는 기기에서는 40px. */
   .ta-btnc .ta-btn {

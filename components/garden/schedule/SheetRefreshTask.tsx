@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { kstToday } from '@/lib/teaching/kst';
+import { RefreshIcon } from './TaskIcons';
 
 // 홈 「업무」의 「스프레드시트 새로고침」 줄(2026-12-30 대표 지시) — 근무표 시트를 고친 뒤 누르면 바로 앱 스케줄에 반영된다.
 // 확정 담당 · 운영진 · 대표에게만 보인다(판정은 /api/garden-schedule/sheet-refresh). 누르지 않아도 매일 06:00 에 한 번 반영된다.
@@ -75,7 +76,8 @@ export default function SheetRefreshTask({ onChanged }: { onChanged?: () => void
           </span>
         )}
       </span>
-      <button type="button" className="fc-txt on text-body" disabled={busy} onClick={refresh}>
+      <button type="button" className="ta-btn-soft" disabled={busy} onClick={refresh}>
+        <RefreshIcon spinning={busy} />
         {busy ? '새로고침 중…' : '스프레드시트 새로고침'}
       </button>
     </div>

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { EMPTY_MONTH_CONFIRM, monthLabel, type MonthConfirmData, type MonthConfirmItem } from '@/lib/schedule/month-confirm';
 import { STORES } from '@/lib/types';
+import { CheckIcon } from './TaskIcons';
 
 // 홈 「업무」의 달 단위 스케줄 확정 줄(2026-12-29 대표 지시) — 규칙은 lib/schedule/month-confirm.
 //  확정 담당: 「초안 확정하기」(직원에게 안 보임 · 운영진 검토 대기) · 「확정하기」(직원에게 보임)
@@ -76,7 +77,8 @@ export default function MonthConfirmTasks({ data, onChanged }: { data: MonthConf
             {asking === key ? (
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 14 }}>
                 <span className="text-caption text-muted-foreground">직원에게 바로 보입니다.</span>
-                <button type="button" className="fc-txt on text-body" disabled={off} onClick={() => run(i, 'confirm')}>
+                <button type="button" className="ta-btn-soft" disabled={off} onClick={() => run(i, 'confirm')}>
+                  <CheckIcon />
                   확정
                 </button>
                 <button type="button" className="fc-txt text-body" onClick={() => setAsking(null)}>
@@ -84,17 +86,19 @@ export default function MonthConfirmTasks({ data, onChanged }: { data: MonthConf
                 </button>
               </span>
             ) : (
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 18 }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px 10px' }}>
                 <Link href={reviewHref(i)} className="fc-txt text-body">
                   {i.status === 'draft' ? '검토하기' : '미리 보기'}
                 </Link>
                 {data.confirmer && i.status === 'open' && (
-                  <button type="button" className="fc-txt on text-body" disabled={off} onClick={() => run(i, 'draft')}>
+                  <button type="button" className="ta-btn-soft" disabled={off} onClick={() => run(i, 'draft')}>
+                    <CheckIcon />
                     초안 확정하기
                   </button>
                 )}
                 {data.editor && (
-                  <button type="button" className="fc-txt on text-body" disabled={off} onClick={() => setAsking(key)}>
+                  <button type="button" className="ta-btn-soft" disabled={off} onClick={() => setAsking(key)}>
+                    <CheckIcon />
                     {monthLabel(i.month)} 스케줄 확정하기
                   </button>
                 )}
