@@ -56,10 +56,11 @@ export default function GardenSchedulePage() {
       {focus != null && (
         <style>{`body:has([data-staff="${focus}"]) [data-staff]:not([data-staff="${focus}"]) { opacity: 0.5; filter: grayscale(1); } [data-staff="${focus}"] { font-weight: 500; }`}</style>
       )}
-      {/* 오른쪽 아래 떠 있는 줄 — 흰 알약 「추가근무」(누르면 아래 시트에서 남기고 이번 달 기록을 본다) + 「내 스케줄」. 둘 다 명부에 계정이 이어진 본인에게만 */}
+      {/* 오른쪽 아래 떠 있는 묶음(2026-12-30 대표 선택 · 하단 버튼 시안 A) — 흰 바 하나에 「추가근무」(누르면 아래 시트에서 남기고 이번 달 기록을 본다) | 「내 스케줄」(켜면 그 칸만 검정). 둘 다 명부에 계정이 이어진 본인에게만 */}
       {ready && me != null && (
-        <div className="ta-fab-side flex gap-2.5 print:hidden">
+        <div className="ta-fab-side ta-fab-group print:hidden">
           <MyOvertime />
+          <span aria-hidden className="h-[18px] w-px bg-border" />
           <MyScheduleFab on={mine} onToggle={() => setMine(!mine)} />
         </div>
       )}

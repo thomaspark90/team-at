@@ -368,6 +368,27 @@
   .ta-fab-sub {
     @apply inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-background px-6 text-body text-foreground shadow-float transition-transform hover:-translate-y-0.5 active:scale-[0.98];
   }
+  /* 떠 있는 묶음(2026-12-30 대표 선택 · 근무표 하단 버튼 시안 A) — 흰 바 하나에 버튼 여럿. 안쪽 버튼(.ta-fab · .ta-fab-sub)은 그림자 없이 글자만, 켠 것(aria-pressed)만 검정.
+     바 44px · 안쪽 36px(손가락 기기 48 · 40px) · 라운드 12 / 8. */
+  .ta-fab-group {
+    @apply flex items-center gap-0.5 rounded-[12px] bg-background p-1 shadow-float;
+  }
+  .ta-fab-group .ta-fab,
+  .ta-fab-group .ta-fab-sub,
+  .ta-btnc .ta-fab-group .ta-fab,
+  .ta-btnc .ta-fab-group .ta-fab-sub {
+    @apply h-9 rounded-[8px] bg-transparent px-3.5 font-normal text-foreground shadow-none transition-colors hover:translate-y-0 hover:bg-muted/60 active:scale-100;
+  }
+  .ta-fab-group [aria-pressed='true'],
+  .ta-btnc .ta-fab-group [aria-pressed='true'] {
+    @apply bg-primary font-medium text-primary-foreground hover:bg-primary;
+  }
+  @media (pointer: coarse) {
+    .ta-btnc .ta-fab-group .ta-fab,
+    .ta-btnc .ta-fab-group .ta-fab-sub {
+      @apply h-10;
+    }
+  }
 }
 
 /* 네이티브 드롭다운 대비 개선 — optgroup 그룹 헤더(재료비(원가) 등)가 기본 흐린 회색이라

@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import SegmentControl from '@/components/nav/SegmentControl';
 import { usePending } from '@/components/garden/people/usePending';
-import Dock from '@/components/ui/Dock';
 import { addDays, fmtMd, kstToday } from '@/lib/teaching/kst';
 import { effectiveActual, fmtSegment } from '@/lib/schedule/time';
 import { awayByDay } from '@/lib/schedule/month';
@@ -31,11 +30,11 @@ import Chevron from '@/components/garden/checklist/Chevron';
 const post = (path: string, method: string, body: unknown) =>
   fetch(`/api/garden-schedule${path}`, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
-// 시트 반영 시각 — 오늘이면 「오늘 06:00」, 아니면 「12/28 06:00」
+// 시트 업데이트 시각 — 「261230 06:00」(연월일 6자리 + 시:분, 2026-12-30 대표 지시)
 const fmtSync = (iso: string) => {
   const d = new Date(iso);
-  const day = d.toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
-  return `${day === kstToday() ? '오늘' : fmtMd(day)} ${d.toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false })}`;
+  const day = d.toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' }); // 2026-12-30
+  return `${day.slice(2).replace(/-/g, '')} ${d.toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false })}`;
 };
 const HINT = 'block text-caption text-muted-foreground';
 
@@ -222,12 +221,6 @@ export default function ScheduleBoard({ store, weekStart, onWeek: setWeekStart, 
         <WeekPicker week={weekStart} onChange={setWeekStart} />
         {aside && <div className="w-full sm:ml-auto sm:w-auto">{aside}</div>}
       </div>
-      {/* 2026-12-12 디자인 시스템 v2(D7): 화면의 주 행동(배포 · 다시 배포)은 하단 고정 알약 */}
-      {editor && week && (!week.published || week.unpublishedChanges > 0) && (
-        <Dock>
-          <button type="button" className="ta-fab" onClick={() => publish(true)}>{week.published ? '다시 배포' : '배포'}</button>
-        </Dock>
-      )}
 
       <section className="ta-panel space-y-4">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-muted-foreground">
@@ -237,13 +230,20 @@ export default function ScheduleBoard({ store, weekStart, onWeek: setWeekStart, 
           )}
           {week?.sheet && view === 'plan' && (
             <>
-              <span className={week.sheet.ok ? undefined : 'ta-tone-warn'}>{!week.sheet.ranAt ? '시트 반영 전' : `시트 반영 ${week.sheet.ok ? '' : '실패 '}${fmtSync(week.sheet.ranAt)}`}</span>
+              <span className={week.sheet.ok ? undefined : 'ta-tone-warn'}>{!week.sheet.ranAt ? '업데이트 전' : <>업데이트 {week.sheet.ok ? '' : '실패 '}<span className="tabular">{fmtSync(week.sheet.ranAt)}</span></>}</span>
               <span>계획은 시트에서 고칩니다</span>
               <a href={week.sheet.url} target="_blank" rel="noreferrer" className="text-foreground underline underline-offset-4">시트 열기 ›</a>
             </>
           )}
           {week && editor && view === 'plan' && week.published && week.unpublishedChanges > 0 && (
             <span className="ta-tone-warn">배포 후 고친 칸 {week.unpublishedChanges} · 다시 배포해야 직원에게 보입니다</span>
+          )}
+          {/* 떠 있던 「배포」는 뺐다(2026-12-30 대표 지시 · 하단 버튼 시안 A) — 첫 배포는 홈 「업무」의 달 단위 확정이 한다.
+              여기에는 상태 줄의 작은 버튼만: 배포한 뒤 바뀐 주의 「다시 배포」, 달 확정이 건너뛰는(이미 시작한) 주의 「배포」 */}
+          {week && editor && view === 'plan' && (!week.published || week.unpublishedChanges > 0) && (
+            <button type="button" className="inline-flex h-7 items-center rounded-[8px] bg-primary px-2.5 text-caption font-medium text-primary-foreground hover:opacity-90" onClick={() => publish(true)}>
+              {week.published ? '다시 배포' : '배포'}
+            </button>
           )}
           {week && editor && view === 'plan' && week.published && ackTargets.length > 0 && (
             <span>
