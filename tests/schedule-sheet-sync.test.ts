@@ -28,6 +28,8 @@ describe('근무표 시트 해석', () => {
     expect(monthOfTab('2027년 12월')).toBe('2027-12');
     expect(monthOfTab('근무 코드')).toBeNull();
     expect(monthOfTab('27년13월')).toBeNull();
+    expect(monthOfTab('27년1월(공유용)')).toBeNull(); // 복사본 탭은 읽지 않는다
+    expect(monthOfTab(' 27년 1월 ')).toBe('2027-01');
   });
 
   it('시간 범위', () => {

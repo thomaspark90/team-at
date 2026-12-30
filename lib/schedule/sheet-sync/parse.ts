@@ -30,9 +30,13 @@ const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 const OTHER_STORE_WORDS = ['판교', '판교점', '양재', '양재천', '양재천점'];
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/** '27년1월' · '2027년 01월' → '2027-01'. 월 탭이 아니면 null. */
+/**
+ * '27년1월' · '2027년 01월' → '2027-01'. 월 탭이 아니면 null.
+ * 이름이 딱 그 모양인 탭만 읽는다(2026-12-30 대표 결정) — '27년1월(공유용)'처럼 뒤에 글자가 붙은 복사본 탭은 건너뛴다.
+ * 같은 달로 읽히는 탭이 둘이면 뒤 탭 값이 앞 탭 값을 덮어, 한쪽만 고친 수정이 앱에 반영되지 않는다.
+ */
 export function monthOfTab(name: string): string | null {
-  const m = name.match(/(\d{2,4})\s*년\s*(\d{1,2})\s*월/);
+  const m = name.match(/^\s*(\d{2,4})\s*년\s*(\d{1,2})\s*월\s*$/);
   if (!m) return null;
   const y = m[1].length <= 2 ? 2000 + Number(m[1]) : Number(m[1]);
   const mo = Number(m[2]);
