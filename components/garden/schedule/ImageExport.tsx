@@ -10,6 +10,7 @@ import type { WeekData } from '@/lib/schedule/types';
 import { addDays, fmtMd } from '@/lib/teaching/kst';
 import type { StoreId } from '@/lib/types';
 import { paintScheduleImage } from './paintScheduleImage';
+import SheetDiffNotice, { type SheetCheck } from './SheetDiffNotice';
 
 // 근무표 이미지 저장(2026-12-29 대표 지시) — 앱을 쓰지 않는 직원에게 단톡방으로 돌릴 그림. 「일 / 주 / 월」 줄 오른쪽의 버튼 하나와 창 하나. 버튼 · 창 이름은 「공유하기」(같은 날 대표 지시 — 「이미지」에서 바꿈).
 // 운영진 · 대표에게만 보인다. 보던 주 또는 달이 먼저 골라져 있고, 배포하지 않은 계획도 받을 수 있다(그림에 「배포 전 초안」이 찍힌다).
@@ -17,6 +18,7 @@ import { paintScheduleImage } from './paintScheduleImage';
 // 그림의 모양은 lib/schedule/export-image, 칠하기는 paintScheduleImage. 브라우저 안에서만 만든다.
 // 그림의 모양(Layout)은 둘 중에 고른다(2026-12-30 대표 지시): Name = 요일 아래 이름(기본) · Symbol = 이름이 왼쪽에 한 줄씩, 칸에 O · M · C. 고른 모양은 이 기기에 기억해 다음에도 그대로 열린다.
 // 고르는 자리는 미리보기 아래 정보 줄의 오른쪽 끝, 글자만(같은 날 대표 선택 · 시안 3안).
+// 창이 열리면 시트와 앱이 같은지 먼저 확인한다(SheetDiffNotice, 같은 날 대표 지시) — 확인하는 몇 초 동안은 저장 · 공유 · 복사를 잠그고, 시트 수정이 반영 전이면 경고와 「시트 반영하기」를 띄운다.
 type Range = 'week' | 'month';
 const LAYOUT_KEY = 'ta.schedule.shareLayout';
 const savedLayout = (): ImageLayout => {
@@ -84,8 +86,13 @@ function ImageDialog({ store, date, initial, focus = null, onClose }: { store: S
   const [made, setMade] = useState<{ image: ScheduleImage; blob: Blob; url: string }[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [sheet, setSheet] = useState<SheetCheck>('checking');
+  const [redraw, setRedraw] = useState(0); // 시트를 반영한 뒤 그림을 다시 그린다
   const week = weekStartOf(date);
   const month = date.slice(0, 7);
+  const starts = range === 'week' ? [week] : monthWeeks(month);
+  const [from, to] = [starts[0], addDays(starts[starts.length - 1], 6)];
+  const ready = !!made && sheet !== 'checking';
 
   useEffect(() => {
     let on = true; // 범위를 빨리 바꾸면 늦게 온 앞 그림은 버린다
@@ -106,7 +113,7 @@ function ImageDialog({ store, date, initial, focus = null, onClose }: { store: S
       on = false;
       urls.forEach((u) => URL.revokeObjectURL(u));
     };
-  }, [store, range, week, month, focus, layout]);
+  }, [store, range, week, month, focus, layout, redraw]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -162,6 +169,7 @@ function ImageDialog({ store, date, initial, focus = null, onClose }: { store: S
             onSelect={(id) => setRange(id as Range)}
           />
         </div>
+        <SheetDiffNotice store={store} from={from} to={to} onState={setSheet} onSynced={() => setRedraw((n) => n + 1)} />
         <div className="mt-3 min-h-[160px] flex-1 overflow-y-auto rounded-md bg-muted/50 p-3">
           {made?.map((m) => <img key={m.url} src={m.url} alt={m.image.title} className="mb-3 block w-full last:mb-0" />)}
           {!made && !error && <p className="m-0 text-body text-muted-foreground">그리는 중…</p>}
@@ -171,6 +179,7 @@ function ImageDialog({ store, date, initial, focus = null, onClose }: { store: S
           {made && <span className="tabular">{many ? `사진 ${made.length}장(주마다 한 장) · ` : ''}가로 {made[0].image.width * 2}px</span>}
           {made?.some((m) => m.image.draft) && <span className="ta-tone-warn">배포 전 계획 포함 · 그림에 「배포 전 초안」 표시</span>}
           {made && focus != null && !made.some((m) => m.image.focused) && <span>이 기간 이 지점에는 내 근무가 없어 전체를 보여 줍니다</span>}
+          {made && sheet === 'checking' && <span>시트와 같은지 확인하는 중…</span>}
           {notice && <span className="text-foreground">{notice}</span>}
           <span role="radiogroup" aria-label="Layout" className="ml-auto flex items-center gap-3">
             <span>Layout</span>
@@ -183,11 +192,11 @@ function ImageDialog({ store, date, initial, focus = null, onClose }: { store: S
         </p>
         <div className="mt-4 flex flex-wrap justify-end gap-2 short:mt-2">
           <button type="button" className="ta-btn mr-auto" onClick={onClose}>닫기</button>
-          <button type="button" className="ta-btn" disabled={!made} onClick={save}>사진으로 저장</button>
+          <button type="button" className="ta-btn" disabled={!ready} onClick={save}>사진으로 저장</button>
           {canShare ? (
-            <button type="button" className="ta-btn-primary" onClick={share}>공유</button>
+            <button type="button" className="ta-btn-primary" disabled={!ready} onClick={share}>공유</button>
           ) : (
-            canCopy && !many && <button type="button" className="ta-btn-primary" disabled={!made} onClick={copy}>복사</button>
+            canCopy && !many && <button type="button" className="ta-btn-primary" disabled={!ready} onClick={copy}>복사</button>
           )}
         </div>
       </div>
