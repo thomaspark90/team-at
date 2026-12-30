@@ -15,6 +15,7 @@ import ShiftEditor, { type CellTarget } from './ShiftEditor';
 import PresetEditor from './PresetEditor';
 import HourlyStrip from './HourlyStrip';
 import ShareLinkPanel from './ShareLinkPanel';
+import SheetUpdateButton from './SheetUpdateButton';
 import TemplateMenu from './TemplateMenu';
 import LeaveExpiryNotice from './LeaveExpiryNotice';
 import PatternMenu from './PatternMenu';
@@ -30,12 +31,6 @@ import Chevron from '@/components/garden/checklist/Chevron';
 const post = (path: string, method: string, body: unknown) =>
   fetch(`/api/garden-schedule${path}`, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
-// 시트 업데이트 시각 — 「261230 06:00」(연월일 6자리 + 시:분, 2026-12-30 대표 지시)
-const fmtSync = (iso: string) => {
-  const d = new Date(iso);
-  const day = d.toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' }); // 2026-12-30
-  return `${day.slice(2).replace(/-/g, '')} ${d.toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false })}`;
-};
 const HINT = 'block text-caption text-muted-foreground';
 
 // 지점(제목 오른쪽 위 드롭다운)과 주는 페이지가 정한다 — 월 보기에서 고른 주로 넘어오고, 다녀와도 보던 주가 남는다.
@@ -230,9 +225,8 @@ export default function ScheduleBoard({ store, weekStart, onWeek: setWeekStart, 
           )}
           {week?.sheet && view === 'plan' && (
             <>
-              <span className={week.sheet.ok ? undefined : 'ta-tone-warn'}>{!week.sheet.ranAt ? '업데이트 전' : <>업데이트 {week.sheet.ok ? '' : '실패 '}<span className="tabular">{fmtSync(week.sheet.ranAt)}</span></>}</span>
-              <span>계획은 시트에서 고칩니다</span>
-              <a href={week.sheet.url} target="_blank" rel="noreferrer" className="text-foreground underline underline-offset-4">시트 열기 ›</a>
+              <SheetUpdateButton sheet={week.sheet} canRefresh={editor} onUpdated={load} />
+              {editor && <a href={week.sheet.url} target="_blank" rel="noreferrer" className="text-foreground underline underline-offset-4">시트에서 수정하기 ›</a>}
             </>
           )}
           {week && editor && view === 'plan' && week.published && week.unpublishedChanges > 0 && (
