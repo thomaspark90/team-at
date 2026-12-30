@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { badRequest, dbError, isStore, requireScheduleEditor } from '@/lib/schedule/access';
+import { planLocked } from '@/lib/schedule/sheet-sync/lock';
 import { weekDays, weekStartOf } from '@/lib/schedule/time';
 import { isYmd } from '@/lib/teaching/kst';
 
@@ -11,6 +12,10 @@ export async function POST(req: Request) {
   if (a instanceof NextResponse) return a;
   const b = await req.json().catch(() => ({}));
   if (!isStore(b?.store)) return badRequest('지점을 선택하세요.');
+  {
+    const locked = await planLocked(a.svc, b.store);
+    if (locked) return locked;
+  }
   if (!isYmd(b?.weekStart)) return badRequest('주가 올바르지 않습니다.');
   const days = weekDays(weekStartOf(b.weekStart));
   const [pat, staff, existing] = await Promise.all([

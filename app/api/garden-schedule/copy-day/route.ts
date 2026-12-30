@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { badRequest, dbError, isStore, requireScheduleEditor } from '@/lib/schedule/access';
+import { planLocked } from '@/lib/schedule/sheet-sync/lock';
 import { isYmd } from '@/lib/teaching/kst';
 
 export const runtime = 'nodejs';
@@ -17,6 +18,10 @@ export async function POST(req: Request) {
   if (!isYmd(from) || !isYmd(to)) return badRequest('날짜가 올바르지 않습니다.');
   if (from === to) return badRequest('같은 날에는 붙여넣을 수 없습니다.');
   if (kind !== 'plan' && kind !== 'actual') return badRequest('계획/실제 구분이 올바르지 않습니다.');
+  if (kind === 'plan') {
+    const locked = await planLocked(a.svc, store);
+    if (locked) return locked;
+  }
 
   const { data: src, error: sErr } = await a.svc
     .from('schedule_shifts')

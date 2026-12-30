@@ -95,6 +95,9 @@ export default function ScheduleBoard({ store, weekStart, onWeek: setWeekStart, 
   // 시간대별 인원(실제 보기) — 기록이 없는 칸은 계획대로 근무한 것으로 그린다. 배포 전인 주도 계획을 보여 준다(근무시간 집계와 달리 화면 표시만, 2026-12-29).
   const stripActual = useMemo(() => (week ? effectiveActual(week.shifts, () => true) : []), [week]);
   const editor = !!week?.editor;
+  // 시트가 연결된 지점은 계획을 앱에서 고치지 않는다(2026-12-30 대표 결정 · lib/schedule/sheet-sync/lock) — 칸 고치기 · 복사 · 채우기를 숨기고 「시트 열기」만 남긴다. 실제 기록은 그대로 고친다.
+  const planLocked = !!week?.sheet && view === 'plan';
+  const canEdit = editor && !planLocked;
   const hasSheet = week?.shifts.some((s) => s.source === 'sheet' && s.store === store);
   const onlyActual = view === 'plan' && !planShifts.some((s) => s.store === store) && week?.shifts.some((s) => s.kind === 'actual' && s.store === store);
 
@@ -235,7 +238,8 @@ export default function ScheduleBoard({ store, weekStart, onWeek: setWeekStart, 
           {week?.sheet && view === 'plan' && (
             <>
               <span className={week.sheet.ok ? undefined : 'ta-tone-warn'}>{!week.sheet.ranAt ? '시트 반영 전' : `시트 반영 ${week.sheet.ok ? '' : '실패 '}${fmtSync(week.sheet.ranAt)}`}</span>
-              <a href={week.sheet.url} target="_blank" rel="noreferrer" className="text-foreground no-underline hover:underline">시트 열기 ›</a>
+              <span>계획은 시트에서 고칩니다</span>
+              <a href={week.sheet.url} target="_blank" rel="noreferrer" className="text-foreground underline underline-offset-4">시트 열기 ›</a>
             </>
           )}
           {week && editor && view === 'plan' && week.published && week.unpublishedChanges > 0 && (
@@ -268,7 +272,9 @@ export default function ScheduleBoard({ store, weekStart, onWeek: setWeekStart, 
                     return (
                       <>
                         {exportMenu(MENU_ITEM)}
-                        <MenuLabel>{week.sheet ? '앱에서 직접 채우기 · 다음 시트 반영 때 덮입니다' : '계획 채우기'}</MenuLabel>
+                        {!week.sheet && (
+                          <>
+                        <MenuLabel>계획 채우기</MenuLabel>
                         <button type="button" className={MENU_ITEM} onClick={() => { close(); copyPrev(); }}>
                           지난주 복사
                           <small className={HINT}>지난주 근무를 이 주 계획으로</small>
@@ -276,6 +282,8 @@ export default function ScheduleBoard({ store, weekStart, onWeek: setWeekStart, 
                         <TemplateMenu store={store} weekStart={weekStart} hasPlan={planShifts.some((s) => s.store === store)} onApplied={applied} onSaved={setNotice} triggerClass={MENU_ITEM} hint="저장해 둔 주 불러오기 · 이 주 저장" />
                         <PatternMenu store={store} weekStart={weekStart} staff={week.staff} presets={week.presets} onApplied={applied} triggerClass={MENU_ITEM} hint="사람별 요일 기본 근무로 빈 칸 채우기" />
                         <ScanImport store={store} weekStart={weekStart} days={week.days} staff={week.staff} planShifts={planShifts} onApplied={applied} triggerClass={MENU_ITEM} hint="근무표 사진을 읽어 계획에 넣기" />
+                          </>
+                        )}
                         {week.published && (
                           <button type="button" className={`${MENU_ITEM} mt-2`} onClick={() => { close(); publish(false); }}>
                             배포 취소
@@ -304,14 +312,14 @@ export default function ScheduleBoard({ store, weekStart, onWeek: setWeekStart, 
             shifts={shown}
             planShifts={planShifts}
             showPlanDiff={view === 'actual'}
-            onCell={editor ? openCell : undefined}
+            onCell={canEdit ? openCell : undefined}
             onNote={(d) => {
               setNoteDate(d);
               setNoteText(week.notes[d] ?? '');
             }}
-            copyDay={editor ? copyDay : null}
-            onCopyDay={editor ? setCopyDay : undefined}
-            onPasteDay={editor ? (d) => pasteDay(d) : undefined}
+            copyDay={canEdit ? copyDay : null}
+            onCopyDay={canEdit ? setCopyDay : undefined}
+            onPasteDay={canEdit ? (d) => pasteDay(d) : undefined}
             cellMarks={cellMarks}
             onPrevWeek={() => setWeekStart(addDays(weekStart, -7))}
             onNextWeek={() => setWeekStart(addDays(weekStart, 7))}
@@ -319,7 +327,7 @@ export default function ScheduleBoard({ store, weekStart, onWeek: setWeekStart, 
         ) : (
           !error && <p className="m-0 text-body text-muted-foreground">불러오는 중…</p>
         )}
-        {editor && addable.length > 0 && (
+        {canEdit && addable.length > 0 && (
           <select
             aria-label="근무자 추가"
             className="ta-input w-[180px]"

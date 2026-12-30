@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { badRequest, dbError, requireScheduleEditor } from '@/lib/schedule/access';
+import { planLocked } from '@/lib/schedule/sheet-sync/lock';
 import { weekDays, weekStartOf } from '@/lib/schedule/time';
 import { isYmd } from '@/lib/teaching/kst';
 
@@ -16,6 +17,8 @@ export async function POST(req: Request) {
   if (!isYmd(b?.weekStart)) return badRequest('주가 올바르지 않습니다.');
   const { data: t } = await a.svc.from('schedule_week_templates').select('store, name, shifts').eq('id', id).maybeSingle();
   if (!t) return NextResponse.json({ error: '템플릿을 찾을 수 없습니다.' }, { status: 404 });
+  const locked = await planLocked(a.svc, t.store);
+  if (locked) return locked;
   const days = weekDays(weekStartOf(b.weekStart));
   const rows = (Array.isArray(t.shifts) ? t.shifts : []) as { dow: number; s: number; a: number; b: number }[];
 

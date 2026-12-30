@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { badRequest, dbError, isStore, requireScheduleEditor } from '@/lib/schedule/access';
+import { planLocked } from '@/lib/schedule/sheet-sync/lock';
 import { segmentError, weekDays, weekStartOf } from '@/lib/schedule/time';
 import type { Segment } from '@/lib/schedule/types';
 import { isYmd } from '@/lib/teaching/kst';
@@ -16,6 +17,10 @@ export async function POST(req: Request) {
   if (!isYmd(b?.weekStart)) return badRequest('주가 올바르지 않습니다.');
   if (!Array.isArray(b?.items) || !b.items.length) return badRequest('저장할 근무가 없습니다.');
   const store = b.store;
+  {
+    const locked = await planLocked(a.svc, store);
+    if (locked) return locked;
+  }
   const days = weekDays(weekStartOf(b.weekStart));
 
   const cells = new Map<string, { staffId: number; date: string; segments: Segment[] }>();
