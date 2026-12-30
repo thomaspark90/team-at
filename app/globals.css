@@ -309,14 +309,19 @@
     @apply bg-muted/70;
     box-shadow: none;
   }
-  /* 떠 있는 버튼(배포 · 내 스케줄 · 추가근무 · 정리 끝)도 같은 모양으로(같은 날 대표 지시) — 알약 대신 라운드 8, 높이 40px. 그림자는 그대로(화면 위에 떠 있다는 표시) */
+  /* 떠 있는 버튼(배포 · 내 스케줄 · 추가근무 · 정리 끝)도 같은 모양으로(같은 날 대표 지시) — 알약 대신 라운드 8, 높이 40px. 그림자는 그대로(화면 위에 떠 있다는 표시).
+     가운데 Dock(.ta-dock)은 이 틀 바깥에 그려져서 body:has 로 잡는다 */
   .ta-btnc .ta-fab,
-  .ta-btnc .ta-fab-sub {
+  .ta-btnc .ta-fab-sub,
+  body:has(.ta-btnc) .ta-dock .ta-fab,
+  body:has(.ta-btnc) .ta-dock .ta-fab-sub {
     @apply h-10 rounded-[8px] px-4;
   }
   @media (pointer: coarse) {
     .ta-btnc .ta-fab,
-    .ta-btnc .ta-fab-sub {
+    .ta-btnc .ta-fab-sub,
+    body:has(.ta-btnc) .ta-dock .ta-fab,
+    body:has(.ta-btnc) .ta-dock .ta-fab-sub {
       @apply h-11;
     }
     .ta-btnc .ta-btn,
