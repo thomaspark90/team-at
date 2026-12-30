@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import SegmentControl from '@/components/nav/SegmentControl';
 import { usePending } from '@/components/garden/people/usePending';
-import { monthImages, weekImage, type ScheduleImage } from '@/lib/schedule/export-image';
+import { monthImages, weekImage, type ImageLayout, type ScheduleImage } from '@/lib/schedule/export-image';
 import { monthWeeks } from '@/lib/schedule/month';
 import { weekStartOf } from '@/lib/schedule/time';
 import type { WeekData } from '@/lib/schedule/types';
@@ -15,7 +15,16 @@ import { paintScheduleImage } from './paintScheduleImage';
 // 운영진 · 대표에게만 보인다. 보던 주 또는 달이 먼저 골라져 있고, 배포하지 않은 계획도 받을 수 있다(그림에 「배포 전 초안」이 찍힌다).
 // 「내 스케줄」(MyScheduleFab, 같은 날 대표 지시) — 창을 띄우지 않고 근무표 화면에서 바로 내 줄만 강조한다. 켜 둔 채 「공유하기」를 열면 그림도 내 줄만 강조된다(focus).
 // 그림의 모양은 lib/schedule/export-image, 칠하기는 paintScheduleImage. 브라우저 안에서만 만든다.
+// 그림의 모양은 둘 중에 고른다(2026-12-30 대표 지시): 날짜별 명단(기본) · 이름별 표(이름이 왼쪽에 한 줄씩, 칸에 O · M · C). 고른 모양은 이 기기에 기억해 다음에도 그대로 열린다.
 type Range = 'week' | 'month';
+const LAYOUT_KEY = 'ta.schedule.shareLayout';
+const savedLayout = (): ImageLayout => {
+  try {
+    return localStorage.getItem(LAYOUT_KEY) === 'grid' ? 'grid' : 'list';
+  } catch {
+    return 'list';
+  }
+};
 
 const stampNow = () => {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date()).map((x) => [x.type, x.value]));
@@ -61,6 +70,15 @@ export function MyScheduleFab({ on, onToggle }: { on: boolean; onToggle: () => v
 
 function ImageDialog({ store, date, initial, focus = null, onClose }: { store: StoreId; date: string; initial: Range; focus?: number | null; onClose: () => void }) {
   const [range, setRange] = useState<Range>(initial);
+  const [layout, setLayout] = useState<ImageLayout>(savedLayout);
+  const pickLayout = (v: ImageLayout) => {
+    setLayout(v);
+    try {
+      localStorage.setItem(LAYOUT_KEY, v);
+    } catch {
+      // 저장이 막힌 브라우저 — 이번에만 바꾼다
+    }
+  };
   // 월 전체는 주마다 한 장씩 — 한 장으로 이으면 카카오톡이 긴 변 기준으로 줄여 글자가 뭉개진다(2026-12-29)
   const [made, setMade] = useState<{ image: ScheduleImage; blob: Blob; url: string }[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -76,7 +94,7 @@ function ImageDialog({ store, date, initial, focus = null, onClose }: { store: S
     setNotice(null);
     (async () => {
       const weeks = await loadWeeks(store, range === 'week' ? [week] : monthWeeks(month));
-      const images = (range === 'week' ? [weekImage(weeks[0], store, stampNow(), focus)] : monthImages(weeks, store, month, stampNow(), focus)).filter((i) => !i.empty);
+      const images = (range === 'week' ? [weekImage(weeks[0], store, stampNow(), focus, layout)] : monthImages(weeks, store, month, stampNow(), focus, layout)).filter((i) => !i.empty);
       if (images.length === 0) throw new Error(range === 'week' ? '이 주에는 넣어 둔 근무 계획이 없습니다.' : '이 달에는 넣어 둔 근무 계획이 없습니다.');
       const blobs = await Promise.all(images.map(paintScheduleImage));
       if (!on) return;
@@ -87,7 +105,7 @@ function ImageDialog({ store, date, initial, focus = null, onClose }: { store: S
       on = false;
       urls.forEach((u) => URL.revokeObjectURL(u));
     };
-  }, [store, range, week, month, focus]);
+  }, [store, range, week, month, focus, layout]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -142,6 +160,10 @@ function ImageDialog({ store, date, initial, focus = null, onClose }: { store: S
             value={range}
             onSelect={(id) => setRange(id as Range)}
           />
+        </div>
+        <div className="mt-2 flex items-center gap-3">
+          <span className="shrink-0 text-caption text-muted-foreground">모양</span>
+          <SegmentControl ariaLabel="모양" items={[{ id: 'list', label: '날짜별 명단' }, { id: 'grid', label: '이름별 표' }]} value={layout} onSelect={(id) => pickLayout(id as ImageLayout)} />
         </div>
         <div className="mt-3 min-h-[160px] flex-1 overflow-y-auto rounded-md bg-muted/50 p-3">
           {made?.map((m) => <img key={m.url} src={m.url} alt={m.image.title} className="mb-3 block w-full last:mb-0" />)}

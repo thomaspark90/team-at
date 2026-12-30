@@ -130,4 +130,24 @@ describe('근무표 이미지', () => {
     const red = img.ops.flatMap((o) => (o.t === 'text' && o.color === 'red' ? [o.text] : []));
     expect(red).toEqual(['금', '1', '토', '2', '일', '3']); // 1/1 신정
   });
+  it("이름별 표(layout 'grid') — 사람마다 한 줄, 칸에 조 글자. 시각이 다른 날은 시각, 휴가인 날은 「휴가」, 파트타임은 PT", () => {
+    const w = week(
+      '2027-01-04',
+      [shift({}), shift({ date: '2027-01-05' }), shift({ staffId: 2, start: 780, end: 1320 }), shift({ staffId: 2, date: '2027-01-05', start: 450, end: 870 })],
+      { staff: [{ id: 1, name: '가나다' }, { id: 2, name: '라마바', employment: 'part_time' }, { id: 3, name: '사아자' }], away: [{ staffId: 3, date: '2027-01-04' }, { staffId: 1, date: '2027-01-06' }] } as unknown as Partial<WeekData>,
+    );
+    const img = weekImage(w, 'pangyo', '', null, 'grid');
+    const t = texts(img.ops);
+    expect(t.filter((x) => ['가나다', '라마바', '사아자'].includes(x))).toEqual(['가나다', '라마바', '사아자']); // 이름은 한 번씩 — 오픈 → 마감 → 휴가만 있는 사람
+    expect(t.filter((x) => x === 'O')).toHaveLength(3); // 범례 1 + 칸 2
+    expect(t.filter((x) => x === 'C')).toHaveLength(2); // 범례 1 + 칸 1
+    expect(t).toEqual(expect.arrayContaining(['7:30–14:30', 'PT', '7–16', '10–19', '13–22', '2명']));
+    expect(t.filter((x) => x === '휴가')).toHaveLength(2);
+    expect(t).not.toContain('오픈 7–16'); // 조 머리줄은 명단 모양에만
+    expect(img.empty).toBe(false);
+    const mine = weekImage(w, 'pangyo', '', 2, 'grid');
+    expect(mine.focused).toBe(true);
+    expect(mine.ops.some((o) => o.t === 'text' && o.text === '가나다' && o.color === 'dim')).toBe(true);
+    expect(mine.ops.some((o) => o.t === 'text' && o.text === '라마바' && o.bold)).toBe(true);
+  });
 });
