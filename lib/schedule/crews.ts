@@ -113,16 +113,3 @@ export function crewRows(crews: DayCrews): { key: CrewKey; count: number; people
   const seen = new Set<number>();
   return CREW_KEYS.map((key) => ({ key, count: crews[key].length, people: crews[key].filter((p) => !seen.has(p.id) && (seen.add(p.id), true)) })).filter((g) => g.people.length > 0);
 }
-
-export interface RosterRow {
-  key: CrewKey;
-  person: PersonSpan;
-}
-/**
- * 화면에 사람을 줄 세우는 묶음(2026-12-30 대표 선택 1안) — 정규 → 파트타임. 묶음 안은 crewRows 순서 그대로(조 → 출근 → 퇴근 → 이름). 빈 묶음은 뺀다.
- * 일 · 주 · 월 보기가 같이 쓴다. 휴가자는 이 뒤에 각 화면이 회색으로 잇는다.
- */
-export function rosterGroups(crews: DayCrews, isPartTime: (id: number) => boolean): { partTime: boolean; rows: RosterRow[] }[] {
-  const all = crewRows(crews).flatMap(({ key, people }) => people.map((person) => ({ key, person })));
-  return [false, true].map((partTime) => ({ partTime, rows: all.filter((r) => isPartTime(r.person.id) === partTime) })).filter((g) => g.rows.length > 0);
-}

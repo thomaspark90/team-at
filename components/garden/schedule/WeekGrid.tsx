@@ -7,7 +7,7 @@ import type { Shift, Staff, WeekData } from '@/lib/schedule/types';
 
 // 사람×요일 표. shifts 는 현재 보기(계획 또는 실제 반영)의 전 지점 근무.
 // 날짜 머리의 복사·붙여넣기 — 한 날의 근무(현재 지점)를 다른 날로 옮긴다. 복사한 날은 취소할 때까지 여러 날에 붙여넣을 수 있다.
-// 줄 순서는 정규 → 파트타임(rows 가 그렇게 온다), 휴가인 칸은 누구에게나 회색 「휴가」(week.away — 종류는 운영진 계획 보기의 cellMarks 에만. 2026-12-30 대표 지시).
+// 줄은 이름순, 파트타임은 이름 옆 「PT」. 휴가인 칸은 누구에게나 회색 「휴가」(week.away — 종류는 운영진 계획 보기의 cellMarks 에만. 2026-12-30 대표 지시).
 // 주간 합계는 지점을 합친 값 — 지점을 오가는 사람의 근무시간이 쪼개져 보이지 않게.
 const storeShort = (id: string) => STORES.find((s) => s.id === id)?.short ?? id;
 

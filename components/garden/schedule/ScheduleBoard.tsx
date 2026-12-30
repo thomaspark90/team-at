@@ -101,9 +101,8 @@ export default function ScheduleBoard({ store, weekStart, onWeek: setWeekStart, 
   const rows: Staff[] = useMemo(() => {
     if (!week) return [];
     const onDuty = new Set([...planShifts, ...actualShifts].filter((s) => s.store === store).map((s) => s.staffId));
-    // 정규 → 파트타임(2026-12-30 대표 선택 1안), 묶음 안은 이름순(명부 순서 그대로). 이 주에 휴가만 있는 사람도 줄을 둔다
-    const pt = (p: Staff) => Number(p.employment === 'part_time');
-    return week.staff.filter((p) => onDuty.has(p.id) || addedIds.includes(p.id) || week.away?.some((a) => a.staffId === p.id) || (editor && p.active && p.stores.includes(store))).sort((a, b) => pt(a) - pt(b));
+    // 이름순(명부 순서 그대로) — 파트타임은 이름 옆 「PT」. 이 주에 휴가만 있는 사람도 줄을 둔다(2026-12-30)
+    return week.staff.filter((p) => onDuty.has(p.id) || addedIds.includes(p.id) || week.away?.some((a) => a.staffId === p.id) || (editor && p.active && p.stores.includes(store)));
   }, [week, planShifts, actualShifts, store, addedIds, editor]);
   // 날짜별 휴가자 — 시간 막대의 근무자 아래 회색(월 보기와 같은 기준 · 그날 근무한 사람은 뺀다)
   const away = useMemo(() => (week ? awayByDay([week], store) : undefined), [week, store]);

@@ -1,7 +1,7 @@
 'use client';
 
 import { fmtMd } from '@/lib/teaching/kst';
-import { CREW_KEYS, CREW_LABEL, rosterGroups, type CrewKey, type DayCrews, type Seg } from '@/lib/schedule/crews';
+import { CREW_KEYS, CREW_LABEL, crewRows, type CrewKey, type DayCrews, type Seg } from '@/lib/schedule/crews';
 import { DAY_KIND_LABEL, dayKind, storeHours } from '@/lib/schedule/hours';
 import { fmtMin } from '@/lib/schedule/time';
 import type { StoreId } from '@/lib/types';
@@ -18,7 +18,7 @@ const BAR: Record<CrewKey, string> = { open: crewGradient('open'), middle: crewG
 const EXTRA = gradient('8 84% 84%', '8 80% 70%');
 const NAME_W = 64; // 이름 칸 — 날짜('12/14(월)')도 이 폭에 들어간다
 // fit(일 보기 · 월 보기의 고른 날, 2026-12-30 대표 선택) — 하루뿐이라 가로로 밀지 않고 화면 폭에 맞춘다. 휴대폰은 시간 칸이 17px 안팎이라 시각 숫자를 한 칸 걸러 적는다.
-// 줄 순서(2026-12-30 대표 선택 1안) — 정규 → 파트타임(partTime 을 줄 때) → 휴가자(day.away, 회색 이름 + 「휴가」). 묶음 사이는 4px 띄운다. 일 · 주 · 월 보기가 같은 순서(lib/schedule/crews rosterGroups).
+// 파트타임(partTime 을 줄 때)은 이름 옆 회색 「PT」 — 줄을 따로 묶지 않는다(2026-12-30 대표 결정. 정규 → 파트타임 묶음은 더 복잡해 보여 같은 날 되돌림). 휴가자(day.away)는 근무자 아래 회색 이름 + 「휴가」. 일 · 주 · 월 보기가 같은 표기.
 const CLOSED = 'repeating-linear-gradient(135deg, hsl(var(--foreground) / 0.16) 0 1px, transparent 1px 6px), hsl(var(--muted) / 0.6)';
 
 export interface CrewBarsDay {
@@ -92,12 +92,12 @@ export default function CrewBars({ days, hours, nameOf, showExtra, store, fit, p
                       ))}
                     </div>
                   </div>
-                  {rosterGroups(crews, partTime ?? (() => false)).map((g) => (
-                    <div key={String(g.partTime)} className="relative flex">
+                  {crewRows(crews).map(({ key, people }) => (
+                    <div key={key} className="relative flex">
                       <div className="flex-1 pb-1">
-                        {g.rows.map(({ key, person: p }) => (
+                        {people.map((p) => (
                           <div key={p.id} data-staff={p.id} className="flex h-[20px] items-center">
-                            <div style={{ width: NAME_W }} className="shrink-0 truncate text-caption leading-[20px]">{nameOf(p.id)}</div>
+                            <div style={{ width: NAME_W }} className="shrink-0 truncate text-caption leading-[20px]">{nameOf(p.id)}{partTime?.(p.id) && <span className="ml-1 text-muted-foreground">PT</span>}</div>
                             <div className="relative h-[10px] flex-1" style={{ backgroundImage: `repeating-linear-gradient(to right, hsl(var(--border)) 0 1px, transparent 1px ${cell}%)` }}>
                               {p.segments.map((s, i) => (
                                 <div
@@ -120,7 +120,7 @@ export default function CrewBars({ days, hours, nameOf, showExtra, store, fit, p
               )}
               {(away ?? []).map((p) => (
                 <div key={`away${p.staffId}`} data-staff={p.staffId} className="flex h-[20px] items-center text-caption leading-[20px] text-muted-foreground">
-                  <div style={{ width: NAME_W }} className="shrink-0 truncate">{p.name}</div>
+                  <div style={{ width: NAME_W }} className="shrink-0 truncate">{p.name}{partTime?.(p.staffId) && <span className="ml-1">PT</span>}</div>
                   <div>휴가</div>
                 </div>
               ))}

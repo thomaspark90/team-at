@@ -1,6 +1,6 @@
 'use client';
 
-import { CREW_LABEL, crewDefsFor, crewsOfDay, rosterGroups } from '@/lib/schedule/crews';
+import { CREW_LABEL, crewDefsFor, crewRows, crewsOfDay } from '@/lib/schedule/crews';
 import { awayByDay, peopleByDay, shiftsByDay } from '@/lib/schedule/month';
 import { hourlyStaff, hourRange } from '@/lib/schedule/time';
 import type { WeekData } from '@/lib/schedule/types';
@@ -22,7 +22,7 @@ export default function DayCrewBars({ weeks, store, date }: { weeks: WeekData[];
   const crews = crewsOfDay(shifts, name, undefined, crewDefsFor(store, date));
   const timeOf = new Map(picked.map((p) => [p.staffId, p.time]));
   const pt = new Set(weeks.flatMap((w) => w.staff.filter((s) => s.employment === 'part_time').map((s) => s.id)));
-  const partTime = (id: number) => pt.has(id); // 정규 → 파트타임 → 휴가자 순(2026-12-30 대표 선택 1안)
+  const partTime = (id: number) => pt.has(id); // 파트타임은 이름 옆 회색 「PT」(2026-12-30 대표 결정)
   const away = awayByDay(weeks, store).get(date) ?? []; // 휴가자 — 명단 맨 아래 회색(2026-12-30 대표 지시)
   return (
     <>
@@ -30,12 +30,12 @@ export default function DayCrewBars({ weeks, store, date }: { weeks: WeekData[];
         <CrewBars days={[{ d: date, crews, counts: hourlyStaff(shifts, from, to).map((ids) => ids.length), noLead: hours.map(() => false), away }]} hours={hours} nameOf={name} store={store} fit partTime={partTime} />
       </div>
       <ul className="m-0 mt-3 list-none gap-x-12 p-0 sm:columns-2 lg:columns-3">
-        {rosterGroups(crews, partTime).flatMap((g) =>
-          g.rows.map(({ key, person: p }) => (
+        {crewRows(crews).flatMap(({ key, people }) =>
+          people.map((p) => (
             <li key={p.id} data-staff={p.id} className="flex break-inside-avoid items-center justify-between gap-4 border-t border-border py-3 text-body">
               <span className="flex min-w-0 items-center gap-2">
                 <span aria-hidden className="inline-block h-[10px] w-[18px] shrink-0 rounded-full" style={{ background: crewGradient(key) }} />
-                <span className="truncate">{name(p.id)}</span>
+                <span className="truncate">{name(p.id)}{partTime(p.id) && <span className="ml-1 text-caption text-muted-foreground">PT</span>}</span>
                 <span className="sr-only">{CREW_LABEL[key]}</span>
               </span>
               <span className="shrink-0 tabular">{timeOf.get(p.id)}</span>
@@ -46,7 +46,7 @@ export default function DayCrewBars({ weeks, store, date }: { weeks: WeekData[];
           <li key={`away${p.staffId}`} data-staff={p.staffId} className="flex break-inside-avoid items-center justify-between gap-4 border-t border-border py-3 text-body text-muted-foreground">
             <span className="flex min-w-0 items-center gap-2">
               <span aria-hidden className="inline-block w-[18px] shrink-0" />
-              <span className="truncate">{p.name}</span>
+              <span className="truncate">{p.name}{partTime(p.staffId) && <span className="ml-1 text-caption">PT</span>}</span>
             </span>
             <span className="shrink-0">휴가</span>
           </li>
