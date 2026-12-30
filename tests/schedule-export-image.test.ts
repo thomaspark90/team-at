@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { IMAGE_WIDTH, monthImage, monthImages, weekImage, type ImageOp } from '@/lib/schedule/export-image';
 import { monthWeeks } from '@/lib/schedule/month';
 import { weekDays } from '@/lib/schedule/time';
-import type { LeaveMark, Shift, WeekData } from '@/lib/schedule/types';
+import type { Shift, WeekData } from '@/lib/schedule/types';
 
 let id = 0;
 const shift = (p: Partial<Shift>): Shift => ({ id: ++id, date: '2027-01-04', store: 'pangyo', staffId: 1, kind: 'plan', isOff: false, source: 'app', uncertain: false, start: 420, end: 960, ...p });
@@ -12,17 +12,29 @@ const texts = (ops: ImageOp[]) => ops.flatMap((o) => (o.t === 'text' ? [o.text] 
 const rects = (ops: ImageOp[]) => ops.flatMap((o) => (o.t === 'rect' ? [o.fill] : []));
 
 describe('근무표 이미지', () => {
-  it('주 — 이름 × 요일 표. 근무한 사람만 줄로, 조 색 · 인원수 · 만든 시각이 들어간다', () => {
+  it('주 — 요일별 명단. 조 머리줄 아래 그날 그 조의 이름, 인원수 · 만든 시각이 들어간다', () => {
     const img = weekImage(week('2027-01-04', [shift({}), shift({ staffId: 2, start: 600, end: 1140 }), shift({ staffId: 2, date: '2027-01-05', start: 600, end: 1140 })]), 'pangyo', '12/29 16:40 기준');
     const t = texts(img.ops);
     expect(img.width).toBe(IMAGE_WIDTH);
     expect(img.title).toBe('판교 근무표 · 1/4(월)–1/10(일)');
-    expect(t).toEqual(expect.arrayContaining(['가나다', '라마바', '7–16', '10–19', '2명', '1명', '오픈', '마감', '12/29 16:40 기준']));
+    expect(t).toEqual(expect.arrayContaining(['가나다', '라마바', 'O', '오픈 7–16', 'M', '미들 10–19', '2명', '1명', '12/29 16:40 기준']));
+    expect(t.filter((x) => x === '라마바')).toHaveLength(2); // 일한 날마다 한 번
     expect(t).not.toContain('사아자');
-    expect(rects(img.ops)).toEqual(expect.arrayContaining(['open', 'close']));
+    expect(t).not.toContain('마감 13–22'); // 아무도 없는 묶음은 머리줄도 없다
+    expect(t).not.toContain('7–16'); // 묶음의 시각과 같으면 이름만
+    expect(rects(img.ops)).toEqual(['open', 'middle']); // 색은 머리줄의 동그라미뿐
     expect(img.draft).toBe(false);
     expect(img.empty).toBe(false);
     expect(img.fileName).toBe('가든서비스_판교_근무표_2027-01-04.png');
+  });
+  it('묶음은 시각으로 — 7–16 = O · 10–19 = M · 13–22 = C. 평일 10–19(그날의 조는 마감)도 미들 묶음', () => {
+    const w = week('2027-01-04', [shift({}), shift({ staffId: 2, start: 600, end: 1140 }), shift({ staffId: 3, start: 780, end: 1320 })]);
+    const t = texts(weekImage(w, 'pangyo', '').ops);
+    expect(t.filter((x) => ['오픈 7–16', '가나다', '미들 10–19', '라마바', '마감 13–22', '사아자'].includes(x))).toEqual(['오픈 7–16', '가나다', '미들 10–19', '라마바', '마감 13–22', '사아자']);
+  });
+  it('묶음의 시각과 다르면 그날의 조 묶음에 넣고 이름 아래에 시각 — 나눠 일하면 두 줄', () => {
+    const t = texts(weekImage(week('2027-01-04', [shift({ start: 450, end: 870 }), shift({ staffId: 2, start: 480, end: 720 }), shift({ staffId: 2, start: 1020, end: 1260 })]), 'pangyo', '').ops);
+    expect(t).toEqual(expect.arrayContaining(['오픈 7–16', '가나다', '7:30–14:30', '라마바', '8–12', '17–21']));
   });
   it('다른 지점 근무 · 실제 기록 · 쉼은 그리지 않는다', () => {
     const img = weekImage(week('2027-01-04', [shift({}), shift({ staffId: 2, store: 'yangjae' }), shift({ staffId: 3, kind: 'actual' }), shift({ staffId: 3, date: '2027-01-05', isOff: true, start: undefined, end: undefined })]), 'pangyo', '');
@@ -30,34 +42,41 @@ describe('근무표 이미지', () => {
     expect(texts(img.ops)).not.toContain('라마바');
     expect(texts(img.ops)).not.toContain('사아자');
   });
-  it('배포하지 않은 주도 그리고 「배포 전 초안」을 찍는다', () => {
+  it('배포하지 않은 주도 그리고 「배포 전 초안」을 찍는다 — 초안도 강조도 없으면 그 줄만큼 짧다', () => {
     const img = weekImage(week('2027-01-04', [shift({})], { published: false }), 'pangyo', '');
     expect(img.draft).toBe(true);
     expect(texts(img.ops)).toContain('배포 전 초안');
     expect(rects(img.ops)).toContain('warn');
+    expect(img.height - weekImage(week('2027-01-04', [shift({})]), 'pangyo', '').height).toBe(52);
   });
-  it('승인된 연차만 「연차」, 병가 · 오프는 사유 없이 「휴무」, 신청 중 · 근무 불가는 그리지 않는다', () => {
-    const leaves: LeaveMark[] = [
-      { staffId: 1, date: '2027-01-05', type: 'annual' },
-      { staffId: 1, date: '2027-01-06', type: 'sick' },
-      { staffId: 1, date: '2027-01-07', type: 'annual', pending: true },
-      { staffId: 1, date: '2027-01-08', type: 'unavailable' },
+  it('파트타임은 따로 묶지 않고 이름 옆 「PT」', () => {
+    const staff = [{ id: 1, name: '가나다' }, { id: 2, name: '라마바', employment: 'part_time' }];
+    const img = weekImage(week('2027-01-04', [shift({}), shift({ staffId: 2 })], { staff } as unknown as Partial<WeekData>), 'pangyo', '');
+    const t = texts(img.ops);
+    expect(t.filter((x) => ['가나다', '라마바', 'PT'].includes(x))).toEqual(['가나다', '라마바', 'PT']);
+    expect(t).not.toContain('파트타임');
+    const of = (text: string) => img.ops.find((o) => o.t === 'text' && o.text === text) as Extract<ImageOp, { t: 'text' }>;
+    expect(of('PT').x).toBeGreaterThan(of('라마바').x); // 이름 바로 오른쪽
+    expect(of('PT').color).toBe('muted');
+  });
+  it('휴가인 사람은 맨 아래 「휴가」 묶음에 종류 없이 — 그날 근무하는 사람은 빼고, 인원수에 세지 않는다', () => {
+    const away = [
+      { staffId: 2, date: '2027-01-04' },
+      { staffId: 1, date: '2027-01-04' }, // 그날 근무 — 휴가 묶음에 안 나온다
+      { staffId: 3, date: '2027-01-12' }, // 다른 주
     ];
-    const t = texts(weekImage(week('2027-01-04', [shift({})], { leaves }), 'pangyo', '').ops);
-    expect(t.filter((x) => x === '연차')).toHaveLength(1);
-    expect(t.filter((x) => x === '휴무')).toHaveLength(1);
-    expect(t).not.toContain('병가');
+    const img = weekImage(week('2027-01-04', [shift({})], { away } as unknown as Partial<WeekData>), 'pangyo', '');
+    const t = texts(img.ops);
+    expect(t.slice(t.indexOf('휴가'))).toEqual(expect.arrayContaining(['휴가', '라마바', '1명']));
+    expect(t.filter((x) => x === '가나다')).toHaveLength(1);
+    expect(t).not.toContain('사아자');
+    expect(t).not.toContain('연차');
+    const of = (text: string) => img.ops.find((o) => o.t === 'text' && o.text === text) as Extract<ImageOp, { t: 'text' }>;
+    expect(of('라마바').color).toBe('muted');
   });
-  it('나눠 일하면 두 줄로 적는다', () => {
-    const t = texts(weekImage(week('2027-01-04', [shift({ start: 480, end: 720 }), shift({ start: 1020, end: 1260 })]), 'pangyo', '').ops);
-    expect(t).toEqual(expect.arrayContaining(['8–12', '17–21']));
-  });
-  it('30분 단위 시각은 출근 · 퇴근 두 줄로 나눈다', () => {
-    const t = texts(weekImage(week('2027-01-04', [shift({ start: 450, end: 870 })]), 'pangyo', '').ops);
-    expect(t).toEqual(expect.arrayContaining(['7:30–', '14:30']));
-  });
-  it('근무가 없으면 빈 그림으로 알린다', () => {
+  it('근무가 없으면 빈 그림으로 알린다 — 휴가자만 있는 주도', () => {
     expect(weekImage(week('2027-01-04', []), 'pangyo', '').empty).toBe(true);
+    expect(weekImage(week('2027-01-04', [], { away: [{ staffId: 1, date: '2027-01-04' }] } as unknown as Partial<WeekData>), 'pangyo', '').empty).toBe(true);
     expect(monthImage([week('2027-01-04', [])], 'pangyo', '2027-01', '').empty).toBe(true);
   });
   it('월 — 1일~말일만. 걸친 주의 다른 달 날짜와 그날만 일한 사람은 빠지고, 근무 없는 주는 건너뛴다', () => {
@@ -79,28 +98,27 @@ describe('근무표 이미지', () => {
     expect(img.fileName).toBe('가든서비스_판교_근무표_2027-01.png');
     expect(t).toEqual(expect.arrayContaining(['1/1(금)–1/3(일)', '1/4(월)–1/10(일)', '1/25(월)–1/31(일)', '9–18']));
     expect(t).not.toContain('라마바'); // 12월 날짜에만 일함
-    expect(t.slice(t.indexOf('1/1(금)–1/3(일)') + 1, t.indexOf('가나다'))).toEqual(['금', '1', '토', '2', '일', '3']); // 12/28~31 머리 없음
+    expect(t.slice(t.indexOf('1/1(금)–1/3(일)') + 1, t.indexOf('O'))).toEqual(['금', '1', '토', '2', '일', '3']); // 12/28~31 머리 없음
     expect(t).not.toContain('1/11(월)–1/17(일)');
     expect(img.draft).toBe(true); // 넷째 · 다섯째 주가 배포 전
-    expect(img.height).toBeGreaterThan(weekImage(weeks[1], 'pangyo', '').height * 3);
+    expect(img.height).toBeGreaterThan(weekImage(weeks[1], 'pangyo', '').height * 2.5); // 네 주를 이은 한 장(머리는 한 번)
     // 주마다 한 장 — 카카오톡이 긴 변 기준으로 줄여도 글자가 남게, 한 장이 가로의 3배보다 길지 않다
     const each = monthImages(weeks, 'pangyo', '2027-01', '');
     expect(each.length).toBeGreaterThan(3);
     for (const one of each) expect(one.height).toBeLessThan(IMAGE_WIDTH * 3);
     expect(new Set(each.map((e) => e.fileName)).size).toBe(each.length);
   });
-  it('내 스케줄 — 내 줄만 색이 남고 나머지 줄은 배경색 없이 글자 50%', () => {
-    const w = week('2027-01-04', [shift({}), shift({ staffId: 2, start: 600, end: 1140 })]);
+  it('내 스케줄 — 내 이름만 진하고 나머지 이름은 글자 50%', () => {
+    const w = week('2027-01-04', [shift({ start: 420, end: 840 }), shift({ staffId: 2, start: 600, end: 1140 })]);
     const img = weekImage(w, 'pangyo', '', 2);
     const of = (text: string) => img.ops.find((o) => o.t === 'text' && o.text === text) as Extract<ImageOp, { t: 'text' }>;
     expect(img.focused).toBe(true);
     expect([of('라마바').color, of('라마바').bold]).toEqual(['fg', true]);
-    expect([of('가나다').color, of('7–16').color, of('10–19').color]).toEqual(['dim', 'dim', 'fg']);
-    expect(img.ops.flatMap((o) => (o.t === 'rect' && o.r === 12 ? [o.fill] : []))).toEqual(['close']); // 칸 색은 내 칸 하나뿐(범례는 그대로 둔다)
+    expect([of('가나다').color, of('7–14').color]).toEqual(['dim', 'dim']);
     expect(texts(img.ops)).toContain('라마바 님 근무');
     expect(img.fileName).toBe('가든서비스_판교_근무표_2027-01-04_라마바.png');
   });
-  it('내 스케줄 — 내 줄이 없는 그림은 흐리지 않는다', () => {
+  it('내 스케줄 — 내가 없는 그림은 흐리지 않는다', () => {
     const img = weekImage(week('2027-01-04', [shift({})]), 'pangyo', '', 3);
     expect(img.focused).toBe(false);
     expect(img.ops.some((o) => o.t === 'text' && o.color === 'dim')).toBe(false);
