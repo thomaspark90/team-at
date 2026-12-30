@@ -61,7 +61,7 @@ export default function SheetRefreshTask({ onChanged }: { onChanged?: () => void
           ) : (
             <span className={status.ok ? undefined : 'ta-tone-warn'}>
               {status.ranAt ? `마지막 반영 ${status.ok ? '' : '실패 '}${fmtRan(status.ranAt)}` : '아직 반영한 적이 없어요'}
-              {lines ? '' : ' · 시트를 고친 뒤 누르면 바로 반영돼요'}
+              {!lines && <span className="hidden sm:inline"> · 시트를 고친 뒤 누르면 바로 반영돼요</span>}
             </span>
           )}
         </span>
@@ -78,7 +78,9 @@ export default function SheetRefreshTask({ onChanged }: { onChanged?: () => void
       </span>
       <button type="button" className="ta-btn-soft" disabled={busy} onClick={refresh}>
         <RefreshIcon spinning={busy} />
-        {busy ? '새로고침 중…' : '스프레드시트 새로고침'}
+        {/* 휴대폰은 짧은 문구(2026-12-30 대표 선택 · 휴대폰 시안 B) */}
+        <span className="hidden sm:inline">{busy ? '새로고침 중…' : '스프레드시트 새로고침'}</span>
+        <span className="sm:hidden">{busy ? '반영 중…' : '새로고침'}</span>
       </button>
     </div>
   );
