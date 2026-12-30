@@ -18,7 +18,9 @@ export default function SchedulePrintPage() {
   }, [store, weekStart]);
   if (!week) return <p className="p-8 text-body text-muted-foreground">불러오는 중…</p>;
   const plan = week.shifts.filter((s) => s.kind === 'plan' && s.store === store);
-  const rows = week.staff.filter((p) => plan.some((s) => s.staffId === p.id)).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+  // 화면의 주 보기 표와 같은 표기 — 파트타임은 이름 옆 「PT」, 휴가인 날(week.away, 종류 없음)은 회색 「휴가」. 휴가만 있는 사람도 줄이 생긴다.
+  const away = (id: number, d: string) => !!week.away?.some((x) => x.staffId === id && x.date === d);
+  const rows = week.staff.filter((p) => plan.some((s) => s.staffId === p.id) || week.away?.some((x) => x.staffId === p.id)).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
   const label = STORES.find((s) => s.id === store)?.label;
   return (
     <main className="mx-auto max-w-[1100px] bg-white p-8 text-foreground print:p-0">
@@ -38,12 +40,15 @@ export default function SchedulePrintPage() {
         <tbody>
           {rows.map((p) => (
             <tr key={p.id}>
-              <td className="whitespace-nowrap border-b border-border px-2 py-1">{p.name}</td>
-              {week.days.map((d) => (
-                <td key={d} className="border-b border-border px-2 py-1 tabular">
-                  {plan.filter((s) => s.staffId === p.id && s.date === d && s.start != null).map((s) => fmtSegment({ start: s.start!, end: s.end! })).join(', ')}
-                </td>
-              ))}
+              <td className="whitespace-nowrap border-b border-border px-2 py-1">{p.name}{p.employment === 'part_time' && <span className="ml-1 text-caption text-muted-foreground">PT</span>}</td>
+              {week.days.map((d) => {
+                const times = plan.filter((s) => s.staffId === p.id && s.date === d && s.start != null).map((s) => fmtSegment({ start: s.start!, end: s.end! })).join(', ');
+                return (
+                  <td key={d} className="border-b border-border px-2 py-1 tabular">
+                    {times || (away(p.id, d) && <span className="text-caption text-muted-foreground">휴가</span>)}
+                  </td>
+                );
+              })}
               <td className="border-b border-border px-2 py-1 text-right tabular">{hoursOf(plan.filter((s) => s.staffId === p.id)) || ''}</td>
             </tr>
           ))}
