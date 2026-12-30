@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dayKind, fmtHour, storeHours } from '@/lib/schedule/hours';
-import { crewDefsFor, crewRows, crewsOfDay, extraSegments } from '@/lib/schedule/crews';
+import { crewDefsFor, crewRows, crewsOfDay, extraSegments, rosterGroups } from '@/lib/schedule/crews';
 import { shiftsByDay } from '@/lib/schedule/month';
 import type { Shift, WeekData } from '@/lib/schedule/types';
 
@@ -29,6 +29,12 @@ describe('스케줄 조 나누기', () => {
     const c = crewsOfDay(actual, name, plan);
     expect(ids(c)).toEqual({ open: [1, 2], middle: [4], close: [3] });
     expect(c.open[0]).toMatchObject({ start: 390, end: 1020 });
+  });
+  it('줄 순서 — 정규 먼저, 파트타임은 그 아래. 묶음 안은 조 순서 그대로', () => {
+    const c = crewsOfDay([sh(1, 7, 16), sh(2, 7, 16), sh(3, 9, 16), sh(4, 10, 19), sh(5, 12, 19)], name);
+    const g = rosterGroups(c, (id) => id === 1 || id === 4);
+    expect(g.map((x) => [x.partTime, x.rows.map((r) => `${r.key}${r.person.id}`)])).toEqual([[false, ['open2', 'middle3', 'close5']], [true, ['open1', 'close4']]]);
+    expect(rosterGroups(c, () => false)).toHaveLength(1);
   });
   it('근무가 없으면 빈 조', () => {
     expect(crewRows(crewsOfDay([], name))).toEqual([]);

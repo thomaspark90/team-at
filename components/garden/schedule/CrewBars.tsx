@@ -1,7 +1,7 @@
 'use client';
 
 import { fmtMd } from '@/lib/teaching/kst';
-import { CREW_KEYS, CREW_LABEL, crewRows, type CrewKey, type DayCrews, type Seg } from '@/lib/schedule/crews';
+import { CREW_KEYS, CREW_LABEL, rosterGroups, type CrewKey, type DayCrews, type Seg } from '@/lib/schedule/crews';
 import { DAY_KIND_LABEL, dayKind, storeHours } from '@/lib/schedule/hours';
 import { fmtMin } from '@/lib/schedule/time';
 import type { StoreId } from '@/lib/types';
@@ -18,6 +18,7 @@ const BAR: Record<CrewKey, string> = { open: crewGradient('open'), middle: crewG
 const EXTRA = gradient('8 84% 84%', '8 80% 70%');
 const NAME_W = 64; // 이름 칸 — 날짜('12/14(월)')도 이 폭에 들어간다
 // fit(일 보기 · 월 보기의 고른 날, 2026-12-30 대표 선택) — 하루뿐이라 가로로 밀지 않고 화면 폭에 맞춘다. 휴대폰은 시간 칸이 17px 안팎이라 시각 숫자를 한 칸 걸러 적는다.
+// 줄 순서(2026-12-30 대표 선택 1안) — 정규 → 파트타임(partTime 을 줄 때) → 휴가자(day.away, 회색 이름 + 「휴가」). 묶음 사이는 4px 띄운다. 일 · 주 · 월 보기가 같은 순서(lib/schedule/crews rosterGroups).
 const CLOSED = 'repeating-linear-gradient(135deg, hsl(var(--foreground) / 0.16) 0 1px, transparent 1px 6px), hsl(var(--muted) / 0.6)';
 
 export interface CrewBarsDay {
@@ -26,9 +27,10 @@ export interface CrewBarsDay {
   counts: number[]; // 시간 칸마다 인원수
   noLead: boolean[]; // 시간 칸마다 — 책임 태그 가진 사람이 없다
   extra?: Map<number, Seg[]>; // 사람별 계획보다 더 근무한 구간(실제 보기)
+  away?: { staffId: number; name: string }[]; // 그날 휴가자 — 근무자 아래 회색
 }
 
-export default function CrewBars({ days, hours, nameOf, showExtra, store, fit }: { days: CrewBarsDay[]; hours: number[]; nameOf: (id: number) => string; showExtra?: boolean; store?: StoreId; fit?: boolean }) {
+export default function CrewBars({ days, hours, nameOf, showExtra, store, fit, partTime }: { days: CrewBarsDay[]; hours: number[]; nameOf: (id: number) => string; showExtra?: boolean; store?: StoreId; fit?: boolean; partTime?: (id: number) => boolean }) {
   const from = hours[0] * 60;
   const span = hours.length * 60;
   const cell = 100 / hours.length;
@@ -45,6 +47,7 @@ export default function CrewBars({ days, hours, nameOf, showExtra, store, fit }:
                 {CREW_LABEL[k]}
               </li>
             ))}
+            <li>회색 이름 휴가</li>
             {showExtra && (
               <li className="flex items-center gap-1">
                 <span aria-hidden className="inline-block h-[10px] w-[18px] rounded-full" style={{ background: EXTRA }} />
@@ -60,7 +63,7 @@ export default function CrewBars({ days, hours, nameOf, showExtra, store, fit }:
             ))}
           </div>
         </div>
-        {days.map(({ d, crews, counts, noLead, extra }) => {
+        {days.map(({ d, crews, counts, noLead, extra, away }) => {
           const n = total(crews);
           const kind = n > 0 ? dayKind(d, store) : null;
           const open = n > 0 && store ? storeHours(store, d) : null;
@@ -89,10 +92,10 @@ export default function CrewBars({ days, hours, nameOf, showExtra, store, fit }:
                       ))}
                     </div>
                   </div>
-                  {crewRows(crews).map(({ key, people }) => (
-                    <div key={key} className="relative flex">
+                  {rosterGroups(crews, partTime ?? (() => false)).map((g) => (
+                    <div key={String(g.partTime)} className="relative flex">
                       <div className="flex-1 pb-1">
-                        {people.map((p) => (
+                        {g.rows.map(({ key, person: p }) => (
                           <div key={p.id} data-staff={p.id} className="flex h-[20px] items-center">
                             <div style={{ width: NAME_W }} className="shrink-0 truncate text-caption leading-[20px]">{nameOf(p.id)}</div>
                             <div className="relative h-[10px] flex-1" style={{ backgroundImage: `repeating-linear-gradient(to right, hsl(var(--border)) 0 1px, transparent 1px ${cell}%)` }}>
@@ -115,6 +118,12 @@ export default function CrewBars({ days, hours, nameOf, showExtra, store, fit }:
                   ))}
                 </div>
               )}
+              {(away ?? []).map((p) => (
+                <div key={`away${p.staffId}`} data-staff={p.staffId} className="flex h-[20px] items-center text-caption leading-[20px] text-muted-foreground">
+                  <div style={{ width: NAME_W }} className="shrink-0 truncate">{p.name}</div>
+                  <div>휴가</div>
+                </div>
+              ))}
             </div>
           );
         })}

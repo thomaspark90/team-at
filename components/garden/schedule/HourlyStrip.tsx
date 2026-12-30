@@ -49,6 +49,7 @@ export default function HourlyStrip({
   roles,
   store,
   planShifts,
+  away,
 }: {
   days: string[];
   shifts: Shift[];
@@ -56,6 +57,7 @@ export default function HourlyStrip({
   roles: TagDef[];
   store: StoreId;
   planShifts?: Shift[]; // 있으면 실제 보기 — 계획보다 더 근무한 구간을 빨강으로 잇는다
+  away?: Map<string, { staffId: number; name: string }[]>; // 날짜별 휴가자 — 근무자 아래 회색
 }) {
   const [showRoles, setShowRoles] = useState(false); // 기본은 숨김 — '보이기'를 누른 기기만 기억해서 보여 준다
   useEffect(() => {
@@ -127,7 +129,7 @@ export default function HourlyStrip({
           </div>
         </div>
       </div>
-      {!showRoles && <CrewBars store={store} showExtra={!!planShifts} days={rows.map((r) => ({ d: r.d, crews: r.crews, extra: r.extra, counts: r.cells.map((c) => c.ids.length), noLead: r.cells.map((c) => c.noLead) }))} hours={HOURS} nameOf={(id) => nameOf.get(id) ?? ''} />}
+      {!showRoles && <CrewBars store={store} showExtra={!!planShifts} partTime={(id) => staff.find((s) => s.id === id)?.employment === 'part_time'} days={rows.map((r) => ({ d: r.d, crews: r.crews, extra: r.extra, away: away?.get(r.d), counts: r.cells.map((c) => c.ids.length), noLead: r.cells.map((c) => c.noLead) }))} hours={HOURS} nameOf={(id) => nameOf.get(id) ?? ''} />}
       <div className={showRoles ? 'overflow-x-auto' : 'hidden'}>
         <table className="w-full table-fixed border-collapse" style={{ minWidth: DATE_W + HOURS.length * 65 }}>
           <thead>

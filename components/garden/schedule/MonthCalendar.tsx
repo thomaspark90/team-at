@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { fmtMd, kstToday } from '@/lib/teaching/kst';
-import { CREW_KEYS, CREW_LABEL, crewDefsFor, crewRows, crewsOfDay } from '@/lib/schedule/crews';
+import { CREW_KEYS, CREW_LABEL, crewDefsFor, crewsOfDay, rosterGroups } from '@/lib/schedule/crews';
 import { awayByDay, monthWeeks, peopleByDay, shiftsByDay } from '@/lib/schedule/month';
 import { hourRange, weekStartOf } from '@/lib/schedule/time';
 import type { WeekData } from '@/lib/schedule/types';
@@ -47,6 +47,11 @@ export default function MonthCalendar({ store, date, onDate, onOpenWeek, aside, 
   }, [store, month]);
 
   const people = useMemo(() => peopleByDay(weeks ?? [], store), [weeks, store]);
+  // 줄 순서 — 정규 → 파트타임 → 휴가자(2026-12-30 대표 선택 1안). 묶음 사이는 4px
+  const partTime = useMemo(() => {
+    const pt = new Set((weeks ?? []).flatMap((w) => w.staff.filter((s) => s.employment === 'part_time').map((s) => s.id)));
+    return (id: number) => pt.has(id);
+  }, [weeks]);
   const away = useMemo(() => awayByDay(weeks ?? [], store), [weeks, store]);
   // 날짜별 조 — 주 보기와 같은 규칙(lib/schedule/crews)
   const crews = useMemo(() => {
@@ -96,7 +101,7 @@ export default function MonthCalendar({ store, date, onDate, onOpenWeek, aside, 
                   const off = away.get(d) ?? [];
                   const timeOf = new Map(list.map((p) => [p.staffId, p.time]));
                   const dayCrews = crews.of.get(d);
-                  const rows = dayCrews ? crewRows(dayCrews) : [];
+                  const groups = dayCrews ? rosterGroups(dayCrews, partTime) : [];
                   const on = d === date;
                   const dim = myDays && !myDays.has(d) ? 'opacity-30 grayscale' : '';
                   return (
@@ -110,17 +115,17 @@ export default function MonthCalendar({ store, date, onDate, onOpenWeek, aside, 
                     >
                       <span className={`flex h-8 w-8 items-center justify-center rounded-full text-body tabular ${dim} ${on ? 'bg-foreground text-background' : d === today ? 'ring-1 ring-inset ring-foreground' : ''}`}>{Number(d.slice(8))}</span>
                       <span className="flex w-full flex-col pl-[2px] text-left text-caption sm:pl-0">
-                        {rows.flatMap(({ key, people: members }) =>
-                          members.map((p) => (
-                            <span key={p.id} data-staff={p.id} className="flex h-[18px] items-center gap-[3px] sm:gap-2" title={`${crews.name(p.id)} · ${CREW_LABEL[key]} ${timeOf.get(p.id) ?? ''}`}>
+                        {groups.flatMap((g, gi) =>
+                          g.rows.map(({ key, person: p }, i) => (
+                            <span key={p.id} data-staff={p.id} className={`flex h-[18px] items-center gap-[3px] sm:gap-2 ${gi > 0 && i === 0 ? 'mt-1' : ''}`} title={`${crews.name(p.id)} · ${CREW_LABEL[key]} ${timeOf.get(p.id) ?? ''}`}>
                               <span aria-hidden className="h-[10px] w-[3px] shrink-0 rounded-full sm:hidden" style={{ background: crewGradient(key, 'to bottom') }} />
                               <span className={NAME}>{crews.name(p.id)}</span>
                               <span className="hidden min-w-0 flex-1 items-center sm:flex"><MiniBar segments={p.segments} crew={key} from={FROM * 60} to={TO * 60} /></span>
                             </span>
                           )),
                         )}
-                        {off.map((p) => (
-                          <span key={`away${p.staffId}`} data-staff={p.staffId} className="flex h-[18px] items-center gap-[3px] text-muted-foreground sm:gap-2" title={`${p.name} · 휴가`}>
+                        {off.map((p, i) => (
+                          <span key={`away${p.staffId}`} data-staff={p.staffId} className={`flex h-[18px] items-center gap-[3px] text-muted-foreground sm:gap-2 ${i === 0 && list.length ? 'mt-1' : ''}`} title={`${p.name} · 휴가`}>
                             <span aria-hidden className="w-[3px] shrink-0 sm:hidden" />
                             <span className={NAME}>{p.name}</span>
                             <span className="hidden sm:inline">휴가</span>

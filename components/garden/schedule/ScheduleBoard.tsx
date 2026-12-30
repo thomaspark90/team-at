@@ -6,6 +6,7 @@ import { usePending } from '@/components/garden/people/usePending';
 import Dock from '@/components/ui/Dock';
 import { addDays, fmtMd, kstToday } from '@/lib/teaching/kst';
 import { effectiveActual, fmtSegment } from '@/lib/schedule/time';
+import { awayByDay } from '@/lib/schedule/month';
 import { LEAVE_LABEL } from '@/lib/schedule/types';
 import { STORES, type StoreId } from '@/lib/types';
 import type { Segment, ShiftKind, ShiftPreset, Staff, WeekData } from '@/lib/schedule/types';
@@ -100,8 +101,12 @@ export default function ScheduleBoard({ store, weekStart, onWeek: setWeekStart, 
   const rows: Staff[] = useMemo(() => {
     if (!week) return [];
     const onDuty = new Set([...planShifts, ...actualShifts].filter((s) => s.store === store).map((s) => s.staffId));
-    return week.staff.filter((p) => onDuty.has(p.id) || addedIds.includes(p.id) || (editor && p.active && p.stores.includes(store)));
+    // 정규 → 파트타임(2026-12-30 대표 선택 1안), 묶음 안은 이름순(명부 순서 그대로). 이 주에 휴가만 있는 사람도 줄을 둔다
+    const pt = (p: Staff) => Number(p.employment === 'part_time');
+    return week.staff.filter((p) => onDuty.has(p.id) || addedIds.includes(p.id) || week.away?.some((a) => a.staffId === p.id) || (editor && p.active && p.stores.includes(store))).sort((a, b) => pt(a) - pt(b));
   }, [week, planShifts, actualShifts, store, addedIds, editor]);
+  // 날짜별 휴가자 — 시간 막대의 근무자 아래 회색(월 보기와 같은 기준 · 그날 근무한 사람은 뺀다)
+  const away = useMemo(() => (week ? awayByDay([week], store) : undefined), [week, store]);
   const addable = week ? week.staff.filter((p) => p.active && !rows.some((r) => r.id === p.id)) : [];
   const nameOf = (id: number) => week?.staff.find((s) => s.id === id)?.name ?? String(id);
 
@@ -291,7 +296,7 @@ export default function ScheduleBoard({ store, weekStart, onWeek: setWeekStart, 
         {editor && week && <LeaveExpiryNotice staff={week.staff} today={kstToday()} />}
         {error && <p className="m-0 text-body ta-tone-bad">{error}</p>}
         {week && (
-          <HourlyStrip days={week.days} shifts={(view === 'actual' ? stripActual : shown).filter((s) => s.store === store)} planShifts={view === 'actual' ? planShifts.filter((s) => s.store === store) : undefined} staff={week.staff} roles={week.roles} store={store} />
+          <HourlyStrip days={week.days} shifts={(view === 'actual' ? stripActual : shown).filter((s) => s.store === store)} planShifts={view === 'actual' ? planShifts.filter((s) => s.store === store) : undefined} staff={week.staff} roles={week.roles} store={store} away={away} />
         )}
         {week ? (
           <WeekGrid
