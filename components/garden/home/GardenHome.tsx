@@ -6,6 +6,7 @@ import GrinderUpkeep from '@/components/garden/GrinderUpkeep';
 import UnderlineTabs from '@/components/garden/checklist/UnderlineTabs';
 import DailyReviewTask, { useDailyReviewCount } from '@/components/garden/schedule/DailyReviewTask';
 import MonthConfirmTasks, { useMonthConfirm } from '@/components/garden/schedule/MonthConfirmTasks';
+import SheetRefreshTask from '@/components/garden/schedule/SheetRefreshTask';
 import { GoRow, TaskRow } from './HomeRows';
 import TeamList from './TeamList';
 import { useGardenBoard } from './useGardenBoard';
@@ -52,6 +53,8 @@ export default function GardenHome({ tabsEnd }: { tabsEnd?: ReactNode }) {
         {tab === 'mine' && (
           <>
             <MonthConfirmTasks data={monthConfirm} onChanged={reloadMonthConfirm} />
+            {/* 근무표 시트를 지금 반영하는 버튼 — 확정 담당 · 운영진 · 대표에게만 보인다. 할 일이 아니라 업무 숫자에는 넣지 않는다 */}
+            <SheetRefreshTask onChanged={reloadMonthConfirm} />
             <DailyReviewTask />
             {mine.length === 0 ? (
               monthConfirm.items.length + dailyReview > 0 ? null : (
