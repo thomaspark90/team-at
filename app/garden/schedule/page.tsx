@@ -27,7 +27,7 @@ export default function GardenSchedulePage() {
   const { store, setStore, ready } = useInitialStore('yangjae');
   const [span, setSpan] = useState<Span>('week');
   const [date, setDate] = useState(kstToday);
-  // 「내 스케줄」(2026-12-29 대표 지시) — 명부에 이어진 계정이면 켤 수 있다. 켜면 이 화면에서 내 줄만 남고 나머지 사람 줄은 색 없이 50% 로 흐려진다. 두 지점에 나가는 사람은 다른 지점 근무가 점선 막대로 함께 보인다(2026-12-31 · 시안 2안).
+  // 「내 스케줄」(2026-12-29 대표 지시) — 명부에 이어진 계정이면 켤 수 있다. 켜면 이 화면에서 내 줄만 남고 나머지 사람 줄은 색 없이 12% 로 흐려진다(2026-12-31 대표 선택 · 흐림 시안 3안 — 50% 에서 낮춤). 두 지점에 나가는 사람은 다른 지점 근무가 점선 막대로 함께 보인다(2026-12-31 · 시안 2안).
   // 사람 줄마다 붙은 data-staff 로 가린다(WeekGrid · CrewBars · MonthCalendar). 이 화면에 내 줄이 하나도 없으면 흐리지 않는다(:has).
   const me = usePending()?.me ?? null;
   const [mine, setMine] = useState(false);
@@ -59,7 +59,7 @@ export default function GardenSchedulePage() {
         <MonthCalendar store={store} date={date} onDate={setDate} onOpenWeek={(w) => { openWeek(w); setSpan('week'); }} aside={spans} focus={focus} />
       )}
       {focus != null && (
-        <style>{`body:has([data-staff="${focus}"]) [data-staff]:not([data-staff="${focus}"]) { opacity: 0.5; filter: grayscale(1); } [data-staff="${focus}"] { font-weight: 500; }`}</style>
+        <style>{`body:has([data-staff="${focus}"]) [data-staff]:not([data-staff="${focus}"]) { opacity: 0.12; filter: grayscale(1); } [data-staff="${focus}"] { font-weight: 500; }`}</style>
       )}
       {focus != null && solo && <style>{soloStyle(focus)}</style>}
       {/* 오른쪽 아래 떠 있는 묶음(2026-12-30 대표 선택 · 하단 버튼 시안 A) — 흰 바 하나에 「추가근무」(누르면 아래 시트에서 남기고 이번 달 기록을 본다) | 「내 스케줄」(켜면 그 칸만 검정). 둘 다 명부에 계정이 이어진 본인에게만 */}
