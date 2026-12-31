@@ -5,7 +5,11 @@
 // 가리는 일은 페이지가 한다(사람 줄의 data-staff) — soloStyle 이 그 규칙이다.
 
 /** 다른 사람 줄을 가리는 규칙 — 이 화면에 내 줄이 하나도 없으면 가리지 않는다(:has). */
-export const soloStyle = (focus: number) => `body:has([data-staff="${focus}"]) [data-staff]:not([data-staff="${focus}"]) { display: none !important; }`;
+// 월 보기 칸은 조 묶음 · 다른 지점 · 휴가 줄 사이에 틈(margin-top)을 둔다. 가린 줄의 틈이 남으면 날마다 내 줄 높이가 달라지므로(2026-12-31 대표 제보) 가리는 동안에는 틈을 없애 모든 날의 내 줄을 같은 높이에 둔다.
+export const soloStyle = (focus: number) => {
+  const on = `body:has([data-staff="${focus}"])`;
+  return `${on} [data-staff]:not([data-staff="${focus}"]) { display: none !important; } ${on} [data-crew-group], ${on} [data-staff="${focus}"] { margin-top: 0 !important; }`;
+};
 
 export default function SoloToggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
   const label = on ? '다른 사람 스케줄 보이기' : '다른 사람 스케줄 가리기';

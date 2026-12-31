@@ -126,7 +126,7 @@ export default function MonthCalendar({ store, date, onDate, onOpenWeek, aside, 
                       <span className={`flex h-8 w-8 items-center justify-center rounded-full text-body tabular ${dim} ${on ? 'bg-foreground text-background' : d === today ? 'ring-1 ring-inset ring-foreground' : ''}`}>{Number(d.slice(8))}</span>
                       <span className="flex w-full flex-col pl-[2px] text-left text-caption sm:pl-0">
                         {rows.map(({ key, people: members }, gi) => (
-                          <span key={key} className={`relative flex flex-col pl-[6px] sm:mt-0 sm:pl-0 ${gi > 0 ? 'mt-[3px]' : ''}`}>
+                          <span key={key} data-crew-group className={`relative flex flex-col pl-[6px] sm:mt-0 sm:pl-0 ${gi > 0 ? 'mt-[3px]' : ''}`}>
                             <span aria-hidden className="absolute inset-y-[3px] left-0 w-[3px] rounded-full sm:hidden" style={{ background: crewGradient(key, 'to bottom') }} />
                             {members.map((p) => (
                             <span key={p.id} data-staff={p.id} className="flex h-[18px] items-center sm:gap-2" title={`${crews.name(p.id)}${partTime(p.id) ? ' · 파트타임' : ''} · ${CREW_LABEL[key]} ${timeOf.get(p.id) ?? ''}`}>
