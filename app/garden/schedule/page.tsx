@@ -10,6 +10,7 @@ import MonthCalendar from '@/components/garden/schedule/MonthCalendar';
 import MyMonthCheck from '@/components/garden/schedule/MyMonthCheck';
 import MyOvertime from '@/components/garden/schedule/MyOvertime';
 import ScheduleBoard from '@/components/garden/schedule/ScheduleBoard';
+import SoloToggle, { soloStyle } from '@/components/garden/schedule/SoloToggle';
 import SegmentControl from '@/components/nav/SegmentControl';
 import { useInitialStore } from '@/lib/garden/home-store-client';
 import { weekStartOf } from '@/lib/schedule/time';
@@ -19,6 +20,8 @@ import { addDays, kstToday } from '@/lib/teaching/kst';
 // 「일 / 주 / 월」 — 일 · 월은 보기 전용(월 2026-12-16, 일 2026-12-29). 세 보기가 같은 날짜 하나를 나눠 써서 오가도 보던 자리가 이어진다.
 type Span = 'day' | 'week' | 'month';
 const SPANS = [{ id: 'day', label: '일' }, { id: 'week', label: '주' }, { id: 'month', label: '월' }];
+// 「추가근무」 버튼은 잠시 숨긴다(2026-12-31 대표 지시) — 기능을 서로 확인한 뒤 다시 연다. 켜려면 true 로.
+const SHOW_OVERTIME: boolean = false;
 
 export default function GardenSchedulePage() {
   const { store, setStore, ready } = useInitialStore('yangjae');
@@ -29,6 +32,8 @@ export default function GardenSchedulePage() {
   const me = usePending()?.me ?? null;
   const [mine, setMine] = useState(false);
   const focus = mine && me != null ? me : null;
+  // 「가리기」(2026-12-31 대표 지시) — 「내 스케줄」을 켠 동안 다른 사람 줄을 흐리는 대신 아예 가린다. 「전체 보기」로 끄면 함께 풀린다.
+  const [solo, setSolo] = useState(false);
   // 이번 주로 돌아오면 오늘을, 다른 주로 가면 그 주 월요일을 고른 날로 둔다
   const openWeek = (w: string) => {
     const today = kstToday();
@@ -56,12 +61,23 @@ export default function GardenSchedulePage() {
       {focus != null && (
         <style>{`body:has([data-staff="${focus}"]) [data-staff]:not([data-staff="${focus}"]) { opacity: 0.5; filter: grayscale(1); } [data-staff="${focus}"] { font-weight: 500; }`}</style>
       )}
+      {focus != null && solo && <style>{soloStyle(focus)}</style>}
       {/* 오른쪽 아래 떠 있는 묶음(2026-12-30 대표 선택 · 하단 버튼 시안 A) — 흰 바 하나에 「추가근무」(누르면 아래 시트에서 남기고 이번 달 기록을 본다) | 「내 스케줄」(켜면 그 칸만 검정). 둘 다 명부에 계정이 이어진 본인에게만 */}
       {ready && me != null && (
         <div className="ta-fab-side ta-fab-group print:hidden">
-          <MyOvertime />
-          <span aria-hidden className="h-[18px] w-px bg-border" />
-          <MyScheduleFab on={mine} onToggle={() => setMine(!mine)} />
+          {SHOW_OVERTIME && (
+            <>
+              <MyOvertime />
+              <span aria-hidden className="h-[18px] w-px bg-border" />
+            </>
+          )}
+          <MyScheduleFab on={mine} onToggle={() => { setMine(!mine); setSolo(false); }} />
+          {focus != null && (
+            <>
+              <span aria-hidden className="h-[18px] w-px bg-border" />
+              <SoloToggle on={solo} onToggle={() => setSolo(!solo)} />
+            </>
+          )}
         </div>
       )}
     </PeopleShell>
