@@ -5,7 +5,7 @@ import SegmentControl from '@/components/nav/SegmentControl';
 import { usePending } from '@/components/garden/people/usePending';
 import { addDays, fmtMd, kstToday } from '@/lib/teaching/kst';
 import { effectiveActual, fmtSegment } from '@/lib/schedule/time';
-import { awayByDay } from '@/lib/schedule/month';
+import { awayByDay, elsewhereByDay } from '@/lib/schedule/month';
 import { LEAVE_LABEL } from '@/lib/schedule/types';
 import { STORES, type StoreId } from '@/lib/types';
 import type { Segment, ShiftKind, ShiftPreset, Staff, WeekData } from '@/lib/schedule/types';
@@ -37,7 +37,7 @@ const HINT = 'block text-caption text-muted-foreground';
 // 화면 짜임(2026-12-29 대표 선택 · 화면 다시 짜기 2안): 괘선 위에는 「언제를 볼지」만(주 고르기 + aside = 일 · 주 · 월),
 // 괘선 아래 상태 줄에 「계획 · 실제」 · 배포 상태 · 시트 반영 · 「⋯」(내보내기 · 앱에서 직접 채우기 · 배포 취소).
 // 계획은 지점별 구글 시트가 기준이라(lib/schedule/sheet-sync) 앱에서 채우는 기능은 메뉴 안으로 물렸다.
-export default function ScheduleBoard({ store, weekStart, onWeek: setWeekStart, aside }: { store: StoreId; weekStart: string; onWeek: (week: string) => void; aside?: ReactNode }) {
+export default function ScheduleBoard({ store, weekStart, onWeek: setWeekStart, aside, focus = null }: { store: StoreId; weekStart: string; onWeek: (week: string) => void; aside?: ReactNode; focus?: number | null }) { // focus — 「내 스케줄」을 켠 내 직원 id. 다른 지점 근무를 점선 막대로 얹는다
   const [view, setView] = useState<ShiftKind>('plan');
   const [week, setWeek] = useState<WeekData | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -297,7 +297,7 @@ export default function ScheduleBoard({ store, weekStart, onWeek: setWeekStart, 
         {editor && week && <LeaveExpiryNotice staff={week.staff} today={kstToday()} />}
         {error && <p className="m-0 text-body ta-tone-bad">{error}</p>}
         {week && (
-          <HourlyStrip days={week.days} shifts={(view === 'actual' ? stripActual : shown).filter((s) => s.store === store)} planShifts={view === 'actual' ? planShifts.filter((s) => s.store === store) : undefined} staff={week.staff} roles={week.roles} store={store} away={away} />
+          <HourlyStrip days={week.days} shifts={(view === 'actual' ? stripActual : shown).filter((s) => s.store === store)} planShifts={view === 'actual' ? planShifts.filter((s) => s.store === store) : undefined} staff={week.staff} roles={week.roles} store={store} away={away} me={focus} elsewhere={focus != null ? elsewhereByDay([week], store, focus) : undefined} />
         )}
         {week ? (
           <WeekGrid

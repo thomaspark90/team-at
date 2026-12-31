@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { fmtMd } from '@/lib/teaching/kst';
 import { hourRange, hourlyStaff, laneOrder, roleCountsOf } from '@/lib/schedule/time';
 import type { Shift, Staff, TagDef } from '@/lib/schedule/types';
+import type { ElsewhereSpan } from '@/lib/schedule/month';
 import type { StoreId } from '@/lib/types';
 import { crewDefsFor, crewsOfDay, extraSegments, type Seg } from '@/lib/schedule/crews';
 import CrewBars from './CrewBars';
@@ -50,7 +51,11 @@ export default function HourlyStrip({
   store,
   planShifts,
   away,
+  elsewhere,
+  me,
 }: {
+  elsewhere?: Map<string, ElsewhereSpan[]>; // 날짜별 — 내 다른 지점 근무(「내 스케줄」을 켰을 때만)
+  me?: number | null;
   days: string[];
   shifts: Shift[];
   staff: Staff[];
@@ -129,7 +134,7 @@ export default function HourlyStrip({
           </div>
         </div>
       </div>
-      {!showRoles && <CrewBars store={store} showExtra={!!planShifts} partTime={(id) => staff.find((s) => s.id === id)?.employment === 'part_time'} days={rows.map((r) => ({ d: r.d, crews: r.crews, extra: r.extra, away: away?.get(r.d), counts: r.cells.map((c) => c.ids.length), noLead: r.cells.map((c) => c.noLead) }))} hours={HOURS} nameOf={(id) => nameOf.get(id) ?? ''} />}
+      {!showRoles && <CrewBars store={store} showExtra={!!planShifts} partTime={(id) => staff.find((s) => s.id === id)?.employment === 'part_time'} me={me} days={rows.map((r) => ({ d: r.d, elsewhere: elsewhere?.get(r.d), crews: r.crews, extra: r.extra, away: away?.get(r.d), counts: r.cells.map((c) => c.ids.length), noLead: r.cells.map((c) => c.noLead) }))} hours={HOURS} nameOf={(id) => nameOf.get(id) ?? ''} />}
       <div className={showRoles ? 'overflow-x-auto' : 'hidden'}>
         <table className="w-full table-fixed border-collapse" style={{ minWidth: DATE_W + HOURS.length * 65 }}>
           <thead>

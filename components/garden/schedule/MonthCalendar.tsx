@@ -3,10 +3,10 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { fmtMd, kstToday } from '@/lib/teaching/kst';
 import { CREW_KEYS, CREW_LABEL, crewDefsFor, crewRows, crewsOfDay } from '@/lib/schedule/crews';
-import { awayByDay, monthWeeks, peopleByDay, shiftsByDay } from '@/lib/schedule/month';
-import { hourRange, weekStartOf } from '@/lib/schedule/time';
+import { awayByDay, elsewhereByDay, monthWeeks, peopleByDay, shiftsByDay } from '@/lib/schedule/month';
+import { fmtSegment, hourRange, weekStartOf } from '@/lib/schedule/time';
 import type { WeekData } from '@/lib/schedule/types';
-import type { StoreId } from '@/lib/types';
+import { STORES, type StoreId } from '@/lib/types';
 import DayCrewBars from './DayCrewBars';
 import MiniBar from './MiniBar';
 import { crewGradient } from './crewColors';
@@ -64,11 +64,14 @@ export default function MonthCalendar({ store, date, onDate, onOpenWeek, aside, 
   // 미니 막대의 시간 범위 — 달 전체에 하나를 써서 칸끼리 막대 위치를 견줄 수 있게
   const [FROM, TO] = useMemo(() => hourRange(Array.from(crews.byDay.values()).flat(), 6, 7, 22), [crews]);
   // 내가 근무하는 날 — 「내 스케줄」을 켰고 이 달에 내 근무가 있을 때만
+  // 다른 지점에서 근무하는 날도 내가 근무하는 날이다 — 칸에 점선 테두리의 지점 이름으로 적는다(2026-12-31 대표 선택 · 두 지점 시안 2안)
+  const elsewhere = useMemo(() => (focus == null ? null : elsewhereByDay(weeks ?? [], store, focus)), [weeks, store, focus]);
   const myDays = useMemo(() => {
     if (focus == null) return null;
     const days = new Set(Array.from(crews.byDay).filter(([d, list]) => d.startsWith(month) && list.some((s) => s.staffId === focus)).map(([d]) => d));
+    Array.from(elsewhere?.keys() ?? []).filter((d) => d.startsWith(month)).forEach((d) => days.add(d));
     return days.size ? days : null;
-  }, [crews, focus, month]);
+  }, [crews, focus, month, elsewhere]);
   const draft = weeks?.find((w) => !w.published && w.days[6] >= today && w.days.some((d) => d.startsWith(month)));
 
   return (
@@ -90,6 +93,12 @@ export default function MonthCalendar({ store, date, onDate, onOpenWeek, aside, 
                 </li>
               ))}
               <li>회색 이름 휴가</li>
+              {elsewhere != null && Array.from(elsewhere.keys()).some((d) => d.startsWith(month)) && (
+                <li className="flex items-center gap-1">
+                  <span aria-hidden className="inline-block h-[10px] w-[18px] rounded-full border border-dashed border-foreground" />
+                  다른 지점
+                </li>
+              )}
             </ul>
             <div className="grid grid-cols-7 border-b border-foreground pb-2">
               {DOW.map((d) => <span key={d} className="text-center text-caption text-muted-foreground sm:pl-4 sm:text-left">{d}</span>)}
@@ -127,13 +136,18 @@ export default function MonthCalendar({ store, date, onDate, onOpenWeek, aside, 
                             ))}
                           </span>
                         ))}
+                        {(elsewhere?.get(d) ?? []).map((s, i) => (
+                          <span key={`else${i}`} data-staff={focus ?? undefined} className={`flex h-[18px] items-center ${list.length ? 'mt-[3px]' : ''}`} title={`${STORES.find((x) => x.id === s.store)?.short ?? s.store} ${fmtSegment(s)}`}>
+                            <span className="min-w-0 overflow-hidden whitespace-nowrap rounded-full border border-dashed border-foreground px-[5px] leading-[16px]">{STORES.find((x) => x.id === s.store)?.short ?? s.store}</span>
+                          </span>
+                        ))}
                         {off.map((p, i) => (
                           <span key={`away${p.staffId}`} data-staff={p.staffId} className={`flex h-[18px] items-center pl-[6px] text-muted-foreground sm:gap-2 sm:pl-0 ${i === 0 && list.length ? 'mt-1' : ''}`} title={`${p.name} · 휴가`}>
                             <span className={NAME}>{p.name}{partTime(p.staffId) && PT}</span>
                             <span className="hidden sm:inline">휴가</span>
                           </span>
                         ))}
-                        {!list.length && !off.length && !w.published && <span className="text-center text-muted-foreground sm:text-left">–</span>}
+                        {!list.length && !off.length && !elsewhere?.get(d)?.length && !w.published && <span className="text-center text-muted-foreground sm:text-left">–</span>}
                       </span>
                     </button>
                   );
@@ -147,7 +161,7 @@ export default function MonthCalendar({ store, date, onDate, onOpenWeek, aside, 
               <h2 className="m-0 text-title">{fmtMd(date)}</h2>
               <button type="button" className="ta-btn" onClick={() => onOpenWeek(weekStartOf(date))}>이 주 보기</button>
             </div>
-            <DayCrewBars weeks={weeks} store={store} date={date} />
+            <DayCrewBars weeks={weeks} store={store} date={date} focus={focus} />
           </section>
         </>
       )}

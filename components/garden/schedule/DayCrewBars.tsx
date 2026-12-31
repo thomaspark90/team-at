@@ -1,10 +1,10 @@
 'use client';
 
 import { CREW_LABEL, crewDefsFor, crewRows, crewsOfDay } from '@/lib/schedule/crews';
-import { awayByDay, peopleByDay, shiftsByDay } from '@/lib/schedule/month';
-import { hourlyStaff, hourRange } from '@/lib/schedule/time';
+import { awayByDay, elsewhereByDay, peopleByDay, shiftsByDay } from '@/lib/schedule/month';
+import { fmtSegment, hourlyStaff, hourRange } from '@/lib/schedule/time';
 import type { WeekData } from '@/lib/schedule/types';
-import type { StoreId } from '@/lib/types';
+import { STORES, type StoreId } from '@/lib/types';
 import CrewBars from './CrewBars';
 import { crewGradient } from './crewColors';
 
@@ -14,10 +14,12 @@ import { crewGradient } from './crewColors';
 // 순서는 막대 · 월 보기 칸과 같다 — 오픈 → 미들 → 마감, 조 안은 출근 → 퇴근 → 이름(crewRows).
 const commonTime = (times: string[]) => times.reduce((best, t) => (times.filter((x) => x === t).length > times.filter((x) => x === best).length ? t : best), times[0] ?? '');
 
-export default function DayCrewBars({ weeks, store, date }: { weeks: WeekData[]; store: StoreId; date: string }) {
+// focus(「내 스케줄」을 켠 내 직원 id) — 그날 내가 다른 지점에서 근무하면 점선 막대와 「다른 지점」 묶음으로 함께 보여 준다(2026-12-31 대표 선택 · 두 지점 시안 2안).
+export default function DayCrewBars({ weeks, store, date, focus = null }: { weeks: WeekData[]; store: StoreId; date: string; focus?: number | null }) {
   const picked = peopleByDay(weeks, store).get(date) ?? [];
+  const elsewhere = focus != null ? (elsewhereByDay(weeks, store, focus).get(date) ?? []) : [];
   const week = weeks.find((w) => w.days.includes(date));
-  if (!picked.length) return <p className="m-0 py-3 text-body text-muted-foreground">{week?.published || week?.editor ? '근무가 없습니다.' : '아직 배포되지 않았습니다.'}</p>;
+  if (!picked.length && !elsewhere.length) return <p className="m-0 py-3 text-body text-muted-foreground">{week?.published || week?.editor ? '근무가 없습니다.' : '아직 배포되지 않았습니다.'}</p>;
   const nameOf = new Map(weeks.flatMap((w) => w.staff.map((s) => [s.id, s.name] as const)));
   const name = (id: number) => nameOf.get(id) ?? '';
   const shifts = shiftsByDay(weeks, store).get(date) ?? [];
@@ -31,7 +33,7 @@ export default function DayCrewBars({ weeks, store, date }: { weeks: WeekData[];
   return (
     <>
       <div className="mt-4">
-        <CrewBars days={[{ d: date, crews, counts: hourlyStaff(shifts, from, to).map((ids) => ids.length), noLead: hours.map(() => false), away }]} hours={hours} nameOf={name} store={store} fit partTime={partTime} />
+        <CrewBars days={[{ d: date, crews, counts: hourlyStaff(shifts, from, to).map((ids) => ids.length), noLead: hours.map(() => false), away, elsewhere }]} hours={hours} nameOf={name} store={store} fit partTime={partTime} me={focus} />
       </div>
       <div className="mt-5 grid gap-3">
         {crewRows(crews).map(({ key, people }) => {
@@ -55,6 +57,22 @@ export default function DayCrewBars({ weeks, store, date }: { weeks: WeekData[];
             </div>
           );
         })}
+        {elsewhere.length > 0 && (
+          <div data-staff={focus ?? undefined}>
+            <div className="flex items-center gap-2 text-caption text-muted-foreground">
+              <span aria-hidden className="inline-block h-[10px] w-[18px] shrink-0 rounded-full border border-dashed border-foreground" />
+              <span className="font-medium text-foreground">다른 지점</span>
+            </div>
+            <ul className="m-0 flex list-none flex-wrap gap-x-4 p-0 pl-[26px] text-body leading-7">
+              {elsewhere.map((s, i) => (
+                <li key={i} className="whitespace-nowrap">
+                  {STORES.find((x) => x.id === s.store)?.short ?? s.store}
+                  <span className="ml-1 text-caption tabular text-muted-foreground">{fmtSegment(s)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         {away.length > 0 && (
           <div className="text-muted-foreground">
             <div className="pl-[26px] text-caption">휴가 · {away.length}명</div>

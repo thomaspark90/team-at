@@ -27,7 +27,7 @@ export default function GardenSchedulePage() {
   const { store, setStore, ready } = useInitialStore('yangjae');
   const [span, setSpan] = useState<Span>('week');
   const [date, setDate] = useState(kstToday);
-  // 「내 스케줄」(2026-12-29 대표 지시) — 명부에 이어진 계정이면 켤 수 있다. 켜면 이 화면에서 내 줄만 남고 나머지 사람 줄은 색 없이 50% 로 흐려진다.
+  // 「내 스케줄」(2026-12-29 대표 지시) — 명부에 이어진 계정이면 켤 수 있다. 켜면 이 화면에서 내 줄만 남고 나머지 사람 줄은 색 없이 50% 로 흐려진다. 두 지점에 나가는 사람은 다른 지점 근무가 점선 막대로 함께 보인다(2026-12-31 · 시안 2안).
   // 사람 줄마다 붙은 data-staff 로 가린다(WeekGrid · CrewBars · MonthCalendar). 이 화면에 내 줄이 하나도 없으면 흐리지 않는다(:has).
   const me = usePending()?.me ?? null;
   const [mine, setMine] = useState(false);
@@ -52,9 +52,9 @@ export default function GardenSchedulePage() {
       {/* 월말 본인 확인(2026-12-29) — 운영진이 확인 요청을 보낸 근무자 본인에게만 보인다 */}
       <MyMonthCheck />
       {!ready ? null : span === 'day' ? (
-        <DayView store={store} date={date} onDate={setDate} aside={spans} />
+        <DayView store={store} date={date} onDate={setDate} aside={spans} focus={focus} />
       ) : span === 'week' ? (
-        <ScheduleBoard store={store} weekStart={weekStartOf(date)} onWeek={openWeek} aside={spans} />
+        <ScheduleBoard store={store} weekStart={weekStartOf(date)} onWeek={openWeek} aside={spans} focus={focus} />
       ) : (
         <MonthCalendar store={store} date={date} onDate={setDate} onOpenWeek={(w) => { openWeek(w); setSpan('week'); }} aside={spans} focus={focus} />
       )}

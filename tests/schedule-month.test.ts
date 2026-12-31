@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { awayByDay, monthWeeks, peopleByDay, shiftMonth } from '@/lib/schedule/month';
+import { awayByDay, elsewhereByDay, monthWeeks, peopleByDay, shiftMonth } from '@/lib/schedule/month';
 import { weekDays } from '@/lib/schedule/time';
 import type { Shift, WeekData } from '@/lib/schedule/types';
 
@@ -19,6 +19,19 @@ describe('근무표 월 보기', () => {
     const r = peopleByDay([week([shift({ staffId: 2, start: 720, end: 1260 }), shift({ start: 480, end: 720 }), shift({ start: 1020, end: 1260 })])], 'yangjae').get('2026-12-15')!;
     expect(r.map((p) => p.name)).toEqual(['가', '나']);
     expect(r[0].time).toContain(', ');
+  });
+  it('다른 지점 근무는 그 사람 것만, 쉬었음은 빼고 실제 기록을 먼저 본다', () => {
+    const w = week([
+      shift({}), // 이 지점 — 뺀다
+      shift({ store: 'pangyo', start: 600, end: 1140 }),
+      shift({ store: 'pangyo', staffId: 2 }), // 다른 사람 — 뺀다
+      shift({ store: 'pangyo', date: '2026-12-16' }),
+      shift({ store: 'pangyo', date: '2026-12-16', kind: 'actual', isOff: true, start: undefined, end: undefined }), // 쉬었음 기록이 계획을 이긴다
+    ]);
+    const r = elsewhereByDay([w], 'yangjae', 1);
+    expect(r.get('2026-12-15')).toEqual([{ store: 'pangyo', start: 600, end: 1140 }]);
+    expect(r.has('2026-12-16')).toBe(false);
+    expect(elsewhereByDay([w], 'pangyo', 1).get('2026-12-15')).toEqual([{ store: 'yangjae', start: 480, end: 1020 }]);
   });
   it('휴가자는 이름순으로, 그날 근무한 사람은 뺀다', () => {
     const w = { ...week([shift({ staffId: 1 })]), away: [{ staffId: 2, date: '2026-12-15' }, { staffId: 1, date: '2026-12-15' }, { staffId: 1, date: '2026-12-16' }, { staffId: 9, date: '2026-12-16' }] } as WeekData;

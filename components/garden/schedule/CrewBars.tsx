@@ -4,7 +4,8 @@ import { fmtMd } from '@/lib/teaching/kst';
 import { CREW_KEYS, CREW_LABEL, crewRows, type CrewKey, type DayCrews, type Seg } from '@/lib/schedule/crews';
 import { DAY_KIND_LABEL, dayKind, storeHours } from '@/lib/schedule/hours';
 import { fmtMin } from '@/lib/schedule/time';
-import type { StoreId } from '@/lib/types';
+import type { ElsewhereSpan } from '@/lib/schedule/month';
+import { STORES, type StoreId } from '@/lib/types';
 import { crewGradient, gradient } from './crewColors';
 
 // 시간대별 인원 — 사람마다 한 줄, 근무 시간을 막대로(2026-12-29 대표 결정 · 시안 C1).
@@ -19,6 +20,8 @@ const EXTRA = gradient('8 84% 84%', '8 80% 70%');
 const NAME_W = 64; // 이름 칸 — 날짜('12/14(월)')도 이 폭에 들어간다
 // fit(일 보기 · 월 보기의 고른 날, 2026-12-30 대표 선택) — 하루뿐이라 가로로 밀지 않고 화면 폭에 맞춘다. 휴대폰은 시간 칸이 17px 안팎이라 시각 숫자를 한 칸 걸러 적는다.
 // 파트타임(partTime 을 줄 때)은 이름 옆 회색 「PT」 — 줄을 따로 묶지 않는다(2026-12-30 대표 결정. 정규 → 파트타임 묶음은 더 복잡해 보여 같은 날 되돌림). 휴가자(day.away)는 근무자 아래 회색 이름 + 「휴가」. 일 · 주 · 월 보기가 같은 표기.
+// 다른 지점 근무(day.elsewhere, 2026-12-31 대표 선택 · 두 지점 시안 2안) — 「내 스케줄」을 켠 두 지점 근무자의 다른 지점 근무를 점선 테두리 막대로 얹는다. 이름 칸에는 이름 대신 지점 이름. 줄에 me(내 직원 id)를 달아 흐리기 · 가리기에서 내 줄로 남는다.
+const storeShort = (id: string) => STORES.find((s) => s.id === id)?.short ?? id;
 const CLOSED = 'repeating-linear-gradient(135deg, hsl(var(--foreground) / 0.16) 0 1px, transparent 1px 6px), hsl(var(--muted) / 0.6)';
 
 export interface CrewBarsDay {
@@ -28,9 +31,10 @@ export interface CrewBarsDay {
   noLead: boolean[]; // 시간 칸마다 — 책임 태그 가진 사람이 없다
   extra?: Map<number, Seg[]>; // 사람별 계획보다 더 근무한 구간(실제 보기)
   away?: { staffId: number; name: string }[]; // 그날 휴가자 — 근무자 아래 회색
+  elsewhere?: ElsewhereSpan[]; // 내가 그날 다른 지점에서 하는 근무 — 점선 막대
 }
 
-export default function CrewBars({ days, hours, nameOf, showExtra, store, fit, partTime }: { days: CrewBarsDay[]; hours: number[]; nameOf: (id: number) => string; showExtra?: boolean; store?: StoreId; fit?: boolean; partTime?: (id: number) => boolean }) {
+export default function CrewBars({ days, hours, nameOf, showExtra, store, fit, partTime, me }: { days: CrewBarsDay[]; hours: number[]; nameOf: (id: number) => string; showExtra?: boolean; store?: StoreId; fit?: boolean; partTime?: (id: number) => boolean; me?: number | null }) {
   const from = hours[0] * 60;
   const span = hours.length * 60;
   const cell = 100 / hours.length;
@@ -48,6 +52,12 @@ export default function CrewBars({ days, hours, nameOf, showExtra, store, fit, p
               </li>
             ))}
             <li>회색 이름 휴가</li>
+            {days.some((d) => d.elsewhere?.length) && (
+              <li className="flex items-center gap-1">
+                <span aria-hidden className="inline-block h-[10px] w-[18px] rounded-full border border-dashed border-foreground" />
+                다른 지점
+              </li>
+            )}
             {showExtra && (
               <li className="flex items-center gap-1">
                 <span aria-hidden className="inline-block h-[10px] w-[18px] rounded-full" style={{ background: EXTRA }} />
@@ -63,8 +73,8 @@ export default function CrewBars({ days, hours, nameOf, showExtra, store, fit, p
             ))}
           </div>
         </div>
-        {days.map(({ d, crews, counts, noLead, extra, away }) => {
-          const n = total(crews);
+        {days.map(({ d, crews, counts, noLead, extra, away, elsewhere }) => {
+          const n = total(crews) + (elsewhere?.length ?? 0); // 다른 지점 근무만 있는 날도 시각 줄을 그린다
           const kind = n > 0 ? dayKind(d, store) : null;
           const open = n > 0 && store ? storeHours(store, d) : null;
           // 시간 축(0~1)에서 문 여는 자리 · 닫는 자리 — 그 앞뒤가 닫은 시간
@@ -118,6 +128,14 @@ export default function CrewBars({ days, hours, nameOf, showExtra, store, fit, p
                   ))}
                 </div>
               )}
+              {(elsewhere ?? []).map((s, i) => (
+                <div key={`else${i}`} data-staff={me ?? undefined} className="flex h-[20px] items-center" title={`${storeShort(s.store)} ${fmtMin(s.start)}–${fmtMin(s.end)}`}>
+                  <div style={{ width: NAME_W }} className="shrink-0 truncate text-caption leading-[20px] text-muted-foreground">{storeShort(s.store)}</div>
+                  <div className="relative h-[10px] flex-1" style={{ backgroundImage: `repeating-linear-gradient(to right, hsl(var(--border)) 0 1px, transparent 1px ${cell}%)` }}>
+                    <div className="absolute inset-y-0 rounded-full border border-dashed border-foreground" style={place(s)} />
+                  </div>
+                </div>
+              ))}
               {(away ?? []).map((p) => (
                 <div key={`away${p.staffId}`} data-staff={p.staffId} className="flex h-[20px] items-center text-caption leading-[20px] text-muted-foreground">
                   <div style={{ width: NAME_W }} className="shrink-0 truncate">{p.name}{partTime?.(p.staffId) && <span className="ml-1">PT</span>}</div>

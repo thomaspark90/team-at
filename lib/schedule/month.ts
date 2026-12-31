@@ -33,6 +33,26 @@ export function shiftsByDay(weeks: WeekData[], store: StoreId): Map<string, Shif
   return out;
 }
 
+export interface ElsewhereSpan {
+  store: StoreId;
+  start: number;
+  end: number;
+}
+/**
+ * 날짜별 — 그 사람이 다른 지점에서 하는 근무(2026-12-31 대표 선택 · 두 지점 시안 2안 「점선」).
+ * 「내 스케줄」을 켠 두 지점 근무자에게 지금 보는 지점의 근무표 위에 점선 막대로 얹는다. 기준은 shiftsByDay 와 같다(실제 기록 우선, 쉬었음 제외).
+ */
+export function elsewhereByDay(weeks: WeekData[], store: StoreId, staffId: number): Map<string, ElsewhereSpan[]> {
+  const out = new Map<string, ElsewhereSpan[]>();
+  for (const w of weeks) {
+    const shifts = effectiveActual(w.shifts.filter((s) => s.store !== store && s.staffId === staffId), () => true).filter(
+      (s): s is Shift & { start: number; end: number } => !s.isOff && s.start != null && s.end != null,
+    );
+    for (const s of shifts.sort((a, b) => a.start - b.start)) out.set(s.date, [...(out.get(s.date) ?? []), { store: s.store, start: s.start, end: s.end }]);
+  }
+  return out;
+}
+
 export interface DayAway {
   staffId: number;
   name: string;

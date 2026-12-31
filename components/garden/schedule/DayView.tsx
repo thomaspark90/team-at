@@ -11,7 +11,7 @@ import DayStrip from './DayStrip';
 // 근무표 일 보기(2026-12-29 대표 선택 A안) — 하루를 주 보기와 같은 시간 막대로 크게 본다. 보기 전용.
 // 날짜는 근무 정리와 같은 날짜 띠 하나로 고른다(같은 날 대표 선택 PC C안 — ← 오늘 · 어제 · 내일 네 칸과 요일 띠 두 벌을 걷어냄). 주 · 월 보기와 고른 날짜를 나눠 쓴다.
 
-export default function DayView({ store, date, onDate, aside }: { store: StoreId; date: string; onDate: (date: string) => void; aside?: ReactNode }) { // aside — 날 고르기 줄 오른쪽 끝(일 · 주 · 월)
+export default function DayView({ store, date, onDate, aside, focus = null }: { store: StoreId; date: string; onDate: (date: string) => void; aside?: ReactNode; focus?: number | null }) { // aside — 날 고르기 줄 오른쪽 끝(일 · 주 · 월)
   const today = kstToday();
   const weekStart = weekStartOf(date);
   const [week, setWeek] = useState<WeekData | null>(null);
@@ -44,7 +44,7 @@ export default function DayView({ store, date, onDate, aside }: { store: StoreId
       {week && (
         <section aria-live="polite">
           <h2 className="m-0 text-title">{fmtMd(date)}</h2>
-          <DayCrewBars weeks={[week]} store={store} date={date} />
+          <DayCrewBars weeks={[week]} store={store} date={date} focus={focus} />
         </section>
       )}
     </div>
