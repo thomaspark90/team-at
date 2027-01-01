@@ -113,7 +113,7 @@ export default function MonthCalendar({ store, date, onDate, onOpenWeek, aside, 
                   const dayCrews = crews.of.get(d);
                   const rows = dayCrews ? crewRows(dayCrews) : [];
                   const on = d === date;
-                  const dim = myDays && !myDays.has(d) ? 'opacity-30 grayscale' : '';
+                  const dim = myDays && !myDays.has(d) ? 'opacity-[0.12] grayscale' : '';
                   return (
                     <button
                       key={d}
